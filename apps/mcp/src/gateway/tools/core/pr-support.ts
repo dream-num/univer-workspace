@@ -1,14 +1,17 @@
 import {
   findPullRequest,
+  nodeUrl,
   pullSpaceId,
   pullUrl,
+  repoUrl,
   WorkspaceSpaceFeature,
   WorkspaceWorktreeFeature,
   type WorkspaceSpace,
   type WorkspaceWorktree,
 } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
-import type { ToolContext } from "../definition.js";
+import { handoffBrowserUrl } from "../../handoff.js";
+import { toolPrincipal, type ToolContext } from "../definition.js";
 import { resolveRepo } from "./issue-support.js";
 
 // A model that sends 12 as a number reaches pull request 12, and any other non-string keeps the string error.
@@ -91,5 +94,26 @@ export async function transitionPr(
   const updated = await worktrees.transition(worktree.id, action);
   // The merge response is a summary without Units; read them back to report what entered trunk.
   const result = action === "merge" ? await worktrees.get(worktree.id) : updated;
+  if (action === "merge" && toolPrincipal(context.user) === "agent_unclaimed" && context.scopes.has("publish")) {
+    const units = await Promise.all(
+      result.units.map(async (unit) =>
+        unit.nodeId === null
+          ? unit
+          : {
+              ...unit,
+              url: await handoffBrowserUrl(
+                context,
+                nodeUrl(context.identityOrigin, unit.nodeId),
+                { spaceId: unit.target?.spaceId ?? spaceId ?? undefined, owned: true },
+              ),
+            },
+      ),
+    );
+    const url =
+      spaceId !== null
+        ? await handoffBrowserUrl(context, repoUrl(context.identityOrigin, spaceId), { spaceId, owned: true })
+        : pullUrl(context.identityOrigin, result, undefined, undefined);
+    return { output: { ...result, units, url }, repo: spaceId };
+  }
   return { output: prWithUrl(context, result, spaceId), repo: spaceId };
 }

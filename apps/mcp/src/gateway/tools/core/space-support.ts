@@ -12,6 +12,7 @@ import {
 } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
 import type { ToolContext, ToolDefinition } from "../definition.js";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { forkFeature, resolveRepoOrForkInput } from "./issue-support.js";
 import { spaceFeature, worktreeFeature } from "./pr-support.js";
 
@@ -89,27 +90,43 @@ export async function resolveListing(
   return "fork" in resolved ? await forkFeature(context).listing(resolved.fork) : { spaceId: resolved.spaceId };
 }
 
+interface UrlNodeLike {
+  readonly nodeId: string;
+  readonly spaceId?: string;
+  readonly name?: string;
+  readonly resource?: { readonly kind: string } | null;
+}
+
 /** A file a fork created has no Node page until merge, so it links into the pull request. */
-export function withListingUrl<Node extends { readonly nodeId: string }>(
+export async function withListingUrl<Node extends UrlNodeLike>(
   context: ToolContext,
   listing: Pick<BrowseSpaceInput, "overlay" | "spaceId">,
   node: Node,
-): Node & { readonly url: string } {
+): Promise<Node & { readonly url: string }> {
   const worktree = listing.overlay?.worktree;
   const unit = worktree?.units.find((candidate) => candidate.source === "worktree" && candidate.nodeId === node.nodeId);
   return worktree === undefined || unit === undefined
-    ? withNodeUrl(context, node)
+    ? await withNodeUrl(context, node)
     : { ...node, url: pullUrl(context.identityOrigin, worktree, unit.unitId, listing.spaceId) };
 }
 
 export const unitFeature = (context: ToolContext) =>
   new WorkspaceUnitFeature(async () => context.http);
 
-export function withNodeUrl<Node extends { readonly nodeId: string }>(
+export async function withNodeUrl<Node extends UrlNodeLike>(
   context: ToolContext,
   node: Node,
-): Node & { readonly url: string } {
-  return { ...node, url: nodeUrl(context.identityOrigin, node.nodeId) };
+): Promise<Node & { readonly url: string }> {
+  const isHtmlView = node.resource?.kind === "blob" && node.name?.toLowerCase().endsWith(".univer.html") === true;
+  const targetUrl = `${nodeUrl(context.identityOrigin, node.nodeId)}${isHtmlView ? "?view=immersive" : ""}`;
+  return {
+    ...node,
+    url: await handoffBrowserUrl(
+      context,
+      targetUrl,
+      node.spaceId === undefined ? undefined : { spaceId: node.spaceId },
+    ),
+  };
 }
 
 /** Adds the pull request page `url` to Units of an already fetched Worktree. */

@@ -84,6 +84,8 @@ export function agentClientLabel(clientName: string | null | undefined): string 
 export interface Reader {
   readonly kind: "user" | "preview" | "anonymous";
   readonly userId: string;
+  /** Set when a signed-in user also holds a valid handoff cookie for an unclaimed agent. */
+  readonly previewUserId?: string;
 }
 
 export interface IdentityModule {
@@ -853,11 +855,14 @@ export function createIdentityModule(options: {
     getSession,
     async getReader(cookieHeader) {
       const stored = await storedSession(cookieHeader);
-      if (stored) return { kind: "user", userId: stored.id };
       const code = readHandoffCode(cookieHeader);
       const agentUserId = code && await repository.findPreviewGrant(hashSessionSecret(code), now());
-      return agentUserId
-        ? { kind: "preview", userId: previewReaderId(agentUserId) }
+      const previewUserId = agentUserId ? previewReaderId(agentUserId) : undefined;
+      if (stored) {
+        return previewUserId ? { kind: "user", userId: stored.id, previewUserId } : { kind: "user", userId: stored.id };
+      }
+      return previewUserId
+        ? { kind: "preview", userId: previewUserId }
         : { kind: "anonymous", userId: ANONYMOUS_USER_ID };
     },
     hasExecutorAccess: (userId) => repository.hasExecutorAccess(userId),

@@ -1,5 +1,5 @@
 import { json, Router } from "express";
-import type { IdentityModule } from "../identity/index.js";
+import { readWithPreviewFallback, type IdentityModule } from "../identity/index.js";
 import type { ResourcesModule } from "./resources.service.js";
 
 export function createResourcesRouter(options: {
@@ -40,22 +40,22 @@ export function createResourcesRouter(options: {
 
   router.get("/unit-resources/:unitId", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const unitId = requiredParameter(request.params.unitId);
     response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.resources.getByUnit(
-        reader.userId,
-        requiredParameter(request.params.unitId)
+      await readWithPreviewFallback(reader, (userId) =>
+        options.resources.getByUnit(userId, unitId)
       )
     );
   });
 
   router.post("/resources/:resourceId/open", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const resourceId = requiredParameter(request.params.resourceId);
     response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.resources.open(
-        reader.userId,
-        requiredParameter(request.params.resourceId)
+      await readWithPreviewFallback(reader, (userId) =>
+        options.resources.open(userId, resourceId)
       )
     );
   });

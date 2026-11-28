@@ -15,8 +15,8 @@ export interface HtmlViewAccessInput {
 export function describeHtmlViewAccess(input: HtmlViewAccessInput): string {
   if (input.caller?.kind === "agent" && !input.caller.claimed) {
     return input.handoffUrl
-      ? "Only this temporary agent can open shareUrl directly. Give the user handoffUrl instead so they can open the page live without signing in and claim this agent."
-      : "Only this temporary agent can open shareUrl directly. Do not give shareUrl to the user alone; run claim (uvw claim in the CLI) with this node to get a handoff link so they can open the page live without signing in.";
+      ? "shareUrl is a 7-day handoff link for this temporary agent. Give it to the user so they can open the page live right away and claim this agent."
+      : "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / uvw claim) so they can open it live and claim this agent.";
   }
   const privateCount = input.privateSourceUnitIds?.length ?? 0;
   if (input.repositoryVisibility === "public" && privateCount === 0) {

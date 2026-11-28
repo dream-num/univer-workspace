@@ -1,10 +1,12 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { UniverCliIcon } from "@univerjs/icons";
 import { Bot, ChevronDown, ChevronUp, Copy, CopyPlus, Flag, MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import type { components } from "../../../generated/http/schema.js";
+import { claimAgent } from "../features/account/claimed-agents.queries";
 import { validClaimTarget } from "../features/account/claim-landing";
-import { readHandoffClaim } from "../features/account/handoff-session";
+import { clearHandoffClaim, readHandoffClaim } from "../features/account/handoff-session";
 import { HandToAgentDialog } from "../features/nodes/hand-to-agent";
 import { RemixDialog, useRemix } from "../features/nodes/remix";
 import { ReportNodeDialog } from "../features/nodes/report-node-dialog";
@@ -19,12 +21,16 @@ type NodeOwner = components["schemas"]["NodeOwner"];
 
 export function VisitorBar({
   offerSignUp,
+  authenticated = !offerSignUp,
+  canClaim = false,
   nodeId,
   owner,
   copyCount = 0,
   copyable = false,
 }: {
   readonly offerSignUp: boolean;
+  readonly authenticated?: boolean;
+  readonly canClaim?: boolean;
   readonly nodeId: string | undefined;
   readonly owner: NodeOwner | null | undefined;
   readonly copyCount?: number | undefined;
@@ -33,6 +39,7 @@ export function VisitorBar({
 }) {
   const { t } = useI18n();
   const location = useLocation();
+  const queryClient = useQueryClient();
   const [dialog, setDialog] = useState<"remix" | "handToAgent" | "report" | null>(null);
   const remix = useRemix(nodeId, () => setDialog("remix"));
   const [collapsedPreference, setCollapsedPreference] = useState(() => {
@@ -48,8 +55,16 @@ export function VisitorBar({
   const handoffCode = owner?.kind === "agent" && !owner.claimed ? readHandoffClaim()?.code : undefined;
   const claimTarget = validClaimTarget(location.href);
   const claimReturnTo = handoffCode
-    ? `/claim/${encodeURIComponent(handoffCode)}?to=${encodeURIComponent(location.href)}`
+    ? `/claim/${encodeURIComponent(handoffCode)}?to=${encodeURIComponent(location.href)}&confirm=1`
     : undefined;
+  const claim = useMutation({
+    mutationFn: (code: string) => claimAgent(code),
+    onSuccess: async () => {
+      clearHandoffClaim();
+      await queryClient.invalidateQueries();
+      window.location.reload?.();
+    },
+  });
 
   function toggleCollapsed() {
     const next = !collapsed;
@@ -106,44 +121,54 @@ export function VisitorBar({
             {copyCount > 0 ? <span className="whitespace-nowrap">{t("copyCount", { count: copyCount })}</span> : null}
           </p>
           <div className="flex shrink-0 items-center gap-1">
-            {offerSignUp ? (
+            {!authenticated && handoffCode && claimReturnTo ? (
               <nav aria-label={t("signUp")} className="flex items-center gap-1">
-                {handoffCode && claimReturnTo ? (
-                  <>
-                    <Link
-                      to="/login"
-                      search={{ oauthError: undefined, returnTo: claimReturnTo }}
-                      className={cn(buttonVariants({ size: "sm" }), "no-underline")}
-                    >
-                      {t("claimAgentSignIn")}
-                    </Link>
-                    <Link
-                      to="/claim/$code"
-                      params={{ code: handoffCode }}
-                      search={claimTarget ? { to: claimTarget } : {}}
-                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "no-underline")}
-                    >
-                      {t("claimAgentViewHandoff")}
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      to="/login"
-                      search={{ mode: "register", oauthError: undefined, returnTo: location.href }}
-                      className={cn(buttonVariants({ size: "sm" }), "no-underline")}
-                    >
-                      {t("signUpFree")}
-                    </Link>
-                    <Link
-                      to="/login"
-                      search={{ oauthError: undefined, returnTo: location.href }}
-                      className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "no-underline")}
-                    >
-                      {t("signIn")}
-                    </Link>
-                  </>
-                )}
+                <Link
+                  to="/login"
+                  search={{ oauthError: undefined, returnTo: claimReturnTo }}
+                  className={cn(buttonVariants({ size: "sm" }), "no-underline")}
+                >
+                  {t("claimAgentSignIn")}
+                </Link>
+                <Link
+                  to="/claim/$code"
+                  params={{ code: handoffCode }}
+                  search={{ ...(claimTarget ? { to: claimTarget } : {}), confirm: "1" }}
+                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "no-underline")}
+                >
+                  {t("claimAgentViewHandoff")}
+                </Link>
+              </nav>
+            ) : authenticated && canClaim && handoffCode ? (
+              <nav aria-label={t("claimAgentConfirm")} className="flex items-center gap-1">
+                <Button size="sm" disabled={claim.isPending} onClick={() => claim.mutate(handoffCode)}>
+                  {t("claimAgentConfirm")}
+                </Button>
+                <Link
+                  to="/claim/$code"
+                  params={{ code: handoffCode }}
+                  search={{ ...(claimTarget ? { to: claimTarget } : {}), confirm: "1" }}
+                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "no-underline")}
+                >
+                  {t("claimAgentViewHandoff")}
+                </Link>
+              </nav>
+            ) : offerSignUp ? (
+              <nav aria-label={t("signUp")} className="flex items-center gap-1">
+                <Link
+                  to="/login"
+                  search={{ mode: "register", oauthError: undefined, returnTo: location.href }}
+                  className={cn(buttonVariants({ size: "sm" }), "no-underline")}
+                >
+                  {t("signUpFree")}
+                </Link>
+                <Link
+                  to="/login"
+                  search={{ oauthError: undefined, returnTo: location.href }}
+                  className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "no-underline")}
+                >
+                  {t("signIn")}
+                </Link>
               </nav>
             ) : null}
             <MenuRoot>

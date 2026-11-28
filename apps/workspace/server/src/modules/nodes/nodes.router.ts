@@ -1,5 +1,5 @@
 import { json, Router } from "express";
-import type { IdentityModule } from "../identity/index.js";
+import { readWithPreviewFallback, type IdentityModule } from "../identity/index.js";
 import type { NodesModule } from "./nodes.service.js";
 
 export function createNodesRouter(options: {
@@ -11,12 +11,15 @@ export function createNodesRouter(options: {
 
   router.get("/spaces/:spaceId/nodes", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const spaceId = requiredParameter(request.params.spaceId);
     response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.nodes.listSpaceRoot(
-        reader.userId,
-        requiredParameter(request.params.spaceId),
-        { cursor: request.query.cursor, limit: request.query.limit }
+      await readWithPreviewFallback(reader, (userId) =>
+        options.nodes.listSpaceRoot(
+          userId,
+          spaceId,
+          { cursor: request.query.cursor, limit: request.query.limit }
+        )
       )
     );
   });
@@ -30,23 +33,26 @@ export function createNodesRouter(options: {
 
   router.get("/nodes/:nodeId", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const nodeId = requiredParameter(request.params.nodeId);
     response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.nodes.get(
-        reader.userId,
-        requiredParameter(request.params.nodeId)
+      await readWithPreviewFallback(reader, (userId) =>
+        options.nodes.get(userId, nodeId)
       )
     );
   });
 
   router.get("/nodes/:nodeId/children", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const nodeId = requiredParameter(request.params.nodeId);
     response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.nodes.listChildren(
-        reader.userId,
-        requiredParameter(request.params.nodeId),
-        { cursor: request.query.cursor, limit: request.query.limit }
+      await readWithPreviewFallback(reader, (userId) =>
+        options.nodes.listChildren(
+          userId,
+          nodeId,
+          { cursor: request.query.cursor, limit: request.query.limit }
+        )
       )
     );
   });
@@ -64,13 +70,16 @@ export function createNodesRouter(options: {
 
   router.post("/nodes/:nodeId/reports", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
+    const nodeId = requiredParameter(request.params.nodeId);
     response.setHeader("Cache-Control", "no-store");
     response.status(201).json(
-      await options.nodes.report(
-        reader.userId,
-        requiredParameter(request.params.nodeId),
-        request.body,
-        request.ip
+      await readWithPreviewFallback(reader, (userId) =>
+        options.nodes.report(
+          userId,
+          nodeId,
+          request.body,
+          request.ip
+        )
       )
     );
   });

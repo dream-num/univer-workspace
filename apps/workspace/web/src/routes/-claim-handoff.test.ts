@@ -132,7 +132,7 @@ describe("/claim/$code?to=... direct landing", () => {
     await waitFor(() => expect(container.textContent).toContain("Sign in and take it"));
     expect(replace).not.toHaveBeenCalled();
     const link = container.querySelector("a[href^='/login']");
-    const expectedClaimPath = `/claim/${CODE}?to=${encodeURIComponent(target)}`;
+    const expectedClaimPath = `/claim/${CODE}?to=${encodeURIComponent(target)}&confirm=1`;
     expect(link?.getAttribute("href")).toBe(`/login?returnTo=${encodeURIComponent(expectedClaimPath)}`);
   });
 
@@ -142,15 +142,47 @@ describe("/claim/$code?to=... direct landing", () => {
     await waitFor(() => expect(replace).toHaveBeenCalledWith(target));
   });
 
-  it("clears sessionStorage and navigates to target via location.assign after authenticated claim", async () => {
+  it("redirects signed-in human visitors directly for Sheet or HTML targets and persists sessionStorage", async () => {
+    signedIn = true;
+    const target = "/nodes/node-1";
+    await open(`/claim/${CODE}?to=${encodeURIComponent(target)}`);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(target));
+    expect(window.sessionStorage.getItem(HANDOFF_CLAIM_STORAGE_KEY)).toBe(JSON.stringify({ code: CODE }));
+  });
+
+  it("stays on the claim card when confirm=1 is set and authenticates claim directly to target", async () => {
     signedIn = true;
     window.sessionStorage.setItem(HANDOFF_CLAIM_STORAGE_KEY, JSON.stringify({ code: CODE }));
     const target = "/nodes/node-1?view=immersive#chart";
-    await open(`/claim/${CODE}?to=${encodeURIComponent(target)}`);
+    await open(`/claim/${CODE}?to=${encodeURIComponent(target)}&confirm=1`);
     await waitFor(() => expect(container.textContent).toContain("Take it"));
+    expect(replace).not.toHaveBeenCalled();
     const button = [...container.querySelectorAll("button")].find((b) => b.textContent === "Take it");
     await act(async () => { button?.click(); });
     await waitFor(() => expect(assign).toHaveBeenCalledWith(target));
     expect(window.sessionStorage.getItem(HANDOFF_CLAIM_STORAGE_KEY)).toBeNull();
+  });
+
+  it("redirects directly to target when the agent is already claimed by the caller", async () => {
+    signedIn = true;
+    http.fetch.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = input instanceof Request ? input : new Request(input, init);
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.pathname === "/api/session") {
+        return Response.json({
+          authenticated: true,
+          ...methods,
+          user: human,
+          authenticationMethods: { password: true, email: null, externalIdentities: [] },
+        });
+      }
+      if (request.method === "GET" && url.pathname === "/api/agents/claim") {
+        return Response.json({ ...handoff, claimed: true });
+      }
+      throw new Error(`Unexpected request ${request.method} ${url.pathname}`);
+    });
+    const target = "/nodes/node-1";
+    await open(`/claim/${CODE}?to=${encodeURIComponent(target)}`);
+    await waitFor(() => expect(replace).toHaveBeenCalledWith(target));
   });
 });

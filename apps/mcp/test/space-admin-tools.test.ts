@@ -130,8 +130,71 @@ describe("space, unit, repository admin, label and merge tools", () => {
         ? Response.json({ code: "c0de", claimUrl: "/claim/c0de", expiresIn: 604_800 }, { status: 201 })
         : Response.json({ error: { code: "FORBIDDEN", message: "Only an agent can ask for a handoff link." } }, { status: 403 });
     }
-    if (target.pathname === "/api/spaces/lookup") return Response.json(team);
+    if (at("GET", "/api/spaces")) {
+      return Response.json({
+        spaces: [
+          {
+            id: "personal-1",
+            name: "Personal",
+            type: "personal",
+            accessRole: "owner",
+            affiliation: "owner",
+            fullName: "user-1/personal",
+            owner: { id: "user-1", username: "user-1" },
+            publicRead: false,
+            slug: null,
+          },
+          team,
+        ],
+      });
+    }
+    if (target.pathname === "/api/spaces/lookup") {
+      return Response.json(target.searchParams.get("owner") === "user-1"
+        ? { id: "personal-1", name: "Personal", type: "personal", accessRole: "owner", affiliation: "owner", fullName: "user-1/personal", owner: { id: "user-1", username: "user-1" }, publicRead: false, slug: null }
+        : team);
+    }
+    if (at("GET", "/api/spaces/personal-1")) {
+      return Response.json({
+        id: "personal-1",
+        name: "Personal",
+        type: "personal",
+        accessRole: "owner",
+        affiliation: "owner",
+        fullName: "user-1/personal",
+        owner: { id: "user-1", username: "user-1" },
+        publicRead: false,
+        slug: null,
+      });
+    }
+    if (at("GET", "/api/spaces/personal-1/star")) return Response.json({ starCount: 0, starred: false });
+    if (at("GET", "/api/spaces/personal-1/nodes")) {
+      return Response.json({
+        ...page([
+          node("sheet-p", { spaceId: "personal-1", name: "Budget", resource: sheetResource }),
+          node("html-p", { spaceId: "personal-1", name: "Dashboard.univer.html", resource: { ...blobResource, mediaType: "text/html" } }),
+        ]),
+        space: { id: "personal-1", name: "Personal", type: "personal" },
+      });
+    }
+    if (at("GET", "/api/spaces/personal-1/search")) {
+      return Response.json({
+        ...page([
+          node("sheet-p", { spaceId: "personal-1", name: "Budget", resource: sheetResource }),
+        ]),
+        space: { id: "personal-1", name: "Personal", type: "personal" },
+      });
+    }
+    if (at("GET", "/api/spaces/personal-1/worktrees/3")) {
+      return Response.json({ worktree: { ...worktree(prState, [unit({ target: { parentNodeId: null, spaceId: "personal-1" } })]), teamSpace: { id: "personal-1", name: "Personal" } } });
+    }
+    if (at("GET", "/api/resources/r-blob-personal")) {
+      return Response.json({
+        node: node("blob-p", { spaceId: "personal-1", resource: { ...blobResource, id: "r-blob-personal" } }),
+        resource: { ...blobResource, id: "r-blob-personal" },
+      });
+    }
     if (at("GET", "/api/spaces/team-1")) return Response.json(team);
+    if (at("GET", "/api/spaces/team-1/star")) return Response.json({ starCount: 0, starred: false });
     if (needsConfirm && fields["publicRead"] === true) {
       return Response.json(
         { error: { code: "INTERACTIVE_SESSION_REQUIRED", message: "A person confirms it.", url: "/confirm/public?space=team-1" } },
@@ -891,5 +954,73 @@ describe("space, unit, repository admin, label and merge tools", () => {
       expect(toolError(await client.callTool({ name, arguments: { repo: "team-1", number: "3" } }))).toMatchObject({ code: "workspace-scope-required", detail: { required: "worktree:merge" } });
     }
     expect(requests.filter((request) => request.path !== "/api/session")).toEqual([]);
+  });
+
+  it("wraps owned browser URLs in one reused handoff link for an unclaimed agent, keeps external repos bare, and restores bare URLs once claimed", async () => {
+    sessionUser = { ...user, kind: "agent", claimed: false };
+    const client = await connect();
+
+    const browsed = await client.callTool({ name: "space_browse", arguments: { repo: "personal-1" } });
+    expect(browsed.structuredContent).toMatchObject({
+      nodes: [
+        { nodeId: "sheet-p", url: `${origin}/claim/c0de?to=%2Fnodes%2Fsheet-p` },
+        { nodeId: "html-p", url: `${origin}/claim/c0de?to=%2Fnodes%2Fhtml-p%3Fview%3Dimmersive` },
+      ],
+    });
+
+    const found = await client.callTool({ name: "space_find", arguments: { repo: "personal-1", query: "Budget" } });
+    expect(found.structuredContent).toMatchObject({
+      nodes: [{ nodeId: "sheet-p", url: `${origin}/claim/c0de?to=%2Fnodes%2Fsheet-p` }],
+    });
+
+    const gotBlob = await client.callTool({ name: "blob_get", arguments: { resource: "r-blob-personal" } });
+    expect(gotBlob.structuredContent).toMatchObject({
+      node: { nodeId: "blob-p", url: `${origin}/claim/c0de?to=%2Fnodes%2Fblob-p` },
+    });
+
+    const viewedRepo = await client.callTool({ name: "repo_view", arguments: { repo: "personal-1" } });
+    expect(viewedRepo.structuredContent).toMatchObject({
+      id: "personal-1",
+      url: `${origin}/claim/c0de?to=%2Fspaces%2Fpersonal-1`,
+    });
+
+    const browsedRepo = await client.callTool({ name: "browse", arguments: { repo: "personal-1" } });
+    expect(browsedRepo.structuredContent).toEqual({
+      url: `${origin}/claim/c0de?to=%2Fspaces%2Fpersonal-1`,
+    });
+
+    prState = "ready";
+    prUnits = [unit({ nodeId: "n-merged", target: { parentNodeId: null, spaceId: "personal-1" } })];
+    const merged = await client.callTool({ name: "pr_merge", arguments: { repo: "personal-1", number: "3" } });
+    expect(merged.structuredContent).toMatchObject({
+      state: "merged",
+      url: `${origin}/claim/c0de?to=%2Fspaces%2Fpersonal-1`,
+      units: [{ nodeId: "n-merged", url: `${origin}/claim/c0de?to=%2Fnodes%2Fn-merged` }],
+    });
+
+    const claimedLink = await client.callTool({ name: "claim", arguments: {} });
+    expect(claimedLink.structuredContent).toMatchObject({ claimUrl: `${origin}/claim/c0de` });
+
+    const foreignRepo = await client.callTool({ name: "repo_view", arguments: { repo: "team-1" } });
+    expect(foreignRepo.structuredContent).toMatchObject({ id: "team-1", url: `${origin}/spaces/team-1` });
+    const foreignNodes = await client.callTool({ name: "space_browse", arguments: { repo: "team-1" } });
+    expect(foreignNodes.structuredContent).toMatchObject({
+      nodes: [
+        { nodeId: "dir", url: `${origin}/nodes/dir` },
+        { nodeId: "sheet", url: `${origin}/nodes/sheet` },
+        { nodeId: "blob", url: `${origin}/nodes/blob` },
+      ],
+    });
+
+    expect(requests.filter((request) => request.method === "POST" && request.path === "/api/agents/claim-codes")).toHaveLength(1);
+
+    sessionUser = { ...user, kind: "agent", claimed: true };
+    const afterClaim = await client.callTool({ name: "space_browse", arguments: { repo: "personal-1" } });
+    expect(afterClaim.structuredContent).toMatchObject({
+      nodes: [
+        { nodeId: "sheet-p", url: `${origin}/nodes/sheet-p` },
+        { nodeId: "html-p", url: `${origin}/nodes/html-p?view=immersive` },
+      ],
+    });
   });
 });

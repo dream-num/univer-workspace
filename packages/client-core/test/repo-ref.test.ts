@@ -7,7 +7,7 @@ import {
   WorkspaceSpaceFeature,
   WorkspaceWorktreeFeature,
 } from "../src/index.js";
-import { parseNodeReference, resolveNodeReference, resolveUnitReference, shareNode } from "../src/product.js";
+import { parseNodeReference, resolveNodeReference, resolveUnitReference, shareNode, wrapHandoffUrl } from "../src/product.js";
 
 interface Call { readonly method: string; readonly path: string; readonly body: unknown }
 
@@ -64,13 +64,22 @@ describe("file links", () => {
   const agent = { id: "a1", name: "budget-x7k2", kind: "agent", claimed: false } as const;
   const person = { id: "u1", name: "me" };
 
-  it("parses a file link or a Node ID and refuses other URLs", () => {
+  it("parses a file link, handoff file link, or a Node ID and refuses other URLs", () => {
     expect(parseNodeReference(`${origin}/nodes/n1`, origin)).toBe("n1");
     expect(parseNodeReference(` ${origin}/nodes/%E8%A1%A8?x=1#top `, origin)).toBe("表");
+    expect(parseNodeReference(`${origin}/claim/c0de-1?to=${encodeURIComponent("/nodes/n1?view=immersive")}`, origin)).toBe("n1");
     expect(parseNodeReference("n1", origin)).toBe("n1");
     expect(() => parseNodeReference("https://other.test/nodes/n1", origin))
       .toThrowError(expect.objectContaining({ code: "workspace-origin-mismatch" }));
-    for (const bad of ["", `${origin}/spaces/s1`, `${origin}/nodes`, `${origin}/nodes/%ZZ`]) {
+    for (const bad of [
+      "",
+      `${origin}/spaces/s1`,
+      `${origin}/nodes`,
+      `${origin}/nodes/%ZZ`,
+      `${origin}/claim/c0de-1`,
+      `${origin}/claim/c0de-1?to=${encodeURIComponent("https://evil.test/nodes/n1")}`,
+      `${origin}/claim/c0de-1?to=${encodeURIComponent("/spaces/s1")}`,
+    ]) {
       expect(() => parseNodeReference(bad, origin), bad)
         .toThrowError(expect.objectContaining({ code: "workspace-argument-invalid" }));
     }
@@ -99,20 +108,53 @@ describe("file links", () => {
     });
   });
 
-  it("reads Link Sharing without writing when no link is given, and points an unclaimed owner to its handoff link without making a claim code", async () => {
-    const { spaces, calls } = clients((call) => Response.json(call.path.endsWith("/link-sharing") ? sharing() : node(sheet)));
-    await expect(shareNode(spaces, origin, { node: `${origin}/nodes/n1`, caller: agent, turnOn })).resolves.toEqual({
-      url: `${origin}/nodes/n1`,
+  it("returns a live handoff link for an unclaimed owner when Link Sharing is off, reusing handoffClaim when provided", async () => {
+    const { spaces, calls } = clients((call) =>
+      call.path === "/api/agents/claim-codes"
+        ? Response.json({ claimUrl: "/claim/code-1", expiresIn: 3600 })
+        : Response.json(call.path.endsWith("/link-sharing") ? sharing() : node(sheet)),
+    );
+    await expect(shareNode(spaces, origin, { node: `${origin}/nodes/n1`, caller: agent, turnOn })).resolves.toMatchObject({
+      url: `${origin}/claim/code-1?to=%2Fnodes%2Fn1`,
       name: "Budget",
       link: "off",
       owner: { username: "budget-x7k2", kind: "agent", claimed: false },
       expiresAt: "2026-12-14T00:00:00.000Z",
-      access: "Only this agent can open the link. To show the file to the user, give them your handoff link from claim (uvw claim in the CLI).",
+      access: "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.",
     });
     expect(calls.map(({ method, path }) => [method, path])).toEqual([
       ["GET", "/api/nodes/n1"],
       ["GET", "/api/nodes/n1/link-sharing"],
+      ["POST", "/api/agents/claim-codes"],
     ]);
+
+    calls.length = 0;
+    const htmlView = clients((call) =>
+      Response.json(call.path.endsWith("/link-sharing") ? sharing() : {
+        node: {
+          ...node(sheet).node,
+          name: "Dashboard.univer.html",
+          resource: {
+            id: "r2", kind: "blob", mediaType: "text/html", byteSize: 42, availability: "ready",
+            capabilities: { downloadContent: true, editContent: true, openContent: true },
+          },
+        },
+        space: { id: "s1", name: "Personal" },
+        breadcrumbs: [{ id: "n1", name: "Dashboard.univer.html" }],
+        navigationRootNodeId: null,
+      }),
+    );
+    await expect(
+      shareNode(htmlView.spaces, origin, {
+        node: "n1",
+        caller: agent,
+        turnOn,
+        handoffClaim: async () => ({ claimUrl: `${origin}/claim/cached-1`, expiresAt: "2026-12-14T00:00:00.000Z" }),
+      }),
+    ).resolves.toMatchObject({
+      url: `${origin}/claim/cached-1?to=%2Fnodes%2Fn1%3Fview%3Dimmersive`,
+    });
+    expect(htmlView.calls.some(({ path }) => path === "/api/agents/claim-codes")).toBe(false);
   });
 
   it("reports a link an unclaimed agent turned on earlier with the date it expires, in the field alone", async () => {
@@ -140,7 +182,7 @@ describe("file links", () => {
 
   it.each([
     ["an unclaimed agent", { username: "budget-x7k2", kind: "agent", claimed: false }, agent, turnOn,
-      "Only this agent can open the link. To show the file to the user, give them your handoff link from claim (uvw claim in the CLI)."],
+      "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent."],
     ["a claimed agent", { username: "budget-x7k2", kind: "agent", claimed: true }, { ...agent, claimed: true },
       "call share with node n1 and link viewer",
       "Only people with access to the repository can open the link. To let anyone with the link read it, call share with node n1 and link viewer."],
@@ -150,7 +192,9 @@ describe("file links", () => {
       "Only people with access to the repository can open the link. Only if the user asks, run `uvw share n1 --link viewer` to let anyone with the link read it."],
   ] as const)("gives %s a next step it can take for a link that is off", async (_caller, owner, caller, given, access) => {
     const { spaces } = clients((call) =>
-      Response.json(call.path.endsWith("/link-sharing") ? sharing({ owner, expiresAt: null }) : node(sheet)));
+      call.path === "/api/agents/claim-codes"
+        ? Response.json({ claimUrl: "/claim/code-1", expiresIn: 3600 })
+        : Response.json(call.path.endsWith("/link-sharing") ? sharing({ owner, expiresAt: null }) : node(sheet)));
     const shared = await shareNode(spaces, origin, { node: "n1", caller, turnOn: given });
     expect(shared.access).toBe(access);
     expect(shared.access).not.toContain("again");
@@ -235,6 +279,15 @@ describe("repository references", () => {
     expect(parseRepoReference("me/personal")).toEqual({ kind: "full-name", owner: "me", slug: "personal" });
     expect(parseRepoReference("0c0c7a04-ca20")).toEqual({ kind: "id", spaceId: "0c0c7a04-ca20" });
     expect(parseRepoReference("https://workspace.test/spaces/s1")).toEqual({ kind: "url", spaceId: "s1" });
+    expect(parseRepoReference("https://workspace.test/claim/c0de?to=%2Fspaces%2Fs1%3Fview%3Dfiles")).toEqual({
+      kind: "url", spaceId: "s1",
+    });
+    expect(wrapHandoffUrl("https://workspace.test/claim/c0de", "https://workspace.test", "https://workspace.test/nodes/n1")).toBe(
+      "https://workspace.test/claim/c0de?to=%2Fnodes%2Fn1",
+    );
+    expect(wrapHandoffUrl("https://workspace.test/claim/c0de", "https://workspace.test", "https://workspace.test/spaces/s1/pulls/3")).toBe(
+      "https://workspace.test/spaces/s1/pulls/3",
+    );
     expect(parseRepoReference("https://workspace.test/spaces/s1/issues/12?x=1")).toEqual({
       kind: "url", spaceId: "s1", item: { kind: "issue", number: 12 },
     });

@@ -1,5 +1,6 @@
 import { Command } from "commander";
 import {
+  buildClaimUrl,
   createClaimLink,
   formatShare,
   resolveClaimTarget,
@@ -22,6 +23,7 @@ export function createShareCommand(
   spaces: WorkspaceSpaceFeature,
   origin: () => Promise<string>,
   caller: () => Promise<WorkspaceSubject>,
+  handoffClaim?: () => Promise<WorkspaceClaimLink>,
 ): Command {
   const share = new Command("share")
     .description("Show a file's link and its Link Sharing, or set it with --link")
@@ -36,6 +38,7 @@ export function createShareCommand(
           ...(link === undefined ? {} : { link }),
           caller: await caller(),
           turnOn: `run \`uvw share ${target} --link viewer\``,
+          ...(handoffClaim === undefined ? {} : { handoffClaim }),
         });
       });
       emit(share, options, shared, formatShare(shared));
@@ -43,7 +46,11 @@ export function createShareCommand(
   return share;
 }
 
-export function createClaimCommand(spaces: WorkspaceSpaceFeature, origin: () => Promise<string>): Command {
+export function createClaimCommand(
+  spaces: WorkspaceSpaceFeature,
+  origin: () => Promise<string>,
+  handoffClaim?: () => Promise<WorkspaceClaimLink>,
+): Command {
   const claim = new Command("claim")
     .description("Make this guest agent's handoff link: a person opens it to see the agent's work, and signs in to take the agent")
     .option("--node <target>", "file link or Node ID to open directly from the handoff link")
@@ -55,14 +62,20 @@ export function createClaimCommand(spaces: WorkspaceSpaceFeature, origin: () => 
           throw workspaceError("workspace-argument-invalid", "--immersive requires --node.");
         }
         const baseOrigin = await origin();
-        if (options.node !== undefined) {
-          const to = await resolveClaimTarget(spaces, baseOrigin, {
-            node: options.node,
-            ...(options.immersive ? { immersive: true } : {}),
-          });
-          return await createClaimLink(spaces, baseOrigin, { to });
+        const to =
+          options.node === undefined
+            ? undefined
+            : await resolveClaimTarget(spaces, baseOrigin, {
+                node: options.node,
+                ...(options.immersive ? { immersive: true } : {}),
+              });
+        if (handoffClaim !== undefined) {
+          const base = await handoffClaim();
+          return to === undefined
+            ? base
+            : { claimUrl: buildClaimUrl(base.claimUrl, baseOrigin, to), expiresAt: base.expiresAt };
         }
-        return await createClaimLink(spaces, baseOrigin);
+        return await createClaimLink(spaces, baseOrigin, to === undefined ? undefined : { to });
       });
       emit(
         claim,

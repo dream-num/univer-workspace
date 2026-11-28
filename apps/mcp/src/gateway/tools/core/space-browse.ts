@@ -39,6 +39,9 @@ export const spaceBrowseTool: ToolDefinition = {
       ...(parent === undefined ? {} : { parentNodeId: parent }),
       ...(recursive === true ? { recursive: true } : {}),
     });
-    return { output: { nodes: nodes.map((node) => withListingUrl(context, listing, node)) }, repo: listing.spaceId };
+    return {
+      output: { nodes: await Promise.all(nodes.map((node) => withListingUrl(context, listing, node))) },
+      repo: listing.spaceId,
+    };
   },
 };

@@ -4,6 +4,7 @@ import {
   pullSpaceId,
 } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { readOnlyAnnotations, type ToolDefinition } from "../definition.js";
 import { issueFeature, repoInput, resolveRepo } from "./issue-support.js";
 import { spaceFeature, worktreeFeature } from "./pr-support.js";
@@ -53,6 +54,11 @@ export const browseTool: ToolDefinition = {
       const reference = parseRepoReference(number);
       if (reference.kind === "url") spaceId = reference.spaceId;
     }
-    return { output, repo: spaceId };
+    return {
+      output: {
+        url: await handoffBrowserUrl(context, output.url, spaceId === null ? undefined : { spaceId }),
+      },
+      repo: spaceId,
+    };
   },
 };

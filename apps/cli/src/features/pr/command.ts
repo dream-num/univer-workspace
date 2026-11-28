@@ -2,14 +2,19 @@ import { Command, InvalidArgumentError } from "commander";
 import {
   findPullRequest,
   listPullRequests,
+  nodeUrl,
   PULL_REQUEST_STATES,
   pullRequestSpace,
   pullUrl,
+  repoUrl,
   workspaceError,
+  wrapHandoffUrl,
   type WorkspaceCheck,
+  type WorkspaceClaimLink,
   type WorkspaceRevertItem,
   type WorkspaceRevertTarget,
   type WorkspaceSpaceFeature,
+  type WorkspaceSubject,
   type WorkspaceWorktree,
   type WorkspaceWorktreeFeature,
 } from "@univerjs/univer-workspace-client-core/product";
@@ -50,7 +55,9 @@ interface RepoOption {
 }
 
 export interface PullRequestDependencies {
+  readonly caller?: () => Promise<WorkspaceSubject>;
   readonly context: RepoContext;
+  readonly handoffClaim?: () => Promise<WorkspaceClaimLink>;
   readonly origin: () => Promise<string>;
   readonly spaces: WorkspaceSpaceFeature;
   /** The signed-in user's ID, for Personal Space ownership and `@me`. */
@@ -100,7 +107,7 @@ function build(
   names: Names,
   guardGhVerbs: boolean,
 ): Command {
-  const { context, origin, spaces, userId, worktrees } = deps;
+  const { caller, context, handoffClaim, origin, spaces, userId, worktrees } = deps;
   const root = new Command(name).description(description);
 
   const repoSpace = async (repo: string | undefined, purpose: "list" | "create") =>
@@ -305,15 +312,35 @@ function build(
     if (undoOption) command.option("--undo", "move a ready pull request back to draft");
     return command.addOption(jsonFieldsOption(PR_JSON_FIELDS)).action(
       async (argument: string, options: JsonFieldsOption & RepoOption & { undo?: boolean }) => {
-        const { worktree, url } = await executeCommand(command, async () => {
+        const { worktree, text } = await executeCommand(command, async () => {
           const target = await writeTarget(argument, options);
-          const worktree = await worktrees.transition(
+          const updated = await worktrees.transition(
             target.id,
             options.undo === true ? "reopen" : action,
           );
-          return { worktree, url: target.url };
+          if (action === "merge" && options.json === undefined && caller !== undefined && handoffClaim !== undefined) {
+            const subject = await caller();
+            if (subject.kind === "agent" && !subject.claimed) {
+              const merged = await worktrees.get(target.id);
+              const baseOrigin = await origin();
+              const claim = await handoffClaim();
+              const links = merged.units
+                .filter((unit): unit is typeof unit & { readonly nodeId: string } => unit.nodeId !== null)
+                .map((unit) => `${unit.name}: ${wrapHandoffUrl(claim.claimUrl, baseOrigin, nodeUrl(baseOrigin, unit.nodeId))}`);
+              const spaceId = await context.pullSpaceId(merged, merged.spaceId);
+              const fallback =
+                links.length === 0 && spaceId !== undefined
+                  ? [wrapHandoffUrl(claim.claimUrl, baseOrigin, repoUrl(baseOrigin, spaceId))]
+                  : [];
+              return {
+                worktree: merged,
+                text: `${label(merged)} ${merged.name} [${merged.state}]\n${[...links, ...fallback].join("\n")}`.trimEnd(),
+              };
+            }
+          }
+          return { worktree: updated, text: line(updated, target.url) };
         });
-        emit(command, options, worktree, line(worktree, url));
+        emit(command, options, worktree, text);
       },
     );
   };

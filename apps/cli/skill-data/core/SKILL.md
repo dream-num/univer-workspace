@@ -573,30 +573,29 @@ Until a person claims it, nobody else can open a guest agent's pull request, so 
 finishes the task itself. A claimed one (`uvw auth status --json` shows `"claimed": true`) hands
 off as above instead when the person who claimed it asked to review the work or the change needs
 a person's decision; that person merges it. Otherwise, after step 4, merge the pull request. A claimed
-agent returns the review URL, which the person who claimed it can open. An unclaimed agent returns
-its handoff link instead:
+agent returns the review URL, which the person who claimed it can open. For an unclaimed agent,
+its active 7-day handoff link is reused across `pr merge`, `share`, `browse`, `html-view create`,
+and `claim`:
 
 ```bash
 uvw pr merge <n> -R <username>/personal --json
 uvw claim [--node <file-link-or-node-id>] [--immersive] --json
 ```
 
-Give the user `claimUrl`. They open it to see everything the agent owns without signing in, in its
-Personal Space and its repositories, and sign in there to take the agent. Pass
-`--node <file-link-or-node-id>` (and `--immersive`, automatic for `.univer.html` pages) to open a
-specific file or HTML View page directly from the handoff link without signing in. Then its files
-are theirs to open and edit. The link works for 7 days, or until a person takes the agent. Run
-`uvw claim` once and give the same link again. Run it again only when the link is lost or has
-expired.
+Give the user that link (`url`, `shareUrl`, or `claimUrl`). It opens the file or HTML View live
+right away (signed out or signed in) so they can click `Take it` / `Sign in and take it` in place
+to own the agent's work. `uvw claim` without `--node` opens the Space; `--node <file-link-or-node-id>`
+(`--immersive` is automatic for `.univer.html`) targets one file. Works for 7 days until claimed.
 
 ### Share a file by link
 
 `uvw share` takes the file link or the `nodeId` from `unit create`. `--link viewer` lets anyone who has
 the link read the file without signing in. `--link editor` also lets signed-in people edit it;
 through the link, an agent can edit only after a person claims that agent.
-`--link off` stops sharing. Without `--link`, the command only reads the current setting. Only the
-owner of a file can read or change its Link Sharing, and only for a file in a Personal Space. Give
-the user `url` and tell them who can open it, from `access`.
+`--link off` stops sharing. Without `--link`, the command only reads the current setting; for an
+unclaimed guest agent's own file with Link Sharing off, it returns the reused 7-day handoff link as
+`url`. Only the owner of a file can read or change its Link Sharing, and only for a file in a
+Personal Space. Give the user `url` and tell them who can open it, from `access`.
 
 With a person's session, treat `uvw share --link` like a merge: run it only when the user asks.
 

@@ -373,6 +373,53 @@ describe("Workspace authentication and HTTP contracts", () => {
     expect(request?.headers.get("x-univer-cli-sdk-role")).toBe("worker");
     expect(request?.headers.get("x-univer-cli-sdk-worker-pid")).toBe(String(process.pid));
   });
+
+  it("caches unclaimed handoff claim codes per session, refreshes near expiry, and clears on logout or re-login", async () => {
+    const directory = await temporaryDirectory();
+    const config = createWorkspaceConfig({ UNIVER_HOME: directory });
+    await config.setFromText({ key: "workspace.origin", text: "https://workspace.test" });
+    const sessionPath = join(directory, "session.json");
+    let now = 1_795_000_000_000;
+    let minted = 0;
+    const auth = new WorkspaceAuth({
+      config,
+      sessionPath,
+      now: () => now,
+      fetcher: async (input, init) => {
+        const request = new Request(input, init);
+        const path = new URL(request.url).pathname;
+        if (request.method === "POST" && path === "/api/auth/guest") {
+          return Response.json(
+            { agent: { id: "agent-1", username: "guest-1" } },
+            { status: 201, headers: { "set-cookie": "workspace_session=guest; Path=/; HttpOnly" } },
+          );
+        }
+        if (request.method === "POST" && path === "/api/agents/claim-codes") {
+          minted += 1;
+          return Response.json({ claimUrl: `/claim/code-${minted}`, expiresIn: 7 * 24 * 60 * 60 }, { status: 201 });
+        }
+        if (request.method === "POST" && path === "/api/auth/logout") {
+          return Response.json({ loggedOut: true });
+        }
+        throw new Error(`Unexpected ${request.method} ${path}`);
+      },
+    });
+
+    await auth.guest();
+    const first = await auth.handoffClaim();
+    const second = await auth.handoffClaim();
+    expect(first.claimUrl).toBe("https://workspace.test/claim/code-1");
+    expect(second).toEqual(first);
+    expect(minted).toBe(1);
+
+    now += 7 * 24 * 60 * 60 * 1000 - 30 * 60 * 1000;
+    const refreshed = await auth.handoffClaim();
+    expect(refreshed.claimUrl).toBe("https://workspace.test/claim/code-2");
+    expect(minted).toBe(2);
+
+    await auth.logout();
+    expect(JSON.parse(await readFile(sessionPath, "utf8"))).toEqual({ sessions: {} });
+  });
 });
 
 async function temporaryDirectory(): Promise<string> {

@@ -72,17 +72,19 @@ export type ProductServices = ReturnType<typeof createProductServices>;
 
 export function createProductCommands(services: ProductServices): readonly Command[] {
   const { auth, forks, issues, origin, repoContext, spaces, userId, worktrees } = services;
+  const caller = async () => (await auth.whoami()).subject;
+  const handoffClaim = async () => await auth.handoffClaim(spaces);
   return [
     createAuthCommand(auth),
     createRepoCommand(spaces, repoContext),
     createForkCommand(forks, repoContext),
     createIssueCommand({ context: repoContext, feature: issues, origin }),
     createLabelCommand(issues, repoContext),
-    ...createPullRequestCommands({ context: repoContext, origin, spaces, userId, worktrees }),
+    ...createPullRequestCommands({ caller, context: repoContext, handoffClaim, origin, spaces, userId, worktrees }),
     createSearchCommand(issues, worktrees, userId),
-    createBrowseCommand({ context: repoContext, issues, origin, worktrees }),
-    createShareCommand(spaces, origin, async () => (await auth.whoami()).subject),
-    createClaimCommand(spaces, origin),
+    createBrowseCommand({ caller, context: repoContext, handoffClaim, issues, origin, spaces, worktrees }),
+    createShareCommand(spaces, origin, caller, handoffClaim),
+    createClaimCommand(spaces, origin, handoffClaim),
   ];
 }
 

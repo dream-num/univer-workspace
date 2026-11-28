@@ -15,9 +15,12 @@ import { Alert, Button, buttonVariants, Spinner } from "../shared/ui";
 import { cn } from "../shared/utils/cn";
 
 export const Route = createFileRoute("/claim/$code")({
-  validateSearch: (search: Readonly<Record<string, unknown>>): { to?: string | undefined } => {
+  validateSearch: (search: Readonly<Record<string, unknown>>): { to?: string | undefined; confirm?: "1" | undefined } => {
     const to = validClaimTarget(search.to);
-    return to ? { to } : {};
+    return {
+      ...(to ? { to } : {}),
+      ...(search.confirm === "1" || search.confirm === 1 ? { confirm: "1" as const } : {}),
+    };
   },
   component: ClaimAgentPage,
 });
@@ -35,8 +38,10 @@ function claimErrorKey(error: Error | null): MessageKey | undefined {
 
 function ClaimAgentPage() {
   const { code } = Route.useParams();
-  const { to } = Route.useSearch();
-  const claimPath = to ? `/claim/${encodeURIComponent(code)}?to=${encodeURIComponent(to)}` : `/claim/${encodeURIComponent(code)}`;
+  const { to, confirm } = Route.useSearch();
+  const claimPath = to
+    ? `/claim/${encodeURIComponent(code)}?to=${encodeURIComponent(to)}&confirm=1`
+    : `/claim/${encodeURIComponent(code)}`;
   const session = useQuery(sessionQueryOptions);
   const handoff = useQuery(agentClaimQueryOptions(code));
   const navigate = useNavigate();
@@ -75,18 +80,22 @@ function ClaimAgentPage() {
   const user = session.data?.authenticated ? session.data.user : null;
   const view = handoff.data;
   const claimed = view?.claimed === true;
-  const previewKey = !user && view && !claimed && to ? `${code}:${to}` : null;
-  const checkingPreview = previewKey !== null && failedPreviewKey !== previewKey;
+  const canDirectPreview = view !== undefined && user?.kind !== "agent" && to !== undefined && confirm !== "1";
+  const previewKey = canDirectPreview && !claimed ? `${code}:${to}` : null;
+  const checkingPreview = (canDirectPreview && claimed) || (previewKey !== null && failedPreviewKey !== previewKey);
 
   useEffect(() => {
     if (claimed) {
       clearHandoffClaim();
+      if (canDirectPreview && to) {
+        window.location.replace(to);
+      }
       return;
     }
-    if (!user && view) {
+    if (view && user?.kind !== "agent") {
       writeHandoffClaim(code);
     }
-  }, [claimed, code, user, view]);
+  }, [canDirectPreview, claimed, code, to, user?.kind, view]);
 
   useEffect(() => {
     if (!previewKey || !to || !view) return;
@@ -123,16 +132,18 @@ function ClaimAgentPage() {
       }
 
       if (to!.startsWith("/spaces/")) {
-        const rawSpaceId = targetUrl.pathname.slice("/spaces/".length).split("/")[0] ?? "";
-        let spaceId = "";
-        try {
-          spaceId = decodeURIComponent(rawSpaceId);
-        } catch {
-          spaceId = "";
-        }
-        if (spaceId && view!.spaces.some((space) => space.id === spaceId)) {
-          window.location.replace(to!);
-          return;
+        const spacePath = targetUrl.pathname.slice("/spaces/".length);
+        if (spacePath && !spacePath.includes("/")) {
+          let spaceId = "";
+          try {
+            spaceId = decodeURIComponent(spacePath);
+          } catch {
+            spaceId = "";
+          }
+          if (spaceId && view!.spaces.some((space) => space.id === spaceId)) {
+            window.location.replace(to!);
+            return;
+          }
         }
         setFailedPreviewKey(previewKey);
         return;
@@ -214,7 +225,7 @@ function ClaimAgentPage() {
                 <dd className="font-medium">{new Date(view.expiresAt).toLocaleDateString(language)}</dd>
               </div>
             </dl>
-            <HandoffSpaces spaces={view.spaces} readable={!user} />
+            <HandoffSpaces spaces={view.spaces} readable={user?.kind !== "agent"} />
             {claim.error && !notPerson ? <Alert variant="destructive">{errorText(claim.error)}</Alert> : null}
             {signOut.error ? <Alert variant="destructive">{signOut.error.message}</Alert> : null}
             {claimed ? (

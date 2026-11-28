@@ -90,12 +90,15 @@ export function createContentPermissions(options: {
     requirement: Pick<RequiredUnitPermission, "unitID" | "objectID" | "objectType" | "action">,
     /** In a Worktree, how far authorizeProtocol let the caller in. The caller MUST have asked it first. */
     draft: false | "review" | "write" = false,
+    previewUserId?: string,
   ): Promise<boolean> {
     const { unitID, objectID, objectType, action } = requirement;
     if (!knownAction(action)) return false;
     // Draft rules are inherited; neither bindings nor policy can be managed here.
     if (draft && management.has(action)) return false;
-    const resource = await access.resolveUnitContent(userId, unitID);
+    const direct = await access.resolveUnitContent(userId, unitID);
+    const resolvedUserId = !direct && !draft && previewUserId !== undefined ? previewUserId : userId;
+    const resource = direct ?? (!draft && previewUserId !== undefined ? await access.resolveUnitContent(previewUserId, unitID) : null);
     if (objectID === unitID) {
       // Worktree-local Units have no published Resource yet.
       if (draft && !resource) return action !== UnitAction.Share;
@@ -111,13 +114,13 @@ export function createContentPermissions(options: {
     // the rule while they can still edit the file.
     if (
       !unitActionAllowed(resource, action) &&
-      !(management.has(action) && canManageContentPermission(userId, object.creatorUserId, resource))
+      !(management.has(action) && canManageContentPermission(resolvedUserId, object.creatorUserId, resource))
     ) {
       return false;
     }
-    const explicit = object.collaborators.find((user) => user.userId === userId)?.role;
+    const explicit = object.collaborators.find((user) => user.userId === resolvedUserId)?.role;
     const role =
-      object.creatorUserId === userId || resource.role === "owner" || resource.role === "admin"
+      object.creatorUserId === resolvedUserId || resource.role === "owner" || resource.role === "admin"
         ? UnitRole.Owner
         : explicit !== undefined
           ? explicit
@@ -142,8 +145,11 @@ export function createContentPermissions(options: {
     return role !== undefined && role >= minimum;
   }
 
-  async function requireUnit(userId: string, unitId: string, edit = false) {
-    const resource = await access.resolveUnitContent(userId, unitId);
+  async function requireUnit(userId: string, unitId: string, edit = false, previewUserId?: string) {
+    let resource = await access.resolveUnitContent(userId, unitId);
+    if (!resource && !edit && previewUserId !== undefined) {
+      resource = await access.resolveUnitContent(previewUserId, unitId);
+    }
     if (!resource?.capabilities.openContent || (edit && !resource.capabilities.editContent)) deny();
     return resource;
   }
@@ -204,6 +210,7 @@ export function createContentPermissions(options: {
     value: Record<string, unknown>,
     draft = false,
     canWrite = true,
+    previewUserId?: string,
   ) {
     const unitID = string(value.unitID);
     const objectID = string(value.objectID ?? unitID);
@@ -218,6 +225,7 @@ export function createContentPermissions(options: {
             userId,
             { unitID, objectID, objectType, action: action as UnitAction },
             draft && (canWrite ? "write" : "review"),
+            previewUserId,
           ),
       });
     }
@@ -236,7 +244,9 @@ export function createContentPermissions(options: {
   const router = Router({ mergeParams: true });
   router.use(json({ limit: "1mb" }));
   router.use(async (request, response, next) => {
-    response.locals.contentUserId = (await identity.getReader(request.headers.cookie)).userId;
+    const reader = await identity.getReader(request.headers.cookie);
+    response.locals.contentUserId = reader.userId;
+    response.locals.contentPreviewUserId = reader.previewUserId;
     response.setHeader("Cache-Control", "private, no-store");
     next();
   });
@@ -292,6 +302,7 @@ export function createContentPermissions(options: {
           item,
           response.locals.contentDraft,
           response.locals.contentCanWrite,
+          response.locals.contentPreviewUserId,
         ),
       });
     }
@@ -309,6 +320,7 @@ export function createContentPermissions(options: {
         },
         response.locals.contentDraft,
         response.locals.contentCanWrite,
+        response.locals.contentPreviewUserId,
       ),
     });
   });
@@ -319,7 +331,10 @@ export function createContentPermissions(options: {
   router.post("/-/object/list", async (request, response) => {
     const body = record(request.body);
     const unitId = string(body.unitID);
-    if (!response.locals.contentDraft) await requireUnit(response.locals.contentUserId, unitId);
+    const previewUserId = response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId;
+    if (!response.locals.contentDraft) {
+      await requireUnit(response.locals.contentUserId, unitId, false, previewUserId);
+    }
     const objects = [];
     for (const id of array(body.objectIDs)) {
       const object = await repository.get(unitId, string(id));
@@ -346,6 +361,7 @@ export function createContentPermissions(options: {
           },
           response.locals.contentDraft,
           response.locals.contentCanWrite,
+          previewUserId,
         ),
       });
     }
@@ -423,7 +439,12 @@ export function createContentPermissions(options: {
   router.get("/collaborator", async (request, response) => {
     const unitId = string(request.query.unitID);
     const objectId = string(request.query.objectID);
-    await requireUnit(response.locals.contentUserId, unitId);
+    await requireUnit(
+      response.locals.contentUserId,
+      unitId,
+      false,
+      response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId,
+    );
     const entries: ContentCollaborator[] = [];
     if (objectId === unitId) {
       for (const userId of await repository.candidateUserIds(unitId)) {

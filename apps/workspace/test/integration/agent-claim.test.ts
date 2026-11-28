@@ -274,20 +274,44 @@ describe("the handoff link", () => {
     expect(mine.headers.getSetCookie()).toEqual([expect.stringMatching(/^workspace_handoff=; /u)]);
   });
 
-  it("reads as the signed-in person when a session comes with the cookie, and as anonymous when the code cannot preview", async () => {
+  it("lets a signed-in person preview via the handoff cookie without writing, and reads as anonymous when the code cannot preview", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const origin = await start();
+    const origin = await start({ realtime: true });
     const { repositories } = applications.at(-1)!;
     const agent = await guestAgent(origin);
+    const agentSpace = await personalSpaceId(origin, agent.cookie);
     const sheet = await createFile(origin, agent.cookie, "Budget");
     const code = await claimCode(origin, agent.cookie);
     const preview = `workspace_handoff=${code}`;
     expect(await accessRole(origin, sheet, preview)).toBe("viewer");
 
     const bob = await register(origin, "bob");
-    expect(await accessRole(origin, sheet, `${bob.cookie}; ${preview}`)).toBeNull();
+    const bobSpace = await personalSpaceId(origin, bob.cookie);
+    const bobSheet = await createFile(origin, bob.cookie, "Bob own");
+    const bobPreviewCookie = `${bob.cookie}; ${preview}`;
+    expect(await accessRole(origin, bobSheet, bobPreviewCookie)).toBe("owner");
+    expect(await accessRole(origin, sheet, bobPreviewCookie)).toBe("viewer");
+    expect((await send(origin, "GET", `/api/spaces/${agentSpace}`, undefined, bobPreviewCookie)).status).toBe(200);
+    expect(await spaceFileNames(origin, agentSpace, bobPreviewCookie)).toEqual(["Budget"]);
+    const unitId = await unitIdOf(origin, sheet, bobPreviewCookie);
+    const resourceId = ((await (await send(origin, "GET", `/api/nodes/${sheet}`, undefined, bobPreviewCookie)).json()) as { node: { resource: { id: string } } }).node.resource.id;
+    expect((await send(origin, "GET", `/api/unit-resources/${unitId}`, undefined, bobPreviewCookie)).status).toBe(200);
+    expect(await (await send(origin, "POST", `/api/resources/${resourceId}/open`, undefined, bobPreviewCookie)).json())
+      .toMatchObject({ resource: { editorMode: "readOnly", accessRole: "viewer" } });
+    expect((await send(origin, "GET", `/universer-api/snapshot/2/unit/${unitId}/rev/0`, undefined, bobPreviewCookie)).status).toBe(200);
+    for (const [method, path, body] of [
+      ["PATCH", `/api/nodes/${sheet}`, { name: "Hijacked" }],
+      ["PUT", `/api/nodes/${sheet}/link-sharing`, { enabled: true, role: "viewer" }],
+      ["POST", "/api/resources", { kind: "univer", spaceId: agentSpace, parentNodeId: null, name: "New", unitType: "sheet" }],
+      ["POST", `/universer-api/comb/2/unit/${unitId}/new_changes`, {}],
+    ] as const) {
+      expect((await send(origin, method, path, body, bobPreviewCookie)).status, `${method} ${path}`).not.toBe(200);
+    }
+    expect((await send(origin, "GET", `/api/spaces/${bobSpace}`, undefined, bobPreviewCookie)).status).toBe(200);
+
     expect(await accessRole(origin, sheet, `workspace_handoff=${code}x`)).toBeNull();
     expect(await accessRole(origin, sheet, `workspace_handoff=${(await claimCode(origin, (await guestAgent(origin)).cookie))}`)).toBeNull();
+    expect(await accessRole(origin, sheet, `${bob.cookie}; workspace_handoff=${code}x`)).toBeNull();
 
     await repositories.identity.touchAgent({ userId: agent.id }, Date.now(), Date.now() + 1, Date.now() - 1);
     expect(await accessRole(origin, sheet, preview)).toBeNull();

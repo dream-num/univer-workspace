@@ -39,7 +39,7 @@ describe("claim links and target resolution", () => {
     "/nodes/n1",
     "/nodes/node%2F1?view=immersive",
     "/spaces/s1",
-    "/spaces/s1/pulls/3#files",
+    "/spaces/s1?view=files#files",
   ])("attaches validated claim target %s", async (to) => {
     const { spaces } = mockSpaces(() =>
       Response.json({ claimUrl: "/claim/code-2", expiresIn: 300 }),
@@ -58,6 +58,8 @@ describe("claim links and target resolution", () => {
     "https://workspace.test/nodes/n1",
     "/nodes/../login",
     "/spaces/../secret",
+    "/spaces/s1/pulls/3#files",
+    "/nodes/n1/extra",
   ])("rejects invalid claim target %j without creating a claim code", async (to) => {
     const createAgentClaimCode = vi.fn();
     await expect(createClaimLink({ createAgentClaimCode }, origin, { to })).rejects.toMatchObject({
@@ -77,6 +79,8 @@ describe("claim links and target resolution", () => {
     { node: "n1", name: "Dashboard.univer.html", immersive: false, expected: "/nodes/n1" },
     { node: `${origin}/nodes/n1?view=immersive`, name: "Dashboard.univer.html", immersive: false, expected: "/nodes/n1" },
     { node: "node/1", name: "Dashboard.univer.html", immersive: undefined, expected: "/nodes/node%2F1?view=immersive" },
+    { node: `${origin}/claim/c0de?to=%2Fnodes%2Fn1%3Fview%3Dimmersive`, name: "Budget.xlsx", immersive: undefined, expected: "/nodes/n1?view=immersive" },
+    { node: `${origin}/claim/c0de?to=%2Fnodes%2Fn1`, name: "Budget.xlsx", immersive: undefined, expected: "/nodes/n1" },
   ])("resolves claim target for $node ($name, immersive=$immersive)", async ({ node, name, immersive, expected }) => {
     const id = node.startsWith("http") ? "n1" : node;
     const { spaces } = mockSpaces(() =>

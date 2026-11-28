@@ -2,7 +2,7 @@ import { ErrorCode } from "@univerjs/protocol";
 import { Router, type Request, type Response } from "express";
 import { contentDisposition, pipeBlobContent } from "../../integrations/blob/blob-http.js";
 import { receiveSingleMultipartFile } from "../../integrations/blob/multipart.js";
-import type { IdentityModule } from "../identity/index.js";
+import { readWithPreviewFallback, type IdentityModule, type Reader } from "../identity/index.js";
 import {
   MAX_UNIVER_ASSET_BYTES,
   type UniverAssetsModule,
@@ -46,10 +46,13 @@ export function createUniverAssetsRouter(options: {
 
   router.get("/file/:fileId/sign-url", async (request, response) => {
     const reader = await options.identity.getReader(request.headers.cookie);
-    const url = await options.assets.resolveContentUrl(
-      reader.userId,
-      { kind: "trunk" },
-      required(request.params.fileId)
+    const fileId = required(request.params.fileId);
+    const url = await readWithPreviewFallback(reader, (uid) =>
+      options.assets.resolveContentUrl(
+        uid,
+        { kind: "trunk" },
+        fileId
+      )
     );
     response.setHeader("Cache-Control", "private, no-store");
     response.json({ error: OK_ERROR, url });
@@ -76,7 +79,7 @@ export function createUniverAssetsRouter(options: {
       request,
       response,
       options.assets,
-      reader.userId,
+      reader,
       { kind: "trunk" },
       required(request.params.fileId)
     );
@@ -88,7 +91,7 @@ export function createUniverAssetsRouter(options: {
         request,
         response,
         options.assets,
-        await userId(request),
+        { userId: await userId(request) },
         {
           kind: "worktree",
           worktreeId: required(request.params.worktreeId),
@@ -126,15 +129,17 @@ async function sendContent(
   request: Request,
   response: Response,
   assets: UniverAssetsModule,
-  userId: string,
+  reader: Pick<Reader, "userId" | "previewUserId">,
   scope: UniverAssetScope,
   assetId: string
 ): Promise<void> {
-  const opened = await assets.openContent(
-    userId,
-    scope,
-    assetId,
-    request.headers.range
+  const opened = await readWithPreviewFallback(reader, (uid) =>
+    assets.openContent(
+      uid,
+      scope,
+      assetId,
+      request.headers.range
+    )
   );
   const length =
     opened.totalByteSize === 0 ? 0 : opened.end - opened.start + 1;

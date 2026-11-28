@@ -17,7 +17,7 @@ import { describeHtmlViewAccess, htmlViewUrls, readWorkspaceHtmlView, requireHtm
 import type { WorkspaceRuntimeTarget } from "./runtime-target.js";
 import { WorkspaceApplicationError, workspaceError } from "./errors.js";
 import type { AuthenticatedWorkspaceHttp } from "./http.js";
-import { createClaimLink } from "./share.js";
+import { buildClaimUrl, createClaimLink, type WorkspaceClaimLink } from "./share.js";
 import { parseDetachedNode } from "./space-model.js";
 import { WorkspaceSpaceFeature } from "./space.js";
 import { WorkspaceContentSource } from "./runtime-source.js";
@@ -42,6 +42,7 @@ export interface WorkspaceHtmlViewOptions {
   }) => Promise<WorkspaceRuntimeTarget>;
   readonly configuredOrigin: () => Promise<string>;
   readonly caller?: () => Promise<WorkspaceSubject>;
+  readonly handoffClaim?: () => Promise<WorkspaceClaimLink>;
   readonly onWrite?: () => void;
 }
 
@@ -129,10 +130,11 @@ export class WorkspaceHtmlViewFeature {
         "HTML View upload did not return a Node ID.",
       );
     }
+    const guidance = await this.accessGuidance(access, origin, upload["nodeId"]);
     return {
       ...upload,
       ...htmlViewUrls(origin, upload["nodeId"]),
-      ...(await this.accessGuidance(access, origin, upload["nodeId"])),
+      ...guidance,
     };
   }
 
@@ -160,11 +162,12 @@ export class WorkspaceHtmlViewFeature {
       bytes: source.bytes,
       fileName: view.node.name,
     });
+    const guidance = await this.accessGuidance(access, origin, view.node.nodeId);
     return {
       ...replacement,
       nodeId: view.node.nodeId,
       ...htmlViewUrls(origin, view.node.nodeId),
-      ...(await this.accessGuidance(access, origin, view.node.nodeId)),
+      ...guidance,
     };
   }
 
@@ -264,23 +267,36 @@ export class WorkspaceHtmlViewFeature {
     nodeId?: string,
   ) {
     const caller = this.options.caller ? await this.options.caller() : undefined;
-    const handoff =
+    const baseClaim =
       nodeId !== undefined && caller?.kind === "agent" && !caller.claimed
-        ? await createClaimLink(
-            new WorkspaceSpaceFeature(this.options.authenticatedHttp),
-            origin,
-            { to: `/nodes/${encodeURIComponent(nodeId)}?view=immersive` },
-          )
+        ? this.options.handoffClaim
+          ? await this.options.handoffClaim()
+          : await createClaimLink(new WorkspaceSpaceFeature(this.options.authenticatedHttp), origin)
+        : undefined;
+    const shareUrl =
+      nodeId !== undefined && baseClaim !== undefined
+        ? buildClaimUrl(baseClaim.claimUrl, origin, `/nodes/${encodeURIComponent(nodeId)}?view=immersive`)
+        : undefined;
+    const workspaceUrl =
+      nodeId !== undefined && baseClaim !== undefined
+        ? buildClaimUrl(baseClaim.claimUrl, origin, `/nodes/${encodeURIComponent(nodeId)}`)
         : undefined;
     return {
       repositoryVisibility: access.repositoryVisibility,
       privateSourceUnitIds: access.privateSourceUnitIds,
-      ...(handoff === undefined ? {} : { handoffUrl: handoff.claimUrl, handoffExpiresAt: handoff.expiresAt }),
+      ...(shareUrl === undefined || workspaceUrl === undefined || baseClaim === undefined
+        ? {}
+        : {
+            shareUrl,
+            workspaceUrl,
+            handoffUrl: shareUrl,
+            handoffExpiresAt: baseClaim.expiresAt,
+          }),
       access: describeHtmlViewAccess({
         repositoryVisibility: access.repositoryVisibility,
         privateSourceUnitIds: access.privateSourceUnitIds,
         caller,
-        handoffUrl: handoff?.claimUrl,
+        handoffUrl: shareUrl,
         spaceType: access.spaceType,
       }),
     };

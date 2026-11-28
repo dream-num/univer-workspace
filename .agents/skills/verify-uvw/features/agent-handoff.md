@@ -23,15 +23,19 @@ claimed, the agent's files carry an `Unverified agent` label, and the agent expi
   The trial goes straight back to the client with a code and leaves the browser's session as it was; the guest is
   named after the OAuth client plus a suffix (`verify-uvw g1 · n5er`). `uvw auth guest` creates a guest named `agent` with username `agent-xxxx`
   and repository `<username>/personal`.
-- AH5 mints a handoff link: MCP `claim` (unclaimed agents only, listed in place of `share`) and `uvw claim`. The link
-  works for 7 days, or until a person takes the agent. An unclaimed agent cannot turn on Link Sharing: `uvw share
-  --link viewer` exits 1 with `AGENT_NOT_ALLOWED`, and `uvw share` with the link off points to the handoff link.
+- AH5 mints or reuses a handoff link: MCP `claim` (unclaimed agents only, in place of `share`) and `uvw claim`.
+  The link works for 7 days, or until a person takes the agent. Client Core, the MCP gateway, and `uvw` reuse
+  one active claim code per unclaimed agent and wrap owned `/nodes/<id>` and `/spaces/<id>` links (`shareUrl`,
+  `url`, `browse`, `pr merge`, `space_browse`, `repo_view`) into `/claim/<code>?to=...`. An unclaimed agent
+  cannot turn on Link Sharing: `uvw share --link viewer` exits 1 with `AGENT_NOT_ALLOWED`, while `uvw share`
+  with the link off returns its 7-day handoff link and guidance.
 - AH6 takes the agent on `/claim/<code>`. Signed out: `Work from <agent name>`, `@<username>`, `Link works until`,
   each Space the agent owns with its file count and its files, and `Sign in and take it`, which goes to the sign-in
-  page and returns to the same page. Signed in as a person: the same summary without the file links,
-  `Account that will own it`, and `Take it`, which opens the one Team repository or Personal Space that holds the
-  agent's work, or `/repositories?q=<username>` when its work is in more than one. Revisiting shows
-  `<agent name> is yours`.
+  page (`returnTo` with `confirm=1` so returning lands on the claim card) and returns to the same page. Signed in as
+  a person (directly via `/claim/<code>?confirm=1` or from `Handoff`): the same summary with clickable file links,
+  `Account that will own it`, and `Take it`, which opens the `?to=` target, or the one Team repository or Personal
+  Space that holds the agent's work, or `/repositories?q=<username>` when its work is in more than one. Revisiting
+  shows `<agent name> is yours` (or redirects straight to `?to=` when `claimed === true` without `confirm=1`).
 - AH7 handles a browser signed in as an agent: `An agent cannot take an agent. Sign in with your own account.`
   with `Sign out and continue`, which leaves the signed-out page with `Sign in and take it`.
 - AH8 shows handoff errors under `Unable to open this handoff link`: `This agent already has an owner.`, which adds
@@ -57,15 +61,19 @@ claimed, the agent's files carry an `Unverified agent` label, and the agent expi
   on its main button and offers no new agent then, and lists up to five of their agents, most recently active
   first. Continuing it creates no agent, so a client that connects again keeps one agent and its files.
 - AH14 previews the agent's work before anyone takes it. A browser that opened the handoff link holds its code in
-  the httpOnly `workspace_handoff` cookie and, signed out, reads everything the agent owns as a viewer: its Spaces,
-  its files, and an HTML View with its Sheet data, live. Nothing else reads the agent's private files, and a session
-  in the browser wins over the cookie. The preview ends for every browser once a person takes the agent.
-- AH15 targets a handoff link at a specific file or immersive HTML View (`/claim/<code>?to=...`): `uvw html-view create`
-  (and `replace`), MCP `html_view_draft_get` and `html_view_read` automatically attach `handoffUrl` and `handoffExpiresAt`
-  for an unclaimed agent alongside `access`, and `uvw claim --node [--immersive]` / `claim({ node, immersive })` mint
-  targeted links. Opening `/claim/<code>?to=...` signed out validates readability under `workspace_handoff` and lands
-  straight on the live target page (staying on the claim card when `?to=` is unreadable); `VisitorBar` routes sign-in
-  through `/claim/<code>?to=...`, and claiming lands directly back on the target page.
+  the httpOnly `workspace_handoff` cookie and—whether signed out or signed in as another person without direct
+  access—reads everything the agent owns as a read-only viewer: its Spaces, its files, its Sheet data, and its HTML
+  Views live (all writes, edits, comments, link sharing, and Worktrees remain blocked). Nothing else reads the
+  agent's private files, and the preview ends for every browser once a person takes the agent.
+- AH15 targets a handoff link at a specific file or immersive HTML View (`/claim/<code>?to=...`): for an unclaimed
+  agent, `uvw html-view create` / `replace` (`shareUrl` and `handoffUrl`), `uvw share` / `pr merge` / `browse`, MCP
+  `html_view_draft_get` / `html_view_read` (`shareUrl` and `handoffUrl`), `pr_merge`, `space_browse`, `space_find`,
+  `blob_*`, `repo_*`, `browse`, and targeted `claim` automatically wrap owned links with the agent's active claim
+  code. Opening `/claim/<code>?to=...` (without `confirm=1`) validates readability under `workspace_handoff` and
+  lands straight on the live target page for both signed-out visitors and signed-in humans (staying on the claim card
+  when `?to=` is unreadable); `VisitorBar` offers `Sign in and take it` + `Handoff` when signed out, and in-place
+  `Take it` + `Handoff` (`?confirm=1`) when signed in as another person, leaving the user on the live target page
+  after taking ownership.
 - MH1 through MH6 cover agent principals: the unclaimed and claimed tool lists and instructions, the `claim` tool
   (including targeted `node` and `immersive` handoff links), a claimer's pull request decisions, public-Space refusals,
   copies, and unclaimed HTML View `access` / `handoffUrl` guidance.
@@ -102,8 +110,8 @@ As the guest: `gu pr create -R $A/personal -t Handoff --json`, then
 `gu unit create --worktree <id> --space $A/personal --type sheet --name "Handoff sheet" --json` (Node ID `AN`),
 `gu pr ready 1 -R $A/personal` and `gu pr merge 1 -R $A/personal`. `gu share $AN --link viewer` exits 1 with
 `AGENT_NOT_ALLOWED: An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`
-`gu share $AN` prints `Link Sharing: off. Only this agent can open the link. To show the file to the user, give them your handoff link from claim (uvw claim in the CLI).`
-`$V open-anon ah-private "$ORIGIN/nodes/$AN"` reports 404. `gu claim --json` returns `claimUrl` and an `expiresAt`
+`gu share $AN` returns a wrapped `/claim/<code>?to=%2Fnodes%2F$AN` URL and prints `Link Sharing: off. This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.`.
+`$V open-anon ah-private "$ORIGIN/nodes/$AN"` reports 404. `gu claim --json` returns `claimUrl` (same code as `share`) and an `expiresAt`
 7 days ahead; save `claimUrl` outside `$EVIDENCE` as `CLAIM`. `gu claim` prints `Handoff link: <url>` and says the
 link works for 7 days.
 
@@ -121,7 +129,7 @@ In that session open `$CLAIM`: `Work from agent` (the guest's name is `agent`), 
 date 7 days ahead, the Personal Space row with `1 file`, the link `Handoff sheet`, and `Sign in and take it`.
 Click it: the URL becomes `/login?returnTo=%2Fclaim%2F…`. Sign in as the run user; the browser returns to the
 handoff page, which now shows `Account that will own it`, `The agent will belong to “<run user's name>”.` and
-`Take it`, and lists the Space without the file link. Click `Take it`; the URL becomes `/spaces/<id>`. Reopen
+`Take it`, and lists the Space with previewable file links. Click `Take it`; the URL becomes `/spaces/<id>`. Reopen
 `$CLAIM`: `agent is yours` and `Open its files`. The URL in `get url` and in screenshots of the address carries the
 code, so keep both out of `$EVIDENCE` or redact them.
 
@@ -374,8 +382,8 @@ S=$(jq -r .value.sheet "$EVIDENCE/ho14-seed.json")
 g2 pr ready 1 -R $B/personal --json > /dev/null; g2 pr merge 1 -R $B/personal --json > /dev/null
 SPACE=$(g2 repo list --owner @me --type personal --json | jq -r '.[0].id')
 printf '<!DOCTYPE html><html><head><title>Qty page</title></head><body style="background:#fff;color:#111;font:18px system-ui;padding:32px"><h1>Qty page</h1><label>Qty <input type="number" data-univer-cell-model="%s:%s:B2"></label><p>Double: <output data-univer-cell-text="%s:%s:C2">loading</output></p></body></html>\n' $U $S $U $S > "$EVIDENCE/ho14.univer.html"
-g2 html-view create --file "$EVIDENCE/ho14.univer.html" --space $SPACE --name 'Qty page' --idempotency-key "ho14-$VERIFY_UVW_RUN-0001-abcdef" --json > "$EVIDENCE/ho14-page.json"
-PN=$(jq -r .nodeId "$EVIDENCE/ho14-page.json"); jq -e '.repositoryVisibility == "private"' "$EVIDENCE/ho14-page.json"
+g2 html-view create --file "$EVIDENCE/ho14.univer.html" --space $SPACE --name 'Qty page' --idempotency-key "ho14-$VERIFY_UVW_RUN-0001-abcdef" --json > "$RUN/home/ho14-page.json"
+PN=$(jq -r .nodeId "$RUN/home/ho14-page.json"); jq -e '.repositoryVisibility == "private"' "$RUN/home/ho14-page.json"
 g2 claim --json > "$RUN/home/ho14-claim.json"; CLAIM2=$(jq -r .claimUrl "$RUN/home/ho14-claim.json"); CODE=${CLAIM2##*/claim/}
 $V open-anon ho14-private "$ORIGIN/nodes/$PN"       # 404 without the link
 ```
@@ -451,27 +459,33 @@ SPACE3=$(g3 repo list --owner @me --type personal --json | jq -r '.[0].id')
 printf '<!DOCTYPE html><html><head><title>Direct page</title></head><body style="background:#fff;color:#111;font:18px system-ui;padding:32px"><h1>Direct page</h1><label>Qty <input type="number" data-univer-cell-model="%s:%s:B2"></label><p>Double: <output data-univer-cell-text="%s:%s:C2">loading</output></p></body></html>\n' $U3 $S3 $U3 $S3 > "$EVIDENCE/ho15.univer.html"
 g3 html-view create --file "$EVIDENCE/ho15.univer.html" --space $SPACE3 --name 'Direct page' --idempotency-key "ho15-$VERIFY_UVW_RUN-0001-abcdef" --json > "$RUN/home/ho15-page.json"
 PN3=$(jq -r .nodeId "$RUN/home/ho15-page.json"); SHARE3=$(jq -r .shareUrl "$RUN/home/ho15-page.json"); HANDOFF3=$(jq -r .handoffUrl "$RUN/home/ho15-page.json")
-jq -e --arg o "$ORIGIN" --arg pn "$PN3" '.repositoryVisibility == "private" and (.access | contains("Only this temporary agent can open shareUrl directly.") and contains("handoffUrl")) and (.handoffUrl | test("^" + $o + "/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.handoffExpiresAt | type == "string")' "$RUN/home/ho15-page.json"
+jq -e --arg o "$ORIGIN" --arg pn "$PN3" '.repositoryVisibility == "private" and .shareUrl == .handoffUrl and (.access | contains("shareUrl is a 7-day handoff link for this temporary agent.")) and (.handoffUrl | test("^" + $o + "/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.handoffExpiresAt | type == "string")' "$RUN/home/ho15-page.json"
+HO15_CODE=${HANDOFF3##*/claim/}; HO15_CODE=${HO15_CODE%%\?*}
+g3 share "$SN3" --json > "$RUN/home/ho15-share-sheet.json"
+jq -e --arg code "$HO15_CODE" --arg sn "$SN3" '.link == "off" and (.url | contains("/claim/" + $code + "?to=%2Fnodes%2F" + $sn))' "$RUN/home/ho15-share-sheet.json"
+HO15_SHEET_URL=$(jq -r .url "$RUN/home/ho15-share-sheet.json")
 g3 claim --node "$PN3" --json > "$RUN/home/ho15-claim-page.json"
-jq -e --arg pn "$PN3" '.claimUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")' "$RUN/home/ho15-claim-page.json"
+jq -e --arg code "$HO15_CODE" --arg pn "$PN3" '.claimUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")' "$RUN/home/ho15-claim-page.json"
 g3 claim --node "$SN3" --json > "$RUN/home/ho15-claim-sheet.json"
-jq -e --arg sn "$SN3" '.claimUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $sn + "$")' "$RUN/home/ho15-claim-sheet.json"
+jq -e --arg code "$HO15_CODE" --arg sn "$SN3" '.claimUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $sn + "$")' "$RUN/home/ho15-claim-sheet.json"
 g3 claim --node "$SN3" --immersive --json > "$RUN/home/ho15-claim-sheet-imm.json"
-jq -e --arg sn "$SN3" '.claimUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $sn + "%3Fview%3Dimmersive$")' "$RUN/home/ho15-claim-sheet-imm.json"
+jq -e --arg code "$HO15_CODE" --arg sn "$SN3" '.claimUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $sn + "%3Fview%3Dimmersive$")' "$RUN/home/ho15-claim-sheet-imm.json"
 g3 claim --immersive --json 2> "$EVIDENCE/ho15-claim-err.txt"; test $? -eq 1
 grep -q 'workspace-argument-invalid' "$EVIDENCE/ho15-claim-err.txt"
-$V open-anon ho15-bare-share "$SHARE3"
+$V open-anon ho15-bare-share "$ORIGIN/nodes/$PN3?view=immersive"
 ```
 
-Verify the browser flows (keeping raw codes out of `$EVIDENCE` and redacted before `$V secret-check`):
+Verify both signed-out and signed-in browser flows (keeping raw codes out of `$EVIDENCE` and redacted before `$V secret-check`):
 
 1. `ho15-bare-share.node-status` reports `404`, and `ho15-bare-share.page.txt` shows `Sign in to open this resource.`.
-2. In a signed-out session (`AGENT_BROWSER_SESSION=$AGENT_BROWSER_SESSION-ho15`), pin `en-US` and open `$HANDOFF3`, then wait 8 s: the browser automatically lands on `$ORIGIN/nodes/$PN3?view=immersive` (not stuck on `/claim/...`), renders `Qty` = `5` and `Double: 10`, and `VisitorBar` shows `Sign in and take it` and `Handoff`. Screenshot `$EVIDENCE/ho15-direct-preview.png`.
+2. In a signed-out session (`AGENT_BROWSER_SESSION=$AGENT_BROWSER_SESSION-ho15`), pin `en-US` and open `$SHARE3`, then wait 8 s: the browser automatically lands on `$ORIGIN/nodes/$PN3?view=immersive` (not stuck on `/claim/...`), renders `Qty` = `5` and `Double: 10`, and `VisitorBar` shows `Sign in and take it` and `Handoff`. Screenshot `$EVIDENCE/ho15-direct-preview.png`.
 3. In another signed-out session (`AGENT_BROWSER_SESSION=$AGENT_BROWSER_SESSION-ho15-bad`), pin `en-US` and open `${HANDOFF3%%\?*}?to=%2Fnodes%2Fnon-existent-node`: confirm it stays on `/claim/...` (`Work from agent`) without a redirect loop.
-4. Back in `<run>-ho15`, click `Sign in and take it` (`find role link click --name "Sign in and take it"`): the URL moves to `/login?returnTo=%2Fclaim%2F...`. Sign in as the run user (`verify-$VERIFY_UVW_RUN` / `$RUN/user.pw`): the browser returns to `/claim/...?to=%2Fnodes%2F$PN3%3Fview%3Dimmersive` showing `Take it`. Click `Take it`: the browser lands **directly back** on `$ORIGIN/nodes/$PN3?view=immersive` as the owner. Fill `Qty` with `8`, press `Tab`, screenshot `$EVIDENCE/ho15-after-claim.png`, and confirm `$V cli ho15-trunk inspect range A1:C2 --trunk --unit "$U3" --worksheet "id:$S3" --json` reads `8` and `16`.
-5. Remove `$G3` after `$V down`.
+4. In a signed-in human browser session (signed in as `verify-$VERIFY_UVW_RUN` before taking the agent!), open `$HO15_SHEET_URL` and wait 8 s: it lands directly on `$ORIGIN/nodes/$SN3` showing the Sheet canvas (`Read only`) and `VisitorBar` with `Take it` and `Handoff` (no login loop and no 404). Screenshot `$EVIDENCE/ho15-signedin-sheet.png`. Then open `$SHARE3` in that signed-in session and wait 8 s: it lands directly on `$ORIGIN/nodes/$PN3?view=immersive` rendering `Qty` = `5`, `Double: 10`, `Take it`, and `Handoff`. Screenshot `$EVIDENCE/ho15-signedin-page.png`.
+5. Click `Take it` (`find role button click --name "Take it"`) directly on `$ORIGIN/nodes/$PN3?view=immersive`: the agent becomes owned by the signed-in user in place without leaving the page. Reload `$SHARE3` (or open `$ORIGIN/nodes/$PN3?view=immersive`), fill `Qty` with `8`, press `Tab`, screenshot `$EVIDENCE/ho15-after-claim.png`, and confirm `$V cli ho15-trunk inspect range A1:C2 --trunk --unit "$U3" --worksheet "id:$S3" --json` reads `8` and `16`.
+6. Also confirm the `Sign in and take it` link in the signed-out `<run>-ho15` session still targets `/login?returnTo=%2Fclaim%2F...` (and would add `confirm=1` on return).
+7. Remove `$G3` after `$V down`.
 
-Pass when `handoffUrl` and `access` match the contract, `claim --node` auto-targets `.univer.html` with `?view=immersive` and refuses `--immersive` without `--node`, bare `shareUrl` redirects signed-out visitors to `/login`, `handoffUrl` lands directly on the live immersive page with `Sign in and take it` / `Handoff`, an invalid `?to=` stays on the claim card without looping, and claiming returns straight to the live page where the owner's edit persists to trunk.
+Pass when `shareUrl` equals `handoffUrl` and reuses the same claim code across `html-view create`, `uvw share`, and `uvw claim`, bare `/nodes/$PN3?view=immersive` returns 404 without a cookie, signed-out AND signed-in human browsers both open the wrapped Sheet and HTML View URLs directly live with `VisitorBar`, invalid `?to=` stays on the claim card without looping, and clicking `Take it` claims the agent in place so the owner's edit persists to trunk.
 
 ### MH1. Unclaimed agent
 
@@ -560,28 +574,36 @@ $V mcp --as mh6bot mh6-exec execute "$(jq -nc --arg w "$MH6_W" --arg u "$MH6_U" 
 MH6_S=$(jq -r .value.sheet "$EVIDENCE/mh6-exec.out")
 printf '<!DOCTYPE html><html><head><title>MH6 page</title></head><body style="background:#fff;color:#111;font:18px system-ui;padding:32px"><h1>MH6 page</h1><p>Double: <output data-univer-cell-text="%s:%s:C2">loading</output></p></body></html>\n' "$MH6_U" "$MH6_S" > "$EVIDENCE/mh6.univer.html"
 $V mcp --as mh6bot mh6-save html_view_save "$(jq -nc --rawfile html "$EVIDENCE/mh6.univer.html" --arg space "$MH6_USER/personal" --arg repo "$MH6_USER/personal" --arg pr "$MH6_P" --arg key "mh6-save-$VERIFY_UVW_RUN-0001-abcdef" '{html:$html,space:$space,name:"MH6 page",repo:$repo,pr:$pr,idempotency_key:$key}')"
-jq -e '.draft.access | contains("Only this temporary agent can open shareUrl directly.")' "$EVIDENCE/mh6-save.out"
+jq -e '.draft.access | contains("Once published, give the user its handoff link")' "$EVIDENCE/mh6-save.out"
 MH6_D=$(jq -r .draft.id "$EVIDENCE/mh6-save.out")
 $V mcp --as mh6bot mh6-ready pr_ready "{\"repo\":\"$MH6_USER/personal\",\"number\":\"$MH6_P\"}"
-$V mcp --as mh6bot mh6-merge pr_merge "{\"repo\":\"$MH6_USER/personal\",\"number\":\"$MH6_P\"}"
+$V mcp --as mh6bot mh6-merge pr_merge "{\"repo\":\"$MH6_USER/personal\",\"number\":\"$MH6_P\"}" > /dev/null
+MH6_SHEET_URL=$(jq -r '.units[0].url' "$EVIDENCE/mh6-merge.out")
+MH6_CODE=${MH6_SHEET_URL##*/claim/}; MH6_CODE=${MH6_CODE%%\?*}
+jq -e --arg code "$MH6_CODE" --arg sn "$MH6_SN" '.units[0].url | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $sn + "$")' "$EVIDENCE/mh6-merge.out"
+$V mcp --as mh6bot mh6-browse space_browse "{\"repo\":\"$MH6_USER/personal\"}" > /dev/null
+jq -e --arg code "$MH6_CODE" --arg sn "$MH6_SN" '[.nodes[] | select(.nodeId == $sn)][0].url | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $sn + "$")' "$EVIDENCE/mh6-browse.out"
 $V mcp --as mh6bot mh6-draft-get html_view_draft_get "{\"draft\":\"$MH6_D\"}" > /dev/null
 MH6_PN=$(jq -r .draft.node "$EVIDENCE/mh6-draft-get.out"); MH6_PR=$(jq -r .draft.resource "$EVIDENCE/mh6-draft-get.out")
-jq -e --arg pn "$MH6_PN" '.draft.state == "published" and (.draft.handoffUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.draft.handoffExpiresAt | type == "string") and (.draft.access | contains("handoffUrl"))' "$EVIDENCE/mh6-draft-get.out"
+jq -e --arg code "$MH6_CODE" --arg pn "$MH6_PN" '.draft.state == "published" and .draft.shareUrl == .draft.handoffUrl and (.draft.handoffUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.draft.handoffExpiresAt | type == "string") and (.draft.access | contains("shareUrl is a 7-day handoff link for this temporary agent."))' "$EVIDENCE/mh6-draft-get.out"
 $V mcp --as mh6bot mh6-read html_view_read "{\"resource\":\"$MH6_PR\"}" > /dev/null
-jq -e --arg pn "$MH6_PN" '(.handoffUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.handoffExpiresAt | type == "string") and (.access | contains("handoffUrl"))' "$EVIDENCE/mh6-read.out"
+jq -e --arg code "$MH6_CODE" --arg pn "$MH6_PN" '.shareUrl == .handoffUrl and (.handoffUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")) and (.handoffExpiresAt | type == "string") and (.access | contains("shareUrl is a 7-day handoff link for this temporary agent."))' "$EVIDENCE/mh6-read.out"
+MH6_PAGE_URL=$(jq -r .shareUrl "$EVIDENCE/mh6-read.out")
 $V mcp --as mh6bot mh6-claim-page claim "{\"node\":\"$MH6_PN\"}" > /dev/null
-jq -e --arg pn "$MH6_PN" '.claimUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")' "$EVIDENCE/mh6-claim-page.out"
+jq -e --arg code "$MH6_CODE" --arg pn "$MH6_PN" '.claimUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $pn + "%3Fview%3Dimmersive$")' "$EVIDENCE/mh6-claim-page.out"
 $V mcp --as mh6bot mh6-claim-sheet claim "{\"node\":\"$MH6_SN\",\"immersive\":true}" > /dev/null
-jq -e --arg sn "$MH6_SN" '.claimUrl | test("/claim/[A-Za-z0-9_-]{22}\\?to=%2Fnodes%2F" + $sn + "%3Fview%3Dimmersive$")' "$EVIDENCE/mh6-claim-sheet.out"
+jq -e --arg code "$MH6_CODE" --arg sn "$MH6_SN" '.claimUrl | test("/claim/" + $code + "\\?to=%2Fnodes%2F" + $sn + "%3Fview%3Dimmersive$")' "$EVIDENCE/mh6-claim-sheet.out"
 $V mcp --as mh6bot mh6-claim-bad claim '{"immersive":true}'; test $? -eq 1
 jq -e '.code == "workspace-argument-invalid"' "$EVIDENCE/mh6-claim-bad.out"
+```
+
+Open `$MH6_SHEET_URL` and `$MH6_PAGE_URL` in a signed-in human browser session (signed in as `verify-$VERIFY_UVW_RUN` before taking `mh6bot`), screenshot `$EVIDENCE/mh6-signedin-sheet.png` and `$EVIDENCE/mh6-signedin-page.png` confirming both open directly live with `VisitorBar` (`Take it` and `Handoff`), then click `Take it` in place and redact `$EVIDENCE/mh6-*`:
+
+```bash
 perl -pi -e 's{/claim/[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])}{/claim/[REDACTED]}g' "$EVIDENCE"/mh6-*
 ```
 
-Pass when `html_view_save` gives unclaimed-agent `access`, publishing makes `html_view_draft_get` and `html_view_read`
-attach `handoffUrl` targeting `/nodes/<node>?view=immersive` and `handoffExpiresAt`, `claim` targets `.univer.html`
-automatically as immersive, `claim` with `immersive: true` without `node` exits 1 with `workspace-argument-invalid`,
-and claim codes in `mh6-*` are redacted cleanly.
+Pass when `pr_merge`, `space_browse`, `html_view_draft_get`, `html_view_read`, and `claim` all reuse the same claim code, `shareUrl` equals `handoffUrl`, a signed-in human browser opens both the Sheet and HTML View links directly live and can claim `mh6bot` in place, `claim` with `immersive: true` without `node` exits 1 with `workspace-argument-invalid`, and claim codes in `mh6-*` are redacted cleanly.
 
 ### HO16. Real-model story: MCP guest agent delivers a directly openable HTML View handoff link
 
@@ -626,11 +648,13 @@ directly without signing in.
   the handoff page and of the sign-in page it leads to. After use, run `$V secret-check`: it fails on each
   `/claim/<code>` and on a `workspace_handoff` cookie value, and prints the `perl` command that replaces the codes.
 - The product database holds the codes as hashes, so a restart keeps them and any server replica accepts them. Each
-  `claim` mints a new one, and an agent keeps its 10 newest.
-- A browser session holds one preview. Opening another agent's handoff link replaces it, and any session signed in
-  to that browser wins over it, so use a session with nobody signed in for HO3, HO4 and HO14.
+  `POST /api/agents/claim` mints a new code and an agent keeps its 10 newest; clients (MCP gateway and `uvw`) cache and
+  reuse one active code until it is near expiry.
+- A browser session holds one preview. Opening another agent's handoff link replaces it. Both signed-out visitors and
+  signed-in humans who lack direct access fall back to read-only preview from `workspace_handoff` via `VisitorBar`
+  (`Take it` / `Sign in and take it` + `Handoff`), whereas `HO3` and `HO4` test the signed-out flow.
 - In a preview opened via `/claim/<code>`, `VisitorBar` stores the handoff code in `sessionStorage` so `Sign in and take it`
-  routes through `/login?returnTo=/claim/<code>?to=...` and `Handoff` links to `/claim/<code>?to=...`. If a visitor opens
+  routes through `/login?returnTo=/claim/<code>?to=...&confirm=1` and `Handoff` links to `/claim/<code>?to=...&confirm=1`. If a visitor opens
   a shared file without visiting `/claim/<code>`, `Sign up free` and `Sign in` still return to the file.
 - `My agents` is a menu item only for people. Its `Stop` is irreversible.
 - The MCP tool lists change on the first request after the claim: unclaimed agents have `claim`, claimed agents

@@ -141,18 +141,20 @@ export async function resolveItemTarget(
   throw invalid(`Issue number must look like 12 or #12, got "${argument}".`);
 }
 
-/** Accepts a file link `<origin>/nodes/<nodeId>` or a Node ID, and returns the Node ID. */
+/** Accepts a file link `<origin>/nodes/<nodeId>` or handoff link `<origin>/claim/<code>?to=/nodes/<nodeId>`, or a Node ID, and returns the Node ID. */
 export function parseNodeReference(text: string, origin: string): string {
   const value = text.trim();
   if (value === "") throw invalid("Node reference must not be empty.");
   if (!/^https?:\/\//i.test(value)) return value;
-  const { url, segments } = browserUrl(value);
-  if (url.origin !== new URL(origin).origin) {
+  const parsed = browserUrl(value);
+  if (parsed.url.origin !== new URL(origin).origin) {
     throw workspaceError(
       "workspace-origin-mismatch",
       "The URL belongs to a different Workspace than the configured origin.",
     );
   }
+  const unwrapped = unwrapClaimUrl(parsed.url);
+  const segments = urlSegments(unwrapped);
   if (segments[0] === "nodes" && segments[1] !== undefined) return segments[1];
   throw invalid(`"${value}" is not a file link of this Workspace.`);
 }
@@ -187,6 +189,35 @@ export async function resolveUnitReference(
   return node.resource.unitId;
 }
 
+function urlSegments(url: URL): readonly string[] {
+  try {
+    return url.pathname.split("/").filter((segment) => segment !== "").map(decodeURIComponent);
+  } catch {
+    throw invalid("The URL path contains invalid percent encoding.");
+  }
+}
+
+function unwrapClaimUrl(url: URL): URL {
+  const segments = urlSegments(url);
+  if (segments[0] !== "claim" || segments.length < 2) return url;
+  const to = url.searchParams.get("to");
+  if (to === null || (!to.startsWith("/nodes/") && !to.startsWith("/spaces/"))) return url;
+  try {
+    const resolved = new URL(to, url.origin);
+    if (
+      resolved.origin !== url.origin ||
+      resolved.username !== "" ||
+      resolved.password !== "" ||
+      (!resolved.pathname.startsWith("/nodes/") && !resolved.pathname.startsWith("/spaces/"))
+    ) {
+      return url;
+    }
+    return resolved;
+  } catch {
+    return url;
+  }
+}
+
 function browserUrl(value: string): { readonly url: URL; readonly segments: readonly string[] } {
   let url: URL;
   try {
@@ -194,15 +225,13 @@ function browserUrl(value: string): { readonly url: URL; readonly segments: read
   } catch {
     throw invalid(`"${value}" is not a valid URL.`);
   }
-  try {
-    return { url, segments: url.pathname.split("/").filter((segment) => segment !== "").map(decodeURIComponent) };
-  } catch {
-    throw invalid("The URL path contains invalid percent encoding.");
-  }
+  return { url, segments: urlSegments(url) };
 }
 
 function parseBrowserUrl(value: string): WorkspaceRepoReference {
-  const { url, segments } = browserUrl(value);
+  const initial = browserUrl(value);
+  const url = unwrapClaimUrl(initial.url);
+  const segments = url === initial.url ? initial.segments : urlSegments(url);
   if (segments[0] === "spaces" && segments[1] !== undefined) {
     const route = segments[2] as keyof typeof ITEM_ROUTES | undefined;
     const number = segments[3] !== undefined && /^[1-9]\d{0,9}$/.test(segments[3]) ? Number(segments[3]) : undefined;

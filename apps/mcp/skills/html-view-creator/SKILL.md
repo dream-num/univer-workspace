@@ -11,7 +11,7 @@ user-invocable: true
 - Live data only: no copied Sheet data, fallback numbers or page-side Sheet formulas.
   Controls write input cells; subscriptions show recalculated results.
 - A draft is not live. Until `html_view_draft_get` returns `state: "published"`,
-  give previewUrl only; never claim live or share shareUrl. Once published, unclaimed temporary agents never give shareUrl alone: return handoffUrl (`html_view_draft_get`/`html_view_read`) or `claim` ({node, immersive: true}).
+  give previewUrl only; never claim live or share shareUrl. Once published for an unclaimed temporary agent, `shareUrl` (and `handoffUrl`, reused by `claim`) is already a 7-day handoff link opening live signed out or signed in.
 - For sources new/changed in a pull request or fork, dry-run and save with `repo` and `pr`, or `worktree`. IDs survive merge. Merge per whoami notice (else server instructions); never use older merged data instead.
 - If `html_view_save` is unavailable, say this connection cannot draft pages and
   stop. Never substitute a Slide, Board or other Unit.
@@ -123,7 +123,7 @@ Say why the style fits in one clause.
 Explain draft.publishWhen: `merge` goes live when its pull request merges, published as
 whoever merges it; never tell them to press Publish. `publish` means open the preview and press **Publish**.
 Explain access from draft.access (or repositoryVisibility, privateSourceUnitIds): public without private sources lets anyone open once published; private repos require signing in with access.
-Unclaimed temporary agents never give shareUrl alone once published: return handoffUrl or `claim` ({node, immersive: true}).
+Once published for an unclaimed temporary agent, `shareUrl` (and `handoffUrl`, reused by `claim`) is already a 7-day handoff link users open live signed out or signed in.
 Page access does not grant source access. Never change sharing without permission.
 With a local shell and `node`, and not as an agent identity, end the reply with exactly
 this sentence, translated into the user's language:
@@ -135,7 +135,7 @@ End the turn.
 
 Use `html_view_draft_get` before status/revision. Pending: read with `html_view_read`
 `draft` if HTML is absent, then `html_view_save` with `draft` and a new key.
-Published: handoffUrl or `claim` ({node, immersive: true}) for unclaimed temporary agents, else shareUrl (private repos require signing in with access); revise with `page`, `etag` (`html_view_read`).
+Published: shareUrl (already a 7-day handoff link for unclaimed temporary agents, opening live signed out or signed in; private repos otherwise require signing in with access); revise with `page`, `etag` (`html_view_read`).
 Superseded: follow successorUrl. Rejected: reason. Conflicted: reread page/PR.
 Expired: new key. Restyle with `html_view_styles` when available; preserve data.
 On acceptance or any request for live preview, even without an offer, including 打开实时预览 or "open live preview", follow `skills_read {"name":"html-view","resource":"references/local-preview.md"}`,

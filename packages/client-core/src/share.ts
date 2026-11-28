@@ -31,6 +31,32 @@ export interface CreateClaimLinkOptions {
   readonly to?: string;
 }
 
+export function buildClaimUrl(claimPathOrUrl: string, origin: string, to?: string): string {
+  if (to !== undefined) validateClaimTarget(to, origin);
+  const url = new URL(claimPathOrUrl, origin);
+  if (to !== undefined) url.searchParams.set("to", to);
+  else url.searchParams.delete("to");
+  return url.toString();
+}
+
+/** Wraps a same-origin Workspace node or repository URL in the handoff link, preserving any query and hash. */
+export function wrapHandoffUrl(claimBaseUrl: string, origin: string, targetUrl: string): string {
+  let baseOrigin: string;
+  let target: URL;
+  try {
+    baseOrigin = new URL(origin).origin;
+    target = new URL(targetUrl, origin);
+  } catch {
+    return targetUrl;
+  }
+  if (target.origin !== baseOrigin) return targetUrl;
+  const segments = target.pathname.split("/").filter((segment) => segment !== "");
+  const isNode = segments[0] === "nodes" && segments.length === 2;
+  const isSpace = segments[0] === "spaces" && segments.length === 2;
+  if (!isNode && !isSpace) return targetUrl;
+  return buildClaimUrl(claimBaseUrl, origin, `${target.pathname}${target.search}${target.hash}`);
+}
+
 export async function createClaimLink(
   spaces: Pick<WorkspaceSpaceFeature, "createAgentClaimCode">,
   origin: string,
@@ -38,10 +64,8 @@ export async function createClaimLink(
 ): Promise<WorkspaceClaimLink> {
   if (options?.to !== undefined) validateClaimTarget(options.to, origin);
   const { claimUrl, expiresIn } = await spaces.createAgentClaimCode();
-  const url = new URL(claimUrl, origin);
-  if (options?.to !== undefined) url.searchParams.set("to", options.to);
   return {
-    claimUrl: url.toString(),
+    claimUrl: buildClaimUrl(claimUrl, origin, options?.to),
     expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString(),
   };
 }
@@ -54,11 +78,26 @@ export async function resolveClaimTarget(
   const resolved = await resolveNodeReference(spaces, input.node, origin);
   const trimmed = input.node.trim();
   const urlImmersive =
-    /^https?:\/\//i.test(trimmed) && new URL(trimmed).searchParams.get("view") === "immersive";
+    /^https?:\/\//i.test(trimmed) && hasImmersiveView(trimmed, origin);
   const useImmersive =
     input.immersive === true ||
     (input.immersive === undefined && (urlImmersive || isHtmlViewFilename(resolved.name)));
   return `/nodes/${encodeURIComponent(resolved.nodeId)}${useImmersive ? "?view=immersive" : ""}`;
+}
+
+function hasImmersiveView(rawUrl: string, origin: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.pathname.startsWith("/claim/")) {
+      const to = parsed.searchParams.get("to");
+      if (to && (to.startsWith("/nodes/") || to.startsWith("/spaces/"))) {
+        return new URL(to, origin).searchParams.get("view") === "immersive";
+      }
+    }
+    return parsed.searchParams.get("view") === "immersive";
+  } catch {
+    return false;
+  }
 }
 
 function validateClaimTarget(to: string, origin: string): void {
@@ -73,11 +112,14 @@ function validateClaimTarget(to: string, origin: string): void {
   } catch {
     throw invalid();
   }
+  const segments = target.pathname.split("/").filter((segment) => segment !== "");
+  const isNode = segments[0] === "nodes" && segments.length === 2;
+  const isSpace = segments[0] === "spaces" && segments.length === 2;
   if (
     target.origin !== baseOrigin ||
     target.username !== "" ||
     target.password !== "" ||
-    (!target.pathname.startsWith("/nodes/") && !target.pathname.startsWith("/spaces/"))
+    (!isNode && !isSpace)
   ) {
     throw invalid();
   }
@@ -85,7 +127,8 @@ function validateClaimTarget(to: string, origin: string): void {
 
 /** Reads the Link Sharing of a file, named by its link or Node ID, and sets it first when `link` is given. */
 export async function shareNode(
-  spaces: Pick<WorkspaceSpaceFeature, "get" | "getNode" | "getLinkSharing" | "updateLinkSharing">,
+  spaces: Pick<WorkspaceSpaceFeature, "get" | "getNode" | "getLinkSharing" | "updateLinkSharing"> &
+    Partial<Pick<WorkspaceSpaceFeature, "createAgentClaimCode">>,
   origin: string,
   input: {
     readonly node: string;
@@ -94,10 +137,12 @@ export async function shareNode(
     readonly caller: WorkspaceSubject;
     /** What this session does to let anyone with the link read the file, such as "run `uvw share <file> --link viewer`". */
     readonly turnOn: string;
+    /** Reuses an existing unclaimed-agent handoff link instead of minting a new claim code on every call. */
+    readonly handoffClaim?: () => Promise<WorkspaceClaimLink>;
   },
 ): Promise<WorkspaceShare> {
   const { nodeId, name, resource, spaceId } = await resolveNodeReference(spaces, input.node, origin);
-  const url = nodeUrl(origin, nodeId);
+  const directUrl = nodeUrl(origin, nodeId);
   let sharing: WorkspaceLinkSharing;
   try {
     sharing =
@@ -115,24 +160,38 @@ export async function shareNode(
         if (lookup instanceof WorkspaceApplicationError) return null;
         throw lookup;
       });
-      if (space?.type === "team") throw teamSpaceRefusal(url, name, space);
+      if (space?.type === "team") throw teamSpaceRefusal(directUrl, name, space);
     }
     if (error.code === "FORBIDDEN") {
       throw workspaceError(
         error.code,
-        `Only the owner of this file can read or change its Link Sharing. To read the file itself, pass its link as the Unit with trunk: ${url}`,
-        { url },
+        `Only the owner of this file can read or change its Link Sharing. To read the file itself, pass its link as the Unit with trunk: ${directUrl}`,
+        { url: directUrl },
       );
     }
     throw error;
   }
   const link = sharing.enabled ? sharing.role : "off";
+  let url = directUrl;
+  let expiresAt = sharing.expiresAt ?? undefined;
+  if (sharing.owner.claimed === false && link === "off") {
+    const claim = input.handoffClaim
+      ? await input.handoffClaim()
+      : spaces.createAgentClaimCode
+        ? await createClaimLink({ createAgentClaimCode: spaces.createAgentClaimCode.bind(spaces) }, origin)
+        : undefined;
+    if (claim) {
+      const target = `/nodes/${encodeURIComponent(nodeId)}${resource?.kind === "blob" && isHtmlViewFilename(name) ? "?view=immersive" : ""}`;
+      url = buildClaimUrl(claim.claimUrl, origin, target);
+      expiresAt ??= claim.expiresAt;
+    }
+  }
   return {
     url,
     name,
     link,
     owner: sharing.owner,
-    ...(sharing.expiresAt === null ? {} : { expiresAt: sharing.expiresAt }),
+    ...(expiresAt === undefined ? {} : { expiresAt }),
     access: describeAccess(link, sharing, resource === null, input.caller, input.turnOn),
   };
 }
@@ -153,7 +212,7 @@ function describeAccess(
   }
   // The server refuses an unclaimed agent Link Sharing.
   if (owner.claimed === false) {
-    return "Only this agent can open the link. To show the file to the user, give them your handoff link from claim (uvw claim in the CLI).";
+    return "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.";
   }
   const next = caller.kind === "agent"
     ? `To let anyone with the link read it, ${turnOn}.`
