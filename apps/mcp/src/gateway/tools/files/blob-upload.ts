@@ -1,5 +1,6 @@
 import { WorkspaceBlobFeature, nodeUrl } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { writeAnnotations, type ToolDefinition } from "../definition.js";
 import { IDEMPOTENCY_KEY_DESCRIPTION, blobResourceSchema, nodeSummarySchema } from "../schemas.js";
 import { resolveRepo, repoInput } from "../core/issue-support.js";
@@ -64,7 +65,10 @@ export const blobUploadTool: ToolDefinition = {
       },
     );
     const node = nodeSummarySchema.omit({ url: true }).parse(upload["node"]);
-    const url = nodeUrl(context.identityOrigin, node.nodeId);
+    const url = await handoffBrowserUrl(context, nodeUrl(context.identityOrigin, node.nodeId), {
+      spaceId,
+      owned: true,
+    });
     return {
       output: { upload: { ...upload, node: { ...node, url }, url } },
       repo: spaceId,

@@ -1,5 +1,6 @@
 import { createRepo, repoUrl } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { writeAnnotations, type ToolDefinition } from "../definition.js";
 import { proposalsSchema, repoSchema } from "../schemas.js";
 import { spaceFeature } from "../core/pr-support.js";
@@ -30,6 +31,13 @@ export const repoCreateTool: ToolDefinition = {
       ...(description === undefined ? {} : { description }),
       ...(proposals === undefined ? {} : { proposals }),
     });
-    return { output: { ...space, url: repoUrl(context.identityOrigin, space.id) }, repo: space.id };
+    context.handoff?.recordOwnedSpace(context.user.id, space.id);
+    return {
+      output: {
+        ...space,
+        url: await handoffBrowserUrl(context, repoUrl(context.identityOrigin, space.id), { spaceId: space.id, owned: true }),
+      },
+      repo: space.id,
+    };
   },
 };

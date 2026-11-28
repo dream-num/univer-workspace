@@ -471,14 +471,15 @@ it.each([
   });
 });
 
-it("CLI workflow attaches handoffUrl, handoffExpiresAt and unclaimed access for an unclaimed guest agent", async () => {
+it("CLI workflow attaches wrapped shareUrl, handoffUrl, handoffExpiresAt and unclaimed access for an unclaimed guest agent", async () => {
   const agent: WorkspaceSubject = { id: "a1", name: "bot", kind: "agent", claimed: false };
   const f = await setup(binding(), false, [], async () => agent);
   const before = Date.now();
   const created = await f.feature.create(f.create);
   const handoffUrl = "https://workspace.test/claim/c0de?to=%2Fnodes%2Fnode%252F1%3Fview%3Dimmersive";
   expect(created).toMatchObject({
-    shareUrl: "https://workspace.test/nodes/node%2F1?view=immersive",
+    shareUrl: handoffUrl,
+    workspaceUrl: "https://workspace.test/claim/c0de?to=%2Fnodes%2Fnode%252F1",
     repositoryVisibility: "private",
     privateSourceUnitIds: ["unit"],
     handoffUrl,

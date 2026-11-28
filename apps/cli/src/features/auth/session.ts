@@ -3,14 +3,17 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { Config } from "@univer-cli/config";
 import {
+  buildClaimUrl,
   completeCliLogin as completeCliLoginProtocol,
   createGuestAgent,
   loginWithPassword,
   logout as logoutProtocol,
   startCliLogin as startCliLoginProtocol,
   whoami as whoamiProtocol,
+  WorkspaceSpaceFeature,
   type PendingCliLogin,
   type WorkspaceBudget,
+  type WorkspaceClaimLink,
   type WorkspaceSubject,
   WorkspaceHttp,
 } from "@univerjs/univer-workspace-client-core/product";
@@ -20,9 +23,15 @@ import { isWorkspaceRecord } from "../../transport/http.js";
 
 export type { PendingCliLogin, WorkspaceSubject } from "@univerjs/univer-workspace-client-core/product";
 
+export interface StoredHandoffClaim {
+  readonly claimUrl: string;
+  readonly expiresAt: string;
+}
+
 interface StoredSession {
   readonly cookie: string;
   readonly subject?: string;
+  readonly handoff?: StoredHandoffClaim;
 }
 
 interface StoredSessions {
@@ -117,6 +126,52 @@ export class WorkspaceAuth {
 
   public async whoami(): Promise<{ readonly origin: string; readonly subject: WorkspaceSubject; readonly budget?: WorkspaceBudget }> {
     return await whoamiProtocol(await this.authenticatedHttp("client"));
+  }
+
+  public async handoffClaim(
+    spaces?: Pick<WorkspaceSpaceFeature, "createAgentClaimCode">,
+  ): Promise<WorkspaceClaimLink> {
+    const origin = await this.configuredOrigin();
+    const normalizedOrigin = normalizeOrigin(origin);
+    const stored = (await readSessions(this.options.sessionPath)).sessions[normalizedOrigin];
+    if (stored === undefined) {
+      throw workspaceError(
+        "workspace-authentication-required",
+        "Log in to the current Workspace origin first.",
+      );
+    }
+    if (
+      stored.handoff !== undefined &&
+      Date.parse(stored.handoff.expiresAt) - this.currentTime() > 60 * 60 * 1000
+    ) {
+      return {
+        claimUrl: buildClaimUrl(stored.handoff.claimUrl, origin),
+        expiresAt: stored.handoff.expiresAt,
+      };
+    }
+    const target =
+      spaces ?? new WorkspaceSpaceFeature(async () => await this.authenticatedHttp("client"));
+    const minted = await target.createAgentClaimCode();
+    const expiresAt = new Date(this.currentTime() + minted.expiresIn * 1000).toISOString();
+    const claimPath = new URL(minted.claimUrl, origin).pathname;
+    await this.mutate((current) => {
+      const existing = current.sessions[normalizedOrigin];
+      if (!existing || existing.cookie !== stored.cookie) return current;
+      return {
+        pendingCliLogins: current.pendingCliLogins,
+        sessions: {
+          ...current.sessions,
+          [normalizedOrigin]: {
+            ...existing,
+            handoff: { claimUrl: claimPath, expiresAt },
+          },
+        },
+      };
+    });
+    return {
+      claimUrl: buildClaimUrl(claimPath, origin),
+      expiresAt,
+    };
   }
 
   public async logout(): Promise<{ readonly loggedOut: true; readonly origin: string }> {
@@ -275,9 +330,11 @@ async function readSessions(path: string): Promise<StoredSessions> {
     ) {
       throw sessionError();
     }
+    const handoff = parseStoredHandoff(candidate["handoff"]);
     sessions[normalizeStoredOrigin(origin)] = {
       cookie: candidate["cookie"],
       ...(candidate["subject"] === undefined ? {} : { subject: candidate["subject"] }),
+      ...(handoff === undefined ? {} : { handoff }),
     };
   }
   const pendingCliLogins: Record<string, PendingCliLogin> = {};
@@ -321,6 +378,20 @@ async function writeSessions(path: string, value: StoredSessions): Promise<void>
     mode: 0o600,
   });
   await rename(temporaryPath, path);
+}
+
+function parseStoredHandoff(value: unknown): StoredHandoffClaim | undefined {
+  if (value === undefined) return undefined;
+  if (
+    !isWorkspaceRecord(value) ||
+    typeof value["claimUrl"] !== "string" ||
+    value["claimUrl"].length === 0 ||
+    typeof value["expiresAt"] !== "string" ||
+    !Number.isFinite(Date.parse(value["expiresAt"]))
+  ) {
+    throw sessionError();
+  }
+  return { claimUrl: value["claimUrl"], expiresAt: value["expiresAt"] };
 }
 
 function isPendingCliLogin(value: unknown): value is PendingCliLogin {

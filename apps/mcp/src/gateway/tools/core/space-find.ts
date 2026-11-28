@@ -37,6 +37,9 @@ export const spaceFindTool: ToolDefinition = {
       ...(resource_kind === undefined ? {} : { resourceKind: resource_kind }),
       ...(unit_type === undefined ? {} : { unitType: unit_type }),
     });
-    return { output: { nodes: nodes.map((node) => withListingUrl(context, listing, node)) }, repo: listing.spaceId };
+    return {
+      output: { nodes: await Promise.all(nodes.map((node) => withListingUrl(context, listing, node))) },
+      repo: listing.spaceId,
+    };
   },
 };

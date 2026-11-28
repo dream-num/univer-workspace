@@ -258,15 +258,31 @@ describe("visitor sign-up bar", () => {
     expect(() => controls.get("Collapse sign-up bar")?.()).not.toThrow();
   });
 
-  it("shows claim handoff CTAs when an active handoff code exists for an unclaimed agent", () => {
+  it("shows claim handoff CTAs for both immersive and non-immersive views when an active handoff code exists for an unclaimed agent", () => {
     storage.set("univer-workspace-handoff-claim", JSON.stringify({ code: "claim-123" }));
-    const html = renderLayout(false, true, unverifiedAgent);
-    const claimReturnTo = `/claim/claim-123?to=${encodeURIComponent(href)}`;
-    expect(html).toContain("Sign in and take it");
-    expect(html).toContain(`href="/login?returnTo=${encodeURIComponent(claimReturnTo)}"`);
+    const claimReturnTo = `/claim/claim-123?to=${encodeURIComponent(href)}&confirm=1`;
+    for (const immersive of [true, false]) {
+      const html = renderLayout(false, immersive, unverifiedAgent);
+      expect(html).toContain("Sign in and take it");
+      expect(html).toContain(`href="/login?returnTo=${encodeURIComponent(claimReturnTo)}"`);
+      expect(html).toContain(">Handoff</a>");
+      expect(html).toContain(`href="/claim/claim-123?to=${encodeURIComponent(href)}&amp;confirm=1"`);
+      expect(html).not.toContain("Sign up free");
+      if (!immersive) {
+        const header = html.split("</header>")[0] ?? "";
+        expect(header).not.toContain(">Sign in</a>");
+        expect(header).not.toContain(">Sign up</a>");
+      }
+    }
+  });
+
+  it("shows in-place Take it and Handoff controls for a signed-in human previewing an unclaimed agent", () => {
+    storage.set("univer-workspace-handoff-claim", JSON.stringify({ code: "claim-123" }));
+    const html = renderLayout(true, false, unverifiedAgent, "viewer");
+    expect(html).toContain(">Take it</button>");
     expect(html).toContain(">Handoff</a>");
-    expect(html).toContain(`href="/claim/claim-123?to=${encodeURIComponent(href)}"`);
-    expect(html).not.toContain("Sign up free");
+    expect(html).toContain(`href="/claim/claim-123?to=${encodeURIComponent(href)}&amp;confirm=1"`);
+    expect(html).not.toContain("Sign in and take it");
   });
 
   it("keeps standard sign-up CTAs when owner is claimed or human even if handoff code is stored", () => {

@@ -1,5 +1,6 @@
-import { createClaimLink, resolveClaimTarget, workspaceError } from "@univerjs/univer-workspace-client-core/product";
+import { buildClaimUrl, resolveClaimTarget, workspaceError } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffClaimFor } from "../../handoff.js";
 import { writeAnnotations, type ToolDefinition } from "../definition.js";
 import { spaceFeature } from "./pr-support.js";
 
@@ -25,13 +26,17 @@ export const claimTool: ToolDefinition = {
       throw workspaceError("workspace-argument-invalid", "immersive requires node.");
     }
     const spaces = spaceFeature(context);
+    const claim = await handoffClaimFor(context);
+    if (!claim) {
+      throw workspaceError("FORBIDDEN", "Only an unclaimed agent with publish access can make a handoff link.");
+    }
     if (parsed.node !== undefined) {
       const to = await resolveClaimTarget(spaces, context.identityOrigin, {
         node: parsed.node,
         ...(parsed.immersive === undefined ? {} : { immersive: parsed.immersive }),
       });
-      return { output: await createClaimLink(spaces, context.identityOrigin, { to }), repo: null };
+      return { output: { claimUrl: buildClaimUrl(claim.claimUrl, context.identityOrigin, to), expiresAt: claim.expiresAt }, repo: null };
     }
-    return { output: await createClaimLink(spaces, context.identityOrigin), repo: null };
+    return { output: claim, repo: null };
   },
 };

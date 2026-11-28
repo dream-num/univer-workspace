@@ -1,5 +1,6 @@
 import { repoEditPatch, repoUrl } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { destructiveAnnotations, type ToolDefinition } from "../definition.js";
 import { landingSchema, proposalsSchema, repoSchema } from "../schemas.js";
 import { repoInput, resolveRepo } from "../core/issue-support.js";
@@ -49,6 +50,12 @@ export const repoEditTool: ToolDefinition = {
     });
     const spaceId = await resolveRepo(context, repo);
     const space = await spaceFeature(context).update(spaceId, patch);
-    return { output: { ...space, url: repoUrl(context.identityOrigin, space.id) }, repo: spaceId };
+    return {
+      output: {
+        ...space,
+        url: await handoffBrowserUrl(context, repoUrl(context.identityOrigin, space.id), { spaceId: space.id, owned: true }),
+      },
+      repo: spaceId,
+    };
   },
 };

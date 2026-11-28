@@ -299,8 +299,10 @@ export {
   type WorkspaceHtmlViewPage,
 } from "./html-view-page.js";
 export {
+  buildClaimUrl,
   createClaimLink,
   resolveClaimTarget,
+  wrapHandoffUrl,
   type CreateClaimLinkOptions,
   type WorkspaceClaimLink,
 } from "./share.js";

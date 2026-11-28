@@ -1268,7 +1268,7 @@ describe("uvw share", () => {
   const expiresAt = "2026-12-14T00:00:00.000Z";
 
   const claimUrl = `${ORIGIN}/claim/c0de`;
-  const privateAccess = "Only this agent can open the link. To show the file to the user, give them your handoff link from claim (uvw claim in the CLI).";
+  const privateAccess = "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.";
   const human = { kind: "human", username: "ana" };
 
   const agent = { id: "a1", name: "budget-bot-x7k2", kind: "agent", claimed: false } as const;
@@ -1290,19 +1290,84 @@ describe("uvw share", () => {
     return { command: createShareCommand(spaces as unknown as WorkspaceSpaceFeature, async () => ORIGIN, whoami), spaces, whoami };
   }
 
-  it("reads the Link Sharing of a file link or Node ID without changing it or making a claim code, and points an unclaimed agent to its handoff link", async () => {
+  it("returns a live handoff link for an unclaimed agent when Link Sharing is off and reuses handoffClaim across share and claim", async () => {
     const { command, spaces } = share();
+    const wrapped = `${ORIGIN}/claim/c0de?to=%2Fnodes%2Fnode-1`;
     const text = await run(command, [url]);
     expect(text.trimEnd()).toBe([
-      `Budget  ${url}`,
+      `Budget  ${wrapped}`,
       `Link Sharing: off. ${privateAccess}`,
     ].join("\n"));
     expect(JSON.parse(await run(command, ["node-1", "--json"]))).toEqual({
-      access: privateAccess, expiresAt, link: "off", name: "Budget", owner, url,
+      access: privateAccess, expiresAt, link: "off", name: "Budget", owner, url: wrapped,
     });
     expect(spaces.getNode.mock.calls).toEqual([["node-1"], ["node-1"]]);
     expect(spaces.updateLinkSharing).not.toHaveBeenCalled();
-    expect(spaces.createAgentClaimCode).not.toHaveBeenCalled();
+    expect(spaces.createAgentClaimCode).toHaveBeenCalledTimes(2);
+  });
+
+  it("wraps owned browse URLs and pr merge unit URLs using reused handoffClaim for an unclaimed agent", async () => {
+    const unclaimed = { id: "a1", name: "agent-1", kind: "agent" as const, claimed: false };
+    const handoffClaim = vi.fn(async () => ({ claimUrl: `${ORIGIN}/claim/c0de`, expiresAt: "2026-12-14T00:00:00.000Z" }));
+    const spaces = {
+      list: vi.fn(async () => [{ id: "space-own", type: "personal", name: "Personal", owner: { id: "a1", username: "agent-1" } }]),
+      lookup: vi.fn(async () => ({ id: "space-own" })),
+      get: vi.fn(async () => ({ id: "space-own" })),
+    } as unknown as WorkspaceSpaceFeature;
+    const repoContext = new RepoContext(spaces, NO_FORKS as never, async () => ORIGIN, {});
+    const mergedTree = worktree({
+      id: "wt-own",
+      number: 1,
+      spaceId: "space-own",
+      state: "merged",
+      units: [{
+        activationState: "completed",
+        change: "added",
+        draftHeadRevision: 1,
+        fileState: "live",
+        freshness: null,
+        mergeResult: "merged",
+        name: "Budget",
+        nodeId: "n-sheet",
+        resourceId: "r-sheet",
+        source: "worktree",
+        target: { parentNodeId: null, spaceId: "space-own" },
+        type: "sheet",
+        unitId: "u-sheet",
+        worktreeId: "wt-own",
+      }],
+    });
+    const worktrees = {
+      transition: vi.fn(async () => ({ ...mergedTree, units: [] })),
+      get: vi.fn(async () => mergedTree),
+      getByNumber: vi.fn(async () => mergedTree),
+    } as unknown as WorkspaceWorktreeFeature;
+
+    const browse = createBrowseCommand({
+      caller: async () => unclaimed,
+      context: repoContext,
+      handoffClaim,
+      issues: {} as WorkspaceIssueFeature,
+      origin: async () => ORIGIN,
+      spaces,
+      worktrees,
+    });
+    expect(JSON.parse(await run(browse, ["-R", "space-own", "--json"]))).toEqual({
+      url: `${ORIGIN}/claim/c0de?to=%2Fspaces%2Fspace-own`,
+    });
+
+    const [pr] = createPullRequestCommands({
+      caller: async () => unclaimed,
+      context: repoContext,
+      handoffClaim,
+      origin: async () => ORIGIN,
+      spaces,
+      userId: async () => "a1",
+      worktrees,
+    });
+    const mergedText = await run(pr!, ["merge", "wt-own", "-R", "space-own"]);
+    expect(mergedText).toContain(`Budget: ${ORIGIN}/claim/c0de?to=%2Fnodes%2Fn-sheet`);
+    expect(handoffClaim).toHaveBeenCalledTimes(2);
   });
 
   it.each([

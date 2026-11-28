@@ -23,7 +23,7 @@ export const blobGetTool: ToolDefinition = {
     const { resource } = inputSchema.parse(args);
     const found = await new WorkspaceBlobFeature(async () => context.http).get(resource);
     return {
-      output: { node: withNodeUrl(context, found.node), resource: found.resource },
+      output: { node: await withNodeUrl(context, found.node), resource: found.resource },
       repo: found.node.spaceId,
     };
   },

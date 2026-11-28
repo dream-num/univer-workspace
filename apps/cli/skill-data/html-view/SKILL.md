@@ -109,10 +109,9 @@ synchronization; report which checks ran. Unit screenshot commands do not render
 
 ## Share the page
 
-If signed in as an unclaimed guest agent, **never give `shareUrl` alone** — nobody else
-can open it, even after signing in. Return `handoffUrl` from `html-view create` (or run
-`claim --node <node-id> --immersive`) so the user opens the page live without signing in
-and can claim the agent.
+For an unclaimed guest agent, `shareUrl` (and `handoffUrl`, reused by `claim`) is already a 7-day
+handoff link: give it to the user so they can open the page live right away (whether signed out or
+signed in) and claim the agent in place.
 
 Otherwise, return `shareUrl` and say who can open it from `access` (signing in is required
 unless `repositoryVisibility` is `public` and `privateSourceUnitIds` is empty). Public pages

@@ -1,6 +1,6 @@
 import { json, Router } from "express";
 import { contentDisposition, pipeBlobContent } from "../../integrations/blob/blob-http.js";
-import type { IdentityModule } from "../identity/index.js";
+import { readWithPreviewFallback, type IdentityModule } from "../identity/index.js";
 import type { BlobsModule } from "./blobs.service.js";
 
 export function createBlobsRouter(options: {
@@ -78,11 +78,14 @@ export function createBlobsRouter(options: {
       `/blob-resources/:resourceId/${disposition}`,
       async (request, response) => {
         const reader = await options.identity.getReader(request.headers.cookie);
+        const resourceId = required(request.params.resourceId);
         response.setHeader("Cache-Control", "private, no-store");
-        const opened = await options.blobs.openContent(
-          reader.userId,
-          required(request.params.resourceId),
-          request.headers.range
+        const opened = await readWithPreviewFallback(reader, (uid) =>
+          options.blobs.openContent(
+            uid,
+            resourceId,
+            request.headers.range
+          )
         );
         const etag = `"${opened.access.etag}"`;
         if (request.headers["if-none-match"] === etag) {

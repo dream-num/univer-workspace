@@ -66,14 +66,14 @@ export const spaceNodeTool: ToolDefinition = {
           spaceId,
           ...(parent === undefined ? {} : { parentNodeId: parent }),
         });
-        return { output: { node: withNodeUrl(context, created) }, repo: spaceId };
+        return { output: { node: await withNodeUrl(context, created) }, repo: spaceId };
       }
       case "rename": {
         const renamed = await spaces.renameNode({
           name: required(name, "name", action),
           nodeId: required(node, "node", action),
         });
-        return { output: { node: withNodeUrl(context, renamed) }, repo: renamed.spaceId };
+        return { output: { node: await withNodeUrl(context, renamed) }, repo: renamed.spaceId };
       }
       case "move": {
         const nodeId = required(node, "node", action);
@@ -82,7 +82,7 @@ export const spaceNodeTool: ToolDefinition = {
           ...(root === undefined ? {} : { root }),
         });
         const moved = await spaces.moveNode({ nodeId, parentNodeId });
-        return { output: { node: withNodeUrl(context, moved) }, repo: moved.spaceId };
+        return { output: { node: await withNodeUrl(context, moved) }, repo: moved.spaceId };
       }
       case "trash": {
         const trashBatch = await spaces.trashNode(required(node, "node", action));

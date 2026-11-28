@@ -37,8 +37,13 @@ export function createStandaloneAppRouter(options: {
     response.setHeader("Cache-Control", "private, no-store");
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "no-referrer");
-    const { kind, userId } = await options.identity.getReader(request.headers.cookie);
-    const node = await options.access.resolveNode(userId, request.params.nodeId);
+    const { kind, userId, previewUserId } = await options.identity.getReader(request.headers.cookie);
+    let effectiveUserId = userId;
+    let node = await options.access.resolveNode(userId, request.params.nodeId);
+    if (!node && previewUserId) {
+      effectiveUserId = previewUserId;
+      node = await options.access.resolveNode(previewUserId, request.params.nodeId);
+    }
     if (!node && kind !== "user") {
       response.setHeader("Content-Security-Policy", `default-src 'none'; script-src 'sha256-${loginScriptHash}'; base-uri 'none'; frame-ancestors 'none'`);
       response.type("html").send(`<!doctype html><title>Sign in to Workspace</title><script>${loginScript}</script><noscript>Please sign in to Workspace, then reopen this App.</noscript>`);
@@ -47,11 +52,11 @@ export function createStandaloneAppRouter(options: {
     if (!node || node.resourceKind !== "blob" || !node.resourceId) {
       throw new ApplicationError("NOT_FOUND", 404, "The App was not found.");
     }
-    const access = await options.access.resolveResource(userId, node.resourceId);
+    const access = await options.access.resolveResource(effectiveUserId, node.resourceId);
     if (!access || access.kind !== "blob" || !isHtmlViewFilename(access.originalFilename)) {
       throw new ApplicationError("NOT_FOUND", 404, "The App was not found.");
     }
-    const opened = await options.blobs.openContent(userId, node.resourceId, undefined);
+    const opened = await options.blobs.openContent(effectiveUserId, node.resourceId, undefined);
     if (opened.totalByteSize > maxStandaloneBytes) {
       opened.stream.destroy();
       throw new ApplicationError("PAYLOAD_TOO_LARGE", 413, "Standalone HTML Apps must be 5 MiB or smaller.");

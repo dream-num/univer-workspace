@@ -1,5 +1,6 @@
 import { repoUrl, WorkspaceSpaceFeature } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
+import { handoffBrowserUrl } from "../../handoff.js";
 import { readOnlyAnnotations, type ToolDefinition } from "../definition.js";
 import { repoSchema } from "../schemas.js";
 import { resolveRepoOrUpstream } from "./issue-support.js";
@@ -19,11 +20,14 @@ export const repoViewTool: ToolDefinition = {
     const { repo } = inputSchema.parse(args);
     const spaces = new WorkspaceSpaceFeature(async () => context.http);
     const spaceId = await resolveRepoOrUpstream(context, repo);
+    const space = await spaces.get(spaceId);
+    const stars = await spaces.getStar(spaceId);
+    const owned = space.owner !== undefined ? space.owner.id === context.user.id : undefined;
     return {
       output: {
-        ...(await spaces.get(spaceId)),
-        ...(await spaces.getStar(spaceId)),
-        url: repoUrl(context.identityOrigin, spaceId),
+        ...space,
+        ...stars,
+        url: await handoffBrowserUrl(context, repoUrl(context.identityOrigin, spaceId), { spaceId, owned }),
       },
       repo: spaceId,
     };

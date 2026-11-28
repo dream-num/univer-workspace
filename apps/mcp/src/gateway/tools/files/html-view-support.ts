@@ -1,15 +1,15 @@
 import { readFile } from "node:fs/promises";
 import {
-  createClaimLink,
+  buildClaimUrl,
   describeHtmlViewAccess,
   findWorkspaceHtmlViewDraft,
   isForkAddress,
-  WorkspaceSpaceFeature,
   workspaceError,
   type WorkspaceSubject,
 } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
 import { htmlViewInput, htmlViewMaxBytes } from "../../../shared/executor-protocol.js";
+import { handoffClaimFor } from "../../handoff.js";
 import type { ToolContext } from "../definition.js";
 import { forkFeature, repoInput } from "../core/issue-support.js";
 import { findPr, pullNumberInput } from "../core/pr-support.js";
@@ -88,18 +88,25 @@ export function subjectOf(user: WorkspaceSubject): WorkspaceSubject {
 export async function publishedHtmlViewAccess(
   context: ToolContext,
   nodeId: string,
-): Promise<{ readonly access: string; readonly handoffUrl?: string; readonly handoffExpiresAt?: string }> {
+): Promise<{
+  readonly access: string;
+  readonly shareUrl?: string;
+  readonly handoffUrl?: string;
+  readonly handoffExpiresAt?: string;
+}> {
   const caller = subjectOf(context.user);
-  if (caller.kind === "agent" && !caller.claimed && context.scopes.has("publish")) {
-    const claim = await createClaimLink(
-      new WorkspaceSpaceFeature(async () => context.http),
+  const claim = await handoffClaimFor(context);
+  if (claim !== undefined) {
+    const shareUrl = buildClaimUrl(
+      claim.claimUrl,
       context.identityOrigin,
-      { to: `/nodes/${encodeURIComponent(nodeId)}?view=immersive` },
+      `/nodes/${encodeURIComponent(nodeId)}?view=immersive`,
     );
     return {
-      handoffUrl: claim.claimUrl,
+      shareUrl,
+      handoffUrl: shareUrl,
       handoffExpiresAt: claim.expiresAt,
-      access: describeHtmlViewAccess({ caller, handoffUrl: claim.claimUrl }),
+      access: describeHtmlViewAccess({ caller, handoffUrl: shareUrl }),
     };
   }
   return { access: describeHtmlViewAccess({ caller }) };

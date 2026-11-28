@@ -101,11 +101,13 @@ export {
   type WorkspaceResourceKindFilter,
 } from "./space.js";
 export {
+  buildClaimUrl,
   createClaimLink,
   formatShare,
   resolveClaimTarget,
   SHARE_LINKS,
   shareNode,
+  wrapHandoffUrl,
   type CreateClaimLinkOptions,
   type WorkspaceClaimLink,
   type WorkspaceShare,

@@ -140,14 +140,19 @@ it("lets a browser signed in as an agent sign out and read on the same handoff l
   expect(router.state.location.pathname).toBe(`/claim/${CODE}`);
 });
 
-it("gives a signed-in person the summary without its files, and the agent in one click", async () => {
+it("gives a signed-in person the summary with previewable files, and the agent in one click", async () => {
   signedIn = "human";
   const router = await open();
   await waitFor(() => expect(button("Take it")).toBeDefined());
   expect(container.textContent).toContain("The agent will belong to “Olivia”.");
   expect(container.textContent).toContain("Research");
-  expect(links()).toEqual({});
-  expect(requests).not.toContain("GET /api/spaces/space-1/nodes");
+  expect(links()).toEqual({
+    "Personal space": "/spaces/space-1",
+    "Budget": "/nodes/node-1",
+    "Report.univer.html": "/nodes/node-2?view=immersive",
+    "Research": "/spaces/space-2",
+  });
+  expect(requests).toContain("GET /api/spaces/space-1/nodes");
   await click("Take it");
   await waitFor(() => expect(router.state.location.pathname).toBe("/spaces/space-1"));
   expect(requests).toContain("POST /api/agents/claim");

@@ -444,7 +444,7 @@ it("attaches handoffUrl and unclaimed-agent access when html_view_read runs for 
     if (hasPublish) {
       const handoffUrl = "https://workspace.test/claim/c0de?to=%2Fnodes%2Fnode%3Fview%3Dimmersive";
       expect(result.output).toMatchObject({
-        shareUrl: "https://workspace.test/nodes/node?view=immersive",
+        shareUrl: handoffUrl,
         handoffUrl,
         handoffExpiresAt: expect.any(String),
         access: describeHtmlViewAccess({ caller: unclaimed, handoffUrl }),
@@ -604,6 +604,7 @@ it("attaches handoffUrl to published html_view_draft_get for an unclaimed agent 
       expect(result.output).toMatchObject({
         draft: {
           state: "published",
+          shareUrl: handoffUrl,
           handoffUrl,
           handoffExpiresAt: expect.any(String),
           access: describeHtmlViewAccess({ caller: unclaimed, handoffUrl }),

@@ -33,6 +33,7 @@ import type { OpName } from "../shared/executor-protocol.js";
 import { createExecutorLinks } from "./tools/executor-tool.js";
 import { allowsExecutor, type GatewayConfig } from "../shared/config.js";
 import { allScopes, createAuthenticator, type Authentication } from "./auth.js";
+import { createHandoffStore } from "./handoff.js";
 import { buildServerInstructions } from "./instructions.js";
 import { openResourceLibrary } from "./resources.js";
 import { truncateCommittedExecute } from "../shared/execute-result.js";
@@ -168,6 +169,7 @@ export function createGateway(
   const upstream = (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
     (options.fetcher ?? fetch)(input, init);
   const authenticator = createAuthenticator(config, logger, upstream);
+  const handoff = createHandoffStore();
   const requests = new AsyncLocalStorage<RequestState>();
   const mcp = createMcpHandler(async ({ era }) => {
     const state = requests.getStore();
@@ -478,6 +480,7 @@ export function createGateway(
         executor: executorLink(authentication, user, requestId, requestStartedAt + 30_000, usage),
         scopes: authentication.scopes ?? options.scopes ?? allScopes,
         ...(authentication.identity?.owner ? { owner: authentication.identity.owner } : {}),
+        handoff,
       },
       auth: authentication,
       selected,

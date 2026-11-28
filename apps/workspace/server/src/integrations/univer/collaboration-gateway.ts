@@ -138,7 +138,7 @@ export function createCollaborationGateway(options: {
       await next();
       return;
     }
-    await requireUnitAccess(access, context.userID, context.request.unitID);
+    await requireUnitAccess(access, context.userID, context.request.unitID, previewUserIdOf(context.customData));
     await next();
   });
   // The SDK serves these routes to any signed-in caller; only the product removes Units, when it abandons a copy.
@@ -199,7 +199,7 @@ export function createCollaborationGateway(options: {
   }
 
   commentService.use("listComments", async (context, next) => {
-    await requireCommentAccess(access, context.userID, context.request.unitID);
+    await requireCommentAccess(access, context.userID, context.request.unitID, previewUserIdOf(context.customData));
     await next();
   });
   const authorizeCommentWrite = async (
@@ -224,11 +224,12 @@ export function createCollaborationGateway(options: {
   const authorizeHistoryRead = async (
     context: {
       readonly userID: string;
+      readonly customData?: CustomData;
       readonly request: { readonly unitID: string };
     },
     next: () => Promise<void>
   ) => {
-    await requireUnitAccess(access, context.userID, context.request.unitID);
+    await requireUnitAccess(access, context.userID, context.request.unitID, previewUserIdOf(context.customData));
     await next();
   };
   historyService.use("getHistoryList", authorizeHistoryRead);
@@ -250,7 +251,8 @@ export function createCollaborationGateway(options: {
     const resource = await requireUnitAccess(
       access,
       context.session.userID,
-      context.unitID
+      context.unitID,
+      previewUserIdOf(context.session.customData as CustomData | undefined),
     );
     if (resource.kind !== "univer") {
       throw new CollabError("INVALID_REQUEST", "Unknown Unit Resource.");
@@ -383,12 +385,14 @@ export function createCollaborationGateway(options: {
         return;
       }
     }
-    context.userID = session
-      ? session.user.id
-      : (await identity.getReader(cookieHeader(context))).userId;
+    const reader = await identity.getReader(cookieHeader(context));
+    context.userID = session ? session.user.id : reader.userId;
     if (session) {
       context.customData.sessionId = session.sessionId;
       context.customData.sessionExpiresAt = session.expiresAt;
+      if (reader.previewUserId !== undefined) {
+        context.customData.previewUserId = reader.previewUserId;
+      }
     }
     context.customData.user = session
       ? protocolUser(session.user)
@@ -620,12 +624,19 @@ function comparisonRefused(error: unknown, fileState: WorktreeUnit["fileState"])
   throw new ApplicationError("FORBIDDEN", 403, "You cannot open this file.");
 }
 
+function previewUserIdOf(customData: CustomData | undefined): string | undefined {
+  return typeof customData?.previewUserId === "string" ? customData.previewUserId : undefined;
+}
+
 async function requireUnitAccess(
   access: AccessResolver,
   userId: string,
-  unitId: string
+  unitId: string,
+  previewUserId?: string,
 ): Promise<ResourceContentAccess> {
-  const resource = await access.resolveUnitContent(userId, unitId);
+  const resource =
+    await access.resolveUnitContent(userId, unitId) ??
+    (previewUserId !== undefined ? await access.resolveUnitContent(previewUserId, unitId) : null);
   if (!resource?.capabilities.openContent) {
     throw new CollabError("PERMISSION_DENIED", "Cannot read this unit.");
   }
@@ -708,9 +719,10 @@ function protocolUnitType(unitType: UnitType | null): UniverType {
 async function requireCommentAccess(
   access: AccessResolver,
   userId: string,
-  unitId: string
+  unitId: string,
+  previewUserId?: string,
 ): Promise<ResourceContentAccess> {
-  const resource = await requireUnitAccess(access, userId, unitId);
+  const resource = await requireUnitAccess(access, userId, unitId, previewUserId);
   if (resource.kind !== "univer" || resource.unitType === null) {
     throw new CollabError(
       "INVALID_REQUEST",

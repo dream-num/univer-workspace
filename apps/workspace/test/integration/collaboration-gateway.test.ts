@@ -2210,6 +2210,24 @@ describe("content permission integration", () => {
 
     const joined = await joinUnit(f.origin, preview, unitId);
     expect(joined.members).toHaveLength(1);
+    const signedInPreview = `${f.outsider.cookie}; ${preview}`;
+    const signedInJoined = await joinUnit(f.origin, signedInPreview, unitId);
+    expect(signedInJoined.members.length).toBeGreaterThanOrEqual(1);
+    const signedInAllowed = await fetch(`${f.origin}/universer-api/authz/-/object/-/batch_allowed`, {
+      method: "POST",
+      headers: { cookie: signedInPreview, "content-type": "application/json" },
+      body: JSON.stringify({ requests: [{ unitID: unitId, actions: [UnitAction.View, UnitAction.Edit] }] }),
+    });
+    await expect(signedInAllowed.json()).resolves.toMatchObject({
+      objectActions: [{ actions: [{ action: UnitAction.View, allowed: true }, { action: UnitAction.Edit, allowed: false }] }],
+    });
+    const signedInComment = await fetch(`${f.origin}/universer-api/comment/unit/${unitId}/add`, {
+      method: "POST",
+      headers: { cookie: signedInPreview, "content-type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    expect(signedInComment.ok).toBe(false);
+    signedInJoined.socket.close();
     const allowed = await fetch(`${f.origin}/universer-api/authz/-/object/-/batch_allowed`, {
       method: "POST",
       headers: { cookie: preview, "content-type": "application/json" },

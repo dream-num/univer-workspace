@@ -565,10 +565,10 @@ it("describes HTML View access across caller, visibility, private source, and sp
     repositoryVisibility: "private",
     spaceType: "personal",
   })).toBe(
-    "Only this temporary agent can open shareUrl directly. Give the user handoffUrl instead so they can open the page live without signing in and claim this agent.",
+    "shareUrl is a 7-day handoff link for this temporary agent. Give it to the user so they can open the page live right away and claim this agent.",
   );
   expect(describeHtmlViewAccess({ caller: unclaimed, repositoryVisibility: "public" })).toBe(
-    "Only this temporary agent can open shareUrl directly. Do not give shareUrl to the user alone; run claim (uvw claim in the CLI) with this node to get a handoff link so they can open the page live without signing in.",
+    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / uvw claim) so they can open it live and claim this agent.",
   );
   for (const caller of [undefined, person, claimed]) {
     expect(describeHtmlViewAccess({ caller, repositoryVisibility: "public", privateSourceUnitIds: [] })).toBe(
@@ -703,17 +703,23 @@ it("adds handoffUrl and unclaimed-agent guidance on create and replace, and guid
   const created = await feature.create({
     source: replacement.source, name: "Page", spaceId: "space", idempotencyKey: "k1",
   });
-  expect(created.handoffUrl).toBe("https://workspace.test/claim/code-123?to=%2Fnodes%2Fnode%252F1%3Fview%3Dimmersive");
+  const expectedShare = "https://workspace.test/claim/code-123?to=%2Fnodes%2Fnode%252F1%3Fview%3Dimmersive";
+  const expectedWorkspace = "https://workspace.test/claim/code-123?to=%2Fnodes%2Fnode%252F1";
+  expect(created.shareUrl).toBe(expectedShare);
+  expect(created.workspaceUrl).toBe(expectedWorkspace);
+  expect(created.handoffUrl).toBe(expectedShare);
   expect(typeof created.handoffExpiresAt).toBe("string");
   expect(created.access).toBe(
-    "Only this temporary agent can open shareUrl directly. Give the user handoffUrl instead so they can open the page live without signing in and claim this agent.",
+    "shareUrl is a 7-day handoff link for this temporary agent. Give it to the user so they can open the page live right away and claim this agent.",
   );
 
   const replaced = await feature.replace(replacement);
-  expect(replaced.handoffUrl).toBe("https://workspace.test/claim/code-123?to=%2Fnodes%2Fnode%252F1%3Fview%3Dimmersive");
+  expect(replaced.shareUrl).toBe(expectedShare);
+  expect(replaced.workspaceUrl).toBe(expectedWorkspace);
+  expect(replaced.handoffUrl).toBe(expectedShare);
   expect(typeof replaced.handoffExpiresAt).toBe("string");
   expect(replaced.access).toBe(
-    "Only this temporary agent can open shareUrl directly. Give the user handoffUrl instead so they can open the page live without signing in and claim this agent.",
+    "shareUrl is a 7-day handoff link for this temporary agent. Give it to the user so they can open the page live right away and claim this agent.",
   );
 
   const drafted = await feature.draft({
@@ -722,7 +728,7 @@ it("adds handoffUrl and unclaimed-agent guidance on create and replace, and guid
   expect(drafted).not.toHaveProperty("handoffUrl");
   expect(drafted).not.toHaveProperty("handoffExpiresAt");
   expect(drafted.access).toBe(
-    "Only this temporary agent can open shareUrl directly. Do not give shareUrl to the user alone; run claim (uvw claim in the CLI) with this node to get a handoff link so they can open the page live without signing in.",
+    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / uvw claim) so they can open it live and claim this agent.",
   );
   expect(requests.filter((entry) => entry === "POST /api/agents/claim-codes")).toHaveLength(2);
 
@@ -730,6 +736,8 @@ it("adds handoffUrl and unclaimed-agent guidance on create and replace, and guid
   const claimedCreated = await feature.create({
     source: replacement.source, name: "Page", spaceId: "space", idempotencyKey: "k3",
   });
+  expect(claimedCreated.shareUrl).toBe("https://workspace.test/nodes/node%2F1?view=immersive");
+  expect(claimedCreated.workspaceUrl).toBe("https://workspace.test/nodes/node%2F1");
   expect(claimedCreated).not.toHaveProperty("handoffUrl");
   expect(claimedCreated.access).toBe(
     "Only signed-in people with access can open shareUrl. To let anyone with the link view it without signing in, ask the user before making the repository public.",

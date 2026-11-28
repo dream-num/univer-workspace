@@ -10,6 +10,7 @@ import type { WorkspaceSkills } from "../skill-catalog.js";
 import type { ToolJobs } from "../jobs/store.js";
 import type { StagingStore } from "../staging/model.js";
 import type { UsageAccumulator } from "../../shared/usage.js";
+import type { HandoffStore } from "../handoff.js";
 import type { ExecutorLink } from "./executor-tool.js";
 
 export const TOOL_SCOPE_META = "univer.workspace/scope";
@@ -43,6 +44,7 @@ export interface ToolContext {
   readonly resources: () => ResourceLibrary;
   readonly scopes: ReadonlySet<ToolScope>;
   readonly owner?: AgentOwner;
+  readonly handoff?: HandoffStore;
 }
 
 export interface ToolDefinition {

@@ -1,5 +1,5 @@
 import { json, Router } from "express";
-import type { IdentityModule } from "../identity/index.js";
+import { readWithPreviewFallback, type IdentityModule } from "../identity/index.js";
 import type { SpacesModule } from "./spaces.service.js";
 
 export function createSpacesRouter(options: {
@@ -60,8 +60,17 @@ export function createSpacesRouter(options: {
 
   router.get("/spaces/:spaceId", async (request, response) => {
     const session = await options.identity.requireSession(request.headers.cookie);
+    const reader = await options.identity.getReader(request.headers.cookie);
+    const spaceId = requiredParameter(request.params.spaceId);
+    response.setHeader("Cache-Control", "private, no-store");
     response.json(
-      await options.spaces.get(session.user.id, requiredParameter(request.params.spaceId))
+      await readWithPreviewFallback(
+        {
+          userId: session.user.id,
+          ...(reader.previewUserId === undefined ? {} : { previewUserId: reader.previewUserId }),
+        },
+        (userId) => options.spaces.get(userId, spaceId)
+      )
     );
   });
 
