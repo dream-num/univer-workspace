@@ -34,6 +34,7 @@ export function ResourceEditor(props: {
   readonly collaborationScope?: CollaborationEditorProps["collaborationScope"];
   readonly mappedUnitIds?: CollaborationEditorProps["mappedUnitIds"];
   readonly readOnly?: boolean;
+  readonly editableDocEmbeds?: boolean;
   readonly onCollaboratorsChange?: CollaborationEditorProps["onCollaboratorsChange"];
 }) {
   const editorProps = {
@@ -64,7 +65,7 @@ export function ResourceEditor(props: {
       {props.unitType === "sheet" ? (
         <SheetEditor {...editorProps} />
       ) : props.unitType === "doc" ? (
-        <DocEditor {...editorProps} />
+        <DocEditor {...editorProps} editableDocEmbeds={props.editableDocEmbeds === true && !mobile} />
       ) : props.unitType === "slide" ? (
         <SlideEditor {...editorProps} />
       ) : props.unitType === "board" ? (

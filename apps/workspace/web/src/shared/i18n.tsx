@@ -368,6 +368,7 @@ export const messages = {
     noWritableSpace: "没有可用于新建文档的空间。",
     editingMode: "可编辑",
     readOnlyMode: "只读",
+    embeddedSheetReadOnly: "嵌入的工作表为只读",
     trialNoticeTitle: "试用环境",
     trialNoticeBody: "当前为试用环境，不保证数据持久保存，请勿存放重要数据。",
     trialNoticeSelfHost: "如需长期使用，请参考开源仓库自行部署：",
@@ -1429,6 +1430,7 @@ export const messages = {
     noWritableSpace: "There is no writable space for a new document.",
     editingMode: "Editable",
     readOnlyMode: "Read only",
+    embeddedSheetReadOnly: "Embedded sheet is read only",
     trialNoticeTitle: "Trial environment",
     trialNoticeBody:
       "This is a trial environment. Data may not be preserved, so do not store anything important.",
