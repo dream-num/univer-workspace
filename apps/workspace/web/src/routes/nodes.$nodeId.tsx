@@ -161,6 +161,7 @@ function NodePage() {
               unitType={resource.unitType}
               user={user}
               readOnly={!isEditing}
+              editableDocEmbeds={isEditing}
               onCollaboratorsChange={onCollaboratorsChange}
             />
           )}

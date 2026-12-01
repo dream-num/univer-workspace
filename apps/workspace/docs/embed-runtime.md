@@ -32,10 +32,11 @@ mapped sources from that Worktree and unmapped sources from trunk; merge preview
 per-source resolution. Preparation happens after reference validation and before snapshot loading.
 Server ACL checks are unchanged. Cancelling a request during preparation prevents its snapshot load.
 
-Reference materialization opens no new collaboration write session. The existing live Sheet
-observer remains in place for its supported hosts. A source-write guard now covers all materialized
-referenced product types, including review pages; loading source data is not permission to edit it.
-This change does not add editing of referenced products or new collaboration semantics.
+Interactive Sheet blocks in an editable desktop document on a formal node can submit cell-value edits
+through the source Sheet’s existing collaboration connection. The host must have content-edit access,
+the source must resolve as editable, and the focused block must identify that source. The guard still
+blocks other referenced content mutations. Preview, Worktree and read-only views continue to observe
+the source. Collaboration applies the source Unit’s normal permissions and revision history.
 
 ## Native host surface matrix
 

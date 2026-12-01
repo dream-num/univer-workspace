@@ -1,10 +1,11 @@
-import type { ILanguagePack, UniverInstanceType } from "@univerjs/core";
+import type { ILanguagePack } from "@univerjs/core";
 import {
   isReadOnlyBlockedMutation,
   isReferencedSourceBlockedMutation,
   type ReadOnlyCommandEvent,
 } from "./features/read-only-guard";
 import {
+  UniverInstanceType,
   LifecycleStages,
   LocaleType,
   LogLevel,
@@ -35,7 +36,7 @@ import CollaborationClientUIZhCN from "@univerjs-pro/collaboration-client-ui/loc
 import EditHistoryUIEnUS from "@univerjs-pro/edit-history-ui/locale/en-US";
 import EditHistoryUIZhCN from "@univerjs-pro/edit-history-ui/locale/zh-CN";
 import { UniverChartEmbedPlugin } from "@univerjs-pro/chart-embed";
-import { UniverEmbedPlugin } from "@univerjs-pro/embed";
+import { EmbedFocusOwnerService, EmbedModelService, UniverEmbedPlugin } from "@univerjs-pro/embed";
 import { UniverEmbedUIPlugin } from "@univerjs-pro/embed-ui";
 import EmbedUIEnUS from "@univerjs-pro/embed-ui/locale/en-US";
 import EmbedUIZhCN from "@univerjs-pro/embed-ui/locale/zh-CN";
@@ -76,6 +77,8 @@ import {
   decodeMergePreviewEvaluation,
   resolveMergeReview,
 } from "./merge-review";
+import { api } from "../../shared/api/client";
+import { isEditableDocSheetFocus } from "./editable-doc-sheet";
 import { withLiveSheetReferences } from "./live-sheet-references";
 import { createEmbedProductRuntime } from "./embed-product-runtime";
 import { subscribeWorkspaceCollaborators } from "./workarounds/collaboration-members";
@@ -120,6 +123,7 @@ export interface CollaborationEditorProps {
       };
   readonly mappedUnitIds?: readonly string[];
   readonly readOnly?: boolean;
+  readonly editableDocEmbeds?: boolean;
   readonly onCollaboratorsChange?: (members: readonly IMember[]) => void;
 }
 
@@ -182,9 +186,11 @@ export function createCollaborationEditor(
     collaborationScope = { kind: "trunk" },
     mappedUnitIds,
     readOnly = false,
+    editableDocEmbeds = false,
     onCollaboratorsChange,
   }: CollaborationEditorProps) {
     const container = useRef<HTMLDivElement>(null);
+    const [sheetReadOnly, setSheetReadOnly] = useState(false);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [collaborationStatus, setCollaborationStatus] =
@@ -211,6 +217,14 @@ export function createCollaborationEditor(
       setError(null);
       setCollaborationIssue(null);
       let disposed = false;
+      setSheetReadOnly(false);
+      const permissions = new AbortController();
+      const writableSources = new Set<string>();
+      const editableHost = editableDocEmbeds && !readOnly && !previewToken &&
+        !user.anonymous && collaborationScope.kind === "trunk";
+      let focusListener: { unsubscribe(): void } | undefined;
+      let editStartListener: { dispose(): void } | undefined;
+      let installEditStartGuard: (() => void) | undefined;
       let previewLayout: { dispose(): void } | undefined;
       let previewNavigation: { dispose(): void } | undefined;
       let mountedUniver: ReturnType<typeof createUniver>["univer"] | null =
@@ -263,6 +277,7 @@ export function createCollaborationEditor(
             ...(definition.mobile ? {} : { prepareUnit: async (unitType: UniverInstanceType) => {
               if (!embedProducts) throw new Error("The embed runtime is not ready.");
               await embedProducts.ensure(unitType);
+              if (!disposed && unitType === UniverInstanceType.UNIVER_SHEET) installEditStartGuard?.();
             } }),
             resolveSnapshotService: () => {
               if (!mountedUniver) {
@@ -291,6 +306,17 @@ export function createCollaborationEditor(
             if (sourceUnitId === unitId) return;
             await mountedUniver.__getInjector()
               .get(CollaborationController).readyForCollab(sourceUnitId);
+            if (editableHost) {
+              // Failure to resolve edit access must still allow normal live reads.
+              const response = await api.GET("/api/unit-resources/{unitId}", {
+                params: { path: { unitId: sourceUnitId } }, signal: permissions.signal,
+              }).catch(() => undefined);
+              const source = response?.data?.resource;
+              if (!disposed && source?.kind === "univer" && source.unitType === "sheet" &&
+                source.unitId === sourceUnitId && source.capabilities.editContent) {
+                writableSources.add(sourceUnitId);
+              }
+            }
           },
         ) : preparedReferenceProvider;
         const license = resolveUniverLicense();
@@ -433,11 +459,31 @@ export function createCollaborationEditor(
           ],
         });
         univerAPIRef.current = univerAPI;
-        // Referenced sources are read-only; live Sheet observers may still receive OT.
+        const canEditSource = (sourceUnitId: string) => {
+          if (!editableHost || !writableSources.has(sourceUnitId)) return false;
+          const injector = univer.__getInjector();
+          const focus = injector.get(EmbedFocusOwnerService).getFocusOwner();
+          const descriptor = focus && injector.get(EmbedModelService).getDescriptor(unitId, focus.embedId);
+          return isEditableDocSheetFocus(unitId, sourceUnitId, focus, descriptor);
+        };
+        if (definition.label === "document" && !definition.mobile) {
+          focusListener = univer.__getInjector().get(EmbedFocusOwnerService).focusOwner$.subscribe((focus) => {
+            setSheetReadOnly(Boolean(focus && focus.childType === UniverInstanceType.UNIVER_SHEET &&
+              referencedUnitIds.has(focus.childUnitId) && !canEditSource(focus.childUnitId)));
+          });
+          installEditStartGuard = () => {
+            editStartListener ??= univerAPI.addEvent(univerAPI.Event.BeforeSheetEditStart, (event) => {
+              const id = event.workbook.getId();
+              if (referencedUnitIds.has(id) && !canEditSource(id)) event.cancel = true;
+            });
+          };
+        }
         referenceWriteGuard = univerAPI.addEvent(
           univerAPI.Event.BeforeCommandExecute,
           (event) => {
-            if (isReferencedSourceBlockedMutation(event, referencedUnitIds)) event.cancel = true;
+            if (!isReferencedSourceBlockedMutation(event, referencedUnitIds)) return;
+            const id = (event.params as { unitId: string }).unitId;
+            if (event.id !== "sheet.mutation.set-range-values" || !canEditSource(id)) event.cancel = true;
           },
         );
         collaborationUIEventListener = univer
@@ -571,6 +617,9 @@ export function createCollaborationEditor(
 
       return () => {
         disposed = true;
+        permissions.abort();
+        focusListener?.unsubscribe();
+        editStartListener?.dispose();
         previewNavigation?.dispose();
         previewLayout?.dispose();
         collaboratorsListener?.dispose();
@@ -598,11 +647,15 @@ export function createCollaborationEditor(
       user.displayName,
       user.id,
       readOnly,
+      editableDocEmbeds,
       onCollaboratorsChange,
     ]);
 
     return (
       <div className="univer-editor-shell">
+        {sheetReadOnly && <div role="status" className="pointer-events-none absolute left-3 top-3 z-10 rounded bg-background px-2 py-1 text-xs shadow">
+          {t("embeddedSheetReadOnly")}
+        </div>}
         {!loading &&
         !error &&
         collaborationStatusPresentation.showCustom && !previewToken ? (
