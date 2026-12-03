@@ -29,12 +29,15 @@ import css from "./ShareDialog.module.scss";
 
 export function ShareDialog(props: {
   readonly node: WorkspaceFileNode | null;
+  readonly spaceType?: "personal" | "team";
   readonly locale: WorkspaceFileLocale;
   readonly nodeUrl: string;
   readonly dataSource: WorkspaceFileSharingDataSource;
   readonly onClose: () => void;
 }) {
   const copy = browserCopy[props.locale];
+  const isTeamSpace = props.spaceType === "team";
+  const isFolderOrContainer = props.node !== null && (props.node.resource === null || props.node.hasChildren);
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<readonly WorkspaceFileUser[]>([]);
   const [selectedUser, setSelectedUser] = useState<WorkspaceFileUser | null>(null);
@@ -51,12 +54,18 @@ export function ShareDialog(props: {
   const reload = async (id: string) => {
     setLoading(true);
     try {
-      const [nextGrants, nextLinkSharing] = await Promise.all([
-        props.dataSource.loadGrants(id),
-        props.dataSource.loadLinkSharing(id),
-      ]);
-      setGrants(nextGrants);
-      setLinkSharing(nextLinkSharing);
+      if (isTeamSpace) {
+        const nextLinkSharing = await props.dataSource.loadLinkSharing(id);
+        setGrants([]);
+        setLinkSharing(nextLinkSharing);
+      } else {
+        const [nextGrants, nextLinkSharing] = await Promise.all([
+          props.dataSource.loadGrants(id),
+          props.dataSource.loadLinkSharing(id),
+        ]);
+        setGrants(nextGrants);
+        setLinkSharing(nextLinkSharing);
+      }
     } catch (reason) {
       toast.error(errorMessage(reason, copy.sharingUpdateFailed));
     } finally {
@@ -70,9 +79,13 @@ export function ShareDialog(props: {
     setUsers([]);
     setSelectedUser(null);
     void reload(nodeId);
-  }, [nodeId]);
+  }, [nodeId, isTeamSpace]);
 
   useEffect(() => {
+    if (isTeamSpace) {
+      setUsers([]);
+      return;
+    }
     const query = search.trim();
     if (query.length < 2) {
       setUsers([]);
@@ -86,7 +99,7 @@ export function ShareDialog(props: {
     return () => {
       current = false;
     };
-  }, [copy.sharingUpdateFailed, props.dataSource, search]);
+  }, [copy.sharingUpdateFailed, isTeamSpace, props.dataSource, search]);
 
   const mutate = async (operation: () => Promise<void>, success: string) => {
     if (nodeId === undefined) return;
@@ -126,6 +139,21 @@ export function ShareDialog(props: {
     }
   };
 
+  const spacePolicy = linkSharing.spacePolicy ?? "editor";
+  const effectiveLinkRole =
+    linkSharing.effectiveLinkRole !== undefined
+      ? linkSharing.effectiveLinkRole
+      : spacePolicy === "off"
+        ? null
+        : linkSharing.enabled
+          ? spacePolicy === "viewer"
+            ? "viewer"
+            : linkSharing.role
+          : null;
+  const effectiveActive = effectiveLinkRole !== null;
+  const switchDisabled = loading || pending || (!linkSharing.enabled && spacePolicy === "off");
+  const roleSelectDisabled = !linkSharing.enabled || spacePolicy !== "editor" || loading || pending;
+
   return (
     <Dialog
       open={props.node !== null}
@@ -134,94 +162,103 @@ export function ShareDialog(props: {
       description={copy.shareDescription}
       width="xl"
     >
-      <h3 className={css.heading}>{copy.inviteCollaborators}</h3>
-      <div className={css.inviteRow}>
-        <div className={css.search}>
-          <SearchSelect<WorkspaceFileUser>
-            items={users}
-            value={selectedUser}
-            onValueChange={setSelectedUser}
-            onInputValueChange={(value, reason) => {
-              if (reason !== "item-press") setSearch(value);
-            }}
-            itemToStringLabel={(user) => `${user.displayName} (@${user.username})`}
-            itemKey={(user) => user.id}
-            placeholder={copy.searchUsers}
-            aria-label={copy.searchUsers}
-            emptyContent={search.trim().length < 2 ? copy.minTwoChars : undefined}
-            renderItem={(user) => (
-              <span className={css.userOption}>
-                <Avatar size="xs" src={user.avatarUrl} name={user.displayName} />
-                <span className={css.truncate}>{user.displayName}</span>
-                <span className={css.username}>@{user.username}</span>
-              </span>
-            )}
-          />
-        </div>
-        <Select<WorkspaceFileShareRole>
-          className={css.roleSelect}
-          aria-label={copy.access}
-          value={role}
-          onValueChange={setRole}
-          options={[
-            { label: copy.accessViewer, value: "viewer" },
-            { label: copy.accessEditor, value: "editor" },
-          ]}
-        />
-        <Button onClick={invite} disabled={pending}>
-          {copy.invite}
-        </Button>
-      </div>
-
-      <Separator className={css.separator} />
-      <div className={css.sectionHeading}>
-        <h3 className={css.heading}>{copy.peopleWithAccess}</h3>
-        <span>{copy.peopleCount(grants.length)}</span>
-      </div>
-      {grants.length === 0 && !loading ? (
-        <p className={css.empty}>{copy.noDirectShares}</p>
+      {isTeamSpace ? (
+        <p className={css.empty}>{copy.teamMembersHint}</p>
       ) : (
-        <ul className={css.grantList}>
-          {grants.map((grant) => (
-            <li key={grant.user.id} className={css.grantRow}>
-              <Avatar src={grant.user.avatarUrl} name={grant.user.displayName} />
-              <div className={css.userIdentity}>
-                <span className={css.userName}>{grant.user.displayName}</span>
-                <span className={css.username}>@{grant.user.username}</span>
-              </div>
-              <div className={css.grantActions}>
-                <RoleBadge locale={props.locale} role={grant.role} />
-                {grant.effectiveRole !== grant.role ? (
-                  <span className={css.effectiveRole}>
-                    {copy.effectiveRole(roleLabel(props.locale, grant.effectiveRole))}
+        <>
+          <h3 className={css.heading}>{copy.inviteCollaborators}</h3>
+          <div className={css.inviteRow}>
+            <div className={css.search}>
+              <SearchSelect<WorkspaceFileUser>
+                items={users}
+                value={selectedUser}
+                onValueChange={setSelectedUser}
+                onInputValueChange={(value, reason) => {
+                  if (reason !== "item-press") setSearch(value);
+                }}
+                itemToStringLabel={(user) => `${user.displayName} (@${user.username})`}
+                itemKey={(user) => user.id}
+                placeholder={copy.searchUsers}
+                aria-label={copy.searchUsers}
+                emptyContent={search.trim().length < 2 ? copy.minTwoChars : undefined}
+                renderItem={(user) => (
+                  <span className={css.userOption}>
+                    <Avatar size="xs" src={user.avatarUrl} name={user.displayName} />
+                    <span className={css.truncate}>{user.displayName}</span>
+                    <span className={css.username}>@{user.username}</span>
                   </span>
-                ) : null}
-                <Tooltip content={copy.remove}>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={`${copy.remove} ${grant.user.displayName}`}
-                    className={css.removeButton}
-                    disabled={pending}
-                    onClick={() =>
-                      void mutate(
-                        () =>
-                          props.dataSource.removeGrant({ nodeId: nodeId!, userId: grant.user.id }),
-                        copy.accessRemoved,
-                      )
-                    }
-                  >
-                    <TrashIcon />
-                  </Button>
-                </Tooltip>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+                )}
+              />
+            </div>
+            <Select<WorkspaceFileShareRole>
+              className={css.roleSelect}
+              aria-label={copy.access}
+              value={role}
+              onValueChange={setRole}
+              options={[
+                { label: copy.accessViewer, value: "viewer" },
+                { label: copy.accessEditor, value: "editor" },
+              ]}
+            />
+            <Button onClick={invite} disabled={pending}>
+              {copy.invite}
+            </Button>
+          </div>
 
-      <Separator className={css.separator} />
+          <Separator className={css.separator} />
+          <div className={css.sectionHeading}>
+            <h3 className={css.heading}>{copy.peopleWithAccess}</h3>
+            <span>{copy.peopleCount(grants.length)}</span>
+          </div>
+          {grants.length === 0 && !loading ? (
+            <p className={css.empty}>{copy.noDirectShares}</p>
+          ) : (
+            <ul className={css.grantList}>
+              {grants.map((grant) => (
+                <li key={grant.user.id} className={css.grantRow}>
+                  <Avatar src={grant.user.avatarUrl} name={grant.user.displayName} />
+                  <div className={css.userIdentity}>
+                    <span className={css.userName}>{grant.user.displayName}</span>
+                    <span className={css.username}>@{grant.user.username}</span>
+                  </div>
+                  <div className={css.grantActions}>
+                    <RoleBadge locale={props.locale} role={grant.role} />
+                    {grant.effectiveRole !== grant.role ? (
+                      <span className={css.effectiveRole}>
+                        {copy.effectiveRole(roleLabel(props.locale, grant.effectiveRole))}
+                      </span>
+                    ) : null}
+                    <Tooltip content={copy.remove}>
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label={`${copy.remove} ${grant.user.displayName}`}
+                        className={css.removeButton}
+                        disabled={pending}
+                        onClick={() =>
+                          void mutate(
+                            () =>
+                              props.dataSource.removeGrant({ nodeId: nodeId!, userId: grant.user.id }),
+                            copy.accessRemoved,
+                          )
+                        }
+                      >
+                        <TrashIcon />
+                      </Button>
+                    </Tooltip>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Separator className={css.separator} />
+        </>
+      )}
       <h3 className={css.heading}>{copy.linkSharing}</h3>
+      {isTeamSpace && spacePolicy === "off" ? (
+        <p className={css.empty}>{copy.spacePolicyOff}</p>
+      ) : null}
       <div className={css.linkCard}>
         <div className={css.linkSettings}>
           <span className={css.globe}>
@@ -232,13 +269,19 @@ export function ShareDialog(props: {
               <span>
                 {linkSharing.enabled ? copy.linkSharingEnabled : copy.linkSharingDisabled}
               </span>
-              <span className={linkSharing.enabled ? css.statusOn : css.statusOff} />
+              <span className={effectiveActive ? css.statusOn : css.statusOff} />
             </div>
             <p>
               {linkSharing.enabled
                 ? copy.linkSharingEnabledDescription
                 : copy.linkSharingDisabledDescription}
             </p>
+            {linkSharing.enabled && spacePolicy === "viewer" && linkSharing.role === "editor" ? (
+              <p>{copy.spacePolicyCapped}</p>
+            ) : null}
+            {!linkSharing.enabled && effectiveLinkRole !== null ? (
+              <p>{copy.inheritedLinkActive(roleLabel(props.locale, effectiveLinkRole))}</p>
+            ) : null}
           </div>
           <div className={css.linkControls}>
             <button
@@ -246,7 +289,7 @@ export function ShareDialog(props: {
               role="switch"
               aria-checked={linkSharing.enabled}
               aria-label={linkSharing.enabled ? copy.disableLinkSharing : copy.enableLinkSharing}
-              disabled={loading || pending}
+              disabled={switchDisabled}
               className={css.switchButton}
               onClick={() =>
                 void mutate(
@@ -254,7 +297,7 @@ export function ShareDialog(props: {
                     props.dataSource.setLinkSharing({
                       nodeId: nodeId!,
                       enabled: !linkSharing.enabled,
-                      role: linkSharing.role,
+                      role: !linkSharing.enabled && spacePolicy === "viewer" ? "viewer" : linkSharing.role,
                     }),
                   copy.linkSharingUpdated,
                 )
@@ -268,8 +311,8 @@ export function ShareDialog(props: {
             <Select<WorkspaceFileShareRole>
               className={css.linkRoleSelect}
               aria-label={copy.linkSharingAccess}
-              value={linkSharing.role}
-              disabled={!linkSharing.enabled || loading || pending}
+              value={spacePolicy === "viewer" ? "viewer" : linkSharing.role}
+              disabled={roleSelectDisabled}
               onValueChange={(nextRole) =>
                 void mutate(
                   () =>
@@ -283,7 +326,7 @@ export function ShareDialog(props: {
               }
               options={[
                 { label: copy.accessViewer, value: "viewer" },
-                { label: copy.accessEditor, value: "editor" },
+                { label: copy.accessEditor, value: "editor", disabled: spacePolicy !== "editor" },
               ]}
             />
           </div>
@@ -292,7 +335,7 @@ export function ShareDialog(props: {
           <span className={css.url}>{props.nodeUrl}</span>
           <Button
             size="sm"
-            disabled={!linkSharing.enabled || pending}
+            disabled={!effectiveActive || pending}
             onClick={() => void copyLink()}
           >
             <CopyIcon />
@@ -300,6 +343,9 @@ export function ShareDialog(props: {
           </Button>
         </div>
       </div>
+      {isTeamSpace && isFolderOrContainer ? (
+        <p className={css.privacy}>{copy.teamFolderPublishingNote}</p>
+      ) : null}
       <p className={css.privacy}>
         <LockIcon />
         {copy.privacyNote}

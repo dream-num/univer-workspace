@@ -106,6 +106,7 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
         decorateNodeRow={(node, controls, renderRow) => (
           <NodeActionsMenu
             node={node}
+            spaceType={props.spaces.find((space) => space.id === node.spaceId)?.type ?? "personal"}
             locale={props.locale}
             dataSource={props.dataSource}
             onMutated={controls.refresh}

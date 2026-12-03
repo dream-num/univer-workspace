@@ -15,7 +15,7 @@ function space(id: string, type: "personal" | "team", ownerId: string): componen
       createIssue: true, triageIssues: true, manageIssueLabels: true, propose: true,
     },
     owner: { id: ownerId, username: ownerId }, description: "", slug: null, fullName: null,
-    proposals: "members", acceptAfterHours: null, landing: "review",
+    proposals: "members", acceptAfterHours: null, landing: "review", linkSharing: type === "personal" ? "editor" : "off",
   };
 }
 

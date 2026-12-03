@@ -4,8 +4,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { DeleteSpaceDialog, spaceQueryOptions, useUpdateSpace } from "../../../features/spaces";
+import type { components } from "../../../../../generated/http/schema";
 import { useI18n } from "../../../shared/i18n";
-import { Button, Field, Input, Textarea, toast } from "../../../shared/ui";
+import { Button, Field, Input, Select, Textarea, toast } from "../../../shared/ui";
+
+type SpaceLinkSharing = components["schemas"]["SpaceLinkSharing"];
 
 export function WikiSpaceSettingsPage({ spaceId }: SpaceSettingsPageProps) {
   return (
@@ -24,6 +27,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
   const space = spaces.data;
   const [name, setName] = useState(space?.name ?? "");
   const [publicRead, setPublicRead] = useState(space?.publicRead ?? false);
+  const [linkSharing, setLinkSharing] = useState<SpaceLinkSharing>(space?.linkSharing ?? "off");
   const [description, setDescription] = useState(space?.description ?? "");
   const [error, setError] = useState<string>();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -45,7 +49,12 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
       setError(t("enterSpaceName"));
       return;
     }
-    update({ name: name.trim(), publicRead, description: description.trim() });
+    update({
+      name: name.trim(),
+      publicRead,
+      description: description.trim(),
+      ...(space.type === "team" ? { linkSharing } : {}),
+    });
   };
   const copySpaceId = async () => {
     try {
@@ -115,6 +124,26 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
             onChange={(event) => setPublicRead(event.target.checked)}
           />
         </label>
+        {space.type === "team" ? (
+          <div className="flex flex-wrap items-start justify-between gap-4 rounded-lg border border-border p-4">
+            <span className="grid min-w-52 flex-1 gap-1">
+              <span className="text-sm font-medium text-foreground">{t("linkSharingSpacePolicy")}</span>
+              <span className="text-sm text-subtle-foreground">{t("linkSharingSpacePolicyDescription")}</span>
+            </span>
+            <Select<SpaceLinkSharing>
+              className="w-56 shrink-0"
+              aria-label={t("linkSharingSpacePolicy")}
+              value={linkSharing}
+              disabled={!canEdit}
+              onValueChange={setLinkSharing}
+              options={[
+                { label: t("linkSharingPolicyOffOption"), value: "off" },
+                { label: t("linkSharingPolicyViewerOption"), value: "viewer" },
+                { label: t("linkSharingPolicyEditorOption"), value: "editor" },
+              ]}
+            />
+          </div>
+        ) : null}
         <div className="flex justify-end">
           <Button type="submit" disabled={!canEdit || rename.isPending}>
             {t("save")}

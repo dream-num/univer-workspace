@@ -38,6 +38,7 @@ type NodeAction = "open" | "share" | "copy" | "rename" | "trash";
 
 export function NodeActionsMenu(props: {
   readonly node: WorkspaceFileNode;
+  readonly spaceType?: "personal" | "team";
   readonly locale: WorkspaceFileLocale;
   readonly dataSource: WorkspaceFileBrowserDataSource;
   readonly onMutated: () => void;
@@ -140,6 +141,7 @@ export function NodeActionsMenu(props: {
 
       <ShareDialog
         node={shareOpen ? props.node : null}
+        {...(props.spaceType === undefined ? {} : { spaceType: props.spaceType })}
         locale={props.locale}
         nodeUrl={nodeUrl}
         dataSource={props.dataSource.sharing}

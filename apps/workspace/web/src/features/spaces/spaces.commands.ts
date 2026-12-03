@@ -22,6 +22,7 @@ export function useUpdateSpace(spaceId: string) {
       readonly proposals?: components["schemas"]["SpaceProposals"];
       readonly acceptAfterHours?: number | null;
       readonly landing?: components["schemas"]["SpaceLanding"];
+      readonly linkSharing?: components["schemas"]["SpaceLinkSharing"];
     }) => {
       const { error } = await api.PATCH("/api/spaces/{spaceId}", {
         params: { path: { spaceId } },
@@ -33,6 +34,7 @@ export function useUpdateSpace(spaceId: string) {
       await Promise.all([
         client.invalidateQueries({ queryKey: spacesQueryKey }),
         client.invalidateQueries({ queryKey: spaceNodesQueryOptions(spaceId).queryKey }),
+        client.invalidateQueries({ queryKey: ["node-link-sharing"] }),
       ]);
     },
   });

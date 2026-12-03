@@ -43,6 +43,7 @@ export function ConfirmPage({ action, search, returnTo }: { readonly action: str
   if (!request) return <Card title={t("confirmInvalidTitle")}><Refused message={t("confirmInvalidDescription")} /></Card>;
   switch (request.action) {
     case "public": return <PublicPanel request={request} />;
+    case "space-link-sharing": return <SpaceLinkSharingPanel request={request} />;
     case "member": return <MemberPanel request={request} />;
     case "grant": return <GrantPanel request={request} />;
     case "link-sharing": return <LinkSharingPanel request={request} />;
@@ -54,6 +55,14 @@ function PublicPanel({ request }: Of<"public">) {
   const update = useUpdateSpace(request.spaceId);
   return <Panel request={request} reads={[space]} names={{ repository: repositoryName(space.data) }}
     before={space.data?.publicRead ? "public" : null} write={update} onConfirm={() => update.mutate({ publicRead: true })} />;
+}
+
+function SpaceLinkSharingPanel({ request }: Of<"space-link-sharing">) {
+  const space = useQuery(spaceQueryOptions(request.spaceId));
+  const update = useUpdateSpace(request.spaceId);
+  const current = space.data?.linkSharing;
+  return <Panel request={request} reads={[space]} names={{ repository: repositoryName(space.data) }}
+    before={current && current !== "off" ? current : null} write={update} onConfirm={() => update.mutate({ linkSharing: request.role })} />;
 }
 
 function MemberPanel({ request }: Of<"member">) {
@@ -80,8 +89,9 @@ function LinkSharingPanel({ request }: Of<"link-sharing">) {
   const node = useQuery(nodeQueryOptions(request.nodeId));
   const sharing = useQuery(nodeLinkSharingQueryOptions(request.nodeId));
   const setSharing = useSetLinkSharing();
+  const effectiveBefore = sharing.data?.effectiveLinkRole ?? (sharing.data?.enabled ? sharing.data.role : null);
   return <Panel request={request} reads={[node, sharing]} names={fileName(node.data)}
-    before={sharing.data?.enabled ? sharing.data.role : null} write={setSharing}
+    before={effectiveBefore} write={setSharing}
     onConfirm={() => setSharing.mutate({ nodeId: request.nodeId, enabled: true, role: request.role })}>
     {defaultSharedView(node.data?.node) === "immersive" && <SourceSheets nodeId={request.nodeId} linkSharingEnabled />}
   </Panel>;
@@ -89,7 +99,13 @@ function LinkSharingPanel({ request }: Of<"link-sharing">) {
 
 const repositoryName = (space: components["schemas"]["SpaceView"] | undefined) => space?.fullName ?? space?.name;
 const fileName = (data: components["schemas"]["NodeResponse"] | undefined): ConfirmNames =>
-  data ? { file: data.node.name, folder: data.node.resource === null } : {};
+  data
+    ? {
+        file: data.node.name,
+        folder: data.node.resource === null,
+        teamFolder: data.space.type === "team" && (data.node.resource === null || data.node.hasChildren),
+      }
+    : {};
 
 function useNamedUser(userId: string, listedUser: PublicUser | undefined, listLoaded: boolean): Read & { readonly name: string | undefined } {
   const { t } = useI18n();

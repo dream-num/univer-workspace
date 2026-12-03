@@ -26,6 +26,10 @@ let publicPage: boolean;
 let publicPrivateSheet: boolean;
 let publicCheckFails: boolean;
 let copyCount: number;
+let spaceType: "personal" | "team";
+let spacePolicy: "off" | "viewer" | "editor";
+let linkRole: "viewer" | "editor";
+let effectiveLinkRole: "viewer" | "editor" | null | undefined;
 const requests: Request[] = [];
 const html = '<!doctype html><html><body><p data-univer-cell-text="public-unit:Sheet1:A1"></p><p data-univer-cell-text="private-unit:Sheet1:A1"></p></body></html>';
 
@@ -35,6 +39,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", http.fetch);
   window.localStorage.setItem("univer-workspace-language", "en-US");
   metadataFails = false; linkEnabled = true; publicPage = false; publicPrivateSheet = false; publicCheckFails = false; copyCount = 0;
+  spaceType = "personal"; spacePolicy = "editor"; linkRole = "viewer"; effectiveLinkRole = undefined;
   requests.length = 0;
   http.fetch.mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = input instanceof Request ? input : new Request(input, init);
@@ -43,12 +48,32 @@ beforeEach(() => {
     const denied = () => Response.json({ error: { message: "Not found" } }, { status: 404 });
     if (path === "/page-content") return new Response(html);
     if (path.endsWith("/grants")) return Response.json({ grants: [] });
-    if (path.endsWith("/link-sharing")) return Response.json({ enabled: linkEnabled, role: "viewer" });
+    if (path.endsWith("/link-sharing")) {
+      return Response.json({
+        enabled: linkEnabled,
+        role: linkRole,
+        spacePolicy,
+        ...(effectiveLinkRole === undefined ? {} : { effectiveLinkRole }),
+      });
+    }
     if (path === "/api/nodes/page") {
       if (request.credentials === "omit" && !publicPage) return denied();
       return Response.json({ node: { id: "page", resource: { id: "page-resource", kind: "blob" } } });
     }
-    if (path === "/api/nodes/sheet") return Response.json({ node: { id: "sheet", resource: { kind: "univer" } }, copyCount });
+    if (path === "/api/nodes/sheet") {
+      return Response.json({
+        space: { id: "space-1", type: spaceType },
+        node: { id: "sheet", spaceId: "space-1", resource: { kind: "univer" } },
+        copyCount,
+      });
+    }
+    if (path === "/api/nodes/folder") {
+      return Response.json({
+        space: { id: "space-1", type: spaceType },
+        node: { id: "folder", spaceId: "space-1", resource: null },
+        copyCount: 0,
+      });
+    }
     if (path === "/api/resources/page-resource/open") return Response.json({ resource: { kind: "blob", contentUrl: "/page-content" } });
     if (path.startsWith("/api/unit-resources/")) {
       const unitId = path.split("/").at(-1);
@@ -134,4 +159,40 @@ it("does not call a failed public access check a permission denial", async () =>
   await render();
   await waitFor(() => expect(section()?.textContent).toContain("Unable to check source Sheets"));
   expect(section()?.textContent).not.toContain("Not readable by link visitors");
+});
+it("hides Direct Grants for Team Spaces, skips /grants, and blocks enabling when spacePolicy is off", async () => {
+  spaceType = "team";
+  spacePolicy = "off";
+  linkEnabled = false;
+  effectiveLinkRole = null;
+  await render(false);
+  await waitFor(() => expect(document.body.textContent).toContain("Enable it in Space settings"));
+  expect(document.body.textContent).not.toContain("Invite collaborators");
+  expect(requests.some((request) => new URL(request.url).pathname.endsWith("/grants"))).toBe(false);
+  const settingsLink = [...document.querySelectorAll("a")].find((a) => a.getAttribute("href") === "/spaces/space-1/settings");
+  expect(settingsLink).not.toBeUndefined();
+  const toggle = document.querySelector<HTMLButtonElement>('button[role="switch"]');
+  expect(toggle?.disabled).toBe(true);
+});
+it("shows capped and inherited Team Space link notices and folder publishing notice", async () => {
+  spaceType = "team";
+  spacePolicy = "viewer";
+  linkEnabled = true;
+  linkRole = "editor";
+  effectiveLinkRole = "viewer";
+  await render(false);
+  await waitFor(() => expect(document.body.textContent).toContain("read-only"));
+
+  spacePolicy = "editor";
+  linkEnabled = false;
+  linkRole = "viewer";
+  effectiveLinkRole = "viewer";
+  queries.clear();
+  await act(async () => root.render(createElement(LanguageProvider, null,
+    createElement(QueryClientProvider, { client: queries }, createElement(ShareDialog, {
+      node: { id: "folder", name: "Docs", resource: null },
+      onClose: vi.fn(),
+    })))));
+  await waitFor(() => expect(document.body.textContent).toContain("inherits link sharing (Can view)"));
+  expect(document.body.textContent).toContain("move into this folder");
 });

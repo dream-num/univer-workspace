@@ -81,6 +81,11 @@ export const browserCopy = {
     linkSharingOff: "已关闭",
     linkSharingAccess: "链接访问权限",
     linkSharingUpdated: "链接分享已更新",
+    teamMembersHint: "团队空间的成员权限请在空间成员管理中设置。",
+    spacePolicyOff: "该团队空间当前已关闭链接分享，请先在空间设置中开启。",
+    spacePolicyCapped: "受空间策略限制，此节点当前仅生效为只读。",
+    inheritedLinkActive: (role: string) => `此节点当前正继承上级文件夹的链接分享（${role}）。`,
+    teamFolderPublishingNote: "本空间内的编辑者向此目录新建或移入的文件将自动继承此链接权限。",
     privacyNote: "Workspace 服务端仍会根据当前分享设置校验访问权限。",
   },
   "en-US": {
@@ -163,6 +168,11 @@ export const browserCopy = {
     linkSharingOff: "Off",
     linkSharingAccess: "Link access",
     linkSharingUpdated: "Link sharing updated",
+    teamMembersHint: "Manage Team Space members in Space settings.",
+    spacePolicyOff: "Link sharing is turned off for this Team Space. Enable it in Space settings first.",
+    spacePolicyCapped: "Capped to read-only by this Team Space's link sharing setting.",
+    inheritedLinkActive: (role: string) => `This item inherits link sharing (${role}) from an ancestor folder.`,
+    teamFolderPublishingNote: "Files that Space editors create in or move into this folder will inherit this link access automatically.",
     privacyNote: "The Workspace server continues to enforce the current sharing settings.",
   },
 } as const;
