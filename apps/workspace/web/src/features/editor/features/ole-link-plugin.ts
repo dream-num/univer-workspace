@@ -46,4 +46,4 @@ export class WorkspaceOleLinkPlugin extends Plugin {
   }
 }
 
-setDependencies(WorkspaceOleLinkPlugin, [Injector, IConfigService]);
+setDependencies(WorkspaceOleLinkPlugin, [Injector, IConfigService], 1);
