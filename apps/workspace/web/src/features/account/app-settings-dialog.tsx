@@ -1,14 +1,12 @@
 import { Monitor, Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
 import { useI18n } from "../../shared/i18n";
 import { useDebugMode } from "../../shared/debug-mode";
 import { useTheme } from "../../shared/theme";
 import { Dialog, Segmented } from "../../shared/ui";
 
-export function AppSettingsDialog({ open, onOpenChange, layoutSettings }: {
+export function AppSettingsDialog({ open, onOpenChange }: {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
-  readonly layoutSettings: ReactNode;
 }) {
   const { language, setLanguage, t } = useI18n();
   const { theme, setTheme } = useTheme();
@@ -21,7 +19,6 @@ export function AppSettingsDialog({ open, onOpenChange, layoutSettings }: {
       width="md"
     >
       <div className="-my-1 divide-y divide-border">
-        {layoutSettings}
         <div className="flex items-center justify-between gap-4 py-3.5 max-[440px]:flex-col max-[440px]:items-start max-[440px]:gap-2.5">
           <span className="text-sm font-medium">{t("language")}</span>
           <Segmented

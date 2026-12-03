@@ -38,8 +38,7 @@ apps/workspace/
 │       │   └── TanStack Router 文件路由
 │       ├── modes/
 │       │   ├── registry.ts / workspace-layout.tsx
-│       │   ├── wiki/
-│       │   └── repository/
+│       │   └── wiki/
 │       ├── features/
 │       │   ├── auth/
 │       │   ├── nodes/
@@ -161,41 +160,19 @@ shared → features → modes → routes → app
 不能改变写操作的语义。通知、确认弹窗、表单状态和完成后的页面去向由调用页面控制。
 既有不同页面提交的字段保持原样，统一命令执行与缓存规则。
 
-`modes/registry.ts` 的静态 `ModeDefinition` 要求 `label`、`messages`、`Shell` 和 `pages`。
+`modes/registry.ts` 的静态 `ModeDefinition` 注册当前唯一的 Wiki 模式（`Shell` 与 `pages`）。
 `pages` 包含 home、space、folder、settings、members、trash、worktrees、issues（创建／标签页外壳）、
-issueList、issueDetail、repositories、recent；两种 mode 实现同一组 props。`modes/workspace-layout.tsx` 负责 session、
-访客外壳与按 mode key 重挂载 Shell；路由中的旧布局入口仅转发，mode 页面不导入 routes。
+issueList、issueDetail、repositories、recent、agents、agentSession。`modes/workspace-layout.tsx` 负责 session、
+访客外壳与挂载 `WikiShell`；路由中的旧布局入口仅转发，mode 页面不导入 routes。
 
 `shared` 不依赖 features、modes、routes、app；features 不依赖 modes、routes、app；
-mode 不依赖 routes 或 app，也不导入另一个 mode。routes 只通过 registry 使用 mode 的组件与类型。
-注册表和共用合同可组合各 mode，Feature 继续通过 `index.ts` 暴露供其他 Feature 使用的内容。
+mode 不依赖 routes 或 app。routes 只通过 registry 使用 mode 的组件与类型。
+Feature 继续通过 `index.ts` 暴露供其他 Feature 使用的内容。
 这些边界由 `test/unit/web-architecture.test.ts` 扫描静态／动态 import、类型 import 和再导出验证。
 
-明暗主题仅由 `shared/theme.tsx` 管理，UI mode 由 `shared/ui-mode.tsx` 管理；后者接收注册表的合法值，
-沿用 localStorage `univer-workspace-layout-theme`，未存储或未知值时默认 repository。`web/index.html`
-在首次绘制前设置 html 的 `data-ui-mode`，`app/providers.tsx` 注入 mode 文案覆盖并保持同步，QueryClient
-与产品缓存跨 mode 复用。repository 样式和色彩令牌挂在 `:root[data-ui-mode="repository"]` 上，portal
-中的弹层同样继承；Wiki 不继承其样式，`modes/repository/css-scope.test.ts` 拒绝未限定作用域的规则。
-登录后打开 `/home` 时，只要本地完成标记 `univer-workspace-view-onboarding-complete` 的值不是 `"true"`，就展示视图选择页。
-选择页预选浏览器当前有效的 mode（包括旧版自动保存的值），缺失或无效时预选 Repository。
-确认选择或在应用设置中切换视图时，Browser 保存 mode 并将完成标记设为 `"true"`，以后在该浏览器中直接进入主页。
-直接打开文档或空间链接时，引导延后到访问主页。
-两种 mode 的通用 feature 通过呈现参数、布局插槽或无界面的模型 hook（如 `useIssueListModel`）复用。
-
-Repository Shell 由纯函数 `resolveFrame` 在 home、global、repository、document、immersive 五种
-外壳之间选择：全局页面共用顶栏 `TopBar`，仓库内页面由外壳渲染 `RepositoryMasthead`（标题与 Tabs），
-页面不再各自挂载 Tabs。`/repositories` 是 Repository 目录入口，Wiki 将其导向首页；`/recent`
-按 mode 分派，Wiki 保留到首页的跳转。仓库 Pages 按 Space 查询 HTML 页面，Wiki 通过文件树访问页面。
-两种模式均通过 `/nodes/$nodeId` 打开文件。注册表仍同步加载。
-
-Repository 首页 Recent、Worktree、Issue 使用独立有限摘要 query（上限分别为 12、100、100），
-key 保留既有失效前缀并与 infinite 列表 key 分开，避免返回首页或变更订阅触发已加载多页的顺序重取。
-仓库页的 14 天活动图、待合并文件标记和成员数由 `modes/repository/data` 从现有 Worktree、Issue 与成员
-接口派生；按时间窗扫描时每个来源最多 5 页，超出时以 `complete: false` 在界面上标明数据不完整。
-完整列表保留服务端 cursor；没有服务端全文搜索的 Recent 明示仅搜索已加载内容。
-PR 摘要仅依据 `capabilities.review` 提供审阅链接；直接 Worktree 深链按 ID 读取，不依赖首屏列表中
-是否存在该任务，再解析仓库上下文并保留返回筛选参数。
-模式分层背景见 [UI Mode 解耦](proposals/ui-mode-decoupling.md)。
+明暗主题由 `shared/theme.tsx` 管理，`web/index.html` 在首次绘制前根据 localStorage 恢复深浅色主题。
+`/repositories` 与 `/recent` 路由在 Wiki 模式下导向 `/home`；所有文件均通过 `/nodes/$nodeId` 打开。
+历史 Repository（OfficeLab）模式已归档在 `archive-officelab` tag，模式分层背景见 [UI Mode 解耦](proposals/ui-mode-decoupling.md)。
 
 应用 UI Primitive 提供工作台表单、菜单、弹窗和反馈组件。`shared/ui` 保存统一行为与
 视觉封装。Univer 编辑器相关的创建、销毁、协同 Scope 和只读状态全部封装在

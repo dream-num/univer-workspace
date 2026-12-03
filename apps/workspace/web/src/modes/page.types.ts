@@ -14,10 +14,8 @@ export interface RecentPageProps {
   readonly q?: string;
 }
 
-export type SpacePageView = "files" | "prs" | "apps";
 export interface SpacePageProps {
   readonly spaceId: string;
-  readonly view?: SpacePageView;
 }
 
 export interface FolderPageProps {
