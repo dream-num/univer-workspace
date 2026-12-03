@@ -20,6 +20,7 @@ import type { RevertPlan } from "../../server/src/modules/reverts/index.js";
 import type { WorktreeBackend } from "../../server/src/modules/worktrees/index.js";
 import { createTestBucket } from "../support/postgres/s3.js";
 import { createPostgresTestDatabase } from "../support/postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../support/unit-runtime.js";
 
 type Actor = { readonly id: string; readonly cookie: string };
 
@@ -327,7 +328,9 @@ async function start() {
   cleanup.defer(() => database.close());
   const collaboration = await openCollaborationDatabase(config, database.unitCreationFacts);
   cleanup.defer(() => collaboration.close());
-  const runtime = createCollaborationRuntime(collaboration);
+  const runtime = createCollaborationRuntime(collaboration, {
+    executionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+  });
   cleanup.defer(() => runtime.dispose());
   const blobStore = createBlobStore(config);
   cleanup.defer(async () => void (await blobStore.dispose?.()));

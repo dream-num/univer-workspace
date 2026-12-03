@@ -34,6 +34,10 @@ export async function createPostgresTestSchema(connectionString: string) {
   }
 }
 
+// Serialize CREATE DATABASE across parallel test workers: PostgreSQL locks template1
+// exclusively while cloning it, so concurrent CREATE DATABASE calls fail with 55006.
+const CREATE_DATABASE_LOCK_KEY = 0x55565744;
+
 // The SDK uses the fixed collaboration schema. A disposable database isolates it along with product tables.
 export async function createPostgresTestDatabase(connectionString: string) {
   const name = `uvw_test_${randomUUID().replaceAll("-", "")}`;
@@ -42,7 +46,12 @@ export async function createPostgresTestDatabase(connectionString: string) {
   const admin = new Client({ connectionString });
   await admin.connect();
   try {
-    await admin.query(`CREATE DATABASE "${name}"`);
+    await admin.query("SELECT pg_advisory_lock($1)", [CREATE_DATABASE_LOCK_KEY]);
+    try {
+      await admin.query(`CREATE DATABASE "${name}"`);
+    } finally {
+      await admin.query("SELECT pg_advisory_unlock($1)", [CREATE_DATABASE_LOCK_KEY]).catch(() => {});
+    }
   } catch (error) {
     await admin.end();
     throw error;

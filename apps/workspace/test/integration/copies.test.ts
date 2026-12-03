@@ -43,6 +43,7 @@ import type { WorktreeUnit } from "../../server/src/modules/worktrees/index.js";
 import { interactivePrincipal } from "../fixtures/principal.js";
 import { createTestBucket } from "../support/postgres/s3.js";
 import { createPostgresTestDatabase } from "../support/postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../support/unit-runtime.js";
 
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
 type CopyType = "sheet" | "doc" | "slide";
@@ -87,7 +88,9 @@ async function start() {
   cleanup.defer(() => database.close());
   const collaboration = await openCollaborationDatabase(config, database.unitCreationFacts);
   cleanup.defer(() => collaboration.close());
-  const runtime = createCollaborationRuntime(collaboration);
+  const runtime = createCollaborationRuntime(collaboration, {
+    executionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+  });
   cleanup.defer(() => runtime.dispose());
   const store = createBlobStore(config);
   cleanup.defer(async () => void (await store.dispose?.()));

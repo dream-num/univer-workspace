@@ -58,6 +58,11 @@ const UNIT_RUNTIME: CollaborationServiceModule.UnitRuntimeConfig = {
 const WORKTREE_UNIT_RUNTIME: CollaborationServiceModule.UnitRuntimeConfig = {
   execution: { mode: "worker", workerCount: 1 },
 };
+const IN_PROCESS_UNIT_RUNTIME: CollaborationServiceModule.UnitRuntimeConfig = {
+  execution: { mode: "in-process" },
+};
+
+export type UnitRuntimeExecutionMode = "worker" | "in-process";
 const { getSlidesEmptySnapshot } = moduleRequire(
   "@univerjs-pro/slides"
 ) as typeof SlidesModule;
@@ -134,13 +139,19 @@ export function createCollaborationRuntime(
     readonly commentUserProvider?: CommentServiceModule.ICommentUserProvider;
     readonly historyUserProvider?: HistoryServiceModule.IHistoryUserProvider;
     readonly license?: UniverLicenseCredentials;
+    /** Defaults to "worker" for production; integration tests may pass "in-process" to avoid per-test worker-pool cold boots. */
+    readonly executionMode?: UnitRuntimeExecutionMode;
   } = {}
 ): CollaborationRuntime {
   const { license, licenseKey } = options.license ?? BUNDLED_UNIVER_LICENSE;
+  const executionMode = options.executionMode ?? "worker";
+  const unitRuntime = executionMode === "in-process" ? IN_PROCESS_UNIT_RUNTIME : UNIT_RUNTIME;
+  const worktreeUnitRuntime =
+    executionMode === "in-process" ? IN_PROCESS_UNIT_RUNTIME : WORKTREE_UNIT_RUNTIME;
   const service = new UniverCollabService({
     dbAdapter: database.core,
     enableUnitPermissionAnalysis: true,
-    runtime: UNIT_RUNTIME,
+    runtime: unitRuntime,
     license,
     licenseKey,
   });
@@ -165,7 +176,7 @@ export function createCollaborationRuntime(
       dbAdapter: database.core,
     },
     dbAdapter: database.worktree,
-    runtime: WORKTREE_UNIT_RUNTIME,
+    runtime: worktreeUnitRuntime,
   });
   const unitStore: UnitStore = {
     async createUnit(input) {
@@ -211,7 +222,7 @@ export function createCollaborationRuntime(
   let materializer: CollaborationServiceModule.UnitSnapshotMaterializer | undefined;
   const snapshotMaterializer: CollaborationServiceModule.IUnitSnapshotMaterializer = {
     materializeSnapshot: (input) =>
-      (materializer ??= new UnitSnapshotMaterializer(UNIT_RUNTIME)).materializeSnapshot(input),
+      (materializer ??= new UnitSnapshotMaterializer(unitRuntime)).materializeSnapshot(input),
     async dispose() {
       const current = materializer;
       materializer = undefined;

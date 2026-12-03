@@ -165,6 +165,8 @@ export function createCopiesModule(options: {
           throw new ApplicationError("CONFLICT", 409, "The source file changed while it was being copied.");
         }
       } finally {
+        // Ignore late open/read errors emitted after an unconsumed stream is destroyed.
+        source.stream.on("error", () => undefined);
         source.stream.destroy();
       }
     }

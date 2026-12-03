@@ -55,14 +55,18 @@ describe("requests that write at the same moment", () => {
 type Actor = { readonly id: string; readonly cookie: string };
 
 async function start(): Promise<string> {
-  const application = await createProductTestApplication({
-    host: "127.0.0.1",
-    port: 0,
-    productFilename: ":memory:",
-    collaborationDatabaseFilename: ":memory:",
-    secureCookies: false,
-    passwordAuthEnabled: true,
-  });
+  const application = await createProductTestApplication(
+    {
+      host: "127.0.0.1",
+      port: 0,
+      productFilename: ":memory:",
+      collaborationDatabaseFilename: ":memory:",
+      secureCookies: false,
+      passwordAuthEnabled: true,
+    },
+    // Concurrent merge requests must overlap while a merge is in flight off the event loop.
+    { unitRuntimeExecutionMode: "worker" },
+  );
   applications.push(application);
   const server = createServer(application.app);
   servers.push(server);

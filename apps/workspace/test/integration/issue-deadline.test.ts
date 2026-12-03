@@ -8,6 +8,7 @@ import { openProductDatabase } from "../../server/src/db/index.js";
 import { openCollaborationDatabase } from "../../server/src/integrations/univer/collaboration-database/open-collaboration-database.js";
 import { createTestBucket } from "../support/postgres/s3.js";
 import { createPostgresTestDatabase } from "../support/postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../support/unit-runtime.js";
 
 const HOUR = 60 * 60 * 1000;
 const PASSWORD = "correct horse battery staple";
@@ -242,7 +243,12 @@ async function setup(
         return typeof value === "function" ? value.bind(target) : value;
       },
     });
-    const application = createWorkspaceApplication(config, { ...database.repositories, issues: issuesRepository }, collaboration);
+    const application = createWorkspaceApplication(
+      config,
+      { ...database.repositories, issues: issuesRepository },
+      collaboration,
+      { unitRuntimeExecutionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE },
+    );
     cleanup.defer(() => application.close());
     await application.initialize();
     applications.push(application);
