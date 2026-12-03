@@ -78,8 +78,11 @@ function NodePage() {
   });
   const session = useQuery(sessionQueryOptions);
   useFinishPendingCopy(nodeId, session.data?.authenticated === true, copy);
-  const { pages } = useModeDefinition();
-  const [folderSearch, setFolderSearch] = useState("");
+  const mode = useModeDefinition();
+  const { pages } = mode;
+  const [folderSearch, setFolderSearch] = useState({ mode, value: "" });
+  // 目录与文件共用此路由：跨 Node 导航保留搜索，切换 mode 时清空。
+  if (folderSearch.mode !== mode) setFolderSearch({ mode, value: "" });
   const [htmlActionsContainer, setHtmlActionsContainer] = useState<HTMLSpanElement | null>(null);
   const [collaboration, setCollaboration] = useState<{
     nodeId: string;
@@ -101,14 +104,20 @@ function NodePage() {
   const resource = resourceQuery.data?.resource;
   const user = session.data.authenticated ? session.data.user : anonymousUser;
   const selectedNodePath = [...query.data.breadcrumbs.map((item) => item.id), node.id];
+  // `/nodes/{id}` already returns the full ancestor chain, including this Node;
+  // the shell drops a trailing crumb that repeats the page title.
+  const repositoryBreadcrumbs = query.data.breadcrumbs.map((item) => ({
+    label: item.name,
+    nodeId: item.id,
+  }));
   const isEditing = session.data.authenticated && resource?.kind === "univer" && resource.editorMode === "edit";
 
   if (node.resource === null) {
     return (
       <pages.folder
         detail={query.data}
-        searchQuery={folderSearch}
-        onSearchChange={setFolderSearch}
+        searchQuery={folderSearch.value}
+        onSearchChange={(value) => setFolderSearch({ mode, value })}
         username={session.data.authenticated ? session.data.user.username : undefined}
       />
     );
@@ -118,6 +127,7 @@ function NodePage() {
     <WorkspaceLayout
       immersive={node.resource !== null && view === "immersive"}
       selectedSpaceId={query.data.space.id}
+      repositoryBreadcrumbs={repositoryBreadcrumbs}
       selectedNodeId={node.id}
       selectedNodePath={selectedNodePath}
       contentMode="editor"

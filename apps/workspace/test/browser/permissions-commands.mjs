@@ -58,15 +58,16 @@ test("权限命令保持请求合同、定向失效，并传播服务端拒绝",
       const host = document.createElement('div'); document.body.append(host);
       window.permissionRoot = ReactDOM.createRoot(host);
       permissionRoot.render(React.createElement(QueryClientProvider, { client }, React.createElement(Probe)));
-      window.renderPermissionView = async (kind) => {
+      window.renderPermissionView = async (kind, mode) => {
         localStorage.setItem('univer-workspace-language', 'en-US');
+        localStorage.setItem('univer-workspace-layout-theme', mode);
         const { Providers } = await import('/src/app/providers.tsx');
         const { ShareDialog } = await import('/src/features/permissions/share-dialog.tsx');
         const { TeamMemberManager } = await import('/src/features/permissions/team-member-manager.tsx');
         const view = kind === 'share'
           ? React.createElement(ShareDialog, { node: { id: node.id, name: node.name }, onClose: () => {} })
-          : React.createElement(TeamMemberManager, { spaceId: space.id, spaceName: space.name, canManage: true, actorRole: 'owner', presentation: 'standard' });
-        permissionRoot.render(React.createElement(Providers, { key: kind },
+          : React.createElement(TeamMemberManager, { spaceId: space.id, spaceName: space.name, canManage: true, actorRole: 'owner' });
+        permissionRoot.render(React.createElement(Providers, { key: kind + mode },
           React.createElement(QueryClientProvider, { client }, view)));
       };
     })()`);
@@ -136,26 +137,37 @@ test("权限命令保持请求合同、定向失效，并传播服务端拒绝",
       { method: "DELETE", path: memberPath, body: null },
     ]);
     assert.equal(result.url, initialUrl);
-    for (const kind of ["share", "members"]) {
-      evaluate(`renderPermissionView('${kind}')`);
-      browser("wait", 'input[role="combobox"]');
-      const guest = evaluate("permissionFixture.guest.username");
-      browser("find", "label", "Search users", "fill", guest);
-      browser("wait", "--fn", `[...document.querySelectorAll('[role=option]')].some(e => e.textContent.includes('${guest}'))`);
-      evaluate(`[...document.querySelectorAll('[role=option]')].find(e => e.textContent.includes('${guest}')).click()`);
-      const label = kind === "share" ? "Invite" : "Add";
-      evaluate(`[...(document.querySelector('[role=dialog]') ?? document).querySelectorAll('button')].find(b => b.textContent.trim() === '${label}').click()`);
-      browser("wait", 'button[aria-label="Remove Permission Guest"]');
-      assert.equal(evaluate("document.querySelector('input[role=combobox]').value"), "");
-      browser("find", "role", "button", "click", "--name", "Remove Permission Guest", "--exact");
-      browser("wait", "--fn", `document.querySelector('button[aria-label="Remove Permission Guest"]') === null`);
-      if (kind === "share") {
-        for (const enabled of [true, false]) {
-          browser("find", "role", "switch", "click", "--name", enabled ? "Enable link sharing" : "Disable link sharing", "--exact");
-          browser("wait", "--fn", `document.querySelector('[role=switch]').getAttribute('aria-checked') === '${enabled}' && !document.querySelector('[role=switch]').disabled`);
+    for (const mode of ["wiki", "repository"]) {
+      for (const kind of ["share", "members"]) {
+        evaluate(`renderPermissionView('${kind}', '${mode}')`);
+        if (kind === "members" && mode === "repository") {
+          browser("wait", "--fn", "[...document.querySelectorAll('button')].some(b => b.textContent.trim() === 'Add')");
+          browser("find", "role", "button", "click", "--name", "Add", "--exact");
         }
+        browser("wait", 'input[role="combobox"]');
+        const guest = evaluate("permissionFixture.guest.username");
+        browser("find", "label", "Search users", "fill", guest);
+        browser("wait", "--fn", `[...document.querySelectorAll('[role=option]')].some(e => e.textContent.includes('${guest}'))`);
+        evaluate(`[...document.querySelectorAll('[role=option]')].find(e => e.textContent.includes('${guest}')).click()`);
+        const label = kind === "share" ? "Invite" : "Add";
+        evaluate(`[...(document.querySelector('[role=dialog]') ?? document).querySelectorAll('button')].find(b => b.textContent.trim() === '${label}').click()`);
+        browser("wait", 'button[aria-label="Remove Permission Guest"]');
+        if (kind === "share" || mode === "wiki") {
+          assert.equal(evaluate("document.querySelector('input[role=combobox]').value"), "");
+        }
+        if (kind === "members" && mode === "repository") {
+          browser("wait", "--fn", "document.querySelector('[role=dialog]') === null");
+        }
+        browser("find", "role", "button", "click", "--name", "Remove Permission Guest", "--exact");
+        browser("wait", "--fn", `document.querySelector('button[aria-label="Remove Permission Guest"]') === null`);
+        if (kind === "share") {
+          for (const enabled of [true, false]) {
+            browser("find", "role", "switch", "click", "--name", enabled ? "Enable link sharing" : "Disable link sharing", "--exact");
+            browser("wait", "--fn", `document.querySelector('[role=switch]').getAttribute('aria-checked') === '${enabled}' && !document.querySelector('[role=switch]').disabled`);
+          }
+        }
+        assert.equal(browser("get", "url").url, initialUrl);
       }
-      assert.equal(browser("get", "url").url, initialUrl);
     }
   } finally {
     browser("close");

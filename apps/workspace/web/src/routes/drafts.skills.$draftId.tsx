@@ -13,5 +13,5 @@ export const Route = createFileRoute("/drafts/skills/$draftId")({
 
 function DraftPage() {
   const m = useSkillDraftMessages();
-  return <WorkspaceLayout headerTitle={m.title}><SkillDraftReview draftId={Route.useParams().draftId} /></WorkspaceLayout>;
+  return <WorkspaceLayout repositoryView="agents" headerTitle={m.title}><SkillDraftReview draftId={Route.useParams().draftId} /></WorkspaceLayout>;
 }

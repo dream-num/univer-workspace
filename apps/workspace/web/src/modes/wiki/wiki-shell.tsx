@@ -23,6 +23,7 @@ import { api } from "../../shared/api/client";
 import { workspaceHarnessOrigin } from "../../shared/app-links";
 import { apiError } from "../../shared/api/errors";
 import { useI18n, type MessageKey } from "../../shared/i18n";
+import { ModeSettings } from "../mode-settings";
 import { SidebarResizeHandle, useMediaQuery, useResizableSidebar } from "../../shared/resizable-sidebar";
 import { Button, Drawer, LoadingScreen, Tooltip } from "../../shared/ui";
 import { cn } from "../../shared/utils/cn";
@@ -391,7 +392,7 @@ export function WikiShell({
 
       {currentSession.trialDeployment ? <TrialNoticeDialog userId={currentSession.user.id} /> : null}
 
-      <AppSettingsDialog open={appSettingsOpen} onOpenChange={setAppSettingsOpen} />
+      <AppSettingsDialog open={appSettingsOpen} onOpenChange={setAppSettingsOpen} layoutSettings={<ModeSettings />} />
     </>
   );
 }
