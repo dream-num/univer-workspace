@@ -1,8 +1,10 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import type { components } from "../../../../generated/http/schema.js";
+import { useI18n } from "../../shared/i18n";
 import { isMobileDevice } from "../../shared/platform";
 import { Spinner } from "../../shared/ui";
 import type { CollaborationEditorProps } from "./collaboration-editor";
+import { preloadEditorAssets } from "./editor-assets";
 
 const mobile = isMobileDevice();
 const SheetEditor = mobile
@@ -37,6 +39,22 @@ export function ResourceEditor(props: {
   readonly editableDocEmbeds?: boolean;
   readonly onCollaboratorsChange?: CollaborationEditorProps["onCollaboratorsChange"];
 }) {
+  const { language } = useI18n();
+  const isTrunk = (props.collaborationScope?.kind ?? "trunk") === "trunk";
+  const hasHistory = props.unitType !== "pdf";
+  const needsEmbedUI = !mobile && props.unitType !== "pdf";
+  const needsEditHistoryLocale = isTrunk && hasHistory;
+  const needsDocHistoryLocale = isTrunk && props.unitType === "doc";
+
+  useEffect(() => {
+    preloadEditorAssets({
+      language,
+      embedUI: needsEmbedUI,
+      editHistoryLocale: needsEditHistoryLocale,
+      docHistoryLocale: needsDocHistoryLocale,
+    });
+  }, [language, needsEmbedUI, needsEditHistoryLocale, needsDocHistoryLocale]);
+
   const editorProps = {
     unitId: props.unitId,
     ...(props.previewToken ? { previewToken: props.previewToken } : {}),

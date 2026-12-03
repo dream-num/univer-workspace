@@ -5,7 +5,8 @@ import {
   type CollaborationEditorProps,
 } from "../../collaboration-editor";
 import { createMobileExchangeFeaturePlugins } from "../../features/exchange-plugins";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { BASE_EXCHANGE } from "../../features/import-export/definitions/base";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 import { baseEditorDefinition } from "./base-editor";
 import { createBaseMobilePresets } from "./base-mobile-presets";
 
@@ -20,7 +21,7 @@ export default createCollaborationEditor({
   exchangeFeaturePlugins: () =>
     createMobileExchangeFeaturePlugins([
       UniverBasesExchangeClientPlugin,
-      createWorkspaceImportExportFeature("base", { mobile: true }),
+      createWorkspaceImportExportFeatureForDefinition(BASE_EXCHANGE, { mobile: true }),
     ]),
   createPresets: (container) => createBaseMobilePresets(container),
 });

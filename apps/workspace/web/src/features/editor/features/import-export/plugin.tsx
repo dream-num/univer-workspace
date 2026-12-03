@@ -1,4 +1,3 @@
-import { BASE_TOOLBAR_EXTRA_ACTIONS } from "@univerjs-pro/bases-ui";
 import { ExchangeFormat, IExchangeService } from "@univerjs-pro/exchange-client";
 import {
   CommandType,
@@ -27,7 +26,7 @@ import {
   RibbonStartGroup,
   type MenuSchemaType,
 } from "@univerjs/ui";
-import { exchangeIds, type WorkspaceExchangeDefinition } from "./definitions";
+import { exchangeIds, type WorkspaceExchangeDefinition } from "./definitions/shared";
 import { WorkspaceImportExportService } from "./import-export-service";
 import { IMPORT_EXPORT_LOCALES, importExportKey } from "./locale";
 import { BaseExchangeToolbarActions, ExportFormatDialog, UploadNotification } from "./views";
@@ -130,8 +129,9 @@ export function createWorkspaceImportExportPlugin(definition: WorkspaceExchangeD
             onExport={() => void commandService.executeCommand(ids.exportUnit)}
           />
         );
+        const uiPart = definition.placement.uiPart;
         this.disposeWithMe(
-          uiParts.registerComponent(BASE_TOOLBAR_EXTRA_ACTIONS, () => connectInjector(ToolbarActions, injector))
+          uiParts.registerComponent(uiPart, () => connectInjector(ToolbarActions, injector))
         );
       }
     }

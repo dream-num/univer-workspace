@@ -7,7 +7,8 @@ import {
   type CollaborationEditorProps,
 } from "../../collaboration-editor";
 import { createMobileExchangeFeaturePlugins } from "../../features/exchange-plugins";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { SLIDE_EXCHANGE } from "../../features/import-export/definitions/slide";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 import { getThreadCommentCollaborationPlugins } from "../../features/thread-comment-features";
 import { slideEditorDefinition } from "./slide-editor";
 import { createSlideMobilePresets } from "./slide-mobile-presets";
@@ -27,7 +28,7 @@ export default createCollaborationEditor({
   exchangeFeaturePlugins: () =>
     createMobileExchangeFeaturePlugins([
       UniverSlidesExchangeClientPlugin,
-      createWorkspaceImportExportFeature("slide", { mobile: true }),
+      createWorkspaceImportExportFeatureForDefinition(SLIDE_EXCHANGE, { mobile: true }),
     ]),
   printFeaturePlugins: () => [UniverSlidesPrintMobileUIPlugin],
   createPresets: (container, _license, _scope, compact) =>

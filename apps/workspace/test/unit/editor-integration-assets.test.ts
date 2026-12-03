@@ -163,12 +163,17 @@ describe("editor integration assets", () => {
     }
     // Exchange-enabled mobile editors pair the shared exchange client and
     // the mobile Workspace import/export UI.
-    for (const product of ["sheet", "doc", "slide", "base"]) {
+    for (const [product, exchangeConstant] of [
+      ["sheet", "SHEET_EXCHANGE"],
+      ["doc", "DOC_EXCHANGE"],
+      ["slide", "SLIDE_EXCHANGE"],
+      ["base", "BASE_EXCHANGE"],
+    ] as const) {
       const source = readEditorSource(product, ".mobile");
       expect(source).toContain("exchangeProvidedByPreset: true");
       expect(source).toContain("createMobileExchangeFeaturePlugins");
       expect(source).toContain(
-        `createWorkspaceImportExportFeature("${product}", { mobile: true })`
+        `createWorkspaceImportExportFeatureForDefinition(${exchangeConstant}, { mobile: true })`
       );
     }
   });
@@ -241,15 +246,15 @@ describe("editor integration assets", () => {
     expect(editorSources.sheet).toContain("exchangeProvidedByPreset: true");
     // SDK 1.3 exchange clients are headless; Workspace adds the import/export UI.
     expect(editorSources.sheet).toContain(
-      'createWorkspaceImportExportFeature("sheet", { mobile: false })'
+      "createWorkspaceImportExportFeatureForDefinition(SHEET_EXCHANGE, { mobile: false })"
     );
-    for (const [product, plugin] of [
-      ["doc", "UniverDocsExchangeClientPlugin"],
-      ["slide", "UniverSlidesExchangeClientPlugin"],
-      ["base", "UniverBasesExchangeClientPlugin"],
+    for (const [product, plugin, exchangeConstant] of [
+      ["doc", "UniverDocsExchangeClientPlugin", "DOC_EXCHANGE"],
+      ["slide", "UniverSlidesExchangeClientPlugin", "SLIDE_EXCHANGE"],
+      ["base", "UniverBasesExchangeClientPlugin", "BASE_EXCHANGE"],
     ] as const) {
       expect(editorSources[product]).toContain(
-        `exchangeFeaturePlugins: () => [\n    ${plugin},\n    createWorkspaceImportExportFeature("${product}", { mobile: false }),\n  ]`
+        `exchangeFeaturePlugins: () => [\n    ${plugin},\n    createWorkspaceImportExportFeatureForDefinition(${exchangeConstant}, { mobile: false }),\n  ]`
       );
     }
     expect(editorSources.doc).toContain(

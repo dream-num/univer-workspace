@@ -7,7 +7,7 @@ import type {
   WorkspaceExchangeDefinition,
   WorkspaceExchangeUnitType,
   WorkspaceUnitExchange,
-} from "./definitions";
+} from "./definitions/shared";
 import { importExportKey, type ImportExportLocaleKey } from "./locale";
 
 export enum UploadNotificationState {
