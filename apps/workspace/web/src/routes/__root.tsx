@@ -4,7 +4,7 @@ import {
   createRootRouteWithContext,
   useMatches,
 } from "@tanstack/react-router";
-import { WorkspaceShellHost } from "../modes/workspace-layout";
+import { WorkspaceShellHost } from "../modes/registry";
 import { useUiMode } from "../shared/ui-mode";
 
 const WORKSPACE_SHELL_ROUTE_IDS: ReadonlySet<string> = new Set([

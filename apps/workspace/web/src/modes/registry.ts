@@ -68,6 +68,6 @@ export type { RepositoryTab, RepositoryBreadcrumb } from "./repository/repositor
 export { parseRepositorySearch } from "./repository/repository-directory";
 
 export { ModeOnboarding } from "./mode-onboarding";
-export { WorkspaceLayout } from "./workspace-layout";
+export { WorkspaceLayout, WorkspaceShellHost } from "./workspace-layout";
 export type { WorkspaceShellProps } from "./shell.types";
 export type { IssuePageProps, HomeView, SpacePageView } from "./page.types";
