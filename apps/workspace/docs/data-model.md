@@ -26,7 +26,7 @@ History 只保存 `collaboration_history_records` 分段索引，从 Core 权威
 旧逐 revision 索引或启动 backfill。History 读取遵循 Unit 打开权限，恢复仍遵循内容编辑权限；
 Worktree 和 Merge Preview 不读取或写入 Trunk History。
 
-SQLite 启动入口先将产品数据库准备到 V36，再在构造 Service/Adapter 前集中调用已发布 SDK 的
+SQLite 启动入口先将产品数据库准备到 V37，再在构造 Service/Adapter 前集中调用已发布 SDK 的
 Core V1→V4、Worktree V1→V4 与 History V1→V2 迁移。部署先停止全部写入者；启动时对协同
 文件读取组件版本；仅需迁移时取得排他锁并一直持有到替换完成，其他进程仍打开 WAL 文件或持有锁时在备份前失败。迁移前检查源库完整性和外键，随后生成
 一致性备份。在暂存副本上依次调用 SDK 的 Core、Worktree、History 迁移入口，各入口按组件现有版本执行所需步骤。History 最后迁移，以便前两个组件读取旧创建记录。
@@ -34,7 +34,7 @@ Core V1→V4、Worktree V1→V4 与 History V1→V2 迁移。部署先停止全�
 不发布副本，原文件和备份保留，启动失败。当前版本只读取组件版本，不重复执行完整性与外键全库扫描、迁移或备份。Unit 创建者与创建时间依次
 取自 History V1 revision 1、产品 Trunk Node（`univer_resources` → `nodes`）或 Worktree 新建
 Unit 的 `worktree_node_intents`；都缺失时才使用 SDK 的 `anonymous`/迁移时刻回退值，不能将其
-当作原始事实。changeset 时间沿用 SDK 默认规则。产品数据库为 V36，Blob/Asset 字节与产品恢复状态不参与协同 Schema 改写。
+当作原始事实。changeset 时间沿用 SDK 默认规则。产品数据库为 V37，Blob/Asset 字节与产品恢复状态不参与协同 Schema 改写。
 回退必须停新实例并恢复配套升级前备份；不得让新旧 SDK 同时写同一文件。
 
 迁移阶段同步输出 `workspace.startup` 诊断日志（耗时与内存字节数），不记录数据内容，也不新增持久化状态或改变 Schema。阶段完成只表示该步骤返回；整体迁移成功仍以准备函数成功返回为准。
@@ -385,12 +385,12 @@ Grant。
 
 Node 的链接分享策略，登录用户角色为 `editor | viewer`；匿名访客与未认领 agent 固定为 `viewer`。
 策略同样按 Node 祖先链继承。
-Trigger 限制它只用于 Personal Space。未认领 agent 不能开启 Link Sharing 或提高它的角色（`AGENT_NOT_ALLOWED`），
+自 V37 起 Personal Space 与 Team Space 均可保存 `node_link_sharing` 行，受所属 Space 的 `spaces.link_sharing` 上限裁剪（Team Space 默认 `off`，Personal Space 始终投影为 `editor`）；Direct Grant（`node_grants`）继续仅限 Personal Space。未认领 agent 不能开启 Link Sharing 或提高它的角色（`AGENT_NOT_ALLOWED`），
 它用 handoff link 展示成果；它在此之前开启的行保持有效，随 agent 过期而失效。
 
 V24 追加两列，当前版本只建列，没有读写入口：`unverified_role`（`editor | viewer`，默认 `viewer`）为匿名访客与
 未认领 agent 的角色预留，Access Resolver 仍固定按 `viewer` 解析；`making_of_note`（可空）为作者自述的制作说明
-预留。制作说明随分享一起写入，所以放在这张表：它与 Link Sharing 共用仅所有者可写、仅 Personal Space
+预留。制作说明随分享一起写入，所以放在这张表：它与 Link Sharing 共用管理权限边界
 和随 Node 级联删除的约束，长度上限留给写入它的 Service，调整上限不需要重建表。
 
 匿名读取以保留 ID `workspace:anonymous` 进入 Access Resolver，只使用 Space 公开可读与 Link Sharing；
@@ -884,11 +884,11 @@ Rename 只更新 `nodes.name`。Move 只更新 `nodes.parent_id`；目标必须�
 临时迁移入口位于 `server/src/db/sqlite/migrations/`，V0 读取器隔离在 `legacy-v0/`，业务模块不导入
 它们。应用打开磁盘数据库时：
 
-1. 不存在或空文件：创建 V36，不备份；
-2. 完整 V36：校验指纹后正常启动，不重复备份；
-3. 完整 V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5：先生成一致性备份，再迁移到 V36；V6 保留已有公开读取策略，V5 的旧 Space 默认关闭公开读取；
-4. 完整 V4/V3/V2/V1：备份后逐版本迁移到 V36；
-5. 完整 V0：先生成一致性备份，再直接迁移到 V36；
+1. 不存在或空文件：创建 V37，不备份；
+2. 完整 V37：校验指纹后正常启动，不重复备份；
+3. 完整 V36/V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5：先生成一致性备份，再迁移到 V37；V6 保留已有公开读取策略，V5 的旧 Space 默认关闭公开读取；
+4. 完整 V4/V3/V2/V1：备份后逐版本迁移到 V37；
+5. 完整 V0：先生成一致性备份，再直接迁移到 V37；
 6. 未知版本、部分 Schema、完整性错误或不一致业务状态：拒绝启动。
 
 迁移器还识别合并前 Discord 开发分支产生的 V4 变体：若 Asset Upload 仍含
@@ -1331,3 +1331,15 @@ SQLite V35→V36 与 PostgreSQL 版本 15→16 只新增这张空表和两个索
 版本 15；服务器不替 PostgreSQL 创建备份。升级前停旧实例，启动单个 V36 实例完成迁移，再恢复服务。重启不重复迁移或备份。V35 的代码
 拒绝打开 V36 数据库，代码回退必须先停 V36，再恢复升级前的备份；备份之后写入的数据会丢失。禁止新旧进程同时写同一库。离线
 SQLite → PostgreSQL 迁移原样复制这张表。
+
+## Team Space Link Sharing（V37）
+
+Team Space 支持按空间设置 Link Sharing 上限，并在允许范围内对单个 Node（含子目录）开启或关闭 Link Sharing：
+
+- `spaces.link_sharing`：`TEXT NOT NULL DEFAULT 'off' CHECK (link_sharing IN ('off', 'viewer', 'editor'))`。Team Space 默认 `'off'`；Personal Space 不单独回填，查询与 `SpaceView` 始终投影为 `'editor'` 且不允许经 API 修改。
+- 移除 `node_link_sharing_personal_only_insert` 触发器（PostgreSQL 同时移除同名触发器函数），使 Team Space Node 可保存 `node_link_sharing` 行。`node_grants_personal_only_insert` 保持不变，Direct Grant 仍仅限 Personal Space。
+- 调低 Team Space 的 `spaces.link_sharing` 不删除已存的 `node_link_sharing` 行；Access Resolver 在查询时按 `spaces.link_sharing` 实时裁剪有效链接角色（`off` 立即失效、`viewer` 裁剪为 `viewer`），并触发本副本实时权限失效。重新调高上限后既有行自动恢复生效。
+- Team Space 的 `owner` 与 `admin` 拥有 `capabilities.share` 并可修改 `spaces.link_sharing`；提高 `spaces.link_sharing` 或开启/提高 Node Link Sharing 均受 `exposureGuard` 约束，非浏览器会话返回 `403 INTERACTIVE_SESSION_REQUIRED` 与对应确认页路径。写入高于 Space 上限的 Node Link Sharing 返回 `403 LINK_SHARING_POLICY_EXCEEDED`。
+- 非成员通过 Link Sharing 打开私有 Team Space 的共享子树时，Access Resolver 以 `hasSpaceAccess = false` 截断 `navigationRootNodeId` 与面包屑，且 `/collaborator` 不暴露 Team Space 成员列表。
+
+SQLite V36→V37 与 PostgreSQL 版本 16→17 在 `spaces` 表末尾追加 `link_sharing`（默认值 `'off'`）并删除 `node_link_sharing_personal_only_insert` 触发器（PostgreSQL 同时删除同名触发器函数），不重建任何表，既有数据、对象身份及恢复状态保持不变。SQLite 沿用一致性备份、版本化迁移、指纹、外键和完整性校验，失败事务回滚至 V36，备份保留，启动失败。PostgreSQL 在启动的 advisory-lock 事务里完成变更并写入版本 17 和新指纹，失败整体回滚至版本 16；服务器不替 PostgreSQL 创建备份。升级前停旧实例，启动单个 V37 实例完成迁移后再恢复服务；重启不重复迁移或备份。V36 代码拒绝打开 V37 数据库，代码回退需先停 V37 再恢复升级前备份（备份后写入的数据会丢失），禁止新旧进程同时写同一库。离线 SQLite → PostgreSQL 迁移原样复制 `spaces.link_sharing` 与 Team Space 的 `node_link_sharing` 行。

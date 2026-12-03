@@ -341,17 +341,17 @@ agent (`AGENT_NOT_ALLOWED`). A proposer who is not a Space Member holds at most 
 Space (`FORBIDDEN`). Every agent, claimed or not, has at most 10 open pull requests and starts at most 50 merges in
 any 24 hours (`AGENT_QUOTA_EXCEEDED`); `GET /api/session` shows its use as `budget`. People have no such budget.
 
-Only a person signed in to Workspace in a browser lets more people see data. Four changes do that: making a
-Space public, adding a Team Space member or raising a member's role, sharing a file with a user or raising their
+Only a person signed in to Workspace in a browser lets more people see data. Five changes do that: making a
+Space public, raising a Team Space's `linkSharing` ceiling, adding a Team Space member or raising a member's role, sharing a file with a user or raising their
 role, and turning Link Sharing on or raising it to editor. The capability check runs first, so a caller without
 `manageMembers` or `share` gets `FORBIDDEN` as before. When any other session asks for such a change, the server
 changes nothing and returns `403 INTERACTIVE_SESSION_REQUIRED` with `error.url`, the path of a confirm page:
-`/confirm/public?space=`, `/confirm/member?space=&user=&role=`, `/confirm/grant?node=&user=&role=` or
+`/confirm/public?space=`, `/confirm/space-link-sharing?space=&role=`, `/confirm/member?space=&user=&role=`, `/confirm/grant?node=&user=&role=` or
 `/confirm/link-sharing?node=&role=`. Those sessions are an agent, a CLI login (the Workspace Agent's and the Space
 plugin's sessions included) and a session issued for a token. Creating a Space that is already public gets the same
 code without `url`, because no Space exists to confirm. The server compares the request with the stored state
 inside the write's own transaction. A write that keeps or lowers the stored access therefore passes for every
-session: making a Space private, removing a member or a grant, lowering a role, turning a link off, or repeating
+session: making a Space private, lowering a Team Space's `linkSharing` ceiling, removing a member or a grant, lowering a role, turning a link off, or repeating
 a role already held. An unclaimed agent has no person to confirm for it and gets `AGENT_NOT_ALLOWED`, with a
 message telling it to give the user its handoff link. That includes turning on a link for its own file. A link it
 turned on before this rule keeps working until the agent expires.
@@ -494,12 +494,12 @@ loop count.
 
 | Counter | Counts | Labels |
 | --- | --- | --- |
-| `workspace_link_sharing_changes_total` | Link Sharing turned on or off. A role change while sharing stays on does not count | `state` (`on`, `off`), `role` (`viewer`, `editor`), `owner_category` |
+| `workspace_link_sharing_changes_total` | Link Sharing turned on or off. A role change while sharing stays on does not count | `state` (`on`, `off`), `role` (`viewer`, `editor`), `owner_category`, `space_type` (`personal`, `team`) |
 | `workspace_share_page_views_total` | A `GET` page load of `/nodes/<id>` that the server renders for a Node an anonymous reader can open, including a `304` revalidation, which is a real open. `HEAD` and in-app navigation do not count | `session` (`signed_in`, `signed_out`), `owner_category` |
 | `workspace_signups_total` | An account created by sign-up | `method` (`password`, `email`, `github`, `google`, `discord`, `discord_bot`), `source` |
 | `workspace_guest_agents_created_total` | A guest agent created | `entry` (`api_agents` for `POST /api/agents`, `auth_guest` for `POST /api/auth/guest`, `auth_token` for a guest authorization code redeemed at `POST /api/auth/token`) |
 | `workspace_ceiling_denials_total` | An action that a ceiling refused whatever the principal's role, such as an unclaimed agent creating a fourth Team Space. It has no log line | `action` (the ceiling, such as `createTeamSpace`), `code` (`AGENT_NOT_ALLOWED`, `AGENT_QUOTA_EXCEEDED` or `FORBIDDEN`), `principal_category` (`human`, `agent_claimed` or `agent_unclaimed`, the principal that attempted the action) |
-| `workspace_exposure_refusals_total` | A write refused because it would let more people see data and its session is not a person in a browser. It has no log line | `change` (`public`, `member`, `grant`, `link-sharing` or `create-public`), `code` (`INTERACTIVE_SESSION_REQUIRED`, or `AGENT_NOT_ALLOWED` for an unclaimed agent), `principal_category` (as above) |
+| `workspace_exposure_refusals_total` | A write refused because it would let more people see data and its session is not a person in a browser. It has no log line | `change` (`public`, `space-link-sharing`, `member`, `grant`, `link-sharing` or `create-public`), `code` (`INTERACTIVE_SESSION_REQUIRED`, or `AGENT_NOT_ALLOWED` for an unclaimed agent), `principal_category` (as above) |
 
 `owner_category` is `human`, `agent_claimed` or `agent_unclaimed`: the owner of the file's Space.
 `source` is `share_link` when the sign-up returns to `/nodes/…`, `claim_link` when it returns to a
@@ -987,3 +987,21 @@ instance, start one V36 instance, and wait for its backup, migration and health 
 Back up PostgreSQL before the upgrade. Failed migration rolls back; successful restarts do not repeat migration or
 backup. V35 code refuses a V36 database, so a code rollback needs the backup taken before the upgrade: stop V36 and
 restore it, which loses what was written since. Never run V35 and V36 writers on the same SQLite file.
+
+### Team Space Link Sharing, and product database V37
+
+Team Spaces now carry a `linkSharing` ceiling (`off`, `viewer` or `editor`, defaulting to `off`), managed by the Space
+owner or an admin (`PATCH /api/spaces/:spaceId`, or Wiki Space Settings). Personal Spaces always report `editor` and
+cannot be changed. Within a Team Space's ceiling, owners and admins can manage Link Sharing on individual Nodes and
+folders (`GET/PUT /api/nodes/:nodeId/link-sharing`). Lowering a Team Space's ceiling immediately clips or revokes link
+access on the current replica without deleting stored Node Link Sharing rows, and raising it above the stored level
+requires interactive browser confirmation (`/confirm/space-link-sharing?space=&role=`). Direct Node Grants remain
+Personal Space only.
+
+V36→V37 adds `spaces.link_sharing` (`TEXT NOT NULL DEFAULT 'off' CHECK (link_sharing IN ('off', 'viewer', 'editor'))`)
+and drops the `node_link_sharing_personal_only_insert` trigger (and its trigger function on PostgreSQL). On PostgreSQL
+the same step moves `workspace_product_schema` from version 16 to 17. Existing rows, object keys and recovery state are
+unchanged. Stop every old instance, start one V37 instance, and wait for its backup, migration and health checks before
+restoring service. Back up PostgreSQL before the upgrade. Failed migration rolls back; successful restarts do not repeat
+migration or backup. V36 code refuses a V37 database, so a code rollback needs the backup taken before the upgrade: stop
+V37 and restore it, which loses what was written since. Never run V36 and V37 writers on the same SQLite file.

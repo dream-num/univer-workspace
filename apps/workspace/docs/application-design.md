@@ -1,6 +1,6 @@
 # Univer Workspace 应用层设计
 
-本文定义产品 HTTP、Univer Collaboration Endpoint 与 V36 Node/Resource/Asset 数据模型之间的
+本文定义产品 HTTP、Univer Collaboration Endpoint 与 V37 Node/Resource/Asset 数据模型之间的
 模块边界。具体 HTTP 契约以 `contracts/http/openapi.yaml` 为准。
 
 ## 模块
@@ -43,14 +43,14 @@ Endpoint 签发的一次性 Session Ticket，但不传播 snapshot、changeset�
 `db/sqlite/initialize.ts` 在创建业务 Repository 前打开数据库。磁盘数据库先经过可整体删除的
 `db/sqlite/migrations` 准备阶段：
 
-- Fresh：创建 V36；
-- V36：校验 Schema 指纹；
-- V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5/V4/V3/V2/V1：一致性备份后逐版本迁移到 V36；
-- V0：一致性备份后直接迁移到 V36；
+- Fresh：创建 V37；
+- V37：校验 Schema 指纹；
+- V36/V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5/V4/V3/V2/V1：一致性备份后逐版本迁移到 V37；
+- V0：一致性备份后直接迁移到 V37；
 - 其他状态：拒绝启动。
 
 旧表读取只允许存在于这个可整体删除的迁移包中。Identity、Node、Resource、权限、
-Worktree 等业务模块只编译和运行 V36 Query。
+Worktree 等业务模块只编译和运行 V37 Query。
 
 V7 扩展 Operation 和 Object Deletion Job 枚举；V8 仅新增内容权限对象与协作者表；V9 仅新增 Issue 相关表，均不改写现有业务表。
 
@@ -133,7 +133,7 @@ Worktree，不调用 Issues 模块，其他用户得到 404。每个来源最多
 启动时以同一个 `config.database` 打开产品库和协同库，再构造应用 Service。协同工厂为 PostgreSQL 建立独立连接池，显式创建四个 SDK 适配器。Core 将 Sheet 块写入 S3，Worktree、History 和 Comment 继续使用 PostgreSQL。SQLite 后端先执行 `prepareCollaborationDatabase`
 （自 SDK 1.0.0 起；SDK 1.4.0 增加 Core v2→v3，SDK 1.5.2 增加 Core 和 Worktree v3→v4）。Core/Worktree/History 的 schema 和迁移由已发布 SDK 拥有；Workspace 负责停写
 部署、迁移期间的协同文件排他锁、一致性备份、从产品 Node 与 Worktree node intent 只读补充
-Unit 创建事实、迁移副本验证和原子替换。组件版本见 [数据模型](data-model.md)。SQLite 产品数据库先准备到 V36，协同迁移再从中读取创建事实。任何组件迁移失败均不发布副本，原库与备份保留，启动失败。
+Unit 创建事实、迁移副本验证和原子替换。组件版本见 [数据模型](data-model.md)。SQLite 产品数据库先准备到 V37，协同迁移再从中读取创建事实。任何组件迁移失败均不发布副本，原库与备份保留，启动失败。
 当前版本重复启动只读取组件版本，不再次执行协同库完整性与外键全库扫描、迁移或备份；迁移前仍校验源库，迁移后仍校验副本。History 的事件订阅、分段和读取时追赶由 SDK 自行管理，
 不再从产品 Resource 查询执行旧 History backfill。升级与回退步骤见应用 README。
 
@@ -291,19 +291,19 @@ agent 的预算按产品数据计数：未结束的 Worktree 是它创建、`pro
 `POST /api/operations/{operationId}/retry`，失败的创建在这个事务里计数，要先有空位。人的创建和合入不计数。
 `GET /api/session` 给 agent 返回 `budget`，即这两项的 `used` 和 `limit`。用户搜索只返回人。
 
-`modules/access/exposure.ts` 管“让更多人看到数据”的写入，和上限分开。这类写入有四种：把 Space 设为公开，添加 Team Space 成员或
+`modules/access/exposure.ts` 管“让更多人看到数据”的写入，和上限分开。这类写入有五种：把 Space 设为公开，提高 Team Space 的 `linkSharing` 上限，添加 Team Space 成员或
 提高成员角色，把 Node 授权给某个 User 或提高其角色，打开 Link Sharing 或把它提高到 `editor`。Service 用 `exposureGuard(principal, change)`
 得到一个 guard，交给 Repository。Repository 在写入所在的事务里先做 Capability 检查，再读出已存的级别，调用 guard，然后写入。
 所以没有 `manageMembers` 或 `share` 的调用者照旧得到 `FORBIDDEN`，判断用的是事务里读到的状态，不是调用者先前看到的状态，
 多个副本并发时也成立。guard 只有抛错一个副作用，拒绝在抛错处计入 `workspace_exposure_refusals_total`，
 所以 PostgreSQL 因可串行化冲突重放事务时，一次拒绝只计一次。
 
-guard 的规则：请求的级别不高于已存级别时对任何 Session 放行，包括设为私有、移除成员或授权、降低角色、关闭链接。
+guard 的规则：请求的级别不高于已存级别时对任何 Session 放行，包括设为私有、调低 `linkSharing` 上限、移除成员或授权、降低角色、关闭链接。
 请求扩大时，只有人在 Browser 里登录的 Session（`personInBrowser`）放行。未认领 agent 得到 403 `AGENT_NOT_ALLOWED`，
 消息让它把 handoff link 交给用户，打开 Link Sharing 也不例外。其余 Session 得到 403
-`INTERACTIVE_SESSION_REQUIRED`，错误信封的 `url` 是确认页的路径：`/confirm/public?space=`、`/confirm/member?space=&user=&role=`、
+`INTERACTIVE_SESSION_REQUIRED`，错误信封的 `url` 是确认页的路径：`/confirm/public?space=`、`/confirm/space-link-sharing?space=&role=`、`/confirm/member?space=&user=&role=`、
 `/confirm/grant?node=&user=&role=` 或 `/confirm/link-sharing?node=&role=`。创建时请求 `publicRead: true` 的拒绝没有 `url`，
-因为还没有可确认的 Space。Web 的 `/confirm/$action` 页面解析这四种链接，用这个人自己的 Session 读名字，
+因为还没有可确认的 Space。Web 的 `/confirm/$action` 页面解析这五种链接，用这个人自己的 Session 读名字，
 确认时调用原有的写入接口，没有新增写入接口。
 
 `POST /api/nodes/{nodeId}/reports` 接受对请求者可读 Node 的举报，登录与否均可，按来源 IP 每小时最多 10 次，

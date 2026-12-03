@@ -155,27 +155,27 @@ uvw share <file-link-or-node-id> --link editor         # signed-in people and cl
 uvw share <file-link-or-node-id> --link off            # stop sharing
 ```
 
-`uvw share` reads or sets Link Sharing for a file in a Personal Space, and prints the file link.
-Share a file after its pull request is merged. Only the owner of the file can use the command.
+`uvw share` reads or sets Link Sharing for a file or folder in a Personal Space or Team Space, and prints the link.
+Share a file after its pull request is merged. Only the Personal Space owner, or a Team Space owner or admin, can use the command.
 `--json` prints `url`, `name`, `link`, `owner`, and `access`, which says who can open the link. A
 folder's link opens everything in it. While Link Sharing is off, `access` also gives the command that
 lets anyone with the link read the file; for a person's session, it says to run it only if the user
 asks. For a guest agent, `access` points to its handoff link instead, because the server refuses it
 Link Sharing. When the owner is an unclaimed agent, the output also has `expiresAt`, the date the agent
-and any link it turned on earlier stop working unless the agent is used before then. A file in a Team
-Space has no Link Sharing, so the command exits 1 with
-`workspace-argument-invalid`, names the repository, and points to `uvw repo member add` and
-`uvw repo edit --visibility public`.
+and any link it turned on earlier stop working unless the agent is used before then. In a Team Space,
+Link Sharing is bounded by the Space's `linkSharing` ceiling (`off`, `viewer`, or `editor`, defaulting to `off`),
+which owners and admins configure with `uvw repo edit --link-sharing <off|viewer|editor>`. Enabling or raising a
+Node's Link Sharing above the Team Space ceiling exits 1 with `LINK_SHARING_POLICY_EXCEEDED`.
 
 ### Confirm links
 
 Only a person signed in to Workspace in a browser lets more people see data. `uvw share --link viewer`
-or `--link editor`, `uvw repo edit --visibility public`, `uvw repo member add` and a higher
+or `--link editor`, `uvw repo edit --visibility public`, raising `uvw repo edit --link-sharing`, `uvw repo member add` and a higher
 `uvw repo member edit --role` ask for that. From the CLI, a person's session included, the server
 changes nothing and the command exits 1 with `INTERACTIVE_SESSION_REQUIRED`. The message ends with the
 confirm link to give the user, and the printed detail carries it as `url`. The person opens the link,
 sees the change and its consequence, and confirms or gives up. A command that keeps or lowers the
-stored access, such as `--link off`, `--visibility private` or `repo member remove`, runs as before.
+stored access, such as `--link off`, `--visibility private`, lowering `--link-sharing` or `repo member remove`, runs as before.
 `uvw repo create` makes a private repository and has no `--public` option.
 
 A guest agent has no person to confirm for it. Every such command, `--link viewer` included, exits 1
