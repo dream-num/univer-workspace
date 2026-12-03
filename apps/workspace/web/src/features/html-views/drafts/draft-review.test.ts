@@ -235,8 +235,11 @@ it("returns from full-screen preview to the card's change form", async () => {
   await waitFor(() => expect(button("Open draft preview").disabled).toBe(false));
   await click("Open draft preview");
   await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
-  const action = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((button) => button.textContent === "Request changes");
-  expect(action).toBeDefined();
+  let action: HTMLButtonElement | undefined;
+  await waitFor(() => {
+    action = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((item) => item.textContent === "Request changes");
+    expect(action).toBeDefined();
+  });
   await act(async () => action!.click());
   expect(document.querySelector('[role="dialog"]')).toBeNull();
   expect(container.querySelector("textarea")).not.toBeNull();
@@ -252,10 +255,12 @@ it.each(["en-US", "zh-CN"])("offers no feedback controls on the standalone draft
 
 it("shows a create draft and destination, publishes once, and links to the immersive page", async () => {
   await render();
-  await waitFor(() => expect(container.textContent).toContain("Reports"));
+  await waitFor(() => {
+    expect(container.textContent).toContain("Reports");
+    expect(container.textContent).toContain("alice/sales");
+    expect(button("Publish").disabled).toBe(false);
+  });
   expect(container.textContent).toContain("Sales.univer.html");
-  expect(container.textContent).toContain("alice/sales");
-  expect(button("Publish").disabled).toBe(false);
   await waitFor(() => expect(preview.html).toHaveBeenCalled());
   expect(preview.html.mock.lastCall?.[0]).toMatchObject({ source: html, draft: true, immersive: true });
   await click("Publish");
@@ -328,7 +333,7 @@ it.each(["Publish", "Reject"])("shows the server message on a forbidden %s", asy
 it("requires opening the full-screen preview before card publication", async () => {
   await render("card");
   await waitFor(() => expect(button("Open draft preview").disabled).toBe(false));
-  expect(button("Publish").disabled).toBe(true);
+  await waitFor(() => expect(button("Publish").disabled).toBe(true));
   expect(preview.html).not.toHaveBeenCalled();
   await click("Open draft preview");
   await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
@@ -361,8 +366,10 @@ it("closes the card preview and shows a failed publication message", async () =>
 it("uses Chinese review strings when Chinese is selected", async () => {
   window.localStorage.setItem("univer-workspace-language", "zh-CN");
   await render();
-  await waitFor(() => expect(container.textContent).toContain("等待审阅"));
-  expect(button("发布").disabled).toBe(false);
+  await waitFor(() => {
+    expect(container.textContent).toContain("等待审阅");
+    expect(button("发布").disabled).toBe(false);
+  });
   expect(container.textContent).toContain("目标位置");
 });
 
@@ -379,9 +386,11 @@ it.each(["page", "card"] as const)("previews PR sources and waits for merge in t
   draft.sourceWorktreeId = "pr-3"; draft.publishWhen = "merge";
   html = '<p data-univer-cell-text="source-unit:sheet-1:B2"></p>';
   await render(presentation);
-  await waitFor(() => expect(container.textContent).toContain("Publishes automatically when PR #3 merges."));
+  await waitFor(() => {
+    expect(container.textContent).toContain("Publishes automatically when PR #3 merges.");
+    expect(button("Publish").disabled).toBe(true);
+  });
   expect(container.querySelector('a[href="/spaces/sales/pulls/3"]')).not.toBeNull();
-  expect(button("Publish").disabled).toBe(true);
   await waitFor(() => expect(container.textContent).toContain("PR Sheet"));
   expect(count("/source-unit")).toBe(0);
   if (presentation === "card") await click("Open draft preview");
@@ -435,17 +444,21 @@ it("shows the waiting message in Chinese", async () => {
   draft.sourceWorktreeId = "pr-3"; draft.publishWhen = "merge";
   window.localStorage.setItem("univer-workspace-language", "zh-CN");
   await render();
-  await waitFor(() => expect(container.textContent).toContain("等待 PR #3 合入，合入后自动发布页面。"));
-  expect(button("发布").disabled).toBe(true);
+  await waitFor(() => {
+    expect(container.textContent).toContain("等待 PR #3 合入，合入后自动发布页面。");
+    expect(button("发布").disabled).toBe(true);
+  });
 });
 
 
 it("links legacy source PRs through the existing review route", async () => {
   draft.sourceWorktreeId = "pr-3"; draft.publishWhen = "merge"; sourceNumber = null;
   await render();
-  await waitFor(() => expect(container.textContent).toContain("Publishes automatically when the source PR merges."));
+  await waitFor(() => {
+    expect(container.textContent).toContain("Publishes automatically when the source PR merges.");
+    expect(button("Publish").disabled).toBe(true);
+  });
   expect(container.querySelector('a[href="/worktrees?worktree=pr-3"]')).not.toBeNull();
-  expect(button("Publish").disabled).toBe(true);
 });
 
 it("shows superseded with a successor link and no publish controls", async () => {
@@ -472,8 +485,10 @@ it("uses the draft publication hint even before the source query catches up", as
 it("refreshes the publication hint when the source PR merges in another session", async () => {
   draft.sourceWorktreeId = "pr-3"; draft.publishWhen = "merge";
   await render();
-  await waitFor(() => expect(container.textContent).toContain("Publishes automatically"));
-  expect(button("Publish").disabled).toBe(true);
+  await waitFor(() => {
+    expect(container.textContent).toContain("Publishes automatically");
+    expect(button("Publish").disabled).toBe(true);
+  });
   sourceState = "merged";
   draft = { ...draft, publishWhen: "publish" };
   await act(async () => { await queries.invalidateQueries({ queryKey: ["worktrees"] }); });
