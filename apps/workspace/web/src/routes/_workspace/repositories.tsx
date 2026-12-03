@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { parseRepositorySearch, useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { parseRepositorySearch, useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/repositories")({
+export const Route = createFileRoute("/_workspace/repositories")({
   validateSearch: parseRepositorySearch,
   loader: ({ context, location }) =>
     requireAuthenticatedSession(context.queryClient, location.href),

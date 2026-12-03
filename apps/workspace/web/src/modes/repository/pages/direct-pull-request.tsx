@@ -5,7 +5,6 @@ import { worktreeQueryOptions } from "../../../features/worktrees/worktrees.quer
 import { mySpacesQueryOptions } from "../../../features/spaces";
 import { worktreeBelongsToSpace } from "../../../features/worktrees/worktree.rules";
 import { useI18n } from "../../../shared/i18n";
-import { WorkspaceLayout } from "../../workspace-layout";
 import { RepositoryQueryState } from "../repository-controls";
 import { repositoryWorktreeSearch } from "../repository-worktree-link";
 
@@ -21,8 +20,7 @@ export function RepositoryDirectPullRequest(
   const target = worktree ? repositoryWorktreeSearch(worktree, personalId) : undefined;
   if (target?.spaceId) return <Navigate to="/worktrees" search={{ ...props, ...target }} replace />;
   return (
-    <WorkspaceLayout repositoryView="worktrees" headerTitle={t("repositoryPullRequests")}>
-      <div className="repository-global-scroll">
+    <div className="repository-global-scroll">
         <div className="repository-directory">
           <RepositoryQueryState
             pending={task.isPending || spaces.isPending}
@@ -56,6 +54,5 @@ export function RepositoryDirectPullRequest(
           </Link>
         </div>
       </div>
-    </WorkspaceLayout>
   );
 }

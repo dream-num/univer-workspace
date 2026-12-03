@@ -7,7 +7,6 @@ import { useState, type FormEvent } from "react";
 import { RepositorySettingsLayout } from "../repository-settings-layout";
 import { DeleteSpaceDialog, isValidSlug, spaceQueryOptions, useUpdateSpace } from "../../../features/spaces";
 import { ApiError } from "../../../shared/api/errors";
-import { WorkspaceLayout } from "../../workspace-layout";
 import { useI18n } from "../../../shared/i18n";
 import { Button, ConfirmDialog, Field, Input, Textarea, toast } from "../../../shared/ui";
 import type { components } from "../../../../../generated/http/schema.js";
@@ -28,20 +27,9 @@ const validHours = (value: string) =>
 export function RepositorySpaceSettingsPage({ spaceId }: SpaceSettingsPageProps) {
   const { t } = useI18n();
   return (
-    <WorkspaceLayout
-      selectedSpaceId={spaceId}
-      {...{
-        repositoryTab: "settings" as const,
-        repositoryBreadcrumbs: [{ label: t("spaceSettings"), settingsSpaceId: spaceId }],
-      }}
-      headerTitle={t("settingsGeneral")}
-    >
-      {
-        <RepositorySettingsLayout spaceId={spaceId} current="general" title={t("settingsGeneral")}>
-          <SpaceGeneralSettings key={spaceId} spaceId={spaceId} />
-        </RepositorySettingsLayout>
-      }
-    </WorkspaceLayout>
+    <RepositorySettingsLayout spaceId={spaceId} current="general" title={t("settingsGeneral")}>
+      <SpaceGeneralSettings key={spaceId} spaceId={spaceId} />
+    </RepositorySettingsLayout>
   );
 }
 

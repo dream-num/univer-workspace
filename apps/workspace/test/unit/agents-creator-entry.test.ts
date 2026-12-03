@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { LanguageProvider } from "../../web/src/shared/i18n";
-import { Route } from "../../web/src/routes/spaces_.$spaceId.agents";
+import { Route } from "../../web/src/routes/_workspace/spaces_.$spaceId.agents";
 import { AgentsPage } from "../../web/src/features/agents/ui/sessions";
 
 const { start } = vi.hoisted(() => ({ start: vi.fn() }));

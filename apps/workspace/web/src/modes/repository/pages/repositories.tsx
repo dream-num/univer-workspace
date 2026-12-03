@@ -4,7 +4,6 @@ import { BookMarked } from "lucide-react";
 import { mySpacesQueryOptions, starredSpacesQueryOptions, exploreSpacesQueryOptions } from "../../../features/spaces";
 import { useI18n, type MessageKey } from "../../../shared/i18n";
 import { Button, Select } from "../../../shared/ui";
-import { WorkspaceLayout } from "../../workspace-layout";
 import {
   filterRepositories,
   parseRepositorySearch,
@@ -46,8 +45,7 @@ export function RepositoryDirectoryPage(props: RepositorySearch) {
   );
   const filtered = Boolean(props.q || props.type || props.visibility || props.sort);
   return (
-    <WorkspaceLayout repositoryView="repositories" headerTitle={t("allSpaces")}>
-      <div className="repository-global-scroll">
+    <div className="repository-global-scroll">
         <div className="repository-directory">
           <div className="repository-page-heading">
             <div>
@@ -185,6 +183,5 @@ export function RepositoryDirectoryPage(props: RepositorySearch) {
           </RepositoryQueryState>
         </div>
       </div>
-    </WorkspaceLayout>
   );
 }

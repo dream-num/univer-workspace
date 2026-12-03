@@ -7,7 +7,6 @@ import { Clock3 } from "lucide-react";
 import type { RecentPageProps } from "../../page.types";
 import { recentResourcePagesQueryOptions } from "../../../features/views/recent.queries";
 import { useI18n } from "../../../shared/i18n";
-import { WorkspaceLayout } from "../../workspace-layout";
 import {
   RepositoryLoadMore,
   RepositoryQueryState,
@@ -21,7 +20,7 @@ const RecentSessions = lazy(() => loadAgentsUi().then((ui) => ({ default: ui.Rec
 export function RepositoryRecentPage({ q = "", tab }: RecentPageProps) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  return <WorkspaceLayout repositoryView="recent" headerTitle={t("recent")}>
+  return (
     <div className="repository-global-scroll"><div className="repository-directory">
       <div className="repository-page-heading"><div><h1>{t("recent")}</h1><p>{t("repositoryRecentHint")}</p></div></div>
       <nav className="rd-directory-tabs" aria-label={t("recent")}>
@@ -34,7 +33,7 @@ export function RepositoryRecentPage({ q = "", tab }: RecentPageProps) {
         onChange={(value) => void navigate({ to: "/recent", search: { ...(value ? { q: value } : {}), ...(tab ? { tab } : {}) }, replace: true })} /></div>
       {tab === "sessions" ? <Suspense fallback={<p role="status">{t("dashboardLoading")}</p>}><RecentSessions q={q} /></Suspense> : <RecentFiles q={q} />}
     </div></div>
-  </WorkspaceLayout>;
+  );
 }
 
 function RecentFiles({ q }: { readonly q: string }) {

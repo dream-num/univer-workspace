@@ -20,7 +20,7 @@ import {
   DEFAULT_WORKTREE_REVIEW_VIEW,
   type WorktreeReviewView,
 } from "../../../features/worktrees/worktree-review-search";
-import { WorkspaceHeaderSearch, WorkspaceLayout } from "../../workspace-layout";
+import { WorkspaceHeaderContent, WorkspaceHeaderSearch } from "../../workspace-layout";
 import { usePullRequestNavigate } from "../repository-pull-request-link";
 
 export function RepositoryWorktreesPage(props: WorktreesPageProps) {
@@ -48,22 +48,16 @@ export function RepositoryWorktreesPage(props: WorktreesPageProps) {
   if (!spaceId && worktree) return <RepositoryDirectPullRequest {...props} worktree={worktree} />;
 
   return (
-    <WorkspaceLayout
-      contentMode={worktree && section === "files" ? "editor" : "default"}
-      {...(spaceId ? { selectedSpaceId: spaceId } : {})}
-      {...(repository
-        ? { repositoryTab: "prs" as const }
-        : { repositoryView: "worktrees" as const })}
-      headerContent={
-        repository && worktree ? undefined : (
+    <>
+      {repository && worktree ? null : (
+        <WorkspaceHeaderContent>
           <WorkspaceHeaderSearch
             placeholder={t("searchTasks")}
             value={searchQuery}
             onChange={setSearchQuery}
           />
-        )
-      }
-    >
+        </WorkspaceHeaderContent>
+      )}
       {worktree ? (
         <div className="repository-chrome border-b border-border px-6 py-3">
           <Link
@@ -117,7 +111,7 @@ export function RepositoryWorktreesPage(props: WorktreesPageProps) {
           }}
         />
       )}
-    </WorkspaceLayout>
+    </>
   );
 }
 

@@ -2,19 +2,9 @@ import { IssueList } from "../../../features/issues/issue-list";
 import { IssueDetail } from "../../../features/issues/issue-detail";
 import type { IssuePageProps, IssueListPageProps, IssueDetailPageProps } from "../../page.types";
 import { PageContent } from "../../../shared/ui";
-import { useI18n } from "../../../shared/i18n";
-import { WorkspaceLayout } from "../../workspace-layout";
 
-export function WikiIssueLayout({ spaceId, crumb, children }: IssuePageProps) {
-  const { t } = useI18n();
-  return (
-    <WorkspaceLayout
-      {...(spaceId ? { selectedSpaceId: spaceId } : {})}
-      headerTitle={crumb ? `${t("issues")} · ${crumb}` : t("issues")}
-    >
-      <PageContent>{children}</PageContent>
-    </WorkspaceLayout>
-  );
+export function WikiIssueLayout({ children }: IssuePageProps) {
+  return <PageContent>{children}</PageContent>;
 }
 
 export function WikiIssueListPage(props: IssueListPageProps) {

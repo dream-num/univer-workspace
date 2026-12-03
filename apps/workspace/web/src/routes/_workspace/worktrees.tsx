@@ -1,11 +1,11 @@
-import { useModeDefinition } from "../modes/registry";
+import { useModeDefinition } from "../../modes/registry";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { requireAuthenticatedSession } from "../features/auth";
+import { requireAuthenticatedSession } from "../../features/auth";
 
-import { parseWorktreeDashboardSearch } from "../features/worktrees/worktree-review-search";
+import { parseWorktreeDashboardSearch } from "../../features/worktrees/worktree-review-search";
 
-export const Route = createFileRoute("/worktrees")({
+export const Route = createFileRoute("/_workspace/worktrees")({
   validateSearch: parseWorktreeDashboardSearch,
   loader: async ({ context, location }) => {
     await requireAuthenticatedSession(context.queryClient, location.href);

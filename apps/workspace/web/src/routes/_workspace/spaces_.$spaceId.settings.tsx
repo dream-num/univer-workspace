@@ -1,17 +1,17 @@
-import { useModeDefinition } from "../modes/registry";
+import { useModeDefinition } from "../../modes/registry";
 
 import { createFileRoute, notFound } from "@tanstack/react-router";
 
-import { requireAuthenticatedSession } from "../features/auth";
+import { requireAuthenticatedSession } from "../../features/auth";
 
-import { ensureSpace } from "../features/spaces";
+import { ensureSpace } from "../../features/spaces";
 import {
   ResourceUnavailablePage,
   isResourceUnavailableError,
   spaceNodesQueryOptions,
-} from "../features/nodes";
+} from "../../features/nodes";
 
-export const Route = createFileRoute("/spaces_/$spaceId/settings")({
+export const Route = createFileRoute("/_workspace/spaces_/$spaceId/settings")({
   loader: async ({ context, params, location }) => {
     await requireAuthenticatedSession(context.queryClient, location.href);
     try {

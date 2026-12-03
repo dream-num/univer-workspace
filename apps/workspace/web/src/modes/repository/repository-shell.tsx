@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { Link, Navigate, useLocation, useNavigate } from "@tanstack/react-router";
 import { Settings } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sessionQueryKey, sessionQueryOptions } from "../../features/auth";
 import { spaceQueryOptions } from "../../features/spaces";
 import { useWorktreeChangeFeed } from "../../features/worktrees/worktree-change-feed";
@@ -31,12 +31,20 @@ export function RepositoryShell(props: WorkspaceShellProps) {
   useWorktreeChangeFeed(session.data?.authenticated === true);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const location = useLocation();
+  const viewportRef = useRef<HTMLDivElement>(null);
   const { t } = useI18n();
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [accessTokensOpen, setAccessTokensOpen] = useState(false);
   const [appSettingsOpen, setAppSettingsOpen] = useState(false);
   const frame = resolveFrame(props);
+  const scrollResetKey = `${location.pathname}:${frame.kind === "repository" ? frame.tab : ""}`;
+  useLayoutEffect(() => {
+    if (!location.hash && viewportRef.current) {
+      viewportRef.current.scrollTop = 0;
+    }
+  }, [scrollResetKey, location.hash]);
   const name = spaceDisplayName(selected.data, t);
   useEffect(() => {
     const previous = document.title;
@@ -106,7 +114,7 @@ export function RepositoryShell(props: WorkspaceShellProps) {
         ) : (
           <TopBar {...props} frame={frame} account={account} />
         )}
-        <div className="rd-viewport">
+        <div ref={viewportRef} className="rd-viewport">
           {frame.kind === "repository" ? (
             <RepositoryMasthead spaceId={frame.spaceId} tab={frame.tab} />
           ) : null}

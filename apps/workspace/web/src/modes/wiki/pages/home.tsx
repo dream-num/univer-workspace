@@ -13,7 +13,7 @@ import {
 import { Button, Empty, Skeleton } from "../../../shared/ui";
 import { useI18n, type MessageKey } from "../../../shared/i18n";
 import { cn } from "../../../shared/utils/cn";
-import { WorkspaceHeaderSearch, WorkspaceLayout } from "../../workspace-layout";
+import { WorkspaceHeaderContent, WorkspaceHeaderSearch } from "../../workspace-layout";
 
 export function WikiHomePage({ view = "recent" }: HomePageProps) {
   const { t } = useI18n();
@@ -36,18 +36,15 @@ export function WikiHomePage({ view = "recent" }: HomePageProps) {
   ];
 
   return (
-    <WorkspaceLayout
-      selectedView="home"
-      headerContent={
+    <>
+      <WorkspaceHeaderContent>
         <WorkspaceHeaderSearch
           placeholder={t("searchNodes")}
           value={searchQuery}
           onChange={setSearchQuery}
         />
-      }
-    >
-      {
-        <div className="flex h-full min-h-0 flex-col bg-background">
+      </WorkspaceHeaderContent>
+      <div className="flex h-full min-h-0 flex-col bg-background">
           <div className="grid shrink-0 grid-cols-2 gap-3 bg-gradient-to-b from-surface/55 to-background px-6 pt-4 pb-3 max-[720px]:grid-cols-1 max-[720px]:px-4 max-[720px]:pt-3">
             <CreateNodeDropdown
               {...(personalSpace ? { spaceId: personalSpace.id } : {})}
@@ -112,7 +109,6 @@ export function WikiHomePage({ view = "recent" }: HomePageProps) {
             )}
           </div>
         </div>
-      }
-    </WorkspaceLayout>
+    </>
   );
 }
