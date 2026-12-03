@@ -1,3 +1,4 @@
+import type { SpaceLinkSharing } from "../access/index.js";
 import type { PrincipalKind } from "../identity/index.js";
 
 export interface PublicUser {
@@ -30,6 +31,8 @@ export interface NodeGrant {
 export interface NodeLinkSharing {
   readonly enabled: boolean;
   readonly role: GrantRole;
+  readonly spacePolicy: SpaceLinkSharing;
+  readonly effectiveLinkRole: GrantRole | null;
   readonly createdBy: PublicUser | null;
   readonly updatedBy: PublicUser | null;
   readonly createdAt: string | null;

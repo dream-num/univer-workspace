@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS spaces (
   proposals TEXT NOT NULL DEFAULT 'members' CHECK (proposals IN ('members', 'accountable', 'anyone')),
   accept_after_hours INTEGER CHECK (accept_after_hours > 0),
   landing TEXT NOT NULL DEFAULT 'review' CHECK (landing IN ('review', 'checks')),
+  link_sharing TEXT NOT NULL DEFAULT 'off' CHECK (link_sharing IN ('off', 'viewer', 'editor')),
   FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS spaces_personal_owner
@@ -527,21 +528,6 @@ BEGIN
   END;
 END;
 
-CREATE TRIGGER IF NOT EXISTS node_link_sharing_personal_only_insert
-BEFORE INSERT ON node_link_sharing
-BEGIN
-  SELECT CASE
-    WHEN NOT EXISTS (
-      SELECT 1
-      FROM nodes AS node
-      JOIN spaces AS space ON space.id = node.space_id
-      WHERE node.id = NEW.node_id
-        AND space.type = 'personal'
-    )
-    THEN RAISE(ABORT, 'link sharing must target a personal-space node')
-  END;
-END;
-
 CREATE TRIGGER IF NOT EXISTS resources_kind_immutable
 BEFORE UPDATE OF kind ON resources
 FOR EACH ROW
@@ -809,7 +795,7 @@ CREATE INDEX IF NOT EXISTS login_sessions_pat
 CREATE INDEX IF NOT EXISTS login_sessions_grant
   ON login_sessions(issued_for_grant_id) WHERE issued_for_grant_id IS NOT NULL;
 
-PRAGMA user_version = 36;
+PRAGMA user_version = 37;
 
 CREATE TABLE IF NOT EXISTS html_view_drafts (
   id TEXT PRIMARY KEY,                       -- randomUUID; appears in /drafts/<id>

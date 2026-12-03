@@ -246,11 +246,13 @@
     operationId: updateSpace
     summary: Update Space settings.
     description: |
-      `publicRead: true` on a private Space lets more people see data, so only a person signed in to
+      `publicRead: true` on a private Space, or raising a Team Space's `linkSharing` ceiling (`off` to
+      `viewer`/`editor`, or `viewer` to `editor`), lets more people see data, so only a person signed in to
       Workspace in a browser may send it. Any other session gets `403 INTERACTIVE_SESSION_REQUIRED` with
-      `url` set to `/confirm/public?space=<spaceId>`, and the Space does not change. An unclaimed agent
-      gets `403 AGENT_NOT_ALLOWED`. Every session may set `publicRead: false`, or repeat `true` on a
-      Space that is already public.
+      `url` set to `/confirm/public?space=<spaceId>` or
+      `/confirm/space-link-sharing?space=<spaceId>&role=<viewer|editor>`, and the Space does not change.
+      An unclaimed agent gets `403 AGENT_NOT_ALLOWED`. Every session may set `publicRead: false`, lower
+      `linkSharing`, or repeat the stored value.
     requestBody:
       required: true
       content:

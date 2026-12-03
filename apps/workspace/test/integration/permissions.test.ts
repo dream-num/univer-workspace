@@ -472,6 +472,8 @@ describe("permissions", () => {
     ).toEqual({
       enabled: false,
       role: "viewer",
+      spacePolicy: "editor",
+      effectiveLinkRole: null,
       createdBy: null,
       updatedBy: null,
       createdAt: null,

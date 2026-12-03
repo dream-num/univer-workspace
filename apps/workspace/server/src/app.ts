@@ -267,16 +267,19 @@ export function createWorkspaceApplication(
     readonly activeWorktreeIds: readonly string[];
     readonly audienceUserIds: readonly string[];
   }) => Promise<void> = async () => undefined;
+  let invalidateRealtimeNodeAccess: () => void = () => undefined;
   const spaces = createSpacesModule({
     repository: repositories.spaces,
     pins: repositories.spacePins,
     access,
+    onAccessNarrowed: () => invalidateRealtimeNodeAccess(),
     onSpaceDeleted: (event) => onSpaceDeleted(event),
   });
   const nodes = createNodesModule({
     repository: repositories.nodes,
     access,
     sourceRates: identityRepository,
+    onAccessNarrowed: () => invalidateRealtimeNodeAccess(),
   });
   const resources = createResourcesModule({
     repository: resourcesRepository,
@@ -299,7 +302,6 @@ export function createWorkspaceApplication(
     repository: repositories.views,
     access,
   });
-  let invalidateRealtimeNodeAccess: () => void = () => undefined;
   const permissions = createPermissionsModule({
     repository: repositories.permissions,
     access,

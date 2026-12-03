@@ -1,4 +1,4 @@
-import type { AccessRole, BlobAvailability, ResourceKind, SpaceLanding, SpaceType, UnitType } from "./access.types.js";
+import type { AccessRole, BlobAvailability, ResourceKind, SpaceLanding, SpaceLinkSharing, SpaceType, UnitType } from "./access.types.js";
 
 export interface ResolvedNodeRow {
   readonly id: string;
@@ -17,6 +17,7 @@ export interface ResolvedNodeRow {
   readonly space_type: SpaceType;
   readonly space_name: string;
   readonly space_landing: SpaceLanding;
+  readonly space_link_sharing: SpaceLinkSharing;
   readonly requester_owns: 0 | 1;
   readonly public_read: 0 | 1;
   readonly previewed: 0 | 1;
@@ -41,6 +42,12 @@ export interface StoredSpaceAccess {
   readonly memberRole: Exclude<AccessRole, "owner"> | null;
   readonly proposes: boolean;
   readonly landing: SpaceLanding;
+  readonly linkSharing: SpaceLinkSharing;
+}
+
+export interface SpaceLandingRow {
+  readonly landing: SpaceLanding;
+  readonly owned: boolean;
 }
 
 export interface ResourceMappingRow {
@@ -81,6 +88,7 @@ export interface AccessRepository {
   countOwnedFiles(userId: string, operationId: string | null): Promise<number>;
   readBudget(userId: string, now: number): Promise<{ readonly open: number; readonly merged: number }>;
   resolveSpace(userId: string, spaceId: string): Promise<StoredSpaceAccess | null>;
+  findSpaceLanding(userId: string, spaceId: string): Promise<SpaceLandingRow | null>;
   resolveNode(userId: string, nodeId: string): Promise<ResolvedNodeRow | null>;
   resolveNodeAuthorization(userId: string, nodeId: string): Promise<NodeAuthorizationRow | null>;
   resolveOwnedResources(userId: string, resourceIds: readonly string[]): Promise<OwnedResourceRow[]>;

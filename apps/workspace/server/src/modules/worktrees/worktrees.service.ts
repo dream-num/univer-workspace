@@ -1442,6 +1442,13 @@ async function validateAllTargets(
     if (!(await canEditUnit(userId, row, unit, options.access))) {
       throw mergeNeedsEditAccess();
     }
+    if (row.kind === "user") {
+      const spaceId =
+        unit.source === "trunk"
+          ? (await options.access.resolveResource(userId, unit.resource_id))?.node.spaceId
+          : unit.target_space_id;
+      if (spaceId) await options.access.assertChangesTrunk(userId, spaceId);
+    }
   }
   if (!(await options.pages.writable(row.id, userId, pageDraftIds))) throw mergeNeedsEditAccess();
 }
@@ -1773,6 +1780,7 @@ async function requireAddableResource(
   if (!resource || resource.kind !== "univer") throw notFound();
   const { openContent, editContent } = resource.capabilities;
   if (!(worktree.kind === "team" ? openContent : editContent)) throw forbidden();
+  if (worktree.kind === "user") await access.assertChangesTrunk(userId, resource.node.spaceId);
   return resource;
 }
 

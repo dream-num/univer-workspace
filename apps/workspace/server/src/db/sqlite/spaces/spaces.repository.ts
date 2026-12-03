@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { resolveStoredSpaceAccess, type ExposureGuard } from "../../../modules/access/index.js";
+import { resolveStoredSpaceAccess, type SpaceLinkSharing } from "../../../modules/access/index.js";
 import { spaceDeleteForbidden, spaceNotFound, spaceUpdateForbidden } from "../../../modules/spaces/spaces.errors.js";
 import type {
-  CreateTeamSpaceInput, DeletedTeamSpace, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository,
+  CreateTeamSpaceInput, DeletedTeamSpace, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository, SpaceUpdateGuards, UpdatedSpaceSettings,
 } from "../../../modules/spaces/spaces.repository.js";
 import type { SpaceStar } from "../../../modules/spaces/spaces.types.js";
 import { assertTeamSpaceQuota, spaceMemberJoin, visibleSpaceSql } from "../access/access.repository.js";
@@ -69,13 +69,14 @@ export class SqliteSpacesRepository implements SpacesRepository {
   }
 
   async updateSettings(
-    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guard: ExposureGuard<"public">,
-  ): Promise<SpaceListEntry | null> {
+    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guards: SpaceUpdateGuards,
+  ): Promise<UpdatedSpaceSettings | null> {
     return this._database.transaction((database) => {
       const before = findSpaceView(this._database, userId, { spaceId });
       if (!before) throw spaceNotFound();
       if (!resolveStoredSpaceAccess(userId, before)?.capabilities.renameSpace) throw spaceUpdateForbidden();
-      guard(before.publicRead ? "public" : null);
+      guards.publicRead(before.publicRead ? "public" : null);
+      guards.linkSharing(before.linkSharing === "off" ? null : before.linkSharing);
       if (settings.slug !== undefined && database.prepare(`
         SELECT 1 FROM spaces WHERE owner_user_id = $owner AND slug = $slug AND id <> $spaceId
         UNION ALL SELECT 1 FROM forks WHERE owner_user_id = $owner AND name = $slug
@@ -84,7 +85,7 @@ export class SqliteSpacesRepository implements SpacesRepository {
       const assignments = ["updated_at = ?"];
       const values: (string | number | null)[] = [updatedAt];
       for (const [column, value] of [
-        ["name", settings.name], ["description", settings.description], ["public_read", settings.publicRead], ["slug", settings.slug], ["proposals", settings.proposals], ["accept_after_hours", settings.acceptAfterHours], ["landing", settings.landing],
+        ["name", settings.name], ["description", settings.description], ["public_read", settings.publicRead], ["slug", settings.slug], ["proposals", settings.proposals], ["accept_after_hours", settings.acceptAfterHours], ["landing", settings.landing], ["link_sharing", settings.linkSharing],
       ] as const) {
         if (value === undefined) continue;
         assignments.push(`${column} = ?`);
@@ -93,7 +94,10 @@ export class SqliteSpacesRepository implements SpacesRepository {
       database.prepare(`UPDATE spaces SET ${assignments.join(", ")} WHERE id = ?`).run(...values, spaceId);
       const after = findSpaceView(this._database, userId, { spaceId });
       if (!after) throw spaceNotFound();
-      return after;
+      const accessNarrowed =
+        (before.publicRead && !after.publicRead) ||
+        linkSharingRank(after.linkSharing) < linkSharingRank(before.linkSharing);
+      return { space: after, accessNarrowed };
     });
   }
 
@@ -308,4 +312,8 @@ function collectSkillDraftObjectKeys(
     }
   }
   return keys;
+}
+
+function linkSharingRank(value: SpaceLinkSharing): number {
+  return value === "editor" ? 2 : value === "viewer" ? 1 : 0;
 }

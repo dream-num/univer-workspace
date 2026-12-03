@@ -5,6 +5,7 @@ import { previewedSql } from "../../preview-sql.js";
 import type {
   ResolvedNodeRow,
   StoredSpaceAccess,
+  SpaceLandingRow,
   ResourceMappingRow,
   NodeAuthorizationRow,
   OwnedResourceRow,
@@ -41,7 +42,8 @@ export const spaceAccessColumns = `
   spaces.id, spaces.type, spaces.name, spaces.owner_user_id AS "ownerUserId",
   ${ownsSpaceSql("spaces.owner_user_id")} AS "owned",
   spaces.public_read AS "publicRead", ${previewedSql("spaces.owner_user_id")} AS "previewed", space_members.role AS "memberRole",
-  ${proposesSql("spaces")} AS "proposes", spaces.landing`;
+  ${proposesSql("spaces")} AS "proposes", spaces.landing,
+  CASE WHEN spaces.type = 'personal' THEN 'editor' ELSE spaces.link_sharing END AS "linkSharing"`;
 
 export const spaceMemberJoin = `
   LEFT JOIN space_members
@@ -272,6 +274,15 @@ export class PostgresAccessRepository implements AccessRepository {
     return await this.readSpaceRow(userId, spaceId);
   }
 
+  async findSpaceLanding(userId: string, spaceId: string): Promise<SpaceLandingRow | null> {
+    const row = await this._database.prepare(`
+      SELECT spaces.landing, ${ownsSpaceSql("spaces.owner_user_id")} AS owned
+      FROM spaces
+      WHERE spaces.id = $spaceId
+    `).get({ userId, spaceId }) as SpaceLandingRow | undefined;
+    return row ?? null;
+  }
+
   private async readSpaceRow(userId: string, spaceId: string): Promise<StoredSpaceAccess | null> {
     const row = await this._database.prepare(`
       SELECT ${spaceAccessColumns}
@@ -331,6 +342,7 @@ export class PostgresAccessRepository implements AccessRepository {
       .prepare(`
       SELECT ${nodeDisplayColumns()}
         space.type AS space_type, space.name AS space_name, space.landing AS space_landing,
+        CASE WHEN space.type = 'personal' THEN 'editor' ELSE space.link_sharing END AS space_link_sharing,
         1 AS requester_owns, space.public_read::integer AS public_read, 0 AS previewed,
         NULL AS member_role, NULL AS grant_role,
         NULL AS grant_navigation_root_id, NULL AS link_sharing_role,
@@ -402,6 +414,7 @@ function nodeAccessQuery(contentOnly: boolean): string {
              ${contentOnly ? "" : nodeDisplayColumns()}
              space.type AS space_type,
              space.landing AS space_landing,
+             CASE WHEN space.type = 'personal' THEN 'editor' ELSE space.link_sharing END AS space_link_sharing,
              ${contentOnly ? "" : "space.name AS space_name,"}
              ${ownsSpaceSql("space.owner_user_id")}::integer AS requester_owns,
              space.public_read::integer AS public_read,
@@ -431,17 +444,28 @@ function nodeAccessQuery(contentOnly: boolean): string {
                LIMIT 1
              )`
              } AS grant_navigation_root_id,
-             (
-               SELECT link_sharing.role
-               FROM ancestry
-               JOIN node_link_sharing AS link_sharing
-                 ON link_sharing.node_id = ancestry.id
-                AND link_sharing.enabled = 1
-               ORDER BY
-                 CASE link_sharing.role WHEN 'editor' THEN 0 ELSE 1 END,
-                 ancestry.depth DESC
-               LIMIT 1
-             ) AS link_sharing_role,
+             CASE
+               WHEN space.type = 'personal' OR space.link_sharing = 'editor' THEN (
+                 SELECT link_sharing.role
+                 FROM ancestry
+                 JOIN node_link_sharing AS link_sharing
+                   ON link_sharing.node_id = ancestry.id
+                  AND link_sharing.enabled = 1
+                 ORDER BY
+                   CASE link_sharing.role WHEN 'editor' THEN 0 ELSE 1 END,
+                   ancestry.depth DESC
+                 LIMIT 1
+               )
+               WHEN space.link_sharing = 'viewer' THEN (
+                 SELECT 'viewer'
+                 FROM ancestry
+                 JOIN node_link_sharing AS link_sharing
+                   ON link_sharing.node_id = ancestry.id
+                  AND link_sharing.enabled = 1
+                 LIMIT 1
+               )
+               ELSE NULL
+             END AS link_sharing_role,
              ${
                contentOnly
                  ? "NULL"
@@ -459,6 +483,7 @@ function nodeAccessQuery(contentOnly: boolean): string {
                  JOIN node_link_sharing AS link_sharing
                    ON link_sharing.node_id = ancestry.id
                   AND link_sharing.enabled = 1
+                 WHERE space.type = 'personal' OR space.link_sharing <> 'off'
                ) AS visible_root
                ORDER BY visible_root.depth DESC
                LIMIT 1
@@ -482,22 +507,23 @@ function nodeAccessQuery(contentOnly: boolean): string {
                    OR space.public_read
                    OR ${previewedSql("space.owner_user_id")}
                    OR (
+                     (space.type = 'personal' OR space.link_sharing <> 'off')
+                     AND EXISTS (
+                       SELECT 1
+                       FROM ancestry
+                       JOIN node_link_sharing AS visible_link_sharing
+                         ON visible_link_sharing.node_id = ancestry.id
+                        AND visible_link_sharing.enabled = 1
+                     )
+                   )
+                   OR (
                      space.type = 'personal'
-                     AND (
-                       EXISTS (
-                         SELECT 1
-                         FROM ancestry
-                         JOIN node_grants AS visible_grant
-                           ON visible_grant.node_id = ancestry.id
-                          AND visible_grant.user_id = $userId
-                       )
-                       OR EXISTS (
-                         SELECT 1
-                         FROM ancestry
-                         JOIN node_link_sharing AS visible_link_sharing
-                           ON visible_link_sharing.node_id = ancestry.id
-                          AND visible_link_sharing.enabled = 1
-                       )
+                     AND EXISTS (
+                       SELECT 1
+                       FROM ancestry
+                       JOIN node_grants AS visible_grant
+                         ON visible_grant.node_id = ancestry.id
+                        AND visible_grant.user_id = $userId
                      )
                    )
                  )

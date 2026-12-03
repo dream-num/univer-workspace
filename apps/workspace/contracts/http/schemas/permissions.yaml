@@ -114,6 +114,8 @@ NodeLinkSharing:
   required:
     - enabled
     - role
+    - spacePolicy
+    - effectiveLinkRole
     - createdBy
     - updatedBy
     - createdAt
@@ -125,6 +127,13 @@ NodeLinkSharing:
       type: boolean
     role:
       $ref: "#/LinkSharingRole"
+    spacePolicy:
+      $ref: ./spaces.yaml#/SpaceLinkSharing
+    effectiveLinkRole:
+      description: Effective Link Sharing role for signed-in visitors after ancestor inheritance and the Space's linkSharing ceiling. Null when no active link sharing applies.
+      oneOf:
+        - $ref: "#/LinkSharingRole"
+        - type: "null"
     owner:
       type: object
       description: Owner of the Space that holds the Node.

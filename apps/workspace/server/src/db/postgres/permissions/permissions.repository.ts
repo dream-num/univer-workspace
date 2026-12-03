@@ -1,7 +1,16 @@
 import { ownsSpaceSql, type PostgresAccessRepository } from "../access/access.repository.js";
-import { conflict, forbidden, notFound, requireManageMembers, requireShare, requireTeam } from "../../../modules/permissions/permissions.policy.js";
+import {
+  assertWithinLinkSharingPolicy,
+  conflict,
+  forbidden,
+  notFound,
+  requireLinkSharing,
+  requireManageMembers,
+  requireNodeGrants,
+  requireTeam,
+} from "../../../modules/permissions/permissions.policy.js";
 import type { PostgresDatabase } from "../connection.js";
-import type { ExposureGuard } from "../../../modules/access/index.js";
+import type { ExposureGuard, SpaceLinkSharing, SpaceType } from "../../../modules/access/index.js";
 import type { GrantRole, PublicUser, TeamRole } from "../../../modules/permissions/permissions.types.js";
 import type {
   MembershipRow,
@@ -181,7 +190,7 @@ export class PostgresPermissionsRepository implements PermissionsRepository {
     readonly now: number;
   }, guard: ExposureGuard<GrantRole>): Promise<GrantRow> {
     return await this._database.transaction(async () => {
-      requireShare(await this.access.readNodeAccess(input.grantedBy, input.nodeId));
+      requireNodeGrants(await this.access.readNodeAccess(input.grantedBy, input.nodeId));
       if (input.userId === input.grantedBy) throw conflict("The space owner already has access.");
       await this.requireUser(input.userId);
       guard((await this.readGrants(input.nodeId, input.userId))[0]?.role ?? null);
@@ -212,7 +221,7 @@ export class PostgresPermissionsRepository implements PermissionsRepository {
 
   async removeGrant(actorUserId: string, nodeId: string, userId: string): Promise<GrantRole | null> {
     return await this._database.transaction(async () => {
-      requireShare(await this.access.readNodeAccess(actorUserId, nodeId));
+      requireNodeGrants(await this.access.readNodeAccess(actorUserId, nodeId));
       const result = await this._database.prepare("DELETE FROM node_grants WHERE node_id = ? AND user_id = ?").run(nodeId, userId);
       if (!result.changes) throw notFound();
       return await this.effectiveRole(userId, nodeId);
@@ -306,9 +315,18 @@ export class PostgresPermissionsRepository implements PermissionsRepository {
     readonly role: GrantRole;
     readonly actorUserId: string;
     readonly now: number;
-  }, guard: ExposureGuard<GrantRole>): Promise<{ row: LinkSharingRow; owner: NodeOwnerRow; changed: boolean; wasEnabled: boolean }> {
+  }, guard: ExposureGuard<GrantRole>): Promise<{
+    row: LinkSharingRow;
+    owner: NodeOwnerRow;
+    spacePolicy: SpaceLinkSharing;
+    effectiveLinkRole: GrantRole | null;
+    spaceType: SpaceType;
+    changed: boolean;
+    wasEnabled: boolean;
+  }> {
     return await this._database.transaction(async () => {
-      requireShare(await this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      const node = requireLinkSharing(await this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      assertWithinLinkSharingPolicy(node.spaceLinkSharing, input.enabled, input.role);
       const before = await this.readLinkSharing(input.nodeId);
       const wasEnabled = before?.enabled === 1;
       guard(wasEnabled ? before.role : null);
@@ -345,7 +363,16 @@ export class PostgresPermissionsRepository implements PermissionsRepository {
         );
       const row = await this.readLinkSharing(input.nodeId);
       if (!row) throw new Error("Updated Link Sharing settings are missing");
-      return { row, owner: await this.readNodeOwner(input.nodeId), changed: result.changes > 0, wasEnabled };
+      const after = requireLinkSharing(await this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      return {
+        row,
+        owner: await this.readNodeOwner(input.nodeId),
+        spacePolicy: after.spaceLinkSharing,
+        effectiveLinkRole: after.effectiveLinkRole,
+        spaceType: after.spaceType,
+        changed: result.changes > 0,
+        wasEnabled,
+      };
     });
   }
 }

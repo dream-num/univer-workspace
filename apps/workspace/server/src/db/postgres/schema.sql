@@ -60,6 +60,7 @@ CREATE TABLE spaces (
   proposals TEXT NOT NULL DEFAULT 'members' CHECK (proposals IN ('members', 'accountable', 'anyone')),
   accept_after_hours INTEGER CHECK (accept_after_hours > 0),
   landing TEXT NOT NULL DEFAULT 'review' CHECK (landing IN ('review', 'checks')),
+  link_sharing TEXT NOT NULL DEFAULT 'off' CHECK (link_sharing IN ('off', 'viewer', 'editor')),
   FOREIGN KEY (owner_user_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX spaces_personal_owner
@@ -524,24 +525,6 @@ $$;
 CREATE TRIGGER node_grants_personal_only_insert
 BEFORE INSERT ON node_grants
 FOR EACH ROW EXECUTE FUNCTION node_grants_personal_only_insert();
-
-CREATE FUNCTION node_link_sharing_personal_only_insert() RETURNS trigger LANGUAGE plpgsql AS $$
-BEGIN
-  IF (NOT EXISTS (
-      SELECT 1
-      FROM nodes AS node
-      JOIN spaces AS space ON space.id = node.space_id
-      WHERE node.id = NEW.node_id
-        AND space.type = 'personal'
-    )) THEN
-    RAISE EXCEPTION 'link sharing must target a personal-space node' USING ERRCODE = '23514';
-  END IF;
-  RETURN NEW;
-END;
-$$;
-CREATE TRIGGER node_link_sharing_personal_only_insert
-BEFORE INSERT ON node_link_sharing
-FOR EACH ROW EXECUTE FUNCTION node_link_sharing_personal_only_insert();
 
 CREATE FUNCTION resources_kind_immutable() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

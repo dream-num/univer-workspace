@@ -101,7 +101,7 @@ export function createAccessResolver(repository: AccessRepository): AccessResolv
       return agentBudget(await repository.readBudget(userId, Date.now()));
     },
     async assertChangesTrunk(userId, spaceId) {
-      const space = await repository.resolveSpace(userId, spaceId);
+      const space = await repository.findSpaceLanding(userId, spaceId);
       if (space?.landing !== "checks" || space.owned) return;
       assertCeiling(requesterCategory(await repository.findRequester(userId)), "changeTrunk", { landing: space.landing, owns: space.owned });
     },
@@ -136,10 +136,11 @@ export function resolveStoredNodeAccess(userId: string, row: ResolvedNodeRow | n
   if (!row) return null;
   const { regularRole, role } = resolvedRoles(userId, row);
   if (!role) return null;
-  const navigationRootNodeId =
-    role === "owner" || row.space_type === "team" || readerRole(row) !== null
-      ? null
-      : row.navigation_root_id;
+  const hasSpaceAccess =
+    role === "owner" ||
+    (!isUserlessReader(userId) && row.space_type === "team" && row.member_role !== null) ||
+    readerRole(row) !== null;
+  const navigationRootNodeId = hasSpaceAccess ? null : row.navigation_root_id;
   return {
     id: row.id,
     spaceId: row.space_id,
@@ -165,6 +166,9 @@ export function resolveStoredNodeAccess(userId: string, row: ResolvedNodeRow | n
       row.link_sharing_role ? linkSharingNodeCapabilities() : emptyNodeCapabilities(),
     ),
     navigationRootNodeId,
+    spaceLinkSharing: row.space_link_sharing,
+    effectiveLinkRole: row.link_sharing_role,
+    hasSpaceAccess,
   };
 }
 
@@ -235,6 +239,7 @@ export function resolveStoredSpaceAccess(userId: string, row: StoredSpaceAccess)
     ownerUserId: row.ownerUserId,
     publicRead: row.publicRead,
     landing: row.landing,
+    linkSharing: row.linkSharing,
     role,
     member,
     capabilities: spaceCapabilities(role, { type: row.type, member, proposes: row.proposes }),
@@ -272,7 +277,7 @@ export function nodeCapabilities(
     rename: canWrite,
     move: canWrite && !sharedRoot,
     trash: role === "owner" || role === "admin",
-    share: role === "owner" && spaceType === "personal",
+    share: spaceType === "personal" ? role === "owner" : role === "owner" || role === "admin",
   };
 }
 

@@ -1,4 +1,4 @@
-import type { ExposureGuard } from "../access/index.js";
+import type { ExposureGuard, SpaceLinkSharing, SpaceType } from "../access/index.js";
 import type { GrantRole, PublicUser, TeamRole } from "./permissions.types.js";
 
 export interface MembershipRow {
@@ -111,5 +111,13 @@ export interface PermissionsRepository {
     readonly role: GrantRole;
     readonly actorUserId: string;
     readonly now: number;
-  }, guard: ExposureGuard<GrantRole>): Promise<{ row: LinkSharingRow; owner: NodeOwnerRow; changed: boolean; wasEnabled: boolean }>;
+  }, guard: ExposureGuard<GrantRole>): Promise<{
+    row: LinkSharingRow;
+    owner: NodeOwnerRow;
+    spacePolicy: SpaceLinkSharing;
+    effectiveLinkRole: GrantRole | null;
+    spaceType: SpaceType;
+    changed: boolean;
+    wasEnabled: boolean;
+  }>;
 }

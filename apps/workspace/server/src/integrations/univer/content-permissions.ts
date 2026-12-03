@@ -439,21 +439,38 @@ export function createContentPermissions(options: {
   router.get("/collaborator", async (request, response) => {
     const unitId = string(request.query.unitID);
     const objectId = string(request.query.objectID);
-    await requireUnit(
+    const previewUserId = response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId;
+    const requesterAccess = await requireUnit(
       response.locals.contentUserId,
       unitId,
       false,
-      response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId,
+      previewUserId,
     );
     const entries: ContentCollaborator[] = [];
     if (objectId === unitId) {
-      for (const userId of await repository.candidateUserIds(unitId)) {
-        const resource = await access.resolveUnitContent(userId, unitId);
-        if (!resource) continue;
-        const role = resource.role === "owner" || resource.role === "admin"
-          ? UnitRole.Owner
-          : resource.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader;
-        entries.push({ userId, role });
+      const requesterUnit =
+        (await access.resolveUnit(response.locals.contentUserId, unitId)) ??
+        (previewUserId === undefined ? null : await access.resolveUnit(previewUserId, unitId));
+      const hideTeamRoster =
+        requesterUnit !== null &&
+        requesterUnit.node.spaceType === "team" &&
+        !requesterUnit.node.hasSpaceAccess;
+      if (hideTeamRoster) {
+        if (!isUserlessReader(response.locals.contentUserId)) {
+          entries.push({
+            userId: response.locals.contentUserId,
+            role: requesterAccess.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader,
+          });
+        }
+      } else {
+        for (const userId of await repository.candidateUserIds(unitId)) {
+          const resource = await access.resolveUnitContent(userId, unitId);
+          if (!resource) continue;
+          const role = resource.role === "owner" || resource.role === "admin"
+            ? UnitRole.Owner
+            : resource.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader;
+          entries.push({ userId, role });
+        }
       }
     } else {
       const object = await repository.get(unitId, objectId);

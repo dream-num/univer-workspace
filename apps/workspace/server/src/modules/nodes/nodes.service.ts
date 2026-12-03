@@ -63,6 +63,7 @@ export function createNodesModule(options: {
   readonly repository: NodesRepository;
   readonly access: AccessResolver;
   readonly sourceRates: SourceRateStore;
+  readonly onAccessNarrowed?: () => void;
   readonly now?: () => number;
 }): NodesModule {
   const now = options.now ?? Date.now;
@@ -164,6 +165,13 @@ export function createNodesModule(options: {
       const source = await options.access.resolveNode(actor.user.id, nodeId);
       if (source) await options.access.assertChangesTrunk(actor.user.id, source.spaceId);
       const node = await options.repository.updateNode(actor, nodeId, patch, now());
+      if (
+        patch.parentNodeId !== undefined &&
+        source &&
+        effectiveLinkRank(node.effectiveLinkRole) < effectiveLinkRank(source.effectiveLinkRole)
+      ) {
+        options.onAccessNarrowed?.();
+      }
       return nodeSummary(node);
     },
 
@@ -255,6 +263,7 @@ function syntheticSpace(node: NodeAccess): SpaceAccess {
     ownerUserId: "",
     publicRead: false,
     landing: "review",
+    linkSharing: "off",
     member: false,
     role: node.role,
     capabilities: {
@@ -408,4 +417,8 @@ function encodeCursor(cursor: NodeCursor): string {
 
 function invalidInput(message: string, field?: string): ApplicationError {
   return new ApplicationError("INVALID_INPUT", 400, message, field);
+}
+
+function effectiveLinkRank(role: "editor" | "viewer" | null): number {
+  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
 }
