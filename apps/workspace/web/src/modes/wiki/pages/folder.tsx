@@ -17,7 +17,12 @@ export function WikiFolderPage({ detail, searchQuery, onSearchChange }: FolderPa
         <WorkspaceHeaderSearch placeholder={t("searchNodes")} value={searchQuery} onChange={onSearchChange} />
       </WorkspaceHeaderContent>
       {children.data ? (
-        <NodeBrowser page={children.data} searchQuery={searchQuery} onClearSearch={() => onSearchChange("")} />
+        <NodeBrowser
+          key={node.id}
+          page={children.data}
+          searchQuery={searchQuery}
+          onClearSearch={() => onSearchChange("")}
+        />
       ) : null}
     </>
   );

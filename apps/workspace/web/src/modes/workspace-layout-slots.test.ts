@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionQueryKey } from "../features/auth";
 import { lazyPage } from "./lazy-page";
+import { resolveFrame } from "./repository/shell/frame";
 import type { WorkspaceShellProps } from "./shell.types";
 import {
   WorkspaceHeaderActions,
@@ -239,6 +240,12 @@ describe("WorkspaceLayout header portal slots and lazy pages", () => {
     expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Budget Analysis");
     expect(lastShellProps?.selectedSpaceId).toBe("space-9");
     expect(lastShellProps?.repositoryTab).toBe("agents");
+    expect(lastShellProps?.repositoryView).toBeUndefined();
+    expect(resolveFrame(lastShellProps!)).toEqual({
+      kind: "repository",
+      spaceId: "space-9",
+      tab: "agents",
+    });
 
     await renderShell(
       { repositoryView: "home", headerTitle: "Home" },
@@ -246,5 +253,6 @@ describe("WorkspaceLayout header portal slots and lazy pages", () => {
     );
     expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Home");
     expect(lastShellProps?.selectedSpaceId).toBeUndefined();
+    expect(resolveFrame(lastShellProps!)).toEqual({ kind: "home" });
   });
 });

@@ -167,7 +167,7 @@ describe("/nodes/$nodeId loader", () => {
     expect(preloadActiveModePage).toHaveBeenCalledWith("folder");
   });
 
-  it("ignores Space 404 when opening a shared node whose Space is inaccessible", async () => {
+  it("does not block opening a document when optional Space metadata fails or is slow", async () => {
     apiGet.mockImplementation(async (path: string) => {
       if (path === "/api/spaces") return { data: { spaces: [] } };
       if (path === "/api/nodes/{nodeId}") {
@@ -180,10 +180,7 @@ describe("/nodes/$nodeId loader", () => {
         };
       }
       if (path === "/api/spaces/{spaceId}") {
-        return {
-          error: { error: { code: "NOT_FOUND", message: "Unavailable" } },
-          response: new Response(null, { status: 404 }),
-        };
+        return new Promise(() => {});
       }
       throw new Error(`Unexpected GET path ${path}`);
     });
@@ -196,6 +193,34 @@ describe("/nodes/$nodeId loader", () => {
     const queryClient = makeClient(true);
 
     await expect(runNodeLoader(queryClient, "node-1", "/nodes/node-1")).resolves.toBeUndefined();
+  });
+
+  it("ignores Space 404 when opening a shared folder whose Space is inaccessible", async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path === "/api/spaces") return { data: { spaces: [] } };
+      if (path === "/api/nodes/{nodeId}") {
+        return {
+          data: {
+            space: { id: "private-space" },
+            node: { id: "folder-1", resource: null, capabilities: { browseChildren: true } },
+            breadcrumbs: [],
+          },
+        };
+      }
+      if (path === "/api/spaces/{spaceId}") {
+        return {
+          error: { error: { code: "NOT_FOUND", message: "Unavailable" } },
+          response: new Response(null, { status: 404 }),
+        };
+      }
+      if (path === "/api/nodes/{nodeId}/children") {
+        return { data: { nodes: [] } };
+      }
+      throw new Error(`Unexpected GET path ${path}`);
+    });
+    const queryClient = makeClient(true);
+
+    await expect(runNodeLoader(queryClient, "folder-1", "/nodes/folder-1")).resolves.toBeUndefined();
   });
 
   it("rethrows non-NOT_FOUND errors without redirecting", async () => {

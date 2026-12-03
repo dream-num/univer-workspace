@@ -56,20 +56,21 @@ export const Route = createFileRoute("/_workspace/nodes/$nodeId")({
         session.authenticated ? context.queryClient.ensureQueryData(mySpacesQueryOptions) : undefined,
         context.queryClient.ensureQueryData(nodeQueryOptions(params.nodeId)),
       ]);
-      const prefetchSpace =
-        session.authenticated && result.space?.id
-          ? context.queryClient.ensureQueryData(spaceQueryOptions(result.space.id)).catch((error) => {
-              // A shared node can be accessible without access to its containing Space.
-              if (isResourceUnavailableError(error)) return undefined;
-              throw error;
-            })
-          : undefined;
       if (result.node.resource) {
-        await Promise.all([
-          prefetchSpace,
-          context.queryClient.ensureQueryData(resourceOpenQueryOptions(result.node.resource.id)),
-        ]);
+        if (session.authenticated && result.space?.id) {
+          // Keep optional Space metadata off the document-open critical path.
+          void context.queryClient.prefetchQuery(spaceQueryOptions(result.space.id));
+        }
+        await context.queryClient.ensureQueryData(resourceOpenQueryOptions(result.node.resource.id));
       } else {
+        const prefetchSpace =
+          session.authenticated && result.space?.id
+            ? context.queryClient.ensureQueryData(spaceQueryOptions(result.space.id)).catch((error) => {
+                // A shared folder can be accessible without access to its containing Space.
+                if (isResourceUnavailableError(error)) return undefined;
+                throw error;
+              })
+            : undefined;
         await Promise.all([
           prefetchSpace,
           result.node.capabilities.browseChildren

@@ -7,9 +7,10 @@ import type { WorkspaceShellProps } from "../shell.types";
 import { RepositoryShell } from "./repository-shell";
 import { spaceQueryOptions } from "../../features/spaces";
 
-const { fetchSpace, fetchSession } = vi.hoisted(() => ({
+const { fetchSpace, fetchSession, mockLocation } = vi.hoisted(() => ({
   fetchSpace: vi.fn(),
   fetchSession: vi.fn(),
+  mockLocation: { pathname: "/", hash: "" },
 }));
 
 vi.mock("../../features/auth", () => ({
@@ -25,6 +26,7 @@ vi.mock("../../features/spaces", () => ({
 }));
 vi.mock("../../features/worktrees/worktree-change-feed", () => ({ useWorktreeChangeFeed: () => {} }));
 vi.mock("@tanstack/react-router", () => ({
+  useLocation: () => mockLocation,
   useNavigate: () => vi.fn(),
   Navigate: () => null,
   Link: ({ to, children, className }: { to: string; children: ReactNode; className?: string }) =>
@@ -74,6 +76,8 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.resetAllMocks();
+  mockLocation.pathname = "/";
+  mockLocation.hash = "";
   mounts = unmounts = 0;
   client = new QueryClient({ defaultOptions: { queries: {
     retry: 1, retryDelay: 10, staleTime: Infinity, gcTime: Infinity,
@@ -147,6 +151,33 @@ it("still waits for Space details on repository pages and renders them after suc
   expect(container.querySelector('[data-testid="repository"]')).not.toBeNull();
   expect(container.querySelector('[data-testid="document"]')).not.toBeNull();
   expect(fetchSpace).toHaveBeenCalledTimes(1);
+});
+
+it("resets viewport scroll on page navigation without remounting or disturbing same-page updates", async () => {
+  fetchSpace.mockResolvedValue({ id: "team-space", type: "team", name: "Team" });
+  mockLocation.pathname = "/spaces/team-space";
+  await open({ selectedSpaceId: "team-space", repositoryTab: "files" });
+  const viewport = container.querySelector<HTMLDivElement>(".rd-viewport");
+  if (!viewport) throw new Error("Missing viewport");
+  viewport.scrollTop = 420;
+
+  // Same-page update (e.g. search/filter state) keeps scroll position.
+  await open({ selectedSpaceId: "team-space", repositoryTab: "files", headerTitle: "Updated" });
+  expect(viewport.scrollTop).toBe(420);
+  expect(mounts).toBe(1);
+  expect(unmounts).toBe(0);
+
+  // Navigating to a folder resets scrollTop without remounting the shell or content slot.
+  mockLocation.pathname = "/nodes/folder-1";
+  await open({ selectedSpaceId: "team-space", repositoryTab: "files", selectedNodeId: "folder-1" });
+  expect(viewport.scrollTop).toBe(0);
+  expect(mounts).toBe(1);
+  expect(unmounts).toBe(0);
+
+  // Switching repository tab on the same pathname also resets scrollTop.
+  viewport.scrollTop = 300;
+  await open({ selectedSpaceId: "team-space", repositoryTab: "prs" });
+  expect(viewport.scrollTop).toBe(0);
 });
 
 it("continues to wait for the session before rendering document content", async () => {

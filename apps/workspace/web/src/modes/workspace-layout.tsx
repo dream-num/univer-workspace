@@ -48,17 +48,7 @@ export function WorkspaceLayout(props: WorkspaceLayoutProps) {
   );
 
   const effectiveProps: WorkspaceLayoutProps = override
-    ? {
-        ...props,
-        ...(override.headerTitle !== undefined ? { headerTitle: override.headerTitle } : {}),
-        ...(override.selectedSpaceId !== undefined
-          ? { selectedSpaceId: override.selectedSpaceId }
-          : {}),
-        ...(override.repositoryTab !== undefined ? { repositoryTab: override.repositoryTab } : {}),
-        ...(override.repositoryView !== undefined
-          ? { repositoryView: override.repositoryView }
-          : {}),
-      }
+    ? mergeShellOverride(props, override)
     : props;
 
   const session = useQuery(sessionQueryOptions);
@@ -105,6 +95,27 @@ export function WorkspaceLayout(props: WorkspaceLayoutProps) {
       </WorkspaceHeaderSlotsContext.Provider>
     </WorkspaceShellOverrideContext.Provider>
   );
+}
+
+function mergeShellOverride(
+  props: WorkspaceLayoutProps,
+  override: WorkspaceShellOverride,
+): WorkspaceLayoutProps {
+  const next: Record<string, unknown> = { ...props };
+  if (override.headerTitle !== undefined) next.headerTitle = override.headerTitle;
+  const targetsRepository =
+    override.selectedSpaceId !== undefined || override.repositoryTab !== undefined;
+  const targetsGlobal = override.repositoryView !== undefined;
+  if (targetsRepository && !targetsGlobal) {
+    delete next.repositoryView;
+  } else if (targetsGlobal && !targetsRepository) {
+    delete next.selectedSpaceId;
+    delete next.repositoryTab;
+  }
+  if (override.selectedSpaceId !== undefined) next.selectedSpaceId = override.selectedSpaceId;
+  if (override.repositoryTab !== undefined) next.repositoryTab = override.repositoryTab;
+  if (override.repositoryView !== undefined) next.repositoryView = override.repositoryView;
+  return next as WorkspaceLayoutProps;
 }
 
 function equalOverride(
