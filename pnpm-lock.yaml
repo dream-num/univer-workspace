@@ -2632,6 +2632,12 @@ importers:
 
   packages/workspace-file-browser:
     dependencies:
+      '@headless-tree/core':
+        specifier: ^1.8.1
+        version: 1.8.1
+      '@headless-tree/react':
+        specifier: ^1.8.1
+        version: 1.8.1(@headless-tree/core@1.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@univerjs/univer-workspace-ui':
         specifier: workspace:*
         version: link:../workspace-ui
@@ -4112,6 +4118,16 @@ packages:
     resolution: {integrity: sha512-wtF6h+DY6M3YaDBPAmvuuA6jV8Sif9MjtOI5euKFWRgCDl5PeDpPsHR9u2l6St5ceY8AZgoNDww5+HvEsXFsGg==}
     engines: {node: '>=6'}
     hasBin: true
+
+  '@headless-tree/core@1.8.1':
+    resolution: {integrity: sha512-SdHt9wuKpdenb4HT3d07alT3lor/8qStUNnCx1uw9z4ATghfnpC6JkpBeziWWtB7r/d0DC04oVcrVS/aq17h2Q==}
+
+  '@headless-tree/react@1.8.1':
+    resolution: {integrity: sha512-ascPdEgb/oDpbPJond1ptBkXQw3BlYtlOR3v+VO2J+YiR+Iqq3evaKJoea7+hFebfjBCoUaCYuKF8z4iA1ONjg==}
+    peerDependencies:
+      '@headless-tree/core': '*'
+      react: '*'
+      react-dom: '*'
 
   '@hono/node-server@2.1.6':
     resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
@@ -8038,7 +8054,7 @@ packages:
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
-    deprecated: Glob versions prior to v9 are no longer supported
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   global-agent@3.0.0:
     resolution: {integrity: sha512-PT6XReJ+D07JvGoxQMkT6qji/jVNfX/h364XHZOWeRzy64sSFr+xJ5OX7LI3b4MPQzdL4H8Y8M0xzPpsVMwA8Q==}
@@ -11420,6 +11436,14 @@ snapshots:
       long: 5.3.2
       protobufjs: 7.6.5
       yargs: 17.7.3
+
+  '@headless-tree/core@1.8.1': {}
+
+  '@headless-tree/react@1.8.1(@headless-tree/core@1.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)':
+    dependencies:
+      '@headless-tree/core': 1.8.1
+      react: 18.3.1
+      react-dom: 18.3.1(react@18.3.1)
 
   '@hono/node-server@2.1.6(hono@4.13.16)':
     dependencies:

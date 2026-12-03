@@ -9,7 +9,7 @@ import {
 } from "@univerjs/univer-workspace-file-browser";
 import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { components } from "../../../../generated/http/schema.js";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
@@ -60,8 +60,31 @@ export function WorkspaceNavigationTree(props: {
     [props.personalSpace, props.teamSpaces],
   );
 
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  useEffect(() => {
+    let scheduled = false;
+    return queryClient.getQueryCache().subscribe((event) => {
+      if (event.type !== "updated" || event.action.type !== "invalidate") return;
+      if (event.query.queryKey[0] !== "nodes") return;
+      if (scheduled) return;
+      scheduled = true;
+      queueMicrotask(() => {
+        scheduled = false;
+        setRefreshKey((value) => value + 1);
+      });
+    });
+  }, [queryClient]);
+
   const dataSource = useMemo<WorkspaceFileBrowserDataSource>(
     () => ({
+      getCachedChildren({ spaceId, parentNodeId }) {
+        const page =
+          parentNodeId === null
+            ? queryClient.getQueryData(spaceNodesQueryOptions(spaceId).queryKey)
+            : queryClient.getQueryData(nodeChildrenQueryOptions(parentNodeId).queryKey);
+        return page?.nodes.map(toWorkspaceFileNode);
+      },
       async loadChildren({ spaceId, parentNodeId, signal }) {
         throwIfAborted(signal);
         const page =
@@ -158,6 +181,7 @@ export function WorkspaceNavigationTree(props: {
       {...(props.selectedSpaceId === undefined ? {} : { selectedSpaceId: props.selectedSpaceId })}
       {...(props.selectedNodeId === undefined ? {} : { selectedNodeId: props.selectedNodeId })}
       {...(props.selectedNodePath === undefined ? {} : { selectedNodePath: props.selectedNodePath })}
+      refreshKey={refreshKey}
       onOpenSpace={(space) => {
         void navigate({ to: "/spaces/$spaceId", params: { spaceId: space.id } });
       }}

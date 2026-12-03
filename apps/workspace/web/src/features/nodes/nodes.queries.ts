@@ -2,9 +2,12 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 
+const TREE_BRANCH_STALE_TIME_MS = 5_000;
+
 export function spaceNodesQueryOptions(spaceId: string) {
   return queryOptions({
     queryKey: ["nodes", "space", spaceId] as const,
+    staleTime: TREE_BRANCH_STALE_TIME_MS,
     queryFn: async () => {
       const { data, error } = await api.GET(
         "/api/spaces/{spaceId}/nodes",
@@ -34,6 +37,7 @@ export function nodeQueryOptions(nodeId: string) {
 export function nodeChildrenQueryOptions(nodeId: string) {
   return queryOptions({
     queryKey: ["nodes", nodeId, "children"] as const,
+    staleTime: TREE_BRANCH_STALE_TIME_MS,
     queryFn: async () => {
       const { data, error } = await api.GET(
         "/api/nodes/{nodeId}/children",

@@ -41,6 +41,8 @@ export function NodeActionsMenu(props: {
   readonly locale: WorkspaceFileLocale;
   readonly dataSource: WorkspaceFileBrowserDataSource;
   readonly onMutated: () => void;
+  readonly onRemoved?: () => void;
+  readonly onStartRename?: () => void;
   readonly children: (actions: ReactNode) => ReactElement;
 }) {
   const copy = browserCopy[props.locale];
@@ -56,12 +58,13 @@ export function NodeActionsMenu(props: {
     success: string,
     fallback: string,
     close: () => void,
+    refreshAfter = true,
   ) => {
     setPending(true);
     try {
       await operation();
       close();
-      props.onMutated();
+      if (refreshAfter) props.onMutated();
       toast.success(success);
     } catch (reason) {
       toast.error(reason instanceof Error ? reason.message : fallback);
@@ -87,6 +90,10 @@ export function NodeActionsMenu(props: {
       return;
     }
     if (action === "rename") {
+      if (props.onStartRename !== undefined) {
+        props.onStartRename();
+        return;
+      }
       setEditName(props.node.name);
       setRenameOpen(true);
       return;
@@ -174,10 +181,14 @@ export function NodeActionsMenu(props: {
         disabled={pending}
         onConfirm={() =>
           void runMutation(
-            () => props.dataSource.trashNode({ node: props.node }),
+            async () => {
+              await props.dataSource.trashNode({ node: props.node });
+              props.onRemoved?.();
+            },
             copy.movedToTrash,
             copy.trashFailed,
             () => setTrashOpen(false),
+            props.onRemoved === undefined,
           )
         }
       />
