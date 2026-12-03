@@ -2,14 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { components } from "../../../../generated/http/schema.js";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
-import { issuesQueryKey } from "../issues/issues.queries";
 import { spaceNodesQueryOptions } from "../nodes/nodes.queries";
-import { trashQueryKey } from "../trash/trash.queries";
-import { htmlViewsQueryKey } from "../views/html-views.queries";
-import { ownedByMeQueryKey } from "../views/owned.queries";
-import { recentResourcesQueryKey } from "../views/recent.queries";
-import { sharedWithMeQueryKey } from "../views/shared.queries";
-import { activityQueryKey, worktreesQueryKey } from "../worktrees/worktrees.queries";
 import {
   spacePinsQueryOptions,
   spaceQueryOptions,
@@ -136,19 +129,19 @@ export function useDeleteSpace(spaceId: string) {
       client.removeQueries({ queryKey: spaceQueryOptions(spaceId).queryKey });
       client.removeQueries({ queryKey: spaceStarQueryOptions(spaceId).queryKey });
       client.removeQueries({ queryKey: spaceNodesQueryOptions(spaceId).queryKey });
-      client.removeQueries({ queryKey: trashQueryKey(spaceId) });
+      client.removeQueries({ queryKey: ["trash", spaceId] });
       client.removeQueries({ queryKey: ["team-members", spaceId] });
       await Promise.all([
         client.invalidateQueries({ queryKey: [...spacesQueryKey, "list"] }),
         client.invalidateQueries({ queryKey: spacePinsQueryOptions.queryKey }),
         client.invalidateQueries({ queryKey: ["nodes"] }),
-        client.invalidateQueries({ queryKey: recentResourcesQueryKey }),
-        client.invalidateQueries({ queryKey: ownedByMeQueryKey }),
-        client.invalidateQueries({ queryKey: sharedWithMeQueryKey }),
-        client.invalidateQueries({ queryKey: htmlViewsQueryKey }),
-        client.invalidateQueries({ queryKey: issuesQueryKey }),
-        client.invalidateQueries({ queryKey: worktreesQueryKey }),
-        client.invalidateQueries({ queryKey: activityQueryKey }),
+        client.invalidateQueries({ queryKey: ["recent-resources"] }),
+        client.invalidateQueries({ queryKey: ["owned-by-me"] }),
+        client.invalidateQueries({ queryKey: ["shared-with-me"] }),
+        client.invalidateQueries({ queryKey: ["html-views"] }),
+        client.invalidateQueries({ queryKey: ["issues"] }),
+        client.invalidateQueries({ queryKey: ["worktrees"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
       ]);
     },
   });

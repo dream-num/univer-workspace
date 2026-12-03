@@ -45,8 +45,10 @@ vi.mock("../../web/src/features/auth", () => ({
   requireAuthenticatedSession: vi.fn(),
   sessionQueryOptions: "session",
 }));
-vi.mock("../../web/src/features/worktrees", () => ({
+vi.mock("../../web/src/features/worktrees/worktree-change-feed", () => ({
   useWorktreeChangeFeed: state.feed,
+}));
+vi.mock("../../web/src/features/worktrees/worktrees.queries", () => ({
   worktreeQueryOptions: () => "detail",
   worktreeUnitOpenQueryOptions: () => "open",
 }));
