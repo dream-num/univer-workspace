@@ -1,10 +1,11 @@
 import type { SpaceSettingsPageProps } from "../../page.types";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 
 import { Copy, Globe, LockKeyhole } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { RepositorySettingsLayout } from "../repository-settings-layout";
-import { isValidSlug, useUpdateSpace, spaceQueryOptions } from "../../../features/spaces";
+import { DeleteSpaceDialog, isValidSlug, spaceQueryOptions, useUpdateSpace } from "../../../features/spaces";
 import { ApiError } from "../../../shared/api/errors";
 import { WorkspaceLayout } from "../../workspace-layout";
 import { useI18n } from "../../../shared/i18n";
@@ -45,6 +46,7 @@ export function RepositorySpaceSettingsPage({ spaceId }: SpaceSettingsPageProps)
 }
 
 function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
+  const navigate = useNavigate();
   const spaces = useQuery(spaceQueryOptions(spaceId));
   const { t } = useI18n();
   const space = spaces.data;
@@ -54,6 +56,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
   const [slug, setSlug] = useState(space?.slug ?? "");
   const [slugError, setSlugError] = useState<string>();
   const [hours, setHours] = useState(String(space?.acceptAfterHours ?? SUGGESTED_ACCEPT_AFTER_HOURS));
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const rename = useUpdateSpace(spaceId);
   function update(values: Parameters<typeof rename.mutate>[0]) {
     rename.mutate(values, {
@@ -396,6 +399,31 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
             }
           />
         </div>
+        {space.type === "team" && space.capabilities.deleteSpace ? (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-[6px] border border-destructive/25 p-4">
+            <div className="min-w-0 flex-1 basis-64">
+              <h4 className="text-sm font-semibold">{t("deleteSpace")}</h4>
+              <p className="mt-1 text-sm text-muted-foreground">{t("deleteSpaceDescription")}</p>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="rounded-[6px] bg-secondary text-sm text-destructive hover:bg-destructive-soft hover:text-destructive"
+              onClick={() => setDeleteOpen(true)}
+            >
+              {t("deleteSpace")}
+            </Button>
+            <DeleteSpaceDialog
+              spaceId={spaceId}
+              spaceName={space.name}
+              open={deleteOpen}
+              onOpenChange={setDeleteOpen}
+              onDeleted={async () => {
+                await navigate({ to: "/home", replace: true });
+              }}
+            />
+          </div>
+        ) : null}
       </section>
     </div>
   );

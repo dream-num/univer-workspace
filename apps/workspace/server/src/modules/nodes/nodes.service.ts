@@ -261,6 +261,7 @@ function syntheticSpace(node: NodeAccess): SpaceAccess {
       browseRoot: false,
       createAtRoot: false,
       renameSpace: false,
+      deleteSpace: false,
       manageMembers: false,
       viewTrash: false,
       createIssue: false,

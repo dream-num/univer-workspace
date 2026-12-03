@@ -1,8 +1,9 @@
+import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { resolveStoredSpaceAccess, type ExposureGuard } from "../../../modules/access/index.js";
-import { spaceNotFound, spaceUpdateForbidden } from "../../../modules/spaces/spaces.errors.js";
+import { spaceDeleteForbidden, spaceNotFound, spaceUpdateForbidden } from "../../../modules/spaces/spaces.errors.js";
 import type {
-  CreateTeamSpaceInput, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository,
+  CreateTeamSpaceInput, DeletedTeamSpace, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository,
 } from "../../../modules/spaces/spaces.repository.js";
 import type { SpaceStar } from "../../../modules/spaces/spaces.types.js";
 import { assertTeamSpaceQuota } from "../access/access.repository.js";
@@ -101,4 +102,206 @@ export class PostgresSpacesRepository implements SpacesRepository {
       throw error;
     }
   }
+
+  async deleteTeamSpace(userId: string, spaceId: string, deletedAt: number): Promise<DeletedTeamSpace> {
+    return withPostgresTransaction(this.pool, async (client) => {
+      const before = await findSpaceView(client, userId, { spaceId });
+      if (!before) throw spaceNotFound();
+      if (!resolveStoredSpaceAccess(userId, before)?.capabilities.deleteSpace) throw spaceDeleteForbidden();
+
+      const unitRows = (await client.query<{ readonly unit_id: string }>(`
+        SELECT univer.unit_id
+        FROM univer_resources AS univer
+        JOIN resources AS resource ON resource.id = univer.resource_id
+        JOIN nodes AS node ON node.id = resource.node_id
+        WHERE node.space_id = $1
+      `, [spaceId])).rows;
+
+      const activeWorktreeRows = (await client.query<{ readonly id: string }>(`
+        SELECT id FROM worktrees WHERE team_space_id = $1 AND processed_at IS NULL
+      `, [spaceId])).rows;
+
+      const audienceRows = (await client.query<{ readonly user_id: string }>(`
+        SELECT owner_user_id AS user_id FROM spaces WHERE id = $1
+        UNION
+        SELECT user_id FROM space_members WHERE space_id = $1
+        UNION
+        SELECT creator_user_id AS user_id FROM worktrees WHERE team_space_id = $1
+      `, [spaceId])).rows;
+
+      const enqueue = async (keys: readonly { readonly object_key: string }[], reason: string) => {
+        for (const row of keys) {
+          await client.query(`
+            INSERT INTO object_deletion_jobs
+              (id, object_key, reason, next_attempt_at, created_at, updated_at)
+            VALUES ($1, $2, $3, $4, $4, $4)
+            ON CONFLICT (object_key) DO NOTHING
+          `, [randomUUID(), row.object_key, reason, deletedAt]);
+        }
+      };
+
+      const affectedWorktreeUnitFilter = `
+        target.worktree_id IN (SELECT id FROM worktrees WHERE team_space_id = $1)
+        OR EXISTS (
+          SELECT 1
+          FROM worktree_units AS wu
+          JOIN resources AS r ON r.id = wu.resource_id
+          JOIN nodes AS n ON n.id = r.node_id
+          WHERE n.space_id = $1
+            AND wu.worktree_id = target.worktree_id
+            AND wu.unit_id = target.unit_id
+        )
+        OR EXISTS (
+          SELECT 1
+          FROM worktree_node_intents AS intent
+          WHERE intent.target_space_id = $1
+            AND intent.worktree_id = target.worktree_id
+            AND intent.unit_id = target.unit_id
+        )
+      `;
+
+      const trunkUnitSubquery = `
+        SELECT univer.unit_id
+        FROM univer_resources AS univer
+        JOIN resources AS resource ON resource.id = univer.resource_id
+        JOIN nodes AS node ON node.id = resource.node_id
+        WHERE node.space_id = $1
+      `;
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT blob.object_key
+          FROM blob_resources AS blob
+          JOIN resources AS resource ON resource.id = blob.resource_id
+          JOIN nodes AS node ON node.id = resource.node_id
+          WHERE node.space_id = $1
+        `, [spaceId])).rows,
+        "blob_resource_deleted",
+      );
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT object_key FROM blob_upload_sessions WHERE target_space_id = $1
+        `, [spaceId])).rows,
+        "blob_upload_abandoned",
+      );
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT object_key FROM html_view_drafts WHERE space_id = $1 AND state <> 'published'
+        `, [spaceId])).rows,
+        "blob_upload_abandoned",
+      );
+
+      const skillDraftRows = (await client.query<{ readonly files: unknown }>(`
+        SELECT files FROM skill_drafts WHERE space_id = $1 AND state <> 'published'
+      `, [spaceId])).rows;
+      await enqueue(collectSkillDraftObjectKeys(skillDraftRows), "blob_upload_abandoned");
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT object_key
+          FROM univer_assets
+          WHERE worktree_id IS NULL AND unit_id IN (${trunkUnitSubquery})
+        `, [spaceId])).rows,
+        "univer_unit_deleted",
+      );
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT target.object_key
+          FROM univer_assets AS target
+          WHERE target.worktree_id IS NOT NULL AND (${affectedWorktreeUnitFilter})
+        `, [spaceId])).rows,
+        "worktree_asset_expired",
+      );
+
+      await enqueue(
+        (await client.query<{ readonly object_key: string }>(`
+          SELECT target.object_key
+          FROM univer_asset_uploads AS target
+          WHERE (target.worktree_id IS NULL AND target.unit_id IN (${trunkUnitSubquery}))
+             OR (target.worktree_id IS NOT NULL AND (${affectedWorktreeUnitFilter}))
+        `, [spaceId])).rows,
+        "univer_asset_upload_abandoned",
+      );
+
+      await client.query(`
+        DELETE FROM univer_asset_uploads AS target
+        WHERE (target.worktree_id IS NULL AND target.unit_id IN (${trunkUnitSubquery}))
+           OR (target.worktree_id IS NOT NULL AND (${affectedWorktreeUnitFilter}))
+      `, [spaceId]);
+
+      await client.query(`
+        DELETE FROM univer_assets AS target
+        WHERE (target.worktree_id IS NULL AND target.unit_id IN (${trunkUnitSubquery}))
+           OR (target.worktree_id IS NOT NULL AND (${affectedWorktreeUnitFilter}))
+      `, [spaceId]);
+
+      await client.query(`
+        DELETE FROM worktree_units
+        WHERE worktree_id NOT IN (SELECT id FROM worktrees WHERE team_space_id = $1)
+          AND (
+            resource_id IN (
+              SELECT resource.id
+              FROM resources AS resource
+              JOIN nodes AS node ON node.id = resource.node_id
+              WHERE node.space_id = $1
+            )
+            OR EXISTS (
+              SELECT 1
+              FROM worktree_node_intents AS intent
+              WHERE intent.target_space_id = $1
+                AND intent.worktree_id = worktree_units.worktree_id
+                AND intent.unit_id = worktree_units.unit_id
+            )
+          )
+      `, [spaceId]);
+
+      await client.query("DELETE FROM worktree_node_intents WHERE target_space_id = $1", [spaceId]);
+      await client.query("DELETE FROM worktrees WHERE team_space_id = $1", [spaceId]);
+      await client.query("DELETE FROM blob_upload_sessions WHERE target_space_id = $1", [spaceId]);
+
+      const nodeRows = (await client.query<{ readonly id: string }>(`
+        WITH RECURSIVE tree(id, depth) AS (
+          SELECT id, 0 FROM nodes WHERE space_id = $1 AND parent_id IS NULL
+          UNION ALL
+          SELECT child.id, tree.depth + 1
+          FROM nodes AS child
+          JOIN tree ON child.parent_id = tree.id
+        )
+        SELECT id FROM tree ORDER BY depth DESC
+      `, [spaceId])).rows;
+      for (const row of nodeRows) {
+        await client.query("DELETE FROM nodes WHERE id = $1", [row.id]);
+      }
+
+      await client.query("DELETE FROM trash_batches WHERE space_id = $1", [spaceId]);
+      await client.query("DELETE FROM html_view_drafts WHERE space_id = $1", [spaceId]);
+      await client.query("DELETE FROM skill_drafts WHERE space_id = $1", [spaceId]);
+      await client.query("DELETE FROM spaces WHERE id = $1 AND type = 'team'", [spaceId]);
+
+      return {
+        unitIds: unitRows.map((row) => row.unit_id),
+        activeWorktreeIds: activeWorktreeRows.map((row) => row.id),
+        audienceUserIds: audienceRows.map((row) => row.user_id),
+      };
+    });
+  }
+}
+
+function collectSkillDraftObjectKeys(
+  rows: readonly { readonly files: unknown }[],
+): Array<{ readonly object_key: string }> {
+  const keys: Array<{ readonly object_key: string }> = [];
+  for (const row of rows) {
+    const parsed: unknown = typeof row.files === "string" ? JSON.parse(row.files) : row.files;
+    if (!Array.isArray(parsed)) continue;
+    for (const entry of parsed) {
+      if (entry && typeof entry === "object" && typeof (entry as { objectKey?: unknown }).objectKey === "string") {
+        keys.push({ object_key: (entry as { objectKey: string }).objectKey });
+      }
+    }
+  }
+  return keys;
 }

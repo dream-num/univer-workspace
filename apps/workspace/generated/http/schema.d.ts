@@ -1424,7 +1424,15 @@ export interface paths {
         get: operations["getSpace"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Permanently delete a Team Space and all of its associated data.
+         * @description Only the owner of a Team Space signed in to Workspace in a browser may delete it.
+         *     Personal Spaces cannot be deleted (`403 FORBIDDEN`). Non-interactive sessions (CLI,
+         *     agents, and token-exchanged sessions) receive `403 INTERACTIVE_SESSION_REQUIRED`.
+         *     Deleting a Team Space permanently removes all folders, files, trash batches, Issues,
+         *     Team Worktrees, forks, members, stars, pins, drafts, and queued object storage files.
+         */
+        delete: operations["deleteSpace"];
         options?: never;
         head?: never;
         /**
@@ -3971,6 +3979,8 @@ export interface components {
             browseRoot: boolean;
             createAtRoot: boolean;
             renameSpace: boolean;
+            /** @description The caller may permanently delete this Team Space (owner of a Team Space only). */
+            deleteSpace: boolean;
             manageMembers: boolean;
             viewTrash: boolean;
             /** @description The caller may open Issues and comment in this Team Space. */
@@ -7371,6 +7381,29 @@ export interface operations {
                 };
             };
             401: components["responses"]["Unauthorized"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteSpace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                spaceId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Team Space permanently deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
         };
     };

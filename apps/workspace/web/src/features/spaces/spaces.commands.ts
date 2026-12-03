@@ -3,7 +3,13 @@ import type { components } from "../../../../generated/http/schema.js";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 import { spaceNodesQueryOptions } from "../nodes/nodes.queries";
-import { spacesQueryKey, spaceStarQueryOptions, starredSpacesQueryOptions, spacePinsQueryOptions } from "./spaces.queries";
+import {
+  spacePinsQueryOptions,
+  spaceQueryOptions,
+  spacesQueryKey,
+  spaceStarQueryOptions,
+  starredSpacesQueryOptions,
+} from "./spaces.queries";
 
 export function useUpdateSpace(spaceId: string) {
   const client = useQueryClient();
@@ -107,5 +113,36 @@ export function useResetSpacePins() {
       return data;
     },
     onSuccess: (pins) => client.setQueryData(spacePinsQueryOptions.queryKey, pins),
+  });
+}
+
+export function useDeleteSpace(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await api.DELETE("/api/spaces/{spaceId}", {
+        params: { path: { spaceId } },
+      });
+      if (error) throw apiError(error);
+    },
+    onSuccess: async () => {
+      client.removeQueries({ queryKey: spaceQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: spaceStarQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: spaceNodesQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: ["trash", spaceId] });
+      client.removeQueries({ queryKey: ["team-members", spaceId] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: [...spacesQueryKey, "list"] }),
+        client.invalidateQueries({ queryKey: spacePinsQueryOptions.queryKey }),
+        client.invalidateQueries({ queryKey: ["nodes"] }),
+        client.invalidateQueries({ queryKey: ["recent-resources"] }),
+        client.invalidateQueries({ queryKey: ["owned-by-me"] }),
+        client.invalidateQueries({ queryKey: ["shared-with-me"] }),
+        client.invalidateQueries({ queryKey: ["html-views"] }),
+        client.invalidateQueries({ queryKey: ["issues"] }),
+        client.invalidateQueries({ queryKey: ["worktrees"] }),
+        client.invalidateQueries({ queryKey: ["activity"] }),
+      ]);
+    },
   });
 }

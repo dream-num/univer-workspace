@@ -93,6 +93,12 @@ export function createSpacesRouter(options: {
     );
   });
 
+  router.delete("/spaces/:spaceId", async (request, response) => {
+    const session = await options.identity.requireInteractiveSession(request.headers.cookie);
+    await options.spaces.deleteTeamSpace(session, requiredParameter(request.params.spaceId));
+    response.status(204).end();
+  });
+
   router.get("/spaces/:spaceId/star", async (request, response) => {
     const session = await options.identity.requireSession(request.headers.cookie);
     response.json(await options.spaces.getStar(session.user.id, requiredParameter(request.params.spaceId)));

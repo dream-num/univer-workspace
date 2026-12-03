@@ -33,6 +33,12 @@ export interface SpaceSettingsPatch {
   readonly landing?: SpaceLanding;
 }
 
+export interface DeletedTeamSpace {
+  readonly unitIds: readonly string[];
+  readonly activeWorktreeIds: readonly string[];
+  readonly audienceUserIds: readonly string[];
+}
+
 export interface SpacesRepository {
   listViews(userId: string, scope: SpaceListScope): Promise<SpaceListEntry[]>;
   getView(userId: string, spaceId: string): Promise<SpaceListEntry | null>;
@@ -48,4 +54,9 @@ export interface SpacesRepository {
   updateSettings(
     userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guard: ExposureGuard<"public">,
   ): Promise<SpaceListEntry | null>;
+  /**
+   * Permanently removes a Team Space and all of its product records, queuing every associated
+   * BlobStore object key in `object_deletion_jobs` inside the same transaction.
+   */
+  deleteTeamSpace(userId: string, spaceId: string, deletedAt: number): Promise<DeletedTeamSpace>;
 }

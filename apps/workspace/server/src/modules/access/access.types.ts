@@ -11,6 +11,7 @@ export interface SpaceCapabilities {
   readonly browseRoot: boolean;
   readonly createAtRoot: boolean;
   readonly renameSpace: boolean;
+  readonly deleteSpace: boolean;
   readonly manageMembers: boolean;
   readonly viewTrash: boolean;
   readonly createIssue: boolean;

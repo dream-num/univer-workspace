@@ -250,6 +250,7 @@ export function spaceCapabilities(
     browseRoot: true,
     createAtRoot: role !== "viewer",
     renameSpace: role === "owner" || role === "admin",
+    deleteSpace: team && role === "owner",
     manageMembers: role === "owner" || role === "admin",
     viewTrash: role === "owner" || role === "admin",
     createIssue: team && context.member,

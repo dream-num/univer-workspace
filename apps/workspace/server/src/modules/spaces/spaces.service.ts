@@ -9,12 +9,17 @@ import {
   type SpaceLanding,
   type SpaceType,
 } from "../access/index.js";
-import { principalCategory, type Principal } from "../identity/index.js";
+import { personInBrowser, principalCategory, type Principal } from "../identity/index.js";
 import { spaceNotFound, spaceUpdateForbidden } from "./spaces.errors.js";
-import type { SpacesRepository, SpaceListScope, SpaceListEntry } from "./spaces.repository.js";
+import type { DeletedTeamSpace, SpacesRepository, SpaceListScope, SpaceListEntry } from "./spaces.repository.js";
 import type { SpacePinsRepository, StoredSpacePins } from "./space-pins.repository.js";
 import { RESERVED_SLUG, slugBaseFromName, validSlug } from "./space-slug.js";
 import { SPACE_PROPOSALS, type MySpaceView, type SpacePins, type SpaceProposals, type SpaceStar, type SpaceView } from "./spaces.types.js";
+
+export interface SpaceDeletedEvent extends DeletedTeamSpace {
+  readonly spaceId: string;
+  readonly actorUserId: string;
+}
 
 export interface SpacesModule {
   list(userId: string): Promise<{ readonly spaces: readonly MySpaceView[] }>;
@@ -44,6 +49,7 @@ export interface SpacesModule {
       readonly landing?: unknown;
     }
   ): Promise<SpaceView>;
+  deleteTeamSpace(actor: Principal, spaceId: string): Promise<void>;
 }
 
 const DEFAULT_PIN_COUNT = 8;
@@ -54,6 +60,7 @@ export function createSpacesModule(options: {
   readonly repository: SpacesRepository;
   readonly pins: SpacePinsRepository;
   readonly access: AccessResolver;
+  readonly onSpaceDeleted?: (event: SpaceDeletedEvent) => Promise<void> | void;
   readonly now?: () => number;
 }): SpacesModule {
   const now = options.now ?? Date.now;
@@ -197,6 +204,22 @@ export function createSpacesModule(options: {
       }, now(), exposureGuard(actor, publicRead === true ? { kind: "public", spaceId } : null));
       if (!row) throw slugTaken();
       return spaceView(userId, row);
+    },
+
+    async deleteTeamSpace(actor, spaceId) {
+      if (!personInBrowser(actor)) {
+        throw new ApplicationError(
+          "INTERACTIVE_SESSION_REQUIRED",
+          403,
+          "This action needs a person signed in to Workspace in a browser.",
+        );
+      }
+      const deleted = await options.repository.deleteTeamSpace(actor.user.id, spaceId, now());
+      await options.onSpaceDeleted?.({
+        ...deleted,
+        spaceId,
+        actorUserId: actor.user.id,
+      });
     },
   };
 }
