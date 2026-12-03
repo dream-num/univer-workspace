@@ -1,4 +1,4 @@
-import { useModeDefinition } from "../modes/registry";
+import { preloadActiveModePage, useModeDefinition } from "../modes/registry";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useState } from "react";
@@ -13,11 +13,11 @@ import {
 } from "../features/nodes";
 import { anonymousUser, redirectToLogin, sessionQueryOptions } from "../features/auth";
 import { resourceOpenQueryOptions } from "../features/resources";
-import { mySpacesQueryOptions } from "../features/spaces";
+import { mySpacesQueryOptions, spaceQueryOptions } from "../features/spaces";
 import { WorkspaceLayout } from "./-workspace-layout";
 import { SaveMyVersionButton, useFinishPendingCopy } from "../features/nodes/remix";
 import { api } from "../shared/api/client";
-import { LoadingScreen } from "../shared/ui";
+import { Spinner } from "../shared/ui";
 import { parseResourceView } from "../features/resource-view/resource-view";
 
 const ResourceEditor = lazy(() =>
@@ -56,10 +56,27 @@ export const Route = createFileRoute("/nodes/$nodeId")({
         session.authenticated ? context.queryClient.ensureQueryData(mySpacesQueryOptions) : undefined,
         context.queryClient.ensureQueryData(nodeQueryOptions(params.nodeId)),
       ]);
+      const prefetchSpace =
+        session.authenticated && result.space?.id
+          ? context.queryClient.ensureQueryData(spaceQueryOptions(result.space.id)).catch((error) => {
+              // A shared node can be accessible without access to its containing Space.
+              if (isResourceUnavailableError(error)) return undefined;
+              throw error;
+            })
+          : undefined;
       if (result.node.resource) {
-        await context.queryClient.ensureQueryData(resourceOpenQueryOptions(result.node.resource.id));
-      } else if (result.node.capabilities.browseChildren) {
-        await context.queryClient.ensureQueryData(nodeChildrenQueryOptions(params.nodeId));
+        await Promise.all([
+          prefetchSpace,
+          context.queryClient.ensureQueryData(resourceOpenQueryOptions(result.node.resource.id)),
+        ]);
+      } else {
+        await Promise.all([
+          prefetchSpace,
+          result.node.capabilities.browseChildren
+            ? context.queryClient.ensureQueryData(nodeChildrenQueryOptions(params.nodeId))
+            : undefined,
+          preloadActiveModePage("folder"),
+        ]);
       }
     } catch (error) {
       if (isResourceUnavailableError(error)) {
@@ -154,7 +171,13 @@ function NodePage() {
     >
       {resource ? (
         <section key={resource.id} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
-          <Suspense fallback={<LoadingScreen />}>
+          <Suspense
+            fallback={
+              <div className="grid h-full flex-1 place-items-center">
+                <Spinner className="size-6 text-brand-600" />
+              </div>
+            }
+          >
             {resource.kind === "blob" ? (
               <BlobPreview
                 resource={resource}

@@ -85,7 +85,7 @@ export function WikiShell({
   }, [location.href]);
 
   const allSpaces = spaces.data?.spaces ?? [];
-  const selectedSpace = selected.data;
+  const selectedSpace = selected.data ?? allSpaces.find((space) => space.id === selectedSpaceId);
   const spaceTitle = selectedSpace?.type === "personal" ? t("personalSpace") : selectedSpace?.name;
   const logout = useMutation({
     mutationFn: async () => {
@@ -111,7 +111,7 @@ export function WikiShell({
     },
   });
 
-  if (session.isPending || (selectedSpaceId !== undefined && selected.isPending)) {
+  if (session.isPending) {
     return <LoadingScreen />;
   }
   if (!session.data?.authenticated) {

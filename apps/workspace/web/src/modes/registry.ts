@@ -13,7 +13,7 @@ import type { ComponentType } from "react";
 import type { RepositorySearch } from "./repository/repository-directory";
 import type { WorkspaceShellProps } from "./shell.types";
 import type { MessageKey, ModeMessages } from "../shared/i18n";
-import { parseUiMode, useUiMode } from "../shared/ui-mode";
+import { parseUiMode, readStoredUiMode, useUiMode } from "../shared/ui-mode";
 import { repositoryMode } from "./repository";
 import { wikiMode } from "./wiki";
 
@@ -53,6 +53,15 @@ export const MODE_IDS = Object.keys(modes) as readonly WorkspaceMode[];
 export function useModeDefinition() {
   const { mode } = useUiMode();
   return modes[parseUiMode(mode, MODE_IDS, "repository")];
+}
+
+export function preloadActiveModePage(page: keyof ModeDefinition["pages"]): Promise<void> {
+  const mode =
+    typeof document !== "undefined" && document.documentElement.dataset.uiMode !== undefined
+      ? parseUiMode(document.documentElement.dataset.uiMode, MODE_IDS, "repository")
+      : readStoredUiMode(MODE_IDS, "repository");
+  const component = modes[mode].pages[page] as { readonly preload?: () => Promise<void> };
+  return component.preload?.() ?? Promise.resolve();
 }
 
 export type { RepositoryTab, RepositoryBreadcrumb } from "./repository/repository-tabs";

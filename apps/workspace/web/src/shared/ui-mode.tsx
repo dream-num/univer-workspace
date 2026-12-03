@@ -15,6 +15,15 @@ export function parseUiMode<M extends string>(raw: unknown, known: readonly M[],
   return known.find((mode) => mode === raw) ?? fallback;
 }
 
+export function readStoredUiMode<M extends string>(modes: readonly M[], fallback: M): M {
+  if (typeof window === "undefined") return fallback;
+  try {
+    return parseUiMode(window.localStorage.getItem(STORAGE_KEY), modes, fallback);
+  } catch {
+    return fallback;
+  }
+}
+
 interface UiModeContextValue {
   readonly mode: string;
   readonly needsOnboarding: boolean;

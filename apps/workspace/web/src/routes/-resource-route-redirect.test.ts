@@ -4,12 +4,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionQueryKey } from "../features/auth";
 import { ApiError } from "../shared/api/errors";
 
-const { apiGet, apiPost } = vi.hoisted(() => ({ apiGet: vi.fn(), apiPost: vi.fn() }));
+const { apiGet, apiPost, preloadActiveModePage } = vi.hoisted(() => ({
+  apiGet: vi.fn(),
+  apiPost: vi.fn(),
+  preloadActiveModePage: vi.fn(() => Promise.resolve()),
+}));
 
 vi.mock("../shared/api/client", () => ({
   api: { GET: apiGet, POST: apiPost },
 }));
-vi.mock("../modes/registry", () => ({ useModeDefinition: () => ({ pages: {} }) }));
+vi.mock("../modes/registry", () => ({
+  useModeDefinition: () => ({ pages: {} }),
+  preloadActiveModePage,
+}));
 vi.mock("./-workspace-layout", () => ({ WorkspaceLayout: () => null }));
 vi.mock("../features/nodes/remix", () => ({ SaveMyVersionButton: () => null, useFinishPendingCopy: () => undefined }));
 vi.mock("../features/editor", () => ({ ResourceEditor: () => null }));
@@ -73,6 +80,7 @@ function runSpaceLoader(queryClient: QueryClient, spaceId: string, href: string)
 beforeEach(() => {
   apiGet.mockReset();
   apiPost.mockReset();
+  preloadActiveModePage.mockClear();
 });
 
 const apiNotFound = { error: { error: { code: "NOT_FOUND", message: "Not found" } } };
@@ -128,6 +136,64 @@ describe("/nodes/$nodeId loader", () => {
     await expect(runNodeLoader(queryClient, "node-1", "/nodes/node-1?view=immersive")).resolves.toBeUndefined();
   });
 
+  it("prefetches Space details and preloads the folder page chunk when opening a folder", async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path === "/api/spaces") return { data: { spaces: [{ id: "space-1" }] } };
+      if (path === "/api/nodes/{nodeId}") {
+        return {
+          data: {
+            space: { id: "space-1" },
+            node: { id: "folder-1", resource: null, capabilities: { browseChildren: true } },
+            breadcrumbs: [],
+          },
+        };
+      }
+      if (path === "/api/spaces/{spaceId}") {
+        return { data: { id: "space-1", name: "Team" }, response: new Response() };
+      }
+      if (path === "/api/nodes/{nodeId}/children") {
+        return { data: { nodes: [] } };
+      }
+      throw new Error(`Unexpected GET path ${path}`);
+    });
+    const queryClient = makeClient(true);
+
+    await expect(runNodeLoader(queryClient, "folder-1", "/nodes/folder-1")).resolves.toBeUndefined();
+    expect(queryClient.getQueryData(["spaces", "detail", "space-1"])).toEqual({ id: "space-1", name: "Team" });
+    expect(preloadActiveModePage).toHaveBeenCalledWith("folder");
+  });
+
+  it("ignores Space 404 when opening a shared node whose Space is inaccessible", async () => {
+    apiGet.mockImplementation(async (path: string) => {
+      if (path === "/api/spaces") return { data: { spaces: [] } };
+      if (path === "/api/nodes/{nodeId}") {
+        return {
+          data: {
+            space: { id: "private-space" },
+            node: { id: "node-1", resource: { id: "res-1" }, capabilities: { browseChildren: false } },
+            breadcrumbs: [],
+          },
+        };
+      }
+      if (path === "/api/spaces/{spaceId}") {
+        return {
+          error: { error: { code: "NOT_FOUND", message: "Unavailable" } },
+          response: new Response(null, { status: 404 }),
+        };
+      }
+      throw new Error(`Unexpected GET path ${path}`);
+    });
+    apiPost.mockImplementation(async (path: string) => {
+      if (path === "/api/resources/{resourceId}/open") {
+        return { data: { resource: { id: "res-1", kind: "blob" } } };
+      }
+      throw new Error(`Unexpected POST path ${path}`);
+    });
+    const queryClient = makeClient(true);
+
+    await expect(runNodeLoader(queryClient, "node-1", "/nodes/node-1")).resolves.toBeUndefined();
+  });
+
   it("rethrows non-NOT_FOUND errors without redirecting", async () => {
     apiGet.mockResolvedValue(apiInternalError);
     const queryClient = makeClient(false);
@@ -181,6 +247,7 @@ describe("/spaces/$spaceId loader", () => {
     const queryClient = makeClient(false);
 
     await expect(runSpaceLoader(queryClient, "space-1", "/spaces/space-1")).resolves.toBeUndefined();
+    expect(preloadActiveModePage).toHaveBeenCalledWith("space");
   });
 
   it("rethrows non-NOT_FOUND errors without redirecting", async () => {

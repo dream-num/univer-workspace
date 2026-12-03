@@ -1,5 +1,5 @@
 import type { SpacePageView as RepositoryView } from "../modes/registry";
-import { useModeDefinition } from "../modes/registry";
+import { preloadActiveModePage, useModeDefinition } from "../modes/registry";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ResourceUnavailablePage, isResourceUnavailableError, spaceNodesQueryOptions } from "../features/nodes";
 import { redirectToLogin, sessionQueryOptions } from "../features/auth";
@@ -15,6 +15,7 @@ export const Route = createFileRoute("/spaces/$spaceId")({
       await Promise.all([
         session.authenticated ? ensureSpace(context.queryClient, params.spaceId) : undefined,
         context.queryClient.ensureQueryData(spaceNodesQueryOptions(params.spaceId)),
+        preloadActiveModePage("space"),
       ]);
     } catch (error) {
       if (isResourceUnavailableError(error)) {
