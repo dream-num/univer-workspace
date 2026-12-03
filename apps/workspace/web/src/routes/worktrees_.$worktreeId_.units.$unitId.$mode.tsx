@@ -8,11 +8,11 @@ import {
   sessionQueryOptions,
 } from "../features/auth";
 import { ResourceEditor } from "../features/editor";
+import { useWorktreeChangeFeed } from "../features/worktrees/worktree-change-feed";
 import {
-  useWorktreeChangeFeed,
   worktreeQueryOptions,
   worktreeUnitOpenQueryOptions,
-} from "../features/worktrees";
+} from "../features/worktrees/worktrees.queries";
 import { reviewViewForOpenMode } from "../features/worktrees/worktree-review-search";
 
 export const Route = createFileRoute(

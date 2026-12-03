@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, createFileRoute, notFound } from "@tanstack/react-router";
 import { requireAuthenticatedSession } from "../features/auth";
-import { IssueNewForm } from "../features/issues";
+import { IssueNewForm } from "../features/issues/issue-new";
 import { ResourceUnavailablePage } from "../features/nodes";
 import { ensureSpace, spaceQueryOptions } from "../features/spaces";
 import { useI18n } from "../shared/i18n";

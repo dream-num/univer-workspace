@@ -23,7 +23,7 @@ vi.mock("../../features/spaces", () => ({
     enabled: id !== undefined,
   }),
 }));
-vi.mock("../../features/worktrees", () => ({ useWorktreeChangeFeed: () => {} }));
+vi.mock("../../features/worktrees/worktree-change-feed", () => ({ useWorktreeChangeFeed: () => {} }));
 vi.mock("@tanstack/react-router", () => ({
   useNavigate: () => vi.fn(),
   Navigate: () => null,

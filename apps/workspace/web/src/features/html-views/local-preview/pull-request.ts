@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { api } from "../../../shared/api/client";
 import { apiError } from "../../../shared/api/errors";
-import { worktreeByNumberQueryOptions } from "../../worktrees";
+import { worktreeByNumberQueryOptions } from "../../worktrees/worktrees.queries";
 import type { HtmlViewSourceWorktree } from "../workspace-binding-engine";
 
 /** The pull request's Worktree supplies the page's source data. The page never writes to it. */

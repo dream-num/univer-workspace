@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { requireAuthenticatedSession } from "../features/auth";
-import { filtersFromSearch, searchFromFilters, validateIssueSearch, type IssueFilters } from "../features/issues";
+import { filtersFromSearch, searchFromFilters, validateIssueSearch } from "../features/issues/issue-search";
+import type { IssueFilters } from "../features/issues/issues.queries";
 import { mySpacesQueryOptions } from "../features/spaces";
 import { useModeDefinition } from "../modes/registry";
 

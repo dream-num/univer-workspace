@@ -5,8 +5,10 @@ import { isMarkdownFile } from "@univerjs/univer-workspace-markdown-viewer/conte
 import { useI18n } from "../../shared/i18n";
 import { buttonVariants } from "../../shared/ui";
 import { cn } from "../../shared/utils/cn";
-import { HtmlViewFile } from "../html-views";
 
+const HtmlViewFile = lazy(() =>
+  import("../html-views/html-view").then((module) => ({ default: module.HtmlViewFile })),
+);
 const MarkdownPreview = lazy(() =>
   import("./markdown-preview").then((module) => ({ default: module.MarkdownPreview })),
 );
@@ -34,7 +36,9 @@ export function BlobPreview({
 }) {
   if (isHtmlViewFilename(resource.originalFilename))
     return (
-      <HtmlViewFile resource={resource} actionsContainer={actionsContainer} immersive={immersive} trialAction={trialAction} />
+      <Suspense fallback={<MarkdownLoading />}>
+        <HtmlViewFile resource={resource} actionsContainer={actionsContainer} immersive={immersive} trialAction={trialAction} />
+      </Suspense>
     );
   const mediaType = resource.mediaType.toLowerCase();
   if (mediaType.startsWith("image/")) {

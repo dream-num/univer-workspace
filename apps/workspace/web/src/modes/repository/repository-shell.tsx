@@ -4,7 +4,7 @@ import { Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { sessionQueryKey, sessionQueryOptions } from "../../features/auth";
 import { spaceQueryOptions } from "../../features/spaces";
-import { useWorktreeChangeFeed } from "../../features/worktrees";
+import { useWorktreeChangeFeed } from "../../features/worktrees/worktree-change-feed";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 import { useI18n } from "../../shared/i18n";
