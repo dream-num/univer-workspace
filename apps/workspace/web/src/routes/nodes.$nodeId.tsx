@@ -21,7 +21,9 @@ import { LoadingScreen } from "../shared/ui";
 import { parseResourceView } from "../features/resource-view/resource-view";
 
 const ResourceEditor = lazy(() =>
-  import("../features/editor").then((module) => ({ default: module.ResourceEditor })),
+  import("../features/editor/resource-editor").then((module) => ({
+    default: module.ResourceEditor,
+  })),
 );
 const BlobPreview = lazy(() =>
   import("../features/blobs").then((module) => ({ default: module.BlobPreview })),

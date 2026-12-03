@@ -29,17 +29,8 @@ import {
   DesktopCollaborationStatusDisplayController,
   UniverCollaborationClientUIPlugin,
 } from "@univerjs-pro/collaboration-client-ui";
-import CollaborationClientEnUS from "@univerjs-pro/collaboration-client/locale/en-US";
-import CollaborationClientZhCN from "@univerjs-pro/collaboration-client/locale/zh-CN";
-import CollaborationClientUIEnUS from "@univerjs-pro/collaboration-client-ui/locale/en-US";
-import CollaborationClientUIZhCN from "@univerjs-pro/collaboration-client-ui/locale/zh-CN";
-import EditHistoryUIEnUS from "@univerjs-pro/edit-history-ui/locale/en-US";
-import EditHistoryUIZhCN from "@univerjs-pro/edit-history-ui/locale/zh-CN";
 import { UniverChartEmbedPlugin } from "@univerjs-pro/chart-embed";
 import { EmbedFocusOwnerService, EmbedModelService, UniverEmbedPlugin } from "@univerjs-pro/embed";
-import { UniverEmbedUIPlugin } from "@univerjs-pro/embed-ui";
-import EmbedUIEnUS from "@univerjs-pro/embed-ui/locale/en-US";
-import EmbedUIZhCN from "@univerjs-pro/embed-ui/locale/zh-CN";
 import { UniverLicensePlugin } from "@univerjs-pro/license";
 import {
   createWorktreeCollaborationConfig,
@@ -79,6 +70,11 @@ import {
 } from "./merge-review";
 import { api } from "../../shared/api/client";
 import { isEditableDocSheetFocus } from "./editable-doc-sheet";
+import {
+  loadCollaborationLocales,
+  loadEditHistoryLocale,
+  loadEmbedUI,
+} from "./editor-assets";
 import { withLiveSheetReferences } from "./live-sheet-references";
 import { createEmbedProductRuntime } from "./embed-product-runtime";
 import { subscribeWorkspaceCollaborators } from "./workarounds/collaboration-members";
@@ -93,7 +89,6 @@ import "@univerjs-pro/collaboration-client-ui/lib/index.css";
 import "@univerjs-pro/edit-history-ui/lib/index.css";
 import "@univerjs-pro/collaboration-client/facade";
 import "@univerjs-pro/embed/facade";
-import "@univerjs-pro/embed-ui/lib/index.css";
 import "@univerjs-pro/exchange-client/facade";
 
 installHistoryShapeFormulaSdkWorkaround();
@@ -129,7 +124,8 @@ export interface CollaborationEditorProps {
 
 export interface WorkspaceHistoryDefinition {
   readonly createPlugin: (containerId: string) => IPresetPlugin;
-  readonly locales: Readonly<Record<AppLanguage, ILanguagePack>>;
+  readonly locales?: Readonly<Record<AppLanguage, ILanguagePack>>;
+  readonly loadLocale?: (language: AppLanguage) => Promise<ILanguagePack>;
   readonly providedByPreset?: boolean;
 }
 
@@ -160,7 +156,8 @@ export interface ICollaborationEditorDefinition {
     >,
     compact: boolean
   ) => IPreset[];
-  readonly locales: Readonly<Record<AppLanguage, ILanguagePack>>;
+  readonly locales?: Readonly<Record<AppLanguage, ILanguagePack>>;
+  readonly loadLocale?: (language: AppLanguage) => Promise<ILanguagePack>;
   readonly collaborationFeaturePlugins?: () => IPresetPlugin[];
   readonly exchangeFeaturePlugins?: () => IPresetPlugin[];
   readonly printFeaturePlugins?: () => IPresetPlugin[];
@@ -244,10 +241,22 @@ export function createCollaborationEditor(
         if (!element.id) {
           element.id = `univer-${definition.label}-${unitId}`;
         }
-        const resolvedCollaboration = await resolveCollaborationConfig(
-          collaborationScope,
-          unitId
-        );
+        const needsEmbedUI = !definition.mobile && definition.label !== "pdf";
+        const [
+          resolvedCollaboration,
+          definitionLocale,
+          collabLocales,
+          historyLocalePacks,
+          embedUI,
+        ] = await Promise.all([
+          resolveCollaborationConfig(collaborationScope, unitId),
+          resolveDefinitionLocale(language, definition),
+          loadCollaborationLocales(language),
+          collaborationScope.kind === "trunk"
+            ? loadHistoryLocales(language, definition.history)
+            : Promise.resolve([]),
+          needsEmbedUI ? loadEmbedUI(language) : Promise.resolve(null),
+        ]);
         if (disposed) return;
         const exchangeEnabled =
           collaborationScope.kind === "trunk" &&
@@ -411,15 +420,10 @@ export function createCollaborationEditor(
           locale: univerLocale,
           locales: {
             [univerLocale]: mergeLocales(
-              definition.locales[language],
-              language === "zh-CN" ? EmbedUIZhCN : EmbedUIEnUS,
-              language === "zh-CN"
-                ? CollaborationClientZhCN
-                : CollaborationClientEnUS,
-              language === "zh-CN"
-                ? CollaborationClientUIZhCN
-                : CollaborationClientUIEnUS,
-              ...historyLocales(language, definition.history)
+              definitionLocale,
+              ...(embedUI ? [embedUI.locale] : []),
+              ...collabLocales,
+              ...historyLocalePacks
             ),
           },
           theme: definition.theme,
@@ -440,7 +444,7 @@ export function createCollaborationEditor(
                 ],
               },
             ],
-            ...(definition.mobile ? [] : [UniverEmbedUIPlugin]),
+            ...(embedUI ? [embedUI.plugin] : []),
             // Referenced charts (Docs/Slides/Boards cross-Unit data sources) need
             // this runtime after the embed plugin owns the referenced-Unit policy.
             UniverChartEmbedPlugin,
@@ -455,7 +459,9 @@ export function createCollaborationEditor(
             ...presets.flatMap((preset) => preset.plugins),
             ...collaborationPlugins, ...collaborationFeaturePlugins,
             ...historyFeaturePlugins, ...outputPlugins,
-            UniverEmbedPlugin, UniverEmbedUIPlugin, UniverChartEmbedPlugin,
+            UniverEmbedPlugin,
+            ...(embedUI ? [embedUI.plugin] : []),
+            UniverChartEmbedPlugin,
           ],
         });
         univerAPIRef.current = univerAPI;
@@ -737,14 +743,26 @@ export function createWorkspaceHistoryPlugins(
   return [history.createPlugin(containerId)];
 }
 
-function historyLocales(
+async function resolveDefinitionLocale(
+  language: AppLanguage,
+  definition: ICollaborationEditorDefinition
+): Promise<ILanguagePack> {
+  if (definition.loadLocale) return definition.loadLocale(language);
+  return definition.locales?.[language] ?? {};
+}
+
+async function loadHistoryLocales(
   language: AppLanguage,
   history: WorkspaceHistoryDefinition | undefined
-): ILanguagePack[] {
+): Promise<ILanguagePack[]> {
   if (!history) return [];
-  return language === "zh-CN"
-    ? [EditHistoryUIZhCN, history.locales[language]]
-    : [EditHistoryUIEnUS, history.locales[language]];
+  const [sharedHistory, productHistory] = await Promise.all([
+    loadEditHistoryLocale(language),
+    history.loadLocale
+      ? history.loadLocale(language)
+      : Promise.resolve(history.locales?.[language] ?? {}),
+  ]);
+  return [sharedHistory, productHistory];
 }
 
 function configurePresetCollaboration(

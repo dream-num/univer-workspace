@@ -5,7 +5,8 @@ import {
   type CollaborationEditorProps,
 } from "../../collaboration-editor";
 import { createMobileExchangeFeaturePlugins } from "../../features/exchange-plugins";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { DOC_EXCHANGE } from "../../features/import-export/definitions/doc";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 import { docEditorDefinition } from "./doc-editor";
 import { createDocMobilePresets } from "./doc-mobile-presets";
 
@@ -23,7 +24,7 @@ export default createCollaborationEditor({
   exchangeFeaturePlugins: () =>
     createMobileExchangeFeaturePlugins([
       UniverDocsExchangeClientPlugin,
-      createWorkspaceImportExportFeature("doc", { mobile: true }),
+      createWorkspaceImportExportFeatureForDefinition(DOC_EXCHANGE, { mobile: true }),
     ]),
   createPresets: (container, _license, _collaborationScope, compact) =>
     createDocMobilePresets({ container, compact }),

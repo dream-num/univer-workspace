@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { anonymousUser, sessionQueryOptions } from "../features/auth";
-import { ResourceEditor } from "../features/editor";
+import { ResourceEditor } from "../features/editor/resource-editor";
 import { openNativeUnit } from "../features/resources";
 
 /** Separate browsing context keeps Office UI Facades out of the HTML Binding Engine. */

@@ -34,7 +34,8 @@ import {
   type CollaborationEditorProps,
   type ICollaborationEditorDefinition,
 } from "../../collaboration-editor";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { PDF_EXCHANGE } from "../../features/import-export/definitions/pdf";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 
 export type PdfEditorProps = CollaborationEditorProps;
 
@@ -106,7 +107,7 @@ export const pdfEditorDefinition: ICollaborationEditorDefinition = {
   collaborationFeaturePlugins: () => [UniverPdfEditorPlugin],
   exchangeFeaturePlugins: () => [
     UniverPdfsExchangeClientPlugin,
-    createWorkspaceImportExportFeature("pdf", { mobile: false }),
+    createWorkspaceImportExportFeatureForDefinition(PDF_EXCHANGE, { mobile: false }),
   ],
   printFeaturePlugins: () => [UniverPdfsPrintPlugin],
   createPresets: (container, _license, _collaborationScope, compact) =>

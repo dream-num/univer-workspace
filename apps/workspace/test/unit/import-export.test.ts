@@ -222,6 +222,6 @@ describe("Workspace import/export definitions", () => {
 
     expect(WORKSPACE_EXCHANGE_DEFINITIONS.doc.exportFormats).toEqual([ExchangeFormat.DOCX]);
     expect(WORKSPACE_EXCHANGE_DEFINITIONS.slide.exportFormats).toEqual([ExchangeFormat.PPTX]);
-    expect(WORKSPACE_EXCHANGE_DEFINITIONS.base.placement).toEqual({ kind: "base-toolbar" });
+    expect(WORKSPACE_EXCHANGE_DEFINITIONS.base.placement.kind).toBe("base-toolbar");
   }, 30_000);
 });

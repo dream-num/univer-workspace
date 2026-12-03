@@ -28,7 +28,7 @@ import {
 } from "@univerjs/icons";
 import { useDependency, useObservable } from "@univerjs/ui";
 import { useRef, useState, type ReactNode } from "react";
-import type { ExportTargets, WorkspaceExchangeUnitType } from "./definitions";
+import type { ExportTargets, WorkspaceExchangeUnitType } from "./definitions/shared";
 import {
   UploadNotificationState,
   type WorkspaceImportExportService,

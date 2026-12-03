@@ -28,7 +28,8 @@ import {
   sheetEditorLocales,
 } from "./sheet-presets";
 import { getThreadCommentCollaborationPlugins } from "../../features/thread-comment-features";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { SHEET_EXCHANGE } from "../../features/import-export/definitions/sheet";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 
 export type SheetEditorProps = CollaborationEditorProps;
 
@@ -52,7 +53,7 @@ export default createCollaborationEditor({
   collaborationProvidedByPreset: true,
   exchangeProvidedByPreset: true,
   exchangeFeaturePlugins: () => [
-    createWorkspaceImportExportFeature("sheet", { mobile: false }),
+    createWorkspaceImportExportFeatureForDefinition(SHEET_EXCHANGE, { mobile: false }),
   ],
   licenseProvidedByPreset: true,
   locales: sheetEditorLocales,

@@ -3,7 +3,8 @@ import { UniverBasesPlugin } from "@univerjs-pro/bases";
 import UniverBasesEnUS from "@univerjs-pro/bases/locale/en-US";
 import UniverBasesZhCN from "@univerjs-pro/bases/locale/zh-CN";
 import { UniverBasesExchangeClientPlugin } from "@univerjs-pro/bases-exchange-client";
-import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import { BASE_EXCHANGE } from "../../features/import-export/definitions/base";
+import { createWorkspaceImportExportFeatureForDefinition } from "../../features/import-export/feature";
 import { UniverBasesHistoryUIPlugin } from "@univerjs-pro/bases-history-ui";
 import BasesHistoryUIEnUS from "@univerjs-pro/bases-history-ui/locale/en-US";
 import BasesHistoryUIZhCN from "@univerjs-pro/bases-history-ui/locale/zh-CN";
@@ -76,7 +77,7 @@ export const baseEditorDefinition: ICollaborationEditorDefinition = {
     getThreadCommentCollaborationPlugins(UniverBasesThreadCommentUIPlugin),
   exchangeFeaturePlugins: () => [
     UniverBasesExchangeClientPlugin,
-    createWorkspaceImportExportFeature("base", { mobile: false }),
+    createWorkspaceImportExportFeatureForDefinition(BASE_EXCHANGE, { mobile: false }),
   ],
   createPresets: (container) => createBaseEditorPresets(container,
     new Worker(new URL("./base-worker.ts", import.meta.url), { type: "module" })),
