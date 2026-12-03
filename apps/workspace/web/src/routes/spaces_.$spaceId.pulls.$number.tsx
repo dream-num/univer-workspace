@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { requireAuthenticatedSession } from "../features/auth";
 import { ResourceUnavailablePage, isResourceUnavailableError } from "../features/nodes";
-import { worktreeByNumberQueryOptions, worktreeQueryOptions } from "../features/worktrees";
+import { worktreeByNumberQueryOptions, worktreeQueryOptions } from "../features/worktrees/worktrees.queries";
 import { parseWorktreeDashboardSearch } from "../features/worktrees/worktree-review-search";
 import { useModeDefinition } from "../modes/registry";
 

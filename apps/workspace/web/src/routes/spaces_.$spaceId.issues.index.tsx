@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import { requireAuthenticatedSession } from "../features/auth";
-import { filtersFromSearch, searchFromFilters, validateIssueSearch, type IssueFilters } from "../features/issues";
+import { filtersFromSearch, searchFromFilters, validateIssueSearch } from "../features/issues/issue-search";
+import type { IssueFilters } from "../features/issues/issues.queries";
 import { ResourceUnavailablePage } from "../features/nodes";
 import { ensureSpace, spaceQueryOptions } from "../features/spaces";
 import { useModeDefinition } from "../modes/registry";

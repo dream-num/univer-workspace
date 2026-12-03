@@ -1,33 +1,25 @@
 import preview from "./view-preview.webp";
-import { WikiAgentsPage } from "./pages/agents";
-import { WikiIssueLayout, WikiIssueListPage, WikiIssueDetailPage } from "./pages/issues";
-import { WikiWorktreesPage } from "./pages/worktrees";
-import { WikiSpaceTrashPage } from "./pages/trash";
-import { WikiTeamMembersPage } from "./pages/members";
-import { WikiSpaceSettingsPage } from "./pages/settings";
-import { WikiFolderPage } from "./pages/folder";
-import { WikiSpacePage } from "./pages/space";
-import { WikiHomePage } from "./pages/home";
+import { lazyPage } from "../lazy-page";
 import { WikiRepositoriesPage } from "./pages/repositories";
 import { WikiShell } from "./wiki-shell";
 import type { ModeDefinition } from "../registry";
 
 export const wikiMode = {
   pages: {
-    agents: WikiAgentsPage,
-    agentSession: WikiAgentsPage,
+    agents: lazyPage(() => import("./pages/agents"), "WikiAgentsPage"),
+    agentSession: lazyPage(() => import("./pages/agents"), "WikiAgentsPage"),
     recent: WikiRepositoriesPage,
     repositories: WikiRepositoriesPage,
-    issueList: WikiIssueListPage,
-    issueDetail: WikiIssueDetailPage,
-    issues: WikiIssueLayout,
-    worktrees: WikiWorktreesPage,
-    trash: WikiSpaceTrashPage,
-    members: WikiTeamMembersPage,
-    settings: WikiSpaceSettingsPage,
-    folder: WikiFolderPage,
-    space: WikiSpacePage,
-    home: WikiHomePage,
+    issueList: lazyPage(() => import("./pages/issues"), "WikiIssueListPage"),
+    issueDetail: lazyPage(() => import("./pages/issues"), "WikiIssueDetailPage"),
+    issues: lazyPage(() => import("./pages/issues"), "WikiIssueLayout"),
+    worktrees: lazyPage(() => import("./pages/worktrees"), "WikiWorktreesPage"),
+    trash: lazyPage(() => import("./pages/trash"), "WikiSpaceTrashPage"),
+    members: lazyPage(() => import("./pages/members"), "WikiTeamMembersPage"),
+    settings: lazyPage(() => import("./pages/settings"), "WikiSpaceSettingsPage"),
+    folder: lazyPage(() => import("./pages/folder"), "WikiFolderPage"),
+    space: lazyPage(() => import("./pages/space"), "WikiSpacePage"),
+    home: lazyPage(() => import("./pages/home"), "WikiHomePage"),
   },
   label: "wikiTheme",
   description: "wikiViewDescription",

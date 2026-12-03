@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { IMember } from "@univerjs/protocol";
 import { useUpdateNode } from "./nodes.commands";
 import type { components } from "../../../../generated/http/schema.js";
-import { CollaboratorAvatars } from "../editor";
+import { CollaboratorAvatars } from "../editor/collaborator-avatars";
 import { ShareDialog } from "../permissions";
 import { useI18n } from "../../shared/i18n";
 import { useMediaQuery } from "../../shared/resizable-sidebar";

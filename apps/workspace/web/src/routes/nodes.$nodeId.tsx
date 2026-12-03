@@ -1,7 +1,7 @@
 import { useModeDefinition } from "../modes/registry";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import type { IMember } from "@univerjs/protocol";
 import {
   invalidateProductLists,
@@ -16,10 +16,16 @@ import { resourceOpenQueryOptions } from "../features/resources";
 import { mySpacesQueryOptions } from "../features/spaces";
 import { WorkspaceLayout } from "./-workspace-layout";
 import { SaveMyVersionButton, useFinishPendingCopy } from "../features/nodes/remix";
-import { ResourceEditor } from "../features/editor";
-import { BlobPreview } from "../features/blobs";
 import { api } from "../shared/api/client";
+import { LoadingScreen } from "../shared/ui";
 import { parseResourceView } from "../features/resource-view/resource-view";
+
+const ResourceEditor = lazy(() =>
+  import("../features/editor").then((module) => ({ default: module.ResourceEditor })),
+);
+const BlobPreview = lazy(() =>
+  import("../features/blobs").then((module) => ({ default: module.BlobPreview })),
+);
 export const Route = createFileRoute("/nodes/$nodeId")({
   validateSearch: (search: Readonly<Record<string, unknown>>): { unit?: string; view?: "immersive" | undefined; copy?: string } => ({
     ...(parseResourceView(search.view) ? { view: "immersive" as const } : {}),
@@ -148,23 +154,25 @@ function NodePage() {
     >
       {resource ? (
         <section key={resource.id} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
-          {resource.kind === "blob" ? (
-            <BlobPreview
-              resource={resource}
-              immersive={view === "immersive"}
-              actionsContainer={htmlActionsContainer}
-              trialAction={<SaveMyVersionButton nodeId={node.id} />}
-            />
-          ) : (
-            <ResourceEditor
-              unitId={resource.unitId}
-              unitType={resource.unitType}
-              user={user}
-              readOnly={!isEditing}
-              editableDocEmbeds={isEditing}
-              onCollaboratorsChange={onCollaboratorsChange}
-            />
-          )}
+          <Suspense fallback={<LoadingScreen />}>
+            {resource.kind === "blob" ? (
+              <BlobPreview
+                resource={resource}
+                immersive={view === "immersive"}
+                actionsContainer={htmlActionsContainer}
+                trialAction={<SaveMyVersionButton nodeId={node.id} />}
+              />
+            ) : (
+              <ResourceEditor
+                unitId={resource.unitId}
+                unitType={resource.unitType}
+                user={user}
+                readOnly={!isEditing}
+                editableDocEmbeds={isEditing}
+                onCollaboratorsChange={onCollaboratorsChange}
+              />
+            )}
+          </Suspense>
         </section>
       ) : null}
     </WorkspaceLayout>

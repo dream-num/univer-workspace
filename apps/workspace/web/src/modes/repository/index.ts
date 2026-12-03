@@ -8,41 +8,27 @@ import "./repo.css";
 import "./home.css";
 import "./issues.css";
 import "./components.css";
-import { RepositoryAgentsPage, RepositoryAgentSessionPage } from "./pages/agents";
-import { RepositoryDirectoryPage } from "./pages/repositories";
-import { RepositoryRecentPage } from "./pages/recent";
-import {
-  RepositoryIssueLayout,
-  RepositoryIssueListPage,
-  RepositoryIssueDetailPage,
-} from "./pages/issues";
-import { RepositoryWorktreesPage } from "./pages/worktrees";
-import { RepositorySpaceTrashPage } from "./pages/trash";
-import { RepositoryTeamMembersPage } from "./pages/members";
-import { RepositorySpaceSettingsPage } from "./pages/settings";
-import { RepositoryFolderPage } from "./pages/folder";
-import { RepositorySpacePage } from "./pages/space";
-import { RepositoryHomePage } from "./pages/home";
+import { lazyPage } from "../lazy-page";
 import { RepositoryShell } from "./repository-shell";
 import type { ModeDefinition } from "../registry";
 import { repositoryMessages } from "./messages";
 
 export const repositoryMode = {
   pages: {
-    agents: RepositoryAgentsPage,
-    agentSession: RepositoryAgentSessionPage,
-    recent: RepositoryRecentPage,
-    repositories: RepositoryDirectoryPage,
-    issueList: RepositoryIssueListPage,
-    issueDetail: RepositoryIssueDetailPage,
-    issues: RepositoryIssueLayout,
-    worktrees: RepositoryWorktreesPage,
-    trash: RepositorySpaceTrashPage,
-    members: RepositoryTeamMembersPage,
-    settings: RepositorySpaceSettingsPage,
-    folder: RepositoryFolderPage,
-    space: RepositorySpacePage,
-    home: RepositoryHomePage,
+    agents: lazyPage(() => import("./pages/agents"), "RepositoryAgentsPage"),
+    agentSession: lazyPage(() => import("./pages/agents"), "RepositoryAgentSessionPage"),
+    recent: lazyPage(() => import("./pages/recent"), "RepositoryRecentPage"),
+    repositories: lazyPage(() => import("./pages/repositories"), "RepositoryDirectoryPage"),
+    issueList: lazyPage(() => import("./pages/issues"), "RepositoryIssueListPage"),
+    issueDetail: lazyPage(() => import("./pages/issues"), "RepositoryIssueDetailPage"),
+    issues: lazyPage(() => import("./pages/issues"), "RepositoryIssueLayout"),
+    worktrees: lazyPage(() => import("./pages/worktrees"), "RepositoryWorktreesPage"),
+    trash: lazyPage(() => import("./pages/trash"), "RepositorySpaceTrashPage"),
+    members: lazyPage(() => import("./pages/members"), "RepositoryTeamMembersPage"),
+    settings: lazyPage(() => import("./pages/settings"), "RepositorySpaceSettingsPage"),
+    folder: lazyPage(() => import("./pages/folder"), "RepositoryFolderPage"),
+    space: lazyPage(() => import("./pages/space"), "RepositorySpacePage"),
+    home: lazyPage(() => import("./pages/home"), "RepositoryHomePage"),
   },
   label: "repositoryTheme",
   description: "repositoryViewDescription",
