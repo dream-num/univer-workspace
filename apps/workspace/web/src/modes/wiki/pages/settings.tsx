@@ -4,26 +4,16 @@ import { useNavigate } from "@tanstack/react-router";
 import { Copy } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { DeleteSpaceDialog, spaceQueryOptions, useUpdateSpace } from "../../../features/spaces";
-import { WorkspaceLayout } from "../../workspace-layout";
 import { useI18n } from "../../../shared/i18n";
 import { Button, Field, Input, Textarea, toast } from "../../../shared/ui";
 
 export function WikiSpaceSettingsPage({ spaceId }: SpaceSettingsPageProps) {
-  const { t } = useI18n();
   return (
-    <WorkspaceLayout
-      selectedSpaceId={spaceId}
-
-      headerTitle={t("settingsGeneral")}
-    >
-      {
-        <div className="min-h-0 flex-1 overflow-y-auto bg-background">
-          <div className="mx-auto max-w-6xl px-6 py-6 max-[720px]:px-4 max-[720px]:py-4">
-            <SpaceGeneralSettings key={spaceId} spaceId={spaceId} />
-          </div>
-        </div>
-      }
-    </WorkspaceLayout>
+    <div className="min-h-0 flex-1 overflow-y-auto bg-background">
+      <div className="mx-auto max-w-6xl px-6 py-6 max-[720px]:px-4 max-[720px]:py-4">
+        <SpaceGeneralSettings key={spaceId} spaceId={spaceId} />
+      </div>
+    </div>
   );
 }
 

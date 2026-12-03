@@ -1,4 +1,4 @@
-import { preloadActiveModePage, useModeDefinition } from "../modes/registry";
+import { preloadActiveModePage, useModeDefinition } from "../../modes/registry";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { lazy, Suspense, useCallback, useState } from "react";
@@ -10,23 +10,23 @@ import {
   isResourceUnavailableError,
   nodeChildrenQueryOptions,
   nodeQueryOptions,
-} from "../features/nodes";
-import { anonymousUser, redirectToLogin, sessionQueryOptions } from "../features/auth";
-import { resourceOpenQueryOptions } from "../features/resources";
-import { mySpacesQueryOptions, spaceQueryOptions } from "../features/spaces";
-import { WorkspaceLayout } from "./-workspace-layout";
-import { SaveMyVersionButton, useFinishPendingCopy } from "../features/nodes/remix";
-import { api } from "../shared/api/client";
-import { Spinner } from "../shared/ui";
-import { parseResourceView } from "../features/resource-view/resource-view";
+} from "../../features/nodes";
+import { anonymousUser, redirectToLogin, sessionQueryOptions } from "../../features/auth";
+import { resourceOpenQueryOptions } from "../../features/resources";
+import { mySpacesQueryOptions, spaceQueryOptions } from "../../features/spaces";
+import { WorkspaceHeaderActions } from "../-workspace-layout";
+import { SaveMyVersionButton, useFinishPendingCopy } from "../../features/nodes/remix";
+import { api } from "../../shared/api/client";
+import { Spinner } from "../../shared/ui";
+import { parseResourceView } from "../../features/resource-view/resource-view";
 
 const ResourceEditor = lazy(() =>
-  import("../features/editor").then((module) => ({ default: module.ResourceEditor })),
+  import("../../features/editor").then((module) => ({ default: module.ResourceEditor })),
 );
 const BlobPreview = lazy(() =>
-  import("../features/blobs").then((module) => ({ default: module.BlobPreview })),
+  import("../../features/blobs").then((module) => ({ default: module.BlobPreview })),
 );
-export const Route = createFileRoute("/nodes/$nodeId")({
+export const Route = createFileRoute("/_workspace/nodes/$nodeId")({
   validateSearch: (search: Readonly<Record<string, unknown>>): { unit?: string; view?: "immersive" | undefined; copy?: string } => ({
     ...(parseResourceView(search.view) ? { view: "immersive" as const } : {}),
     ...(typeof search.unit === "string" && search.unit ? { unit: search.unit } : {}),
@@ -126,13 +126,6 @@ function NodePage() {
   const node = query.data.node;
   const resource = resourceQuery.data?.resource;
   const user = session.data.authenticated ? session.data.user : anonymousUser;
-  const selectedNodePath = [...query.data.breadcrumbs.map((item) => item.id), node.id];
-  // `/nodes/{id}` already returns the full ancestor chain, including this Node;
-  // the shell drops a trailing crumb that repeats the page title.
-  const repositoryBreadcrumbs = query.data.breadcrumbs.map((item) => ({
-    label: item.name,
-    nodeId: item.id,
-  }));
   const isEditing = session.data.authenticated && resource?.kind === "univer" && resource.editorMode === "edit";
 
   if (node.resource === null) {
@@ -147,16 +140,9 @@ function NodePage() {
   }
   // Resource content and header controls reset when their identity changes.
   return (
-    <WorkspaceLayout
-      immersive={node.resource !== null && view === "immersive"}
-      selectedSpaceId={query.data.space.id}
-      repositoryBreadcrumbs={repositoryBreadcrumbs}
-      selectedNodeId={node.id}
-      selectedNodePath={selectedNodePath}
-      contentMode="editor"
-      headerTitle={node.name}
-      headerActions={
-        node.resource && resource ? (
+    <>
+      {node.resource && resource ? (
+        <WorkspaceHeaderActions>
           <ResourceActions
             key={node.id}
             node={node}
@@ -166,9 +152,8 @@ function NodePage() {
             collaborators={collaboration.members}
             htmlActionsRef={setHtmlActionsContainer}
           />
-        ) : undefined
-      }
-    >
+        </WorkspaceHeaderActions>
+      ) : null}
       {resource ? (
         <section key={resource.id} className="flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background">
           <Suspense
@@ -198,6 +183,6 @@ function NodePage() {
           </Suspense>
         </section>
       ) : null}
-    </WorkspaceLayout>
+    </>
   );
 }

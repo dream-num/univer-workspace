@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/agents/$sessionId")({
+export const Route = createFileRoute("/_workspace/agents/$sessionId")({
   loader: async ({ context, location }) => { await requireAuthenticatedSession(context.queryClient, location.href); },
   component: AgentSessionPage,
 });

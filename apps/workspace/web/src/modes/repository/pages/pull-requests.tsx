@@ -10,7 +10,6 @@ import {
 import { parseWorktreeDashboardSearch } from "../../../features/worktrees/worktree-review-search";
 import { useI18n } from "../../../shared/i18n";
 import { Button, Select } from "../../../shared/ui";
-import { WorkspaceLayout } from "../../workspace-layout";
 import {
   RepositoryLoadMore,
   RepositoryQueryState,
@@ -46,8 +45,7 @@ export function RepositoryPullRequestsPage(props: WorktreeListFilters) {
     });
   const filtered = Boolean(props.q || props.kind || props.teamSpaceId);
   return (
-    <WorkspaceLayout repositoryView="worktrees" headerTitle={t("repositoryPullRequests")}>
-      <div className="repository-global-scroll">
+    <div className="repository-global-scroll">
         <div className="repository-directory">
           <div className="repository-page-heading">
             <div>
@@ -178,6 +176,5 @@ export function RepositoryPullRequestsPage(props: WorktreeListFilters) {
           />
         </div>
       </div>
-    </WorkspaceLayout>
   );
 }

@@ -17,13 +17,17 @@ vi.mock("../modes/registry", () => ({
   useModeDefinition: () => ({ pages: {} }),
   preloadActiveModePage,
 }));
-vi.mock("./-workspace-layout", () => ({ WorkspaceLayout: () => null }));
+vi.mock("./-workspace-layout", () => ({
+  WorkspaceLayout: () => null,
+  WorkspaceHeaderActions: () => null,
+  WorkspaceHeaderContent: () => null,
+}));
 vi.mock("../features/nodes/remix", () => ({ SaveMyVersionButton: () => null, useFinishPendingCopy: () => undefined }));
 vi.mock("../features/editor", () => ({ ResourceEditor: () => null }));
 vi.mock("../features/blobs", () => ({ BlobPreview: () => null }));
 
-import { Route as NodeRoute } from "./nodes.$nodeId";
-import { Route as SpaceRoute } from "./spaces.$spaceId";
+import { Route as NodeRoute } from "./_workspace/nodes.$nodeId";
+import { Route as SpaceRoute } from "./_workspace/spaces.$spaceId";
 
 const unauthenticatedSession = {
   authenticated: false,

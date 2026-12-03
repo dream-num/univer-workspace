@@ -6,7 +6,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { sessionQueryKey } from "../features/auth";
 import { lazyPage } from "./lazy-page";
 import type { WorkspaceShellProps } from "./shell.types";
-import { WorkspaceLayout, WorkspaceShellHost } from "./workspace-layout";
+import {
+  WorkspaceHeaderActions,
+  WorkspaceHeaderContent,
+  WorkspaceLayout,
+  useWorkspaceShellOverride,
+} from "./workspace-layout";
+import { WorkspaceHeaderActionsSlot, WorkspaceHeaderContentSlot } from "./workspace-shell-context";
 
 let shellMounts = 0;
 let shellUnmounts = 0;
@@ -27,8 +33,8 @@ function SpyShell(props: WorkspaceShellProps) {
       "header",
       { "data-testid": "header" },
       createElement("span", { "data-testid": "title" }, props.headerTitle),
-      createElement("div", { "data-testid": "header-content" }, props.headerContent),
-      createElement("div", { "data-testid": "header-actions" }, props.headerActions),
+      createElement("div", { "data-testid": "header-content" }, props.headerContent, createElement(WorkspaceHeaderContentSlot)),
+      createElement("div", { "data-testid": "header-actions" }, props.headerActions, createElement(WorkspaceHeaderActionsSlot)),
     ),
     createElement("main", { "data-testid": "main" }, props.children),
   );
@@ -79,111 +85,109 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-function renderHost(active: boolean, content: ReactNode) {
+function renderShell(props: Omit<WorkspaceShellProps, "children">, content: ReactNode) {
   return act(async () => {
     root.render(
       createElement(
         QueryClientProvider,
         { client },
-        createElement(WorkspaceShellHost, { active }, content),
+        createElement(WorkspaceLayout, props, content),
       ),
     );
   });
 }
 
-describe("WorkspaceShellHost", () => {
-  it("keeps the Shell mounted when switching between a document and a folder page", async () => {
-    function FolderPage() {
+describe("WorkspaceLayout header portal slots and lazy pages", () => {
+  it("keeps the Shell mounted and portals header controls when switching from document to folder", async () => {
+    function DocumentContent() {
       return createElement(
-        WorkspaceLayout,
-        {
-          selectedSpaceId: "space-1",
-          selectedNodeId: "folder-1",
-          selectedNodePath: ["folder-1"],
-          contentMode: "default",
-          headerTitle: "Projects",
-          headerContent: createElement("input", { "data-testid": "folder-search" }),
-        },
-        createElement("div", { "data-testid": "folder-body" }, "Folder contents"),
+        "div",
+        { "data-testid": "editor-body" },
+        createElement(
+          WorkspaceHeaderActions,
+          null,
+          createElement("button", { "data-testid": "doc-action" }, "Share"),
+        ),
+        "Editor",
+      );
+    }
+    function FolderContent() {
+      return createElement(
+        "div",
+        { "data-testid": "folder-body" },
+        createElement(
+          WorkspaceHeaderContent,
+          null,
+          createElement("input", { "data-testid": "folder-search" }),
+        ),
+        "Folder contents",
       );
     }
 
-    await renderHost(
-      true,
-      createElement(
-        WorkspaceLayout,
-        {
-          selectedSpaceId: "space-1",
-          selectedNodeId: "doc-1",
-          selectedNodePath: ["folder-1", "doc-1"],
-          contentMode: "editor",
-          headerTitle: "Spec Doc",
-          headerActions: createElement("button", { "data-testid": "doc-action" }, "Share"),
-        },
-        createElement("div", { "data-testid": "editor-body" }, "Editor"),
-      ),
+    await renderShell(
+      {
+        selectedSpaceId: "space-1",
+        selectedNodeId: "doc-1",
+        contentMode: "editor",
+        headerTitle: "Spec Doc",
+      },
+      createElement(DocumentContent),
     );
 
     const shellNode = container.querySelector('[data-testid="shell"]');
     expect(shellMounts).toBe(1);
     expect(shellUnmounts).toBe(0);
+    expect(container.querySelector('[data-testid="header-actions"] [data-testid="doc-action"]')).not.toBeNull();
     expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Spec Doc");
-    expect(container.querySelector('[data-testid="doc-action"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="editor-body"]')).not.toBeNull();
 
-    // Switch to a different root component (FolderPage) that renders WorkspaceLayout inside it.
-    await renderHost(true, createElement(FolderPage));
+    await renderShell(
+      {
+        selectedSpaceId: "space-1",
+        selectedNodeId: "folder-1",
+        contentMode: "default",
+        headerTitle: "Projects",
+      },
+      createElement(FolderContent),
+    );
 
     expect(container.querySelector('[data-testid="shell"]')).toBe(shellNode);
     expect(shellMounts).toBe(1);
     expect(shellUnmounts).toBe(0);
     expect(lastShellProps?.contentMode).toBe("default");
-    expect(lastShellProps?.selectedNodeId).toBe("folder-1");
     expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Projects");
-    expect(container.querySelector('[data-testid="folder-search"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="doc-action"]')).toBeNull();
-    expect(container.querySelector('[data-testid="folder-body"]')).not.toBeNull();
+    expect(container.querySelector('[data-testid="header-actions"] [data-testid="doc-action"]')).toBeNull();
+    expect(container.querySelector('[data-testid="header-content"] [data-testid="folder-search"]')).not.toBeNull();
   });
 
-  it("renders a preloaded lazyPage synchronously without flashing a loading screen", async () => {
+  it("renders a preloaded lazyPage synchronously inside WorkspaceLayout without flashing loading UI", async () => {
     function LoadedFolder() {
-      return createElement(
-        WorkspaceLayout,
-        { selectedSpaceId: "space-1", selectedNodeId: "folder-2", headerTitle: "Preloaded Folder" },
-        createElement("div", { "data-testid": "preloaded-body" }, "Ready"),
-      );
+      return createElement("div", { "data-testid": "preloaded-body" }, "Ready");
     }
     const LazyFolder = lazyPage(async () => ({ LoadedFolder }), "LoadedFolder");
     await LazyFolder.preload();
 
-    await renderHost(
-      true,
-      createElement(
-        WorkspaceLayout,
-        { selectedSpaceId: "space-1", selectedNodeId: "doc-1", contentMode: "editor", headerTitle: "Doc" },
-        createElement("div", null, "Editor"),
-      ),
+    await renderShell(
+      { selectedSpaceId: "space-1", selectedNodeId: "doc-1", contentMode: "editor", headerTitle: "Doc" },
+      createElement("div", null, "Editor"),
     );
     const shellNode = container.querySelector('[data-testid="shell"]');
 
-    await renderHost(true, createElement(LazyFolder, {}));
+    await renderShell(
+      { selectedSpaceId: "space-1", selectedNodeId: "folder-2", contentMode: "default", headerTitle: "Folder" },
+      createElement(LazyFolder, {}),
+    );
 
     expect(container.querySelector('[data-testid="shell"]')).toBe(shellNode);
     expect(shellMounts).toBe(1);
     expect(shellUnmounts).toBe(0);
     expect(container.querySelector('[data-testid="fullscreen-loading"]')).toBeNull();
     expect(container.querySelector('[data-testid="inline-spinner"]')).toBeNull();
-    expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Preloaded Folder");
     expect(container.querySelector('[data-testid="preloaded-body"]')).not.toBeNull();
   });
 
-  it("keeps the Shell mounted and uses an inline spinner while an unpreloaded lazyPage loads", async () => {
+  it("keeps the Shell mounted and renders an inline spinner while an unpreloaded lazyPage loads", async () => {
     function DeferredFolder() {
-      return createElement(
-        WorkspaceLayout,
-        { selectedSpaceId: "space-1", selectedNodeId: "folder-3", headerTitle: "Deferred Folder" },
-        createElement("div", { "data-testid": "deferred-body" }, "Loaded"),
-      );
+      return createElement("div", { "data-testid": "deferred-body" }, "Loaded");
     }
     let resolveModule!: (mod: { DeferredFolder: typeof DeferredFolder }) => void;
     const LazyFolder = lazyPage(
@@ -191,31 +195,22 @@ describe("WorkspaceShellHost", () => {
       "DeferredFolder",
     );
 
-    await renderHost(
-      true,
-      createElement(
-        WorkspaceLayout,
-        {
-          selectedSpaceId: "space-1",
-          selectedNodeId: "doc-1",
-          contentMode: "editor",
-          headerTitle: "Doc",
-          headerActions: createElement("button", { "data-testid": "stale-action" }, "Share"),
-        },
-        createElement("div", null, "Editor"),
-      ),
+    await renderShell(
+      { selectedSpaceId: "space-1", selectedNodeId: "doc-1", contentMode: "editor", headerTitle: "Doc" },
+      createElement("div", null, "Editor"),
     );
     const shellNode = container.querySelector('[data-testid="shell"]');
 
-    await renderHost(true, createElement(LazyFolder, {}));
+    await renderShell(
+      { selectedSpaceId: "space-1", selectedNodeId: "folder-3", contentMode: "default", headerTitle: "Folder" },
+      createElement(LazyFolder, {}),
+    );
 
     expect(container.querySelector('[data-testid="shell"]')).toBe(shellNode);
     expect(shellMounts).toBe(1);
     expect(shellUnmounts).toBe(0);
     expect(container.querySelector('[data-testid="fullscreen-loading"]')).toBeNull();
     expect(container.querySelector('[data-testid="inline-spinner"]')).not.toBeNull();
-    // Stale document header controls are cleared immediately while suspended.
-    expect(container.querySelector('[data-testid="stale-action"]')).toBeNull();
 
     await act(async () => {
       resolveModule({ DeferredFolder });
@@ -224,25 +219,32 @@ describe("WorkspaceShellHost", () => {
     expect(container.querySelector('[data-testid="shell"]')).toBe(shellNode);
     expect(shellMounts).toBe(1);
     expect(shellUnmounts).toBe(0);
-    expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Deferred Folder");
     expect(container.querySelector('[data-testid="deferred-body"]')).not.toBeNull();
   });
 
-  it("unmounts the Shell cleanly when leaving workspace routes", async () => {
-    await renderHost(
-      true,
-      createElement(
-        WorkspaceLayout,
-        { selectedSpaceId: "space-1", headerTitle: "Doc" },
-        createElement("div", null, "Editor"),
-      ),
-    );
-    expect(shellMounts).toBe(1);
-    expect(shellUnmounts).toBe(0);
+  it("applies and cleans up async shell overrides from pages such as AgentSessionPage", async () => {
+    function SessionBody() {
+      useWorkspaceShellOverride({
+        headerTitle: "Budget Analysis",
+        selectedSpaceId: "space-9",
+        repositoryTab: "agents",
+      });
+      return createElement("div", null, "Session");
+    }
 
-    await renderHost(false, createElement("div", { "data-testid": "login" }, "Sign in"));
-    expect(shellUnmounts).toBe(1);
-    expect(container.querySelector('[data-testid="shell"]')).toBeNull();
-    expect(container.querySelector('[data-testid="login"]')).not.toBeNull();
+    await renderShell(
+      { repositoryView: "agents", headerTitle: "Agents" },
+      createElement(SessionBody),
+    );
+    expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Budget Analysis");
+    expect(lastShellProps?.selectedSpaceId).toBe("space-9");
+    expect(lastShellProps?.repositoryTab).toBe("agents");
+
+    await renderShell(
+      { repositoryView: "home", headerTitle: "Home" },
+      createElement("div", null, "Home"),
+    );
+    expect(container.querySelector('[data-testid="title"]')?.textContent).toBe("Home");
+    expect(lastShellProps?.selectedSpaceId).toBeUndefined();
   });
 });

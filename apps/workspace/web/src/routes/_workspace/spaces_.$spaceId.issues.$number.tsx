@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { ResourceUnavailablePage } from "../features/nodes";
-import { ensureSpace, spaceQueryOptions } from "../features/spaces";
-import { useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { ResourceUnavailablePage } from "../../features/nodes";
+import { ensureSpace, spaceQueryOptions } from "../../features/spaces";
+import { useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/spaces_/$spaceId/issues/$number")({
+export const Route = createFileRoute("/_workspace/spaces_/$spaceId/issues/$number")({
   loader: async ({ context, params, location }) => {
     await requireAuthenticatedSession(context.queryClient, location.href);
     const space = await ensureSpace(context.queryClient, params.spaceId);

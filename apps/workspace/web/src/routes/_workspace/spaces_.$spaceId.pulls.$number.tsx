@@ -1,11 +1,11 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { ResourceUnavailablePage, isResourceUnavailableError } from "../features/nodes";
-import { worktreeByNumberQueryOptions, worktreeQueryOptions } from "../features/worktrees/worktrees.queries";
-import { parseWorktreeDashboardSearch } from "../features/worktrees/worktree-review-search";
-import { useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { ResourceUnavailablePage, isResourceUnavailableError } from "../../features/nodes";
+import { worktreeByNumberQueryOptions, worktreeQueryOptions } from "../../features/worktrees/worktrees.queries";
+import { parseWorktreeDashboardSearch } from "../../features/worktrees/worktree-review-search";
+import { useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/spaces_/$spaceId/pulls/$number")({
+export const Route = createFileRoute("/_workspace/spaces_/$spaceId/pulls/$number")({
   // Only the review selection is part of the address; list filters belong to /worktrees.
   validateSearch: (search) => {
     const { unit, view, section } = parseWorktreeDashboardSearch(search);

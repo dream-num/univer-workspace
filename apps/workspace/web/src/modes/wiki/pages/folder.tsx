@@ -1,7 +1,7 @@
 import type { FolderPageProps } from "../../page.types";
 import { useQuery } from "@tanstack/react-query";
 import { NodeBrowser, nodeChildrenQueryOptions } from "../../../features/nodes";
-import { WorkspaceHeaderSearch, WorkspaceLayout } from "../../workspace-layout";
+import { WorkspaceHeaderContent, WorkspaceHeaderSearch } from "../../workspace-layout";
 import { useI18n } from "../../../shared/i18n";
 
 export function WikiFolderPage({ detail, searchQuery, onSearchChange }: FolderPageProps) {
@@ -11,21 +11,14 @@ export function WikiFolderPage({ detail, searchQuery, onSearchChange }: FolderPa
     enabled: node.capabilities.browseChildren,
   });
   const { t } = useI18n();
-  const selectedNodePath = [...detail.breadcrumbs.map((item) => item.id), node.id];
   return (
-    <WorkspaceLayout
-      selectedSpaceId={detail.space.id}
-      selectedNodeId={node.id}
-      selectedNodePath={selectedNodePath}
-      contentMode="default"
-      headerTitle={node.name}
-      headerContent={
+    <>
+      <WorkspaceHeaderContent>
         <WorkspaceHeaderSearch placeholder={t("searchNodes")} value={searchQuery} onChange={onSearchChange} />
-      }
-    >
+      </WorkspaceHeaderContent>
       {children.data ? (
         <NodeBrowser page={children.data} searchQuery={searchQuery} onClearSearch={() => onSearchChange("")} />
       ) : null}
-    </WorkspaceLayout>
+    </>
   );
 }

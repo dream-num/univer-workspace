@@ -40,6 +40,7 @@ import {
 import { BrandMark, NavLink } from "../../features/shell";
 import { CreateTeamDialog } from "../../features/spaces";
 import type { WorkspaceShellProps, WorkspaceView } from "../shell.types";
+import { WorkspaceHeaderActionsSlot, WorkspaceHeaderContentSlot } from "../workspace-shell-context";
 
 export function WikiShell({
   children,
@@ -310,7 +311,9 @@ export function WikiShell({
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               {headerContent}
+              <WorkspaceHeaderContentSlot />
               {headerActions}
+              <WorkspaceHeaderActionsSlot />
               {workspaceHarnessOrigin() ? (
                 <Tooltip content={t("openChat")}>
                   <Button

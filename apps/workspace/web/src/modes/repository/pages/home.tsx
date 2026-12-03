@@ -13,7 +13,6 @@ import { IssueStateIcon } from "../../../features/issues/issue-state";
 import { formatRelativeDate } from "../../../shared/format-relative-date";
 import { useI18n } from "../../../shared/i18n";
 import type { HomePageProps } from "../../page.types";
-import { WorkspaceLayout } from "../../workspace-layout";
 import { ACTOR_LABEL, ActorAvatar } from "../code/actor-avatar";
 import { TypeBadge } from "../code/repository-file-table";
 import { ACTOR_KINDS, actorOf, useHomeWork, type HomeWork } from "../data";
@@ -26,11 +25,10 @@ export function RepositoryHomePage(_props: HomePageProps) {
   const work = useHomeWork();
   if (work.status === "error") throw work.error;
   return (
-    <WorkspaceLayout repositoryView="home" selectedView="home" headerTitle={t("home")}>
-      <HomeFrame
-        updatedBySpace={work.status === "success" ? work.data.updatedBySpace : undefined}
-        openBySpace={work.status === "success" ? work.data.openBySpace : undefined}
-      >
+    <HomeFrame
+      updatedBySpace={work.status === "success" ? work.data.updatedBySpace : undefined}
+      openBySpace={work.status === "success" ? work.data.openBySpace : undefined}
+    >
         <Suspense fallback={<div className="rd-home-agent-placeholder" />}><HomeAgents /></Suspense>
         {work.status === "pending" ? (
           <p className="rd-home-empty" role="status">
@@ -84,7 +82,6 @@ export function RepositoryHomePage(_props: HomePageProps) {
           </>
         )}
       </HomeFrame>
-    </WorkspaceLayout>
   );
 }
 

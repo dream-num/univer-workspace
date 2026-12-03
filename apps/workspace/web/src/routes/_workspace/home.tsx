@@ -1,11 +1,10 @@
-import { useUiMode } from "../shared/ui-mode";
-import { ModeOnboarding, useModeDefinition } from "../modes/registry";
-import type { HomeView } from "../modes/registry";
+import { useModeDefinition } from "../../modes/registry";
+import type { HomeView } from "../../modes/registry";
 import { createFileRoute } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { mySpacesQueryOptions } from "../features/spaces";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { mySpacesQueryOptions } from "../../features/spaces";
 
-export const Route = createFileRoute("/home")({
+export const Route = createFileRoute("/_workspace/home")({
   validateSearch: (search: Readonly<Record<string, unknown>>) => ({
     ...(isHomeView(search.view) ? { view: search.view } : {}),
   }),
@@ -23,7 +22,5 @@ function isHomeView(value: unknown): value is HomeView {
 function HomePage() {
   const props = Route.useSearch();
   const { pages } = useModeDefinition();
-  const { needsOnboarding } = useUiMode();
-  if (needsOnboarding) return <ModeOnboarding />;
   return <pages.home {...props} />;
 }

@@ -6,6 +6,7 @@ import { spaceQueryOptions } from "../../../features/spaces";
 import { useI18n } from "../../../shared/i18n";
 import { useTheme } from "../../../shared/theme";
 import type { WorkspaceShellProps } from "../../shell.types";
+import { WorkspaceHeaderActionsSlot, WorkspaceHeaderContentSlot } from "../../workspace-shell-context";
 import { CurrentLink } from "../current-link";
 import { BRAND, OfficeLabMark } from "../brand";
 import { spaceDisplayName } from "../space-name";
@@ -175,7 +176,9 @@ export function TopBar({
       ) : null}
       <div className="rd-tools">
         {headerContent}
+        <WorkspaceHeaderContentSlot />
         {headerActions}
+        <WorkspaceHeaderActionsSlot />
         <Link
           className="rd-iconbtn rd-shortcut"
           to="/issues"

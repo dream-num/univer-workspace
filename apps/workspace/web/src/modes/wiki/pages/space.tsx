@@ -5,7 +5,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { NodeBrowser, spaceNodesQueryOptions } from "../../../features/nodes";
 import { sessionQueryOptions } from "../../../features/auth";
 import { spaceQueryOptions } from "../../../features/spaces";
-import { WorkspaceLayout } from "../../workspace-layout";
 import { useI18n } from "../../../shared/i18n";
 import { Button } from "../../../shared/ui";
 
@@ -47,14 +46,10 @@ export function WikiSpacePage({ spaceId }: SpacePageProps) {
     ) : null;
 
   return (
-    <WorkspaceLayout selectedSpaceId={spaceId}>
-      {
-        <NodeBrowser
-          page={query.data}
-          canCreateAtRoot={space?.capabilities.createAtRoot ?? false}
-          actions={wikiPageActions}
-        />
-      }
-    </WorkspaceLayout>
+    <NodeBrowser
+      page={query.data}
+      canCreateAtRoot={space?.capabilities.createAtRoot ?? false}
+      actions={wikiPageActions}
+    />
   );
 }

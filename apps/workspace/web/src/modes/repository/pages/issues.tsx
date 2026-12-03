@@ -1,26 +1,9 @@
 import { RepositoryIssueList } from "../issues/repository-issue-list";
 import { IssueDetail } from "../../../features/issues/issue-detail";
 import type { IssuePageProps, IssueListPageProps, IssueDetailPageProps } from "../../page.types";
-import { useI18n } from "../../../shared/i18n";
-import { WorkspaceLayout } from "../../workspace-layout";
 
-export function RepositoryIssueLayout({ spaceId, crumb, children }: IssuePageProps) {
-  const { t } = useI18n();
-  const title = crumb ?? t("issues");
-  return (
-    <WorkspaceLayout
-      {...(spaceId ? { selectedSpaceId: spaceId } : {})}
-      {...(spaceId
-        ? {
-            repositoryTab: "issues" as const,
-            repositoryBreadcrumbs: crumb ? [{ label: t("issues"), issuesSpaceId: spaceId }] : [],
-          }
-        : { repositoryView: "issues" as const })}
-      headerTitle={title}
-    >
-      {crumb ? <div className="rd-issue-page">{children}</div> : children}
-    </WorkspaceLayout>
-  );
+export function RepositoryIssueLayout({ crumb, children }: IssuePageProps) {
+  return crumb ? <div className="rd-issue-page">{children}</div> : <>{children}</>;
 }
 
 export function RepositoryIssueListPage(props: IssueListPageProps) {

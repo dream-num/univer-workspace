@@ -1,27 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
-import {
-  useCallback,
-  useContext,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type PropsWithChildren,
-} from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { components } from "../../../generated/http/schema.js";
 import { sessionQueryOptions } from "../features/auth";
 import { readHandoffClaim } from "../features/account/handoff-session";
 import { nodeQueryOptions } from "../features/nodes/nodes.queries";
 import { VisitorBar } from "./visitor-bar";
 import { useModeDefinition } from "./registry";
-import type { RepositoryBreadcrumb } from "./repository/repository-tabs";
 import type { WorkspaceShellProps as WorkspaceLayoutProps } from "./shell.types";
 import {
-  WorkspaceShellHostContext,
-  type WorkspaceShellConfig,
-  type WorkspaceShellHostController,
+  WorkspaceHeaderActionsSlot,
+  WorkspaceHeaderContentSlot,
+  WorkspaceHeaderSlotsContext,
+  WorkspaceShellOverrideContext,
+  type WorkspaceHeaderSlots,
+  type WorkspaceShellOverride,
 } from "./workspace-shell-context";
 import { useI18n } from "../shared/i18n";
 import { useUiMode } from "../shared/ui-mode";
@@ -30,77 +24,60 @@ import { cn } from "../shared/utils/cn";
 
 export { WorkspaceHeaderSearch } from "../features/shell";
 export { CreateTeamDialog } from "../features/spaces";
+export {
+  WorkspaceHeaderActions,
+  WorkspaceHeaderContent,
+  useWorkspaceShellOverride,
+} from "./workspace-shell-context";
 export type { RepositoryTab, RepositoryBreadcrumb } from "./registry";
 
-export function WorkspaceShellHost({
-  active,
-  children,
-}: PropsWithChildren<{ readonly active: boolean }>) {
-  const [config, setConfig] = useState<WorkspaceShellConfig>({});
-  const ownerRef = useRef<symbol | null>(null);
-
-  useLayoutEffect(() => {
-    if (active) return;
-    ownerRef.current = null;
-    setConfig((current) => (Object.keys(current).length === 0 ? current : {}));
-  }, [active]);
-
-  const register = useCallback((ownerId: symbol, next: WorkspaceShellConfig) => {
-    ownerRef.current = ownerId;
-    setConfig((current) => (equalShellConfig(current, next) ? current : next));
-  }, []);
-
-  const unregister = useCallback((ownerId: symbol) => {
-    if (ownerRef.current !== ownerId) return;
-    ownerRef.current = null;
-    // Keep space and navigation chrome steady across transitions (including lazy chunk loads);
-    // drop page-owned header controls immediately so stale actions are never clickable.
-    setConfig((current) => {
-      if (current.headerContent === undefined && current.headerActions === undefined) return current;
-      const { headerContent: _c, headerActions: _a, ...rest } = current;
-      return rest;
-    });
-  }, []);
-
-  const controller = useMemo<WorkspaceShellHostController>(
-    () => ({ register, unregister }),
-    [register, unregister],
-  );
-
-  if (!active) return <>{children}</>;
-  return (
-    <WorkspaceShellHostContext.Provider value={controller}>
-      <WorkspaceShellFrame {...config}>{children}</WorkspaceShellFrame>
-    </WorkspaceShellHostContext.Provider>
-  );
-}
-
-export function WorkspaceLayout({ children, ...config }: WorkspaceLayoutProps) {
-  const host = useContext(WorkspaceShellHostContext);
-  const ownerId = useMemo(() => Symbol("WorkspaceLayout"), []);
-
-  useLayoutEffect(() => {
-    if (!host) return;
-    host.register(ownerId, config);
-  });
-
-  useLayoutEffect(() => {
-    if (!host) return;
-    return () => host.unregister(ownerId);
-  }, [host, ownerId]);
-
-  if (host) return <>{children}</>;
-  return <WorkspaceShellFrame {...config}>{children}</WorkspaceShellFrame>;
-}
-
-function WorkspaceShellFrame(props: WorkspaceLayoutProps) {
+export function WorkspaceLayout(props: WorkspaceLayoutProps) {
   const { mode } = useUiMode();
   const { Shell } = useModeDefinition();
+  const [contentSlot, setContentSlot] = useState<HTMLElement | null>(null);
+  const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  const [override, setOverrideState] = useState<WorkspaceShellOverride | null>(null);
+
+  const setOverride = useCallback((next: WorkspaceShellOverride | null) => {
+    setOverrideState((current) => (equalOverride(current, next) ? current : next));
+  }, []);
+
+  const slots = useMemo<WorkspaceHeaderSlots>(
+    () => ({ contentSlot, actionsSlot, setContentSlot, setActionsSlot }),
+    [contentSlot, actionsSlot],
+  );
+
+  const effectiveProps: WorkspaceLayoutProps = override
+    ? {
+        ...props,
+        ...(override.headerTitle !== undefined ? { headerTitle: override.headerTitle } : {}),
+        ...(override.selectedSpaceId !== undefined
+          ? { selectedSpaceId: override.selectedSpaceId }
+          : {}),
+        ...(override.repositoryTab !== undefined ? { repositoryTab: override.repositoryTab } : {}),
+        ...(override.repositoryView !== undefined
+          ? { repositoryView: override.repositoryView }
+          : {}),
+      }
+    : props;
+
   const session = useQuery(sessionQueryOptions);
-  const node = useQuery({ ...nodeQueryOptions(props.selectedNodeId ?? ""), enabled: props.selectedNodeId !== undefined });
+  const node = useQuery({
+    ...nodeQueryOptions(effectiveProps.selectedNodeId ?? ""),
+    enabled: effectiveProps.selectedNodeId !== undefined,
+  });
+
   if (session.isPending) return <LoadingScreen />;
   if (session.error) throw session.error;
-  if (!session.data?.authenticated) return <VisitorLayout {...props} node={node.data} />;
+  if (!session.data?.authenticated) {
+    return (
+      <WorkspaceShellOverrideContext.Provider value={setOverride}>
+        <WorkspaceHeaderSlotsContext.Provider value={slots}>
+          <VisitorLayout {...effectiveProps} node={node.data} />
+        </WorkspaceHeaderSlotsContext.Provider>
+      </WorkspaceShellOverrideContext.Provider>
+    );
+  }
   const detail = node.data;
   const showReaderBar = Boolean(
     detail?.owner &&
@@ -108,75 +85,40 @@ function WorkspaceShellFrame(props: WorkspaceLayoutProps) {
     (detail.node.resource || (detail.owner.kind === "agent" && !detail.owner.claimed)),
   );
   return (
-    <Shell key={mode} {...props}>
-      {/* A Personal Space has no members, so anyone there but its owner is an outside reader. */}
-      {showReaderBar && detail ? (
-        <VisitorBar
-          offerSignUp={false}
-          authenticated
-          canClaim={session.data.user?.kind !== "agent"}
-          nodeId={detail.node.id}
-          owner={detail.owner}
-          copyCount={detail.copyCount}
-          copyable={Boolean(detail.node.resource)}
-        />
-      ) : null}
-      {props.children}
-    </Shell>
+    <WorkspaceShellOverrideContext.Provider value={setOverride}>
+      <WorkspaceHeaderSlotsContext.Provider value={slots}>
+        <Shell key={mode} {...effectiveProps}>
+          {/* A Personal Space has no members, so anyone there but its owner is an outside reader. */}
+          {showReaderBar && detail ? (
+            <VisitorBar
+              offerSignUp={false}
+              authenticated
+              canClaim={session.data.user?.kind !== "agent"}
+              nodeId={detail.node.id}
+              owner={detail.owner}
+              copyCount={detail.copyCount}
+              copyable={Boolean(detail.node.resource)}
+            />
+          ) : null}
+          {effectiveProps.children}
+        </Shell>
+      </WorkspaceHeaderSlotsContext.Provider>
+    </WorkspaceShellOverrideContext.Provider>
   );
 }
 
-function equalShellConfig(a: WorkspaceShellConfig, b: WorkspaceShellConfig): boolean {
+function equalOverride(
+  a: WorkspaceShellOverride | null,
+  b: WorkspaceShellOverride | null,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
   return (
+    a.headerTitle === b.headerTitle &&
     a.selectedSpaceId === b.selectedSpaceId &&
     a.repositoryTab === b.repositoryTab &&
-    a.repositoryHome === b.repositoryHome &&
-    a.repositoryView === b.repositoryView &&
-    a.selectedNodeId === b.selectedNodeId &&
-    a.selectedView === b.selectedView &&
-    a.immersive === b.immersive &&
-    a.contentMode === b.contentMode &&
-    Object.is(a.headerTitle, b.headerTitle) &&
-    Object.is(a.headerContent, b.headerContent) &&
-    Object.is(a.headerActions, b.headerActions) &&
-    equalStringList(a.selectedNodePath, b.selectedNodePath) &&
-    equalBreadcrumbs(a.repositoryBreadcrumbs, b.repositoryBreadcrumbs)
+    a.repositoryView === b.repositoryView
   );
-}
-
-function equalStringList(
-  a: readonly string[] | undefined,
-  b: readonly string[] | undefined,
-): boolean {
-  if (a === b) return true;
-  if (!a || !b || a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    if (a[i] !== b[i]) return false;
-  }
-  return true;
-}
-
-function equalBreadcrumbs(
-  a: readonly RepositoryBreadcrumb[] | undefined,
-  b: readonly RepositoryBreadcrumb[] | undefined,
-): boolean {
-  if (a === b) return true;
-  if (!a || !b || a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i += 1) {
-    const left = a[i];
-    const right = b[i];
-    if (
-      !left ||
-      !right ||
-      left.label !== right.label ||
-      left.nodeId !== right.nodeId ||
-      left.settingsSpaceId !== right.settingsSpaceId ||
-      left.issuesSpaceId !== right.issuesSpaceId
-    ) {
-      return false;
-    }
-  }
-  return true;
 }
 
 function VisitorLayout({
@@ -201,11 +143,13 @@ function VisitorLayout({
           {headerTitle ?? "Univer Workspace"}
         </span>
         {headerContent}
+        <WorkspaceHeaderContentSlot />
         <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
           <Lock className="size-4" aria-hidden="true" />
           {t("readOnlyMode")}
         </span>
         {headerActions}
+        <WorkspaceHeaderActionsSlot />
         {!hasUnclaimedHandoff ? (
           <>
             <Link

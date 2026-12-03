@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { loadAgentsUi } from "../../../features/agents";
-import { WorkspaceLayout } from "../../workspace-layout";
+import { useWorkspaceShellOverride } from "../../workspace-layout";
 
 const Agents = lazy(() => loadAgentsUi().then((ui) => ({ default: ui.AgentsPage })));
 const Session = lazy(() => loadAgentsUi().then((ui) => ({ default: ui.AgentSessionPage })));
@@ -14,5 +14,25 @@ export function RepositoryAgentSessionPage(props: { readonly sessionId: string }
 }
 
 function renderAgentPage(content: ReactNode, title: string, spaceId?: string) {
-  return <WorkspaceLayout {...(spaceId ? { selectedSpaceId: spaceId, repositoryTab: "agents" } : { repositoryView: "agents" })} headerTitle={title}>{content}</WorkspaceLayout>;
+  return (
+    <AgentShellOverride title={title} spaceId={spaceId}>
+      {content}
+    </AgentShellOverride>
+  );
+}
+
+function AgentShellOverride({
+  title,
+  spaceId,
+  children,
+}: {
+  readonly title: string;
+  readonly spaceId?: string | undefined;
+  readonly children: ReactNode;
+}) {
+  useWorkspaceShellOverride({
+    headerTitle: title,
+    ...(spaceId ? { selectedSpaceId: spaceId, repositoryTab: "agents" as const } : { repositoryView: "agents" as const }),
+  });
+  return <>{children}</>;
 }

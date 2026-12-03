@@ -6,7 +6,6 @@ import { spaceQueryOptions } from "../../../features/spaces";
 import { RepositorySettingsLayout } from "../repository-settings-layout";
 import { useI18n } from "../../../shared/i18n";
 import { Input } from "../../../shared/ui";
-import { WorkspaceLayout } from "../../workspace-layout";
 
 export function RepositoryTeamMembersPage({ spaceId }: SpaceSettingsPageProps) {
   const { t } = useI18n();
@@ -14,39 +13,24 @@ export function RepositoryTeamMembersPage({ spaceId }: SpaceSettingsPageProps) {
   const spaces = useQuery(spaceQueryOptions(spaceId));
   const space = spaces.data;
   if (!space || space.type !== "team") return null;
-  const manager = (
-    <TeamMemberManager
-      presentation="compact"
-      spaceId={spaceId}
-      spaceName={space.name}
-      canManage={space.capabilities.manageMembers}
-      actorRole={space.accessRole}
-      searchQuery={searchQuery}
-    />
-  );
   return (
-    <WorkspaceLayout
-      selectedSpaceId={spaceId}
-      {...{
-        repositoryTab: "settings" as const,
-        repositoryBreadcrumbs: [{ label: t("spaceSettings"), settingsSpaceId: spaceId }, { label: t("members") }],
-      }}
-      headerTitle={t("members")}
-      headerContent={undefined}
-    >
-      {
-        <RepositorySettingsLayout spaceId={spaceId} current="members" title={t("members")}>
-          <Input
-            type="search"
-            aria-label={t("searchMembers")}
-            placeholder={t("searchMembers")}
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            className="mb-4 h-8 max-w-sm rounded-[6px]"
-          />
-          {manager}
-        </RepositorySettingsLayout>
-      }
-    </WorkspaceLayout>
+    <RepositorySettingsLayout spaceId={spaceId} current="members" title={t("members")}>
+      <Input
+        type="search"
+        aria-label={t("searchMembers")}
+        placeholder={t("searchMembers")}
+        value={searchQuery}
+        onChange={(event) => setSearchQuery(event.target.value)}
+        className="mb-4 h-8 max-w-sm rounded-[6px]"
+      />
+      <TeamMemberManager
+        presentation="compact"
+        spaceId={spaceId}
+        spaceName={space.name}
+        canManage={space.capabilities.manageMembers}
+        actorRole={space.accessRole}
+        searchQuery={searchQuery}
+      />
+    </RepositorySettingsLayout>
   );
 }

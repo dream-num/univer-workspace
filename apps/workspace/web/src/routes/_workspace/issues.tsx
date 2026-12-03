@@ -1,11 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { filtersFromSearch, searchFromFilters, validateIssueSearch } from "../features/issues/issue-search";
-import type { IssueFilters } from "../features/issues/issues.queries";
-import { mySpacesQueryOptions } from "../features/spaces";
-import { useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { filtersFromSearch, searchFromFilters, validateIssueSearch } from "../../features/issues/issue-search";
+import type { IssueFilters } from "../../features/issues/issues.queries";
+import { mySpacesQueryOptions } from "../../features/spaces";
+import { useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/issues")({
+export const Route = createFileRoute("/_workspace/issues")({
   validateSearch: validateIssueSearch,
   loader: async ({ context, location }) => {
     await requireAuthenticatedSession(context.queryClient, location.href);

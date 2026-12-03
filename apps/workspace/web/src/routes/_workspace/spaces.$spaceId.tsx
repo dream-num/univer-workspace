@@ -1,11 +1,11 @@
-import type { SpacePageView as RepositoryView } from "../modes/registry";
-import { preloadActiveModePage, useModeDefinition } from "../modes/registry";
+import type { SpacePageView as RepositoryView } from "../../modes/registry";
+import { preloadActiveModePage, useModeDefinition } from "../../modes/registry";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { ResourceUnavailablePage, isResourceUnavailableError, spaceNodesQueryOptions } from "../features/nodes";
-import { redirectToLogin, sessionQueryOptions } from "../features/auth";
-import { ensureSpace } from "../features/spaces";
+import { ResourceUnavailablePage, isResourceUnavailableError, spaceNodesQueryOptions } from "../../features/nodes";
+import { redirectToLogin, sessionQueryOptions } from "../../features/auth";
+import { ensureSpace } from "../../features/spaces";
 
-export const Route = createFileRoute("/spaces/$spaceId")({
+export const Route = createFileRoute("/_workspace/spaces/$spaceId")({
   validateSearch: (search: Readonly<Record<string, unknown>>) => ({
     ...(isRepositoryView(search.view) ? { view: search.view } : {}),
   }),

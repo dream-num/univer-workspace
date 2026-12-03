@@ -9,7 +9,6 @@ import { htmlViewsQueryOptions } from "../../../../features/views/html-views.que
 import { resourceOpenQueryOptions } from "../../../../features/resources";
 import { spaceQueryOptions } from "../../../../features/spaces";
 import { spaceDisplayName } from "../../space-name";
-import { WorkspaceLayout } from "../../../workspace-layout";
 import { useI18n } from "../../../../shared/i18n";
 import { worktreeBelongsToSpace, worktreeListQueryOptions } from "../../../../features/worktrees";
 
@@ -78,40 +77,37 @@ export function RepositorySpacePage({ spaceId, view }: SpacePageProps) {
     }
   };
   if (!query.data) return null;
+  if (!space) {
+    return (
+      <NodeBrowser
+        page={query.data}
+        canCreateAtRoot={false}
+        actions={null}
+      />
+    );
+  }
   return (
-    <WorkspaceLayout selectedSpaceId={spaceId} {...(repositoryTheme ? { repositoryTab: repositoryView } : {})}>
-      {space ? (
-        <>
-          <RepositoryOverview
-            spaceId={spaceId}
-            space={space}
-            spaceName={spaceName}
-            page={query.data}
-            apps={spaceApps}
-            selectedApp={selectedApp}
-            resource={selectedResource.data?.resource.kind === "blob" ? selectedResource.data.resource : undefined}
-            loading={apps.isPending || (selectedApp !== undefined && selectedResource.isPending)}
-            error={apps.isError || selectedResource.isError}
-            onRetry={retryRepositoryPage}
-            onSelectApp={setLandingApp}
-            view={repositoryView}
-            worktrees={spaceWorktrees}
-            worktreesLoading={worktrees.isPending || processedWorktrees.isPending}
-            worktreesError={worktrees.isError || processedWorktrees.isError}
-            onRetryWorktrees={() => {
-              void worktrees.refetch();
-              void processedWorktrees.refetch();
-            }}
-            onOpenWorktrees={() => navigate({ to: "/worktrees", search: { spaceId } })}
-          />
-        </>
-      ) : (
-        <NodeBrowser
-          page={query.data}
-          canCreateAtRoot={false}
-          actions={null}
-        />
-      )}
-    </WorkspaceLayout>
+    <RepositoryOverview
+      spaceId={spaceId}
+      space={space}
+      spaceName={spaceName}
+      page={query.data}
+      apps={spaceApps}
+      selectedApp={selectedApp}
+      resource={selectedResource.data?.resource.kind === "blob" ? selectedResource.data.resource : undefined}
+      loading={apps.isPending || (selectedApp !== undefined && selectedResource.isPending)}
+      error={apps.isError || selectedResource.isError}
+      onRetry={retryRepositoryPage}
+      onSelectApp={setLandingApp}
+      view={repositoryView}
+      worktrees={spaceWorktrees}
+      worktreesLoading={worktrees.isPending || processedWorktrees.isPending}
+      worktreesError={worktrees.isError || processedWorktrees.isError}
+      onRetryWorktrees={() => {
+        void worktrees.refetch();
+        void processedWorktrees.refetch();
+      }}
+      onOpenWorktrees={() => navigate({ to: "/worktrees", search: { spaceId } })}
+    />
   );
 }

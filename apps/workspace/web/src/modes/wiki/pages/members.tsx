@@ -4,7 +4,7 @@ import { useState } from "react";
 import { TeamMemberManager } from "../../../features/permissions";
 import { spaceQueryOptions } from "../../../features/spaces";
 import { useI18n } from "../../../shared/i18n";
-import { WorkspaceHeaderSearch, WorkspaceLayout } from "../../workspace-layout";
+import { WorkspaceHeaderContent, WorkspaceHeaderSearch } from "../../workspace-layout";
 
 export function WikiTeamMembersPage({ spaceId }: SpaceSettingsPageProps) {
   const { t } = useI18n();
@@ -12,26 +12,19 @@ export function WikiTeamMembersPage({ spaceId }: SpaceSettingsPageProps) {
   const spaces = useQuery(spaceQueryOptions(spaceId));
   const space = spaces.data;
   if (!space || space.type !== "team") return null;
-  const manager = (
-    <TeamMemberManager
-      presentation="standard"
-      spaceId={spaceId}
-      spaceName={space.name}
-      canManage={space.capabilities.manageMembers}
-      actorRole={space.accessRole}
-      searchQuery={searchQuery}
-    />
-  );
   return (
-    <WorkspaceLayout
-      selectedSpaceId={spaceId}
-      {...{ selectedView: "members" as const }}
-      headerTitle={t("members")}
-      headerContent={
+    <>
+      <WorkspaceHeaderContent>
         <WorkspaceHeaderSearch placeholder={t("searchMembers")} value={searchQuery} onChange={setSearchQuery} />
-      }
-    >
-      {manager}
-    </WorkspaceLayout>
+      </WorkspaceHeaderContent>
+      <TeamMemberManager
+        presentation="standard"
+        spaceId={spaceId}
+        spaceName={space.name}
+        canManage={space.capabilities.manageMembers}
+        actorRole={space.accessRole}
+        searchQuery={searchQuery}
+      />
+    </>
   );
 }

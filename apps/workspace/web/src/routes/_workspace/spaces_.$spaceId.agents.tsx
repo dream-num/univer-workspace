@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { requireAuthenticatedSession } from "../features/auth";
-import { ensureSpace } from "../features/spaces";
-import { useModeDefinition } from "../modes/registry";
+import { requireAuthenticatedSession } from "../../features/auth";
+import { ensureSpace } from "../../features/spaces";
+import { useModeDefinition } from "../../modes/registry";
 
-export const Route = createFileRoute("/spaces_/$spaceId/agents")({
+export const Route = createFileRoute("/_workspace/spaces_/$spaceId/agents")({
   validateSearch: (search: Readonly<Record<string, unknown>>): { prompt?: string } => ({
     ...(typeof search.prompt === "string" ? { prompt: search.prompt } : {}),
   }),
