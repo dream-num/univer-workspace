@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 
-const TREE_BRANCH_STALE_TIME_MS = 15_000;
+const TREE_BRANCH_STALE_TIME_MS = 5_000;
 
 export function spaceNodesQueryOptions(spaceId: string) {
   return queryOptions({
