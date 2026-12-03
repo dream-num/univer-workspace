@@ -286,6 +286,25 @@ describe("uvw repository and Issue commands", () => {
     expect(await run(command, ["view", "alice/docs"])).toContain("landing: checks");
   });
 
+  it("sets Team Space Link Sharing ceiling with edit, rejects invalid values, and shows it in view", async () => {
+    const { repoContext } = context();
+    const updated = { ...teamSpace, type: "team", linkSharing: "viewer" as const };
+    const update = vi.fn(async () => updated);
+    const spaces = {
+      get: vi.fn(async () => updated),
+      getStar: vi.fn(async () => ({ starCount: 0, starred: false })),
+      update,
+    } as unknown as WorkspaceSpaceFeature;
+    const command = createRepoCommand(spaces, repoContext);
+
+    expect(JSON.parse(await run(command, ["edit", "alice/docs", "--link-sharing", "viewer", "--json", "linkSharing"])))
+      .toEqual({ linkSharing: "viewer" });
+    expect(update).toHaveBeenCalledWith("space-1", { linkSharing: "viewer" });
+    await expect(run(command, ["edit", "alice/docs", "--link-sharing", "admin"])).rejects.toMatchObject({ exitCode: 1 });
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(await run(command, ["view", "alice/docs"])).toContain("link sharing: viewer");
+  });
+
   it("uses affiliation for @me, falls back on older servers, and exposes it in JSON", async () => {
     const { repoContext } = context();
     const spaces = {

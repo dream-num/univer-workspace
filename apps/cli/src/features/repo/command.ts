@@ -4,6 +4,7 @@ import {
   repoEditPatch,
   selectRepos,
   SPACE_LANDINGS,
+  SPACE_LINK_SHARINGS,
   SPACE_PROPOSALS,
   TEAM_ROLES,
   type WorkspaceSpace,
@@ -24,7 +25,7 @@ import { REPO_OPTION, type RepoContext } from "../../repo-context.js";
 
 export const REPO_JSON_FIELDS = [
   "id", "name", "type", "accessRole", "affiliation", "description", "fullName", "owner", "publicRead", "slug",
-  "proposals", "acceptAfterHours", "landing", "capabilities",
+  "proposals", "acceptAfterHours", "landing", "linkSharing", "capabilities",
 ] as const satisfies readonly (keyof WorkspaceSpace)[];
 
 const MEMBER_JSON_FIELDS = ["user", "role", "grantedBy", "createdAt", "updatedAt"] as const satisfies
@@ -44,6 +45,8 @@ const hoursOf = (value: string): number | null => {
 
 const LANDING_HELP =
   "review, or checks: an agent that does not own it lands changes only by a merge whose declared checks all passed";
+const LINK_SHARING_HELP =
+  "maximum Node Link Sharing allowed in this Team repository: off (default), viewer, or editor";
 
 export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoContext): Command {
   const root = new Command("repo").description(
@@ -98,6 +101,7 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
             ? [`accept after: ${space.acceptAfterHours === null ? "off" : `${String(space.acceptAfterHours)} hours`}`]
             : []),
           ...(space.type === "team" && space.landing !== undefined ? [`landing: ${space.landing}`] : []),
+          ...(space.type === "team" && space.linkSharing !== undefined ? [`link sharing: ${space.linkSharing}`] : []),
           `id: ${space.id}`,
           ...(space.description ? ["", space.description] : []),
         ].join("\n"),
@@ -133,7 +137,7 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
     );
 
   const edit = new Command("edit")
-    .description("Change a repository's display name, description, visibility, proposals setting, acceptance deadline or landing setting")
+    .description("Change a repository's display name, description, visibility, proposals setting, acceptance deadline, landing or link sharing setting")
     .argument("[ref]", "owner/slug, unique bare slug from repo list, Space ID or URL (default: $UVW_REPO)")
     .option("--name <name>")
     .option("--description <text>", "plain text; an empty string clears it")
@@ -145,6 +149,7 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
         "lowering it accepts every submitted Issue already past the new deadline within a minute",
     )
     .option("--landing <how>", LANDING_HELP)
+    .option("--link-sharing <level>", LINK_SHARING_HELP)
     .addOption(jsonFieldsOption(REPO_JSON_FIELDS))
     .action(
       async (
@@ -153,6 +158,7 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
           acceptAfterHours?: string;
           description?: string;
           landing?: string;
+          linkSharing?: string;
           name?: string;
           proposals?: string;
           visibility?: string;
@@ -169,8 +175,11 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
               ...(options.proposals === undefined ? {} : { proposals: proposalsOf(options.proposals) }),
               ...(options.acceptAfterHours === undefined ? {} : { acceptAfterHours: hoursOf(options.acceptAfterHours) }),
               ...(options.landing === undefined ? {} : { landing: oneOf(options.landing, SPACE_LANDINGS, "--landing") }),
+              ...(options.linkSharing === undefined
+                ? {}
+                : { linkSharing: oneOf(options.linkSharing, SPACE_LINK_SHARINGS, "--link-sharing") }),
             },
-            ["name", "description", "visibility", "proposals", "acceptAfterHours", "landing"],
+            ["name", "description", "visibility", "proposals", "acceptAfterHours", "landing", "linkSharing"],
             flag,
           );
           const { spaceId } = await context.repo(ref);

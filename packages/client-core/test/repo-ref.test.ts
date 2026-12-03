@@ -224,33 +224,54 @@ describe("file links", () => {
     });
   });
 
-  it("tells someone who is not the owner to read the file through its link", async () => {
+  it("tells someone who cannot manage Link Sharing to read the file through its link", async () => {
     const { spaces } = clients((call) =>
       call.path.endsWith("/link-sharing")
         ? Response.json({ error: { code: "FORBIDDEN", message: "Not yours." } }, { status: 403 })
         : Response.json(node(sheet)));
     await expect(shareNode(spaces, origin, { node: "n1", caller: person, turnOn })).rejects.toMatchObject({
       code: "FORBIDDEN",
-      message: expect.stringMatching(/^Only the owner .* pass its link as the Unit with trunk: https:\/\/workspace\.test\/nodes\/n1$/u),
+      message: expect.stringMatching(/^Only the Space owner \(or a Team Space admin\) .* pass its link as the Unit with trunk: https:\/\/workspace\.test\/nodes\/n1$/u),
       detail: { url: `${origin}/nodes/n1` },
     });
   });
 
-  it("tells every caller the same two ways to let more people open a Team Space file, and makes no claim code", async () => {
-    const { spaces, calls } = clients((call) =>
-      call.path.endsWith("/link-sharing") ? notFound()
-        : call.path === "/api/spaces/s1" ? Response.json(view())
-          : Response.json(node(sheet)));
-    for (const caller of [agent, { ...agent, claimed: true }, person]) {
-      for (const link of [undefined, "viewer"] as const) {
-        await expect(shareNode(spaces, origin, { node: "n1", caller, turnOn, ...(link === undefined ? {} : { link }) })).rejects.toMatchObject({
-          code: "workspace-argument-invalid",
-          message: `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository me/docs. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
-          detail: { url: `${origin}/nodes/n1` },
-        });
-      }
-    }
-    expect(calls.map(({ path }) => path)).not.toContain("/api/agents/claim-codes");
+  it("passes Team Space policy ceiling refusals through and describes capped, inherited, or policy-off access", async () => {
+    const blocked = clients((call) =>
+      call.path.endsWith("/link-sharing")
+        ? Response.json({ error: { code: "LINK_SHARING_POLICY_EXCEEDED", message: "Team Space Link Sharing policy does not allow editor links." } }, { status: 403 })
+        : Response.json(node(sheet)));
+    await expect(shareNode(blocked.spaces, origin, { node: "n1", caller: person, link: "editor", turnOn })).rejects.toMatchObject({
+      code: "LINK_SHARING_POLICY_EXCEEDED",
+      message: "Team Space Link Sharing policy does not allow editor links.",
+    });
+
+    const capped = clients((call) =>
+      Response.json(call.path.endsWith("/link-sharing")
+        ? sharing({ enabled: true, role: "editor", spacePolicy: "viewer", effectiveLinkRole: "viewer" })
+        : node(sheet)));
+    await expect(shareNode(capped.spaces, origin, { node: "n1", caller: person, turnOn })).resolves.toMatchObject({
+      link: "editor",
+      access: "Anyone with the link can read the file without signing in. Capped to viewer by the Space's Link Sharing ceiling.",
+    });
+
+    const inherited = clients((call) =>
+      Response.json(call.path.endsWith("/link-sharing")
+        ? sharing({ enabled: false, role: "viewer", owner: { username: "me", kind: "human" }, spacePolicy: "editor", effectiveLinkRole: "viewer" })
+        : node(sheet)));
+    await expect(shareNode(inherited.spaces, origin, { node: "n1", caller: person, turnOn })).resolves.toMatchObject({
+      link: "off",
+      access: "Anyone with the link can read the file without signing in. Inherited from an ancestor folder.",
+    });
+
+    const disabledBySpace = clients((call) =>
+      Response.json(call.path.endsWith("/link-sharing")
+        ? sharing({ enabled: true, role: "viewer", spacePolicy: "off", effectiveLinkRole: null })
+        : node(sheet)));
+    await expect(shareNode(disabledBySpace.spaces, origin, { node: "n1", caller: person, turnOn })).resolves.toMatchObject({
+      link: "viewer",
+      access: expect.stringContaining("The Space's Link Sharing ceiling is off"),
+    });
   });
 
   it("passes other Link Sharing refusals through and rejects a malformed response", async () => {

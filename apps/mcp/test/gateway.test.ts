@@ -730,7 +730,7 @@ describe("gateway over real HTTP and the MCP client", () => {
       surface.push({ suffix, instructions: client.getInstructions(), tools });
     }
     const digest = createHash("sha256").update(`${JSON.stringify(surface, null, 2)}\n`).digest("hex");
-    expect(digest).toMatchInlineSnapshot(`"39d503312564da3f099dd733707da695d88961dd22fdc0c48be1771faa6f8b26"`);
+    expect(digest).toMatchInlineSnapshot(`"3ca850ab572bcd25af56fa950b1eafca6d4060c79757e54a07f52f4a0c6eaf9c"`);
   });
 
   it("says in pr_view's own output schema what to do with each freshness label, for clients that drop server instructions", async () => {
@@ -747,7 +747,7 @@ describe("gateway over real HTTP and the MCP client", () => {
   it("says in each tool that can let more people see data that the user confirms it, and creates repositories private", async () => {
     const tools = (await (await connect({ pin: "2026-07-28" }, "?toolsets=all")).listTools()).tools;
     const description = (name: string) => tools.find((candidate) => candidate.name === name)?.description;
-    expect(description("repo_edit")).toContain("Making it public needs the user to confirm it in the browser: the refusal says what to give them.");
+    expect(description("repo_edit")).toContain("Making it public or raising linkSharing needs the user to confirm it in the browser: the refusal says what to give them.");
     expect(description("repo_member_write")).toContain("Adding a member or raising a role needs the user to confirm it in the browser: the refusal says what to give them.");
     expect(description("share")).toContain("Turning the link on or raising it to editor needs the user to confirm it in the browser: the refusal says what to give them.");
     expect(description("repo_create")).toContain("Create a private Team Space repository; repo_edit makes it public.");

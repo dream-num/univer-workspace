@@ -324,7 +324,7 @@ describe("gateway authentication", () => {
         },
         space: { id: "s1", name: "Docs" }, breadcrumbs: [{ id: "n1", name: "Budget" }], navigationRootNodeId: null,
       } },
-      "/api/nodes/n1/link-sharing": { status: 404, body: { error: { code: "NOT_FOUND", message: "The resource was not found." } } },
+      "/api/nodes/n1/link-sharing": { status: 403, body: { error: { code: "LINK_SHARING_POLICY_EXCEEDED", message: "Team Space Link Sharing policy does not allow viewer links." } } },
       "/api/spaces/s1": { body: {
         id: "s1", type: "team", name: "Docs", publicRead: false, description: "", slug: "docs", fullName: "budget-x7k2/docs",
         owner: { id: "user-1", username: "budget-x7k2" }, accessRole: "owner", capabilities: {},
@@ -340,12 +340,11 @@ describe("gateway authentication", () => {
     const client = await gateway.connect("uvw_pat_agent");
     const names = async () => (await client.listTools()).tools.map(({ name }) => name);
     const share = async () => toolError(await client.callTool({ name: "share", arguments: { node: "n1", link: "viewer" } }));
-    const inTeam = `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository budget-x7k2/docs. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`;
     expect(await names()).toContain("claim");
     expect(await names(), "an unclaimed agent shows its work with claim, and never turns Link Sharing on").not.toContain("share");
     agent.claimed = true;
     expect(await names()).not.toContain("claim");
-    expect(await share()).toMatchObject({ code: "workspace-argument-invalid", message: inTeam });
+    expect(await share()).toMatchObject({ code: "LINK_SHARING_POLICY_EXCEEDED", message: "Team Space Link Sharing policy does not allow viewer links." });
     expect(gateway.events().map(({ principal_category }) => principal_category)).toEqual(["agent_claimed"]);
     expect(gateway.exchanges).toHaveLength(1);
     expect(products).not.toContain("/api/agents/claim-codes");

@@ -115,6 +115,7 @@ export {
 } from "./share.js";
 export {
   SPACE_LANDINGS,
+  SPACE_LINK_SHARINGS,
   SPACE_PROPOSALS,
   TEAM_ROLES,
   type WorkspaceAccessRole,
@@ -125,6 +126,7 @@ export {
   type WorkspaceSpace,
   type WorkspaceSpaceCapabilities,
   type WorkspaceSpaceLanding,
+  type WorkspaceSpaceLinkSharing,
   type WorkspaceSpaceProposals,
   type WorkspaceTeamMember,
   type WorkspaceTeamMembers,
