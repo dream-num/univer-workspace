@@ -2526,6 +2526,26 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+    delete:
+      tags:
+        - Spaces
+      operationId: deleteSpace
+      summary: Permanently delete a Team Space and all of its associated data.
+      description: |
+        Only the owner of a Team Space signed in to Workspace in a browser may delete it.
+        Personal Spaces cannot be deleted (`403 FORBIDDEN`). Non-interactive sessions (CLI,
+        agents, and token-exchanged sessions) receive `403 INTERACTIVE_SESSION_REQUIRED`.
+        Deleting a Team Space permanently removes all folders, files, trash batches, Issues,
+        Team Worktrees, forks, members, stars, pins, drafts, and queued object storage files.
+      responses:
+        '204':
+          description: Team Space permanently deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /api/spaces/{spaceId}/worktrees/{number}:
     parameters:
       - name: spaceId
@@ -8009,6 +8029,7 @@ components:
         - browseRoot
         - createAtRoot
         - renameSpace
+        - deleteSpace
         - manageMembers
         - viewTrash
         - createIssue
@@ -8022,6 +8043,9 @@ components:
           type: boolean
         renameSpace:
           type: boolean
+        deleteSpace:
+          type: boolean
+          description: The caller may permanently delete this Team Space (owner of a Team Space only).
         manageMembers:
           type: boolean
         viewTrash:

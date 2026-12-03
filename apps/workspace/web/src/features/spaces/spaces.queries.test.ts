@@ -16,7 +16,7 @@ describe("Space detail route loading", () => {
       slug: "public", fullName: "other/public", description: "", accessRole: "viewer",
       owner: { id: "other", username: "other" },
       capabilities: {
-        browseRoot: true, createAtRoot: false, renameSpace: false, manageMembers: false,
+        browseRoot: true, createAtRoot: false, renameSpace: false, deleteSpace: false, manageMembers: false,
         viewTrash: false, createIssue: false, triageIssues: false, manageIssueLabels: false, propose: false,
       },
     } satisfies components["schemas"]["SpaceView"];

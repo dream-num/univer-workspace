@@ -33,7 +33,7 @@ function render(content: ReactNode) {
   client.setQueryData(spaceQueryOptions("repo").queryKey, {
     id: "repo", type: "team", name: "Finance", publicRead: false, proposals: "members", acceptAfterHours: null, landing: "review", slug: "finance", fullName: "user/finance", description: "",
     owner: { id: "user-a", username: "user" }, affiliation: "owner", accessRole: "owner",
-    capabilities: { browseRoot: true, createAtRoot: true, renameSpace: true, manageMembers: true, viewTrash: true, createIssue: true, triageIssues: true, manageIssueLabels: true, propose: true },
+    capabilities: { browseRoot: true, createAtRoot: true, renameSpace: true, deleteSpace: true, manageMembers: true, viewTrash: true, createIssue: true, triageIssues: true, manageIssueLabels: true, propose: true },
   });
   return renderToStaticMarkup(createElement(QueryClientProvider, { client }, createElement(LanguageProvider, null, content)));
 }

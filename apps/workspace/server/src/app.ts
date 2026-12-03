@@ -255,10 +255,18 @@ export function createWorkspaceApplication(
     collaboration?.unitSnapshotStore ??
     unavailableUnitSnapshotStore();
   const access = createAccessResolver(repositories.access);
+  let onSpaceDeleted: (event: {
+    readonly spaceId: string;
+    readonly actorUserId: string;
+    readonly unitIds: readonly string[];
+    readonly activeWorktreeIds: readonly string[];
+    readonly audienceUserIds: readonly string[];
+  }) => Promise<void> = async () => undefined;
   const spaces = createSpacesModule({
     repository: repositories.spaces,
     pins: repositories.spacePins,
     access,
+    onSpaceDeleted: (event) => onSpaceDeleted(event),
   });
   const nodes = createNodesModule({
     repository: repositories.nodes,
@@ -411,6 +419,27 @@ export function createWorkspaceApplication(
     : null;
   invalidateRealtimeNodeAccess = () =>
     collaborationGateway?.invalidateNodeAccess();
+  onSpaceDeleted = async ({ spaceId, actorUserId, unitIds, activeWorktreeIds, audienceUserIds }) => {
+    invalidateRealtimeNodeAccess();
+    for (const worktreeId of activeWorktreeIds) {
+      worktreeChangeFeed.publish({ kind: "discarded", worktreeId, audienceUserIds });
+    }
+    worktreeChangeFeed.publishIssues({ spaceId, audienceUserIds });
+    for (const worktreeId of activeWorktreeIds) {
+      try {
+        await worktreeBackend.discard(worktreeId, actorUserId);
+      } catch {
+        // Product records are already removed; collaboration worktree cleanup is best-effort.
+      }
+    }
+    for (const unitId of unitIds) {
+      try {
+        await unitStore.deleteUnit?.({ unitId, userId: actorUserId });
+      } catch {
+        // Product records are already removed; collaboration unit cleanup is best-effort.
+      }
+    }
+  };
   const app = express();
 
   app.disable("x-powered-by");

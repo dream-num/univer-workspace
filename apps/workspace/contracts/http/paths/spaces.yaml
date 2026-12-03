@@ -274,6 +274,25 @@
         $ref: ../schemas/common.yaml#/NotFound
       "409":
         $ref: ../schemas/common.yaml#/Conflict
+  delete:
+    tags: [Spaces]
+    operationId: deleteSpace
+    summary: Permanently delete a Team Space and all of its associated data.
+    description: |
+      Only the owner of a Team Space signed in to Workspace in a browser may delete it.
+      Personal Spaces cannot be deleted (`403 FORBIDDEN`). Non-interactive sessions (CLI,
+      agents, and token-exchanged sessions) receive `403 INTERACTIVE_SESSION_REQUIRED`.
+      Deleting a Team Space permanently removes all folders, files, trash batches, Issues,
+      Team Worktrees, forks, members, stars, pins, drafts, and queued object storage files.
+    responses:
+      "204":
+        description: Team Space permanently deleted.
+      "401":
+        $ref: ../schemas/common.yaml#/Unauthorized
+      "403":
+        $ref: ../schemas/common.yaml#/Forbidden
+      "404":
+        $ref: ../schemas/common.yaml#/NotFound
 
 /api/spaces/{spaceId}/activity:
   parameters:

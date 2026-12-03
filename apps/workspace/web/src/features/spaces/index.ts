@@ -1,5 +1,6 @@
 export {
   useCreateTeamSpace,
+  useDeleteSpace,
   useResetSpacePins,
   useSetSpacePins,
   useToggleSpaceStar,
@@ -18,3 +19,4 @@ export {
 } from "./spaces.queries";
 export { isValidSlug, suggestSlug } from "./space-slug";
 export { CreateTeamDialog } from "./create-team-dialog";
+export { DeleteSpaceDialog } from "./delete-space-dialog";

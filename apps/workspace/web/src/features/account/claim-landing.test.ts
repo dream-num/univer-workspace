@@ -11,7 +11,7 @@ function space(id: string, type: "personal" | "team", ownerId: string): componen
   return {
     id, type, name: id, publicRead: false, accessRole: "owner", affiliation: "owner",
     capabilities: {
-      browseRoot: true, createAtRoot: true, renameSpace: true, manageMembers: true, viewTrash: true,
+      browseRoot: true, createAtRoot: true, renameSpace: true, deleteSpace: type === "team", manageMembers: true, viewTrash: true,
       createIssue: true, triageIssues: true, manageIssueLabels: true, propose: true,
     },
     owner: { id: ownerId, username: ownerId }, description: "", slug: null, fullName: null,

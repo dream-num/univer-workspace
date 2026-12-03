@@ -203,5 +203,46 @@ for (const { name, open } of backends) {
       expect(reset).toEqual(defaults);
       expect([first, second, reset]).toContainEqual(await pins.getPins("alice", 2));
     });
+
+    it("hard-deletes a team space and its associated rows while rejecting non-owners and personal spaces", async () => {
+      const { spaces, pins } = db;
+      await expect(spaces.deleteTeamSpace("alice", "home", 10)).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+      await expect(spaces.deleteTeamSpace("alice", "joined", 10)).rejects.toMatchObject({ code: "FORBIDDEN", status: 403 });
+      await expect(spaces.deleteTeamSpace("alice", "hidden", 10)).rejects.toMatchObject({ code: "NOT_FOUND", status: 404 });
+
+      await spaces.setStar("alice", "pub-a", true, 5);
+      await pins.replacePins("alice", ["pub-a", "home"], 5);
+      await db.exec(`
+        INSERT INTO nodes (id, space_id, parent_id, name, created_by, trash_batch_id, created_at, updated_at) VALUES
+          ('n-root', 'pub-a', NULL, 'Folder', 'bob', NULL, 1, 1),
+          ('n-child', 'pub-a', 'n-root', 'Sheet', 'bob', NULL, 1, 1);
+        INSERT INTO resources (id, node_id, kind, created_at, updated_at) VALUES ('r-1', 'n-child', 'univer', 1, 1);
+        INSERT INTO univer_resources (resource_id, unit_id, unit_type) VALUES ('r-1', 'u-1', 'sheet');
+        INSERT INTO worktrees (id, name, summary, creator_user_id, kind, team_space_id, visibility, processed_at, created_at, updated_at, number)
+          VALUES ('wt-active', 'PR', NULL, 'bob', 'team', 'pub-a', 'space', NULL, 1, 1, 1);
+        INSERT INTO worktree_units (worktree_id, unit_id, resource_id, source, ordinal, added_at)
+          VALUES ('wt-active', 'u-1', 'r-1', 'trunk', 0, 1);
+      `);
+
+      const deleted = await spaces.deleteTeamSpace("bob", "pub-a", 20);
+      expect(deleted.unitIds).toEqual(["u-1"]);
+      expect(deleted.activeWorktreeIds).toEqual(["wt-active"]);
+      expect(deleted.audienceUserIds).toContain("bob");
+      expect(await spaces.getView("bob", "pub-a")).toBeNull();
+      expect(ids(await spaces.listViews("bob", "mine"))).not.toContain("pub-a");
+      expect(ids((await pins.getPins("alice", 5)).spaces)).not.toContain("pub-a");
+      expect(
+        await spaces.createTeamSpace({
+          id: "pub-a-recreated",
+          name: "Alpha Reborn",
+          slug: "alpha",
+          slugBase: "alpha",
+          ownerUserId: "bob",
+          publicRead: false,
+          proposals: "members",
+          createdAt: 30,
+        }),
+      ).toMatchObject({ id: "pub-a-recreated", slug: "alpha" });
+    });
   });
 }

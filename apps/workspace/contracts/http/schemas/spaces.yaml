@@ -13,6 +13,7 @@ SpaceCapabilities:
     - browseRoot
     - createAtRoot
     - renameSpace
+    - deleteSpace
     - manageMembers
     - viewTrash
     - createIssue
@@ -26,6 +27,9 @@ SpaceCapabilities:
       type: boolean
     renameSpace:
       type: boolean
+    deleteSpace:
+      type: boolean
+      description: The caller may permanently delete this Team Space (owner of a Team Space only).
     manageMembers:
       type: boolean
     viewTrash:

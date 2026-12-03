@@ -2,8 +2,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { components } from "../../../../generated/http/schema.js";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
+import { issuesQueryKey } from "../issues/issues.queries";
 import { spaceNodesQueryOptions } from "../nodes/nodes.queries";
-import { spacesQueryKey, spaceStarQueryOptions, starredSpacesQueryOptions, spacePinsQueryOptions } from "./spaces.queries";
+import { trashQueryKey } from "../trash/trash.queries";
+import { htmlViewsQueryKey } from "../views/html-views.queries";
+import { ownedByMeQueryKey } from "../views/owned.queries";
+import { recentResourcesQueryKey } from "../views/recent.queries";
+import { sharedWithMeQueryKey } from "../views/shared.queries";
+import { activityQueryKey, worktreesQueryKey } from "../worktrees/worktrees.queries";
+import {
+  spacePinsQueryOptions,
+  spaceQueryOptions,
+  spacesQueryKey,
+  spaceStarQueryOptions,
+  starredSpacesQueryOptions,
+} from "./spaces.queries";
 
 export function useUpdateSpace(spaceId: string) {
   const client = useQueryClient();
@@ -107,5 +120,36 @@ export function useResetSpacePins() {
       return data;
     },
     onSuccess: (pins) => client.setQueryData(spacePinsQueryOptions.queryKey, pins),
+  });
+}
+
+export function useDeleteSpace(spaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const { error } = await api.DELETE("/api/spaces/{spaceId}", {
+        params: { path: { spaceId } },
+      });
+      if (error) throw apiError(error);
+    },
+    onSuccess: async () => {
+      client.removeQueries({ queryKey: spaceQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: spaceStarQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: spaceNodesQueryOptions(spaceId).queryKey });
+      client.removeQueries({ queryKey: trashQueryKey(spaceId) });
+      client.removeQueries({ queryKey: ["team-members", spaceId] });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: [...spacesQueryKey, "list"] }),
+        client.invalidateQueries({ queryKey: spacePinsQueryOptions.queryKey }),
+        client.invalidateQueries({ queryKey: ["nodes"] }),
+        client.invalidateQueries({ queryKey: recentResourcesQueryKey }),
+        client.invalidateQueries({ queryKey: ownedByMeQueryKey }),
+        client.invalidateQueries({ queryKey: sharedWithMeQueryKey }),
+        client.invalidateQueries({ queryKey: htmlViewsQueryKey }),
+        client.invalidateQueries({ queryKey: issuesQueryKey }),
+        client.invalidateQueries({ queryKey: worktreesQueryKey }),
+        client.invalidateQueries({ queryKey: activityQueryKey }),
+      ]);
+    },
   });
 }
