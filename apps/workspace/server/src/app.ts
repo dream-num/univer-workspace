@@ -20,6 +20,7 @@ import {
 import {
   createCollaborationRuntime,
   type CollaborationRuntime,
+  type UnitRuntimeExecutionMode,
   type UnitSnapshotStore,
   type UnitStore,
 } from "./integrations/univer/unit-store.js";
@@ -175,6 +176,7 @@ export function createWorkspaceApplication(
   dependencies: {
     readonly unitStore?: UnitStore;
     readonly unitSnapshotStore?: UnitSnapshotStore;
+    readonly unitRuntimeExecutionMode?: UnitRuntimeExecutionMode;
     readonly worktreeBackend?: WorktreeBackend;
     /** An injected store remains owned by the caller. */
     readonly blobStore?: BlobStore;
@@ -238,6 +240,9 @@ export function createWorkspaceApplication(
       collaborationDatabase,
       {
         ...(config.univerLicense ? { license: config.univerLicense } : {}),
+        ...(dependencies.unitRuntimeExecutionMode
+          ? { executionMode: dependencies.unitRuntimeExecutionMode }
+          : {}),
         commentUserProvider: {
           async getUsers(userIds) {
             return (await identity.findUsers(userIds)).map(protocolUser);

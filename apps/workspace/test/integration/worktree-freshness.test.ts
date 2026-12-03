@@ -11,6 +11,7 @@ import { collaborationCallOptions, createCollaborationRuntime } from "../../serv
 import { createWorktreeBackend } from "../../server/src/integrations/univer/worktree-store.js";
 import { createTestBucket } from "../support/postgres/s3.js";
 import { createPostgresTestDatabase } from "../support/postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../support/unit-runtime.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const cleanups: AsyncDisposableStack[] = [];
@@ -91,7 +92,9 @@ async function start(): Promise<{ origin: string; trunk: UniverCollabService }> 
   const collaboration = await openCollaborationDatabase(config, database.unitCreationFacts);
   cleanup.defer(() => collaboration.close());
   // The test holds the runtime so that it can commit to Trunk directly.
-  const runtime = createCollaborationRuntime(collaboration);
+  const runtime = createCollaborationRuntime(collaboration, {
+    executionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+  });
   cleanup.defer(() => runtime.dispose());
   const application = createWorkspaceApplication(config, database.repositories, collaboration, {
     unitStore: runtime.unitStore,

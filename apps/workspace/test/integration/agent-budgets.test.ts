@@ -9,6 +9,7 @@ import { openProductDatabase } from "../../server/src/db/index.js";
 import { openCollaborationDatabase } from "../../server/src/integrations/univer/collaboration-database/open-collaboration-database.js";
 import { createTestBucket } from "../support/postgres/s3.js";
 import { createPostgresTestDatabase } from "../support/postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../support/unit-runtime.js";
 
 const DAY = 24 * 60 * 60 * 1000;
 const cleanups: AsyncDisposableStack[] = [];
@@ -126,7 +127,9 @@ async function start(replicas = 1): Promise<string[]> {
     cleanup.defer(() => database.close());
     const collaboration = await openCollaborationDatabase(config, database.unitCreationFacts);
     cleanup.defer(() => collaboration.close());
-    const application = createWorkspaceApplication(config, database.repositories, collaboration);
+    const application = createWorkspaceApplication(config, database.repositories, collaboration, {
+      unitRuntimeExecutionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+    });
     cleanup.defer(() => application.close());
     await application.initialize();
     const server = createServer(application.app);

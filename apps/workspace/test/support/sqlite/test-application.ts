@@ -4,6 +4,7 @@ import { createWorkspaceApplication } from "../../../server/src/app.js";
 import { loadConfig, type WorkspaceConfig } from "../../../server/src/config.js";
 import { openWorkspaceDatabase } from "../../../server/src/db/sqlite/initialize.js";
 import { createSqliteRepositories } from "../../../server/src/db/sqlite/open.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "../unit-runtime.js";
 
 export type SqliteTestApplication = Awaited<ReturnType<typeof createSqliteTestApplication>>;
 
@@ -21,7 +22,10 @@ export async function createSqliteTestApplication(
     const repositories = createSqliteRepositories(database);
     const collaboration = await openCollaborationDatabase(config, createSqliteUnitCreationFactsReader(database.connection));
     cleanup.defer(() => collaboration.close());
-    const application = createWorkspaceApplication(config, repositories, collaboration, dependencies);
+    const application = createWorkspaceApplication(config, repositories, collaboration, {
+      unitRuntimeExecutionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+      ...dependencies,
+    });
     cleanup.defer(() => application.close());
     await application.initialize();
     return { ...application, repositories, database, close: () => cleanup.disposeAsync() };

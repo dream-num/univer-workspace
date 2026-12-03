@@ -4,6 +4,7 @@ import { createWorkspaceApplication } from "../../server/src/app.js";
 import { loadConfig, type WorkspaceConfig } from "../../server/src/config.js";
 import { openProductDatabase } from "../../server/src/db/index.js";
 import { createPostgresTestDatabase } from "./postgres/schema.js";
+import { TEST_UNIT_RUNTIME_EXECUTION_MODE } from "./unit-runtime.js";
 
 export type ProductTestApplication = Awaited<ReturnType<typeof createProductTestApplication>>;
 
@@ -27,7 +28,10 @@ export async function createProductTestApplication(
     cleanup.defer(() => database.close());
     const collaboration = await openCollaborationDatabase(config, database.unitCreationFacts);
     cleanup.defer(() => collaboration.close());
-    const application = createWorkspaceApplication(config, database.repositories, collaboration, dependencies);
+    const application = createWorkspaceApplication(config, database.repositories, collaboration, {
+      unitRuntimeExecutionMode: TEST_UNIT_RUNTIME_EXECUTION_MODE,
+      ...dependencies,
+    });
     cleanup.defer(() => application.close());
     await application.initialize();
     return { ...application, repositories: database.repositories, databaseConfig: config.database, close: () => cleanup.disposeAsync() };
