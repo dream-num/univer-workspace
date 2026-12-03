@@ -96,7 +96,7 @@ export function IssueDetail({ presentation, spaceId, number, canCreate }: IssueD
     return (
       <Empty title={t("issueLoadFailed")} description={issueQuery.error.message}>
         <Button variant="secondary" onClick={() => void issueQuery.refetch()}>
-          {t("repositoryPageRetry")}
+          {t("retry")}
         </Button>
       </Empty>
     );

@@ -100,7 +100,7 @@ export function WikiHomePage({ view = "recent" }: HomePageProps) {
             ) : selected.isError ? (
               <Empty title={t("dashboardLoadFailed")}>
                 <Button variant="secondary" onClick={() => void selected.refetch()}>
-                  {t("repositoryPageRetry")}
+                  {t("retry")}
                 </Button>
               </Empty>
             ) : view === "recent" ? (

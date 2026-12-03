@@ -37,7 +37,6 @@ vi.mock("./registry", () => ({
 }));
 vi.mock("../features/shell", () => ({ WorkspaceHeaderSearch: () => null }));
 vi.mock("../features/spaces", () => ({ CreateTeamDialog: () => null }));
-vi.mock("../shared/ui-mode", () => ({ useUiMode: () => ({ mode: "repository" }) }));
 vi.mock("../shared/ui", async (importOriginal) => {
   const { Button } = await import("../shared/ui/button");
   const original = await importOriginal<typeof import("../shared/ui")>();
