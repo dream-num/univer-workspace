@@ -1,0 +1,136 @@
+import { GitPullRequest, Search, X } from "lucide-react";
+import { useState } from "react";
+import { useI18n } from "../../../../shared/i18n";
+import { isOpenWorktree } from "../../../../features/worktrees";
+import { Button, Empty, Input, Skeleton } from "../../../../shared/ui";
+import { RepositoryWorktreeRows } from "../../repository-summary-rows";
+import { cn } from "../../../../shared/utils/cn";
+import type { Worktree } from "./types";
+
+export function PullRequestsView({
+  spaceId,
+  worktrees,
+  onOpenWorktrees,
+  loading,
+  error,
+  onRetry,
+}: {
+  readonly spaceId: string;
+  readonly worktrees: readonly Worktree[];
+  readonly onOpenWorktrees: () => void;
+  readonly loading: boolean;
+  readonly error: boolean;
+  readonly onRetry: () => void;
+}) {
+  const { t } = useI18n();
+  const [stateFilter, setStateFilter] = useState<"open" | "closed">("open");
+  const [search, setSearch] = useState("");
+  const normalizedSearch = search.trim().toLocaleLowerCase();
+  const openCount = worktrees.filter((worktree) =>
+    isOpenWorktree(worktree.state),
+  ).length;
+  const visible = worktrees.filter(
+    (worktree) =>
+      (stateFilter === "open"
+        ? isOpenWorktree(worktree.state)
+        : !isOpenWorktree(worktree.state)) &&
+      [
+        worktree.name,
+        worktree.summary,
+        worktree.creator.displayName,
+        worktree.creator.username,
+      ].some((value) => value?.toLocaleLowerCase().includes(normalizedSearch)),
+  );
+  return (
+    <section className="repository-pull-requests grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 text-xl font-semibold">{t("repositoryAllPullRequests")}</h1>
+        <Button size="sm" onClick={onOpenWorktrees}>
+          {t("repositoryOpenWorkbench")}
+        </Button>
+      </div>
+      <div className="repository-toolbar relative">
+        <Search
+          className="pointer-events-none absolute top-2 left-3 size-4 text-muted-foreground"
+          aria-hidden="true"
+        />
+        <Input
+          aria-label={t("repositorySearchPullRequests")}
+          placeholder={t("repositorySearchPullRequests")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="h-8 rounded-md pl-9 pr-9 shadow-none"
+        />
+        {search ? (
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={t("clearSearch")}
+            className="absolute top-0 right-0"
+            onClick={() => setSearch("")}
+          >
+            <X />
+          </Button>
+        ) : null}
+      </div>
+      <div className="rd-pull-list">
+        <div className="rd-pull-list-heading">
+          <div className="rd-seg">
+            <button
+              type="button"
+              onClick={() => setStateFilter("open")}
+              aria-pressed={stateFilter === "open"}
+              className={cn(
+                "flex cursor-pointer items-center gap-2 hover:text-foreground",
+                stateFilter === "open" ? "font-semibold text-foreground" : "text-muted-foreground",
+              )}
+            >
+              {t("repositoryPullRequestsOpen")}
+              <span className="rounded-full bg-[var(--color-repository-counter)] px-2 text-xs font-medium tabular-nums">
+                {loading ? "…" : openCount}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setStateFilter("closed")}
+              aria-pressed={stateFilter === "closed"}
+              className={cn(
+                "flex cursor-pointer items-center gap-2 hover:text-foreground",
+                stateFilter === "closed"
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {t("repositoryPullRequestsClosed")}
+              <span className="rounded-full bg-[var(--color-repository-counter)] px-2 text-xs font-medium tabular-nums">
+                {loading ? "…" : worktrees.length - openCount}
+              </span>
+            </button>
+          </div>
+        </div>
+        {error ? (
+          <Empty title={t("repositoryPullRequestsFailed")}>
+            <Button variant="secondary" onClick={onRetry}>
+              {t("repositoryPageRetry")}
+            </Button>
+          </Empty>
+        ) : loading ? (
+          <div role="status" aria-label={t("onboardingLoading")} className="grid gap-4 p-4">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-4 w-1/2" />
+          </div>
+        ) : visible.length ? (
+          <RepositoryWorktreeRows items={visible} spaceId={spaceId} />
+        ) : (
+          <Empty
+            icon={GitPullRequest}
+            title={t(
+              normalizedSearch ? "repositoryNoMatchingPullRequests" : "repositoryNoPullRequests",
+            )}
+            description={t("repositoryNoPullRequestsDescription")}
+          />
+        )}
+      </div>
+    </section>
+  );
+}

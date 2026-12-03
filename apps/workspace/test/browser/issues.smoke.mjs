@@ -24,6 +24,43 @@ const fill = (name, value) => browser("find", "role", "textbox", "fill", value, 
 browser("set", "viewport", "1440", "1000");
 browser("open", url.href);
 browser("wait", "--text", "New issue");
+const repository = evaluate("document.documentElement.dataset.uiMode === 'repository'");
+if (repository) {
+  // Portaled filters must keep the same palette on global and space lists.
+  for (const listUrl of [new URL("/issues", url).href, url.href]) {
+    browser("open", listUrl);
+    browser("wait", "--text", "Author");
+    click("button", "Author");
+    browser("wait", '[role="menuitemradio"]');
+    assert.equal(
+      evaluate(`getComputedStyle(document.querySelector('[role="menu"]')).backgroundColor`),
+      evaluate(`document.documentElement.classList.contains('dark') ? 'rgb(13, 17, 23)' : 'rgb(255, 255, 255)'`),
+    );
+    browser("press", "Escape");
+    browser("wait", "--fn", `!document.querySelector('[role="menu"]')`);
+  }
+  assert.equal(evaluate(`document.querySelectorAll('nav[aria-label="Issue filters"]').length`), 1);
+  click("link", "Assigned to me");
+  browser("wait", "--url", "**assignee=me*");
+  assert.equal(new URL(browser("get", "url").url).searchParams.get("assignee"), "me");
+  click("button", "Clear filters");
+  browser("wait", "--fn", "!location.search.includes('assignee')");
+  click("button", "Author");
+  click("menuitemradio", "Created by me");
+  browser("wait", "--url", "**author=me*");
+  click("button", "Clear filters");
+  browser("wait", "--fn", "!location.search.includes('author')");
+  click("button", "Newest");
+  click("menuitemradio", "Oldest");
+  browser("wait", "--url", "**order=asc*");
+  click("button", "Oldest");
+  click("menuitemradio", "Newest");
+  browser("wait", "--fn", "!location.search.includes('order')");
+  click("button", "Collapse sidebar");
+  assert.equal(evaluate(`document.querySelectorAll('nav[aria-label="Issue filters"]').length`), 0);
+  click("button", "Expand sidebar");
+  assert.equal(evaluate(`document.querySelectorAll('nav[aria-label="Issue filters"]').length`), 1);
+}
 fill("Search issues", "no-matching-issue-" + Date.now());
 browser("press", "Enter");
 browser("wait", "--text", "No issues match");

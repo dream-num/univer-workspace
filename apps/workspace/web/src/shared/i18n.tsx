@@ -173,7 +173,7 @@ export const messages = {
     pages: "Pages",
     repositoryPageLoading: "正在打开 Repository Page…",
     repositoryPageError: "Repository Page 加载失败",
-    retry: "重试",
+    repositoryPageRetry: "重试",
     repositoryFiles: "文件",
     repositoryMetaMembers: "成员",
     repositoryBreadcrumbNavigation: "面包屑导航",
@@ -1232,7 +1232,7 @@ export const messages = {
     pages: "Pages",
     repositoryPageLoading: "Opening Repository Page…",
     repositoryPageError: "Could not load the Repository Page",
-    retry: "Retry",
+    repositoryPageRetry: "Retry",
     repositoryFiles: "Files",
     repositoryMetaMembers: "Members",
     repositoryBreadcrumbNavigation: "Breadcrumb",
@@ -2181,6 +2181,8 @@ const englishSingularMessages: Partial<Record<MessageKey, string>> = {
 
 const englishPluralRules = new Intl.PluralRules("en-US");
 
+export type ModeMessages = Partial<Record<AppLanguage, Partial<Record<MessageKey, string>>>>;
+
 interface LanguageContextValue {
   readonly language: AppLanguage;
   readonly setLanguage: (language: AppLanguage) => void;
@@ -2209,7 +2211,10 @@ function initialLanguage(): AppLanguage {
   return browserLanguage(navigator.languages ?? [navigator.language]);
 }
 
-export function LanguageProvider({ children }: PropsWithChildren) {
+export function LanguageProvider({
+  children,
+  overrides,
+}: PropsWithChildren<{ readonly overrides?: ModeMessages }>) {
   const [language, setCurrentLanguage] = useState<AppLanguage>(initialLanguage);
 
   useEffect(() => {
@@ -2230,18 +2235,19 @@ export function LanguageProvider({ children }: PropsWithChildren) {
       language,
       setLanguage,
       t(key, values) {
+        const override = overrides?.[language]?.[key];
         const count = values?.[key === "filteredItemsCount" ? "total" : "count"];
         const singular = language === "en-US" && typeof count === "number" && englishPluralRules.select(count) === "one"
           ? englishSingularMessages[key]
           : undefined;
-        let value: string = singular ?? messages[language][key];
+        let value: string = singular ?? override ?? messages[language][key];
         for (const [name, replacement] of Object.entries(values ?? {})) {
           value = value.replaceAll(`{${name}}`, String(replacement));
         }
         return value;
       },
     }),
-    [language, setLanguage],
+    [language, setLanguage, overrides],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

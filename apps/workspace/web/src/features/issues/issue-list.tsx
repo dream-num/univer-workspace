@@ -227,7 +227,7 @@ export function IssueList({ spaceId, filters, onFiltersChange, canCreate }: Issu
           ) : query.error ? (
             <Empty title={t("issueLoadFailed")} description={query.error.message}>
               <Button variant="secondary" onClick={() => void query.refetch()}>
-                {t("retry")}
+                {t("repositoryPageRetry")}
               </Button>
             </Empty>
           ) : issues.length === 0 ? (

@@ -9,13 +9,16 @@ import { VisitorBar } from "./visitor-bar";
 import { useModeDefinition } from "./registry";
 import type { WorkspaceShellProps as WorkspaceLayoutProps } from "./shell.types";
 import { useI18n } from "../shared/i18n";
+import { useUiMode } from "../shared/ui-mode";
 import { buttonVariants, LoadingScreen } from "../shared/ui";
 import { cn } from "../shared/utils/cn";
 
 export { WorkspaceHeaderSearch } from "../features/shell";
 export { CreateTeamDialog } from "../features/spaces";
+export type { RepositoryTab, RepositoryBreadcrumb } from "./registry";
 
 export function WorkspaceLayout(props: WorkspaceLayoutProps) {
+  const { mode } = useUiMode();
   const { Shell } = useModeDefinition();
   const session = useQuery(sessionQueryOptions);
   const node = useQuery({ ...nodeQueryOptions(props.selectedNodeId ?? ""), enabled: props.selectedNodeId !== undefined });
@@ -29,7 +32,7 @@ export function WorkspaceLayout(props: WorkspaceLayoutProps) {
     (detail.node.resource || (detail.owner.kind === "agent" && !detail.owner.claimed)),
   );
   return (
-    <Shell {...props}>
+    <Shell key={mode} {...props}>
       {/* A Personal Space has no members, so anyone there but its owner is an outside reader. */}
       {showReaderBar && detail ? (
         <VisitorBar

@@ -51,12 +51,13 @@ test("回收站命令保持请求、刷新顺序与两种 mode 的确认交互",
       const host = document.createElement('div'); document.body.append(host);
       const root = ReactDOM.createRoot(host);
       root.render(React.createElement(QueryClientProvider, { client }, React.createElement(Probe)));
-      window.renderTrash = async () => {
+      window.renderTrash = async mode => {
         localStorage.setItem('univer-workspace-language', 'en-US');
+        localStorage.setItem('univer-workspace-layout-theme', mode);
         const { Providers } = await import('/src/app/providers.tsx');
         const { TrashList } = await import('/src/features/trash/trash-list.tsx');
-        root.render(React.createElement(Providers, null, React.createElement(QueryClientProvider,
-          { client }, React.createElement(TrashList, { spaceId: space.id, presentation: 'standard' }))));
+        root.render(React.createElement(Providers, { key: mode }, React.createElement(QueryClientProvider,
+          { client }, React.createElement(TrashList, { spaceId: space.id }))));
       };
     })()`);
     browser("wait", "--fn", "Boolean(window.commands)");
@@ -101,26 +102,28 @@ test("回收站命令保持请求、刷新顺序与两种 mode 的确认交互",
       if ((await request('/api/spaces/' + spaceId + '/trash')).items.length) throw new Error('回收站未清空');
       client.removeQueries({ queryKey: ['trash', spaceId] });
     })()`);
-    evaluate(`(async () => { await makeBatch(); await renderTrash(); })()`);
-    browser("wait", "button[aria-label='Restore']");
-    browser("find", "role", "button", "click", "--name", "Restore", "--exact");
-    browser("wait", "--fn", "!document.querySelector('button[aria-label=Restore]')");
-    evaluate(
-      `(async () => { await makeBatch(); await commands.client.invalidateQueries({ queryKey: ['trash', commands.spaceId] }); })()`,
-    );
-    browser("wait", "button[aria-label='Remove']");
-    browser("find", "role", "button", "click", "--name", "Remove", "--exact");
-    browser("find", "role", "button", "click", "--name", "Cancel", "--exact");
-    browser("wait", "--fn", "!document.querySelector('[role=alertdialog], [role=dialog], [data-ending-style]')");
-    assert.equal(evaluate("document.querySelectorAll('button[aria-label=Remove]').length"), 1);
-    browser("find", "role", "button", "click", "--name", "Remove", "--exact");
-    browser("wait", "[role=alertdialog]");
-    browser("click", "[role=alertdialog] button:last-child");
-    browser("wait", "--fn", "!document.querySelector('button[aria-label=Restore]')");
-    assert.equal(
-      evaluate("(async () => (await request('/api/spaces/' + commands.spaceId + '/trash')).items.length)()"),
-      0,
-    );
+    for (const mode of ["wiki", "repository"]) {
+      evaluate(`(async () => { await makeBatch(); await renderTrash('${mode}'); })()`);
+      browser("wait", "button[aria-label='Restore']");
+      browser("find", "role", "button", "click", "--name", "Restore", "--exact");
+      browser("wait", "--fn", "!document.querySelector('button[aria-label=Restore]')");
+      evaluate(
+        `(async () => { await makeBatch(); await commands.client.invalidateQueries({ queryKey: ['trash', commands.spaceId] }); })()`,
+      );
+      browser("wait", "button[aria-label='Remove']");
+      browser("find", "role", "button", "click", "--name", "Remove", "--exact");
+      browser("find", "role", "button", "click", "--name", "Cancel", "--exact");
+      browser("wait", "--fn", "!document.querySelector('[role=alertdialog], [role=dialog], [data-ending-style]')");
+      assert.equal(evaluate("document.querySelectorAll('button[aria-label=Remove]').length"), 1);
+      browser("find", "role", "button", "click", "--name", "Remove", "--exact");
+      browser("wait", "[role=alertdialog]");
+      browser("click", "[role=alertdialog] button:last-child");
+      browser("wait", "--fn", "!document.querySelector('button[aria-label=Restore]')");
+      assert.equal(
+        evaluate("(async () => (await request('/api/spaces/' + commands.spaceId + '/trash')).items.length)()"),
+        0,
+      );
+    }
     assert.equal(browser("get", "url").url, initialUrl);
   } finally {
     browser("close");
