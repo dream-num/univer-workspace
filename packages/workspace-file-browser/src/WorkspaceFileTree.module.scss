@@ -2,20 +2,25 @@
   --uwfb-text: var(--color-foreground, var(--dsw-alias-label-primary));
   --uwfb-text-secondary: var(--color-secondary-foreground, var(--dsw-alias-label-secondary));
   --uwfb-text-subtle: var(--color-subtle-foreground, var(--dsw-alias-label-tertiary));
+  --uwfb-surface: var(--color-surface, var(--dsw-alias-bg-primary, transparent));
   --uwfb-hover: var(--color-accent, var(--dsw-alias-interactive-bg-hover));
   --uwfb-selected: var(--color-brand-50, var(--dsw-alias-interactive-bg-hover));
   --uwfb-selected-text: var(--color-brand-700, var(--dsw-alias-label-primary));
+  --uwfb-border: var(--color-border, var(--dsw-alias-border-primary, rgba(128, 128, 128, 0.2)));
   --uwfb-focus: var(--color-ring, var(--dsw-alias-brand-primary));
   --uwfb-danger: var(--color-destructive, var(--dsw-alias-state-danger-primary));
-  display: grid;
+  --uwfb-indent-step: 14px;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
-  margin-top: 16px;
-  gap: 4px;
+  margin-top: 14px;
+  gap: 1px;
   color: var(--uwfb-text);
-  font-size: 14px;
+  font-size: 13.5px;
+  outline: 0;
 }
 
-.section {
+.node {
   min-width: 0;
 }
 
@@ -26,21 +31,31 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  min-height: 32px;
+  height: 30px;
+  padding-inline-end: 6px;
   border-radius: 6px;
+  user-select: none;
+  cursor: pointer;
+  outline: 0;
   transition:
-    color 120ms ease,
-    background-color 120ms ease,
-    box-shadow 120ms ease;
+    color 100ms ease,
+    background-color 100ms ease,
+    box-shadow 100ms ease;
 }
 
 .sectionRow {
-  padding: 0 2px 0 6px;
+  height: 28px;
+  padding-inline-start: 6px;
+  padding-inline-end: 4px;
+}
+
+.teamsSectionRow {
+  margin-top: 10px;
 }
 
 .sectionButton,
-.itemButton,
-.treeToggle {
+.treeToggle,
+.retryButton {
   border: 0;
   outline: 0;
   background: transparent;
@@ -54,7 +69,7 @@
   flex: 1;
   align-items: center;
   min-width: 0;
-  height: 32px;
+  height: 28px;
   gap: 5px;
   padding: 0;
   color: var(--uwfb-text-subtle);
@@ -63,94 +78,200 @@
   text-align: left;
 }
 
-.sectionButton:hover {
+.sectionRow:hover .sectionButton {
   color: var(--uwfb-text);
-}
-
-.sectionButton:focus-visible,
-.itemButton:focus-visible,
-.treeToggle:focus-visible {
-  border-radius: 6px;
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--uwfb-focus) 40%, transparent);
-}
-
-.spaceList,
-.nodeList {
-  display: grid;
-  min-width: 0;
-  gap: 2px;
-}
-
-.branchIndented {
-  margin-inline-start: 18px;
-}
-
-.space,
-.node {
-  min-width: 0;
 }
 
 .spaceRow,
 .nodeRow {
-  padding-right: 2px;
+  padding-inline-start: calc(4px + var(--uwfb-depth, 0) * var(--uwfb-indent-step));
   color: var(--uwfb-text-secondary);
 }
 
+.spaceRow[data-depth="0"],
+.nodeRow[data-depth="0"],
+.empty[data-depth="0"],
+.errorRow[data-depth="0"] {
+  --uwfb-depth: 0;
+}
+
+.spaceRow[data-depth="1"],
+.nodeRow[data-depth="1"],
+.empty[data-depth="1"],
+.errorRow[data-depth="1"] {
+  --uwfb-depth: 1;
+}
+
+.nodeRow[data-depth="2"],
+.empty[data-depth="2"],
+.errorRow[data-depth="2"] {
+  --uwfb-depth: 2;
+}
+
+.nodeRow[data-depth="3"],
+.empty[data-depth="3"],
+.errorRow[data-depth="3"] {
+  --uwfb-depth: 3;
+}
+
+.nodeRow[data-depth="4"],
+.empty[data-depth="4"],
+.errorRow[data-depth="4"] {
+  --uwfb-depth: 4;
+}
+
+.nodeRow[data-depth="5"],
+.empty[data-depth="5"],
+.errorRow[data-depth="5"] {
+  --uwfb-depth: 5;
+}
+
+.nodeRow[data-depth="6"],
+.empty[data-depth="6"],
+.errorRow[data-depth="6"] {
+  --uwfb-depth: 6;
+}
+
+.nodeRow[data-depth="7"],
+.empty[data-depth="7"],
+.errorRow[data-depth="7"] {
+  --uwfb-depth: 7;
+}
+
+.nodeRow[data-depth="8"],
+.empty[data-depth="8"],
+.errorRow[data-depth="8"] {
+  --uwfb-depth: 8;
+}
+
+.nodeRow[data-depth="9"],
+.empty[data-depth="9"],
+.errorRow[data-depth="9"] {
+  --uwfb-depth: 9;
+}
+
+.nodeRow[data-depth="10"],
+.empty[data-depth="10"],
+.errorRow[data-depth="10"] {
+  --uwfb-depth: 10;
+}
+
+.sectionRow:hover,
 .spaceRow:hover,
 .nodeRow:hover {
   background: var(--uwfb-hover);
   color: var(--uwfb-text);
 }
 
-.selected {
+.selected,
+.selected:hover {
   background: var(--uwfb-selected);
   color: var(--uwfb-selected-text);
   font-weight: 500;
 }
 
-.dropActive {
-  background: var(--uwfb-selected);
-  box-shadow: inset 0 0 0 2px var(--uwfb-focus);
+.focused:focus-visible {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--uwfb-focus) 65%, transparent);
 }
 
-.dragging {
-  opacity: 0.5;
+.dropActive,
+.dropActive:hover {
+  background: var(--uwfb-selected);
+  box-shadow: inset 0 0 0 1.5px var(--uwfb-focus);
+}
+
+/* Vertical indent guides */
+.indentGuide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--uwfb-border) 82%, transparent);
+  pointer-events: none;
+  transition: background-color 120ms ease;
+}
+
+.indentGuideActive {
+  background: color-mix(in srgb, var(--uwfb-focus) 48%, transparent);
+}
+
+.indentGuide[data-guide-index="0"] {
+  inset-inline-start: 14px;
+}
+
+.indentGuide[data-guide-index="1"] {
+  inset-inline-start: calc(14px + 1 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="2"] {
+  inset-inline-start: calc(14px + 2 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="3"] {
+  inset-inline-start: calc(14px + 3 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="4"] {
+  inset-inline-start: calc(14px + 4 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="5"] {
+  inset-inline-start: calc(14px + 5 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="6"] {
+  inset-inline-start: calc(14px + 6 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="7"] {
+  inset-inline-start: calc(14px + 7 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="8"] {
+  inset-inline-start: calc(14px + 8 * var(--uwfb-indent-step));
+}
+
+.indentGuide[data-guide-index="9"] {
+  inset-inline-start: calc(14px + 9 * var(--uwfb-indent-step));
 }
 
 .treeToggle,
 .toggleSpacer {
   display: grid;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   flex: none;
   place-items: center;
   padding: 0;
+  border-radius: 4px;
+  color: var(--uwfb-text-subtle);
+}
+
+.treeToggle:hover {
+  color: var(--uwfb-text);
+  background: color-mix(in srgb, var(--uwfb-text) 6%, transparent);
 }
 
 .chevron {
   width: 14px;
   height: 14px;
-  transition: transform 120ms ease;
+  transition: transform 130ms ease;
 }
 
 .chevron.expanded {
   transform: rotate(90deg);
 }
 
-.itemButton {
+.itemLabel {
   display: flex;
   flex: 1;
   align-items: center;
   min-width: 0;
-  min-height: 32px;
-  padding-top: 5px;
-  padding-bottom: 5px;
-  gap: 8px;
-  padding: 0 4px;
-  text-align: left;
+  gap: 7px;
+  padding-inline-start: 2px;
 }
 
-.itemButton span:last-child {
+.itemName {
   min-width: 0;
   overflow: hidden;
   line-height: 18px;
@@ -159,23 +280,43 @@
 }
 
 .spaceIcon {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   flex: none;
-  color: var(--color-muted-foreground);
+  color: var(--color-muted-foreground, var(--uwfb-text-subtle));
 }
 
+/* Floating overlay action bar with soft gradient backdrop — zero horizontal text shift */
 .actions {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  inset-block-start: 50%;
+  inset-inline-end: 2px;
+  transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
-  padding: 1px 2px;
+  gap: 1px;
+  padding-block: 1px;
+  padding-inline-start: 18px;
+  padding-inline-end: 2px;
   border-radius: 5px;
-  background: var(--uwfb-hover);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--uwfb-hover) 28%,
+    var(--uwfb-hover) 100%
+  );
   opacity: 0;
-  transition: opacity 120ms ease;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+
+.selected > .actions {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--uwfb-selected) 28%,
+    var(--uwfb-selected) 100%
+  );
 }
 
 .sectionRow:hover > .actions,
@@ -186,45 +327,72 @@
 .nodeRow:focus-within > .actions,
 .selected > .actions {
   opacity: 1;
+  pointer-events: auto;
 }
 
-.nodeRow:hover > .actions,
-.nodeRow:focus-within > .actions,
-.nodeRow.selected > .actions {
-  position: static;
-  flex: none;
-  padding-inline-start: 6px;
+/* Inline rename input */
+.renameWrap {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  padding-inline-start: 2px;
 }
 
-.status,
+.renameInput {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 6px;
+  border: 1.5px solid var(--uwfb-focus);
+  border-radius: 5px;
+  background: var(--color-background, var(--uwfb-surface));
+  color: var(--uwfb-text);
+  font: inherit;
+  font-size: 13px;
+  outline: 0;
+}
+
+/* Empty & error rows */
 .empty,
-.error {
+.errorRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   box-sizing: border-box;
-  min-height: 32px;
+  min-height: 28px;
   margin: 0;
-  padding-inline-start: 10px;
-  padding-top: 7px;
-  padding-bottom: 7px;
+  padding-inline-start: calc(28px + var(--uwfb-depth, 0) * var(--uwfb-indent-step));
+  padding-inline-end: 8px;
   color: var(--uwfb-text-subtle);
   font-size: 12px;
 }
 
-.status {
-  display: flex;
-  align-items: center;
-}
-
-.error {
+.errorText {
   color: var(--uwfb-danger);
 }
 
-.spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid color-mix(in srgb, var(--uwfb-text-subtle) 28%, transparent);
-  border-top-color: var(--uwfb-text-subtle);
+.retryButton {
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--uwfb-text-secondary);
+  font-size: 12px;
+  text-decoration: underline;
+}
+
+.retryButton:hover {
+  color: var(--uwfb-text);
+}
+
+/* Delayed inline chevron spinner (never inserts a separate loading row) */
+.inlineSpinner {
+  width: 12px;
+  height: 12px;
+  border: 1.8px solid color-mix(in srgb, var(--uwfb-focus) 26%, transparent);
+  border-top-color: var(--uwfb-focus);
   border-radius: 50%;
-  animation: spin 700ms linear infinite;
+  animation: spin 680ms linear infinite;
 }
 
 @keyframes spin {
@@ -238,11 +406,12 @@
   .spaceRow,
   .nodeRow,
   .chevron,
-  .actions {
+  .actions,
+  .indentGuide {
     transition: none;
   }
 
-  .spinner {
+  .inlineSpinner {
     animation-duration: 1400ms;
   }
 }

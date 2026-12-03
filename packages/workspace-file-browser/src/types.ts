@@ -115,7 +115,12 @@ export interface WorkspaceFileSharingDataSource {
 
 export interface WorkspaceFileTreeDataSource {
   loadChildren(input: WorkspaceFileChildrenRequest): Promise<readonly WorkspaceFileNode[]>;
+  getCachedChildren?(input: {
+    readonly spaceId: string;
+    readonly parentNodeId: string | null;
+  }): readonly WorkspaceFileNode[] | undefined;
   moveNode(input: WorkspaceFileMoveRequest): Promise<void>;
+  renameNode?(input: { readonly node: WorkspaceFileNode; readonly name: string }): Promise<void>;
 }
 
 export interface WorkspaceFileBrowserDataSource extends WorkspaceFileTreeDataSource {
@@ -139,6 +144,7 @@ export interface WorkspaceFileBrowserProps {
   readonly selectedSpaceId?: string;
   readonly selectedNodeId?: string;
   readonly selectedNodePath?: readonly string[];
+  readonly refreshKey?: number;
   readonly onOpenSpace: (space: WorkspaceFileSpace) => void;
   readonly onOpenNode: (node: WorkspaceFileNode) => void;
   /** Additional node actions owned by the embedding product. */
@@ -151,6 +157,8 @@ export interface WorkspaceFileBrowserProps {
 export interface WorkspaceFileTreeControls {
   readonly refresh: () => void;
   readonly expand: () => void;
+  readonly startRename?: () => void;
+  readonly onRemoved?: () => void;
 }
 
 export interface WorkspaceFileTreeProps {
@@ -161,6 +169,7 @@ export interface WorkspaceFileTreeProps {
   readonly selectedSpaceId?: string;
   readonly selectedNodeId?: string;
   readonly selectedNodePath?: readonly string[];
+  readonly refreshKey?: number;
   readonly onOpenSpace: (space: WorkspaceFileSpace) => void;
   readonly onOpenNode: (node: WorkspaceFileNode) => void;
   readonly renderSpaceActions?: (

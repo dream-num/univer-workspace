@@ -23,6 +23,9 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
   const treeDataSource = useMemo<WorkspaceFileTreeDataSource>(
     () => ({
       loadChildren: props.dataSource.loadChildren,
+      ...(props.dataSource.getCachedChildren === undefined
+        ? {}
+        : { getCachedChildren: props.dataSource.getCachedChildren }),
       moveNode: async (input) => {
         try {
           await props.dataSource.moveNode(input);
@@ -32,8 +35,17 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
           throw reason;
         }
       },
+      renameNode: async (input) => {
+        try {
+          await props.dataSource.renameNode(input);
+          toast.success(copy.itemUpdated);
+        } catch (reason) {
+          toast.error(reason instanceof Error ? reason.message : copy.updateFailed);
+          throw reason;
+        }
+      },
     }),
-    [copy.itemMoved, copy.moveFailed, props.dataSource],
+    [copy.itemMoved, copy.itemUpdated, copy.moveFailed, copy.updateFailed, props.dataSource],
   );
 
   return (
@@ -48,6 +60,7 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
         {...(props.selectedNodePath === undefined
           ? {}
           : { selectedNodePath: props.selectedNodePath })}
+        {...(props.refreshKey === undefined ? {} : { refreshKey: props.refreshKey })}
         onOpenSpace={props.onOpenSpace}
         onOpenNode={props.onOpenNode}
         renderTeamActions={() => (
@@ -96,6 +109,8 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
             locale={props.locale}
             dataSource={props.dataSource}
             onMutated={controls.refresh}
+            {...(controls.onRemoved === undefined ? {} : { onRemoved: controls.onRemoved })}
+            {...(controls.startRename === undefined ? {} : { onStartRename: controls.startRename })}
           >
             {(nodeActions) =>
               renderRow(

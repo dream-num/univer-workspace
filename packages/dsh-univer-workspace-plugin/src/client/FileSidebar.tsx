@@ -385,6 +385,7 @@ export function FileSidebar({
             locale={locale}
             {...(selectedSpaceId === undefined ? {} : { selectedSpaceId })}
             {...(selectedNodeId === undefined ? {} : { selectedNodeId })}
+            refreshKey={refreshEpoch}
             onOpenSpace={(space) => {
               setSelectedSpaceId(space.id);
               setSelectedNodeId(undefined);
