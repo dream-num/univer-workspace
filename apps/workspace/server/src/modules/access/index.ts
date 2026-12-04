@@ -30,8 +30,9 @@ export type {
   SpaceAccess,
   SpaceCapabilities,
   SpaceLanding,
+  SpaceLinkSharing,
   SpaceType,
   UnitType,
   UniverResourceAccess,
 } from "./access.types.js";
-export { SPACE_LANDINGS } from "./access.types.js";
+export { SPACE_LANDINGS, SPACE_LINK_SHARINGS } from "./access.types.js";

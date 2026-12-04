@@ -24,7 +24,7 @@ export async function productSchemaFingerprint(client: PoolClient): Promise<stri
 }
 
 // UPGRADES[n - 1] takes schema version n to n + 1 and must leave the structure schema.sql creates.
-const UPGRADES: readonly ((client: PoolClient) => Promise<void>)[] = [repairDisplayNames, createExecutorAccess, addCopySource, repairDisplayNames, addDraftSourceWorktree, addDraftRevisions, addForks, addProposals, addIssueLink, addIssueVerdicts, addWorktreeChecks, addLanding, addRevertOperation, addSourceRateEvents, addSignInCodes];
+const UPGRADES: readonly ((client: PoolClient) => Promise<void>)[] = [repairDisplayNames, createExecutorAccess, addCopySource, repairDisplayNames, addDraftSourceWorktree, addDraftRevisions, addForks, addProposals, addIssueLink, addIssueVerdicts, addWorktreeChecks, addLanding, addRevertOperation, addSourceRateEvents, addSignInCodes, addTeamLinkSharing];
 const VERSION = UPGRADES.length + 1;
 
 // Scope, failure semantics and exit condition: see planDisplayNameRepair in db/display-name-repair.ts.
@@ -198,6 +198,12 @@ CREATE INDEX sign_in_codes_expiry
   ON sign_in_codes(kind, expires_at, state);
 CREATE INDEX sign_in_codes_subject
   ON sign_in_codes(kind, subject_user_id, expires_at);`);
+}
+
+async function addTeamLinkSharing(client: PoolClient): Promise<void> {
+  await client.query(`ALTER TABLE spaces ADD COLUMN link_sharing TEXT NOT NULL DEFAULT 'off' CHECK (link_sharing IN ('off', 'viewer', 'editor'));
+DROP TRIGGER IF EXISTS node_link_sharing_personal_only_insert ON node_link_sharing;
+DROP FUNCTION IF EXISTS node_link_sharing_personal_only_insert();`);
 }
 
 export async function initializePostgresSchema(pool: Pool): Promise<void> {

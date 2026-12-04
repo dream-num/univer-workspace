@@ -213,7 +213,11 @@
   get:
     tags: [Sharing]
     operationId: getNodeLinkSharing
-    summary: Get Link Sharing settings for a Personal Space Node.
+    summary: Get Link Sharing settings for a Personal or Team Space Node.
+    description: |
+      Available to the owner of a Personal Space, or the owner or an admin of a Team Space.
+      Returns the Node's stored Link Sharing row alongside the Space's `spacePolicy` ceiling and the
+      `effectiveLinkRole` after ancestor inheritance and ceiling clipping.
     responses:
       "200":
         description: Current Link Sharing settings.
@@ -230,8 +234,11 @@
   put:
     tags: [Sharing]
     operationId: updateNodeLinkSharing
-    summary: Enable, disable, or change Link Sharing for a Personal Space Node.
+    summary: Enable, disable, or change Link Sharing for a Personal or Team Space Node.
     description: |
+      Available to the owner of a Personal Space, or the owner or an admin of a Team Space.
+      Enabling Link Sharing or setting `role: editor` beyond the Team Space's `linkSharing` ceiling
+      returns `403 LINK_SHARING_POLICY_EXCEEDED`. Turning Link Sharing off is always allowed.
       Turning Link Sharing on, or changing its role from `viewer` to `editor`, lets more people see
       data, so only a person signed in to Workspace in a browser may do it. Any other session that may
       share the Node gets `403 INTERACTIVE_SESSION_REQUIRED` with `url` set to

@@ -3,7 +3,7 @@ import type { WorkspaceSubject } from "./auth.js";
 import { WorkspaceApplicationError, workspaceError } from "./errors.js";
 import { resolveNodeReference } from "./repo-ref.js";
 import type { WorkspaceSpaceFeature } from "./space.js";
-import type { WorkspaceLinkSharing, WorkspaceSpace } from "./space-model.js";
+import type { WorkspaceLinkSharing } from "./space-model.js";
 import { nodeUrl } from "./urls.js";
 
 export const SHARE_LINKS = ["off", "viewer", "editor"] as const;
@@ -141,7 +141,7 @@ export async function shareNode(
     readonly handoffClaim?: () => Promise<WorkspaceClaimLink>;
   },
 ): Promise<WorkspaceShare> {
-  const { nodeId, name, resource, spaceId } = await resolveNodeReference(spaces, input.node, origin);
+  const { nodeId, name, resource } = await resolveNodeReference(spaces, input.node, origin);
   const directUrl = nodeUrl(origin, nodeId);
   let sharing: WorkspaceLinkSharing;
   try {
@@ -154,18 +154,10 @@ export async function shareNode(
           });
   } catch (error) {
     if (!(error instanceof WorkspaceApplicationError)) throw error;
-    if (error.code === "NOT_FOUND") {
-      // Someone else's Personal Space can hide from the caller, so a failed lookup keeps the server's own refusal.
-      const space = await spaces.get(spaceId).catch((lookup: unknown) => {
-        if (lookup instanceof WorkspaceApplicationError) return null;
-        throw lookup;
-      });
-      if (space?.type === "team") throw teamSpaceRefusal(directUrl, name, space);
-    }
     if (error.code === "FORBIDDEN") {
       throw workspaceError(
         error.code,
-        `Only the owner of this file can read or change its Link Sharing. To read the file itself, pass its link as the Unit with trunk: ${directUrl}`,
+        `Only the Space owner (or a Team Space admin) can read or change Link Sharing for this file. To read the file itself, pass its link as the Unit with trunk: ${directUrl}`,
         { url: directUrl },
       );
     }
@@ -174,7 +166,8 @@ export async function shareNode(
   const link = sharing.enabled ? sharing.role : "off";
   let url = directUrl;
   let expiresAt = sharing.expiresAt ?? undefined;
-  if (sharing.owner.claimed === false && link === "off") {
+  let handoffUrl = false;
+  if (sharing.owner.claimed === false && link === "off" && !sharing.effectiveLinkRole) {
     const claim = input.handoffClaim
       ? await input.handoffClaim()
       : spaces.createAgentClaimCode
@@ -184,6 +177,7 @@ export async function shareNode(
       const target = `/nodes/${encodeURIComponent(nodeId)}${resource?.kind === "blob" && isHtmlViewFilename(name) ? "?view=immersive" : ""}`;
       url = buildClaimUrl(claim.claimUrl, origin, target);
       expiresAt ??= claim.expiresAt;
+      handoffUrl = true;
     }
   }
   return {
@@ -192,23 +186,41 @@ export async function shareNode(
     link,
     owner: sharing.owner,
     ...(expiresAt === undefined ? {} : { expiresAt }),
-    access: describeAccess(link, sharing, resource === null, input.caller, input.turnOn),
+    access: describeAccess(link, sharing, resource === null, input.caller, input.turnOn, handoffUrl),
   };
 }
 
 // The owner and the caller differ when a person reads the file of an agent they claimed.
 function describeAccess(
   link: WorkspaceShareLink,
-  { owner }: WorkspaceLinkSharing,
+  sharing: WorkspaceLinkSharing,
   folder: boolean,
   caller: WorkspaceSubject,
   turnOn: string,
+  handoffUrl: boolean,
 ): string {
-  if (link !== "off") {
-    const target = folder ? "the folder and everything in it" : "the file";
-    return link === "viewer"
-      ? `Anyone with the link can read ${target} without signing in.`
-      : `Anyone with the link can read ${target}, and signed-in people can edit ${folder ? "them" : "it"}. Through the link, an agent can edit only after a person claims that agent.`;
+  const { owner, spacePolicy, effectiveLinkRole } = sharing;
+  const target = folder ? "the folder and everything in it" : "the file";
+  if (handoffUrl) {
+    return "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.";
+  }
+  if (spacePolicy === "off") {
+    return link !== "off"
+      ? `The Space's Link Sharing ceiling is off, so this Node's stored ${link} link is currently inactive. Raise the Space's linkSharing setting to re-enable it.`
+      : "Only people with access to the repository can open the link. The Space's Link Sharing ceiling is currently off.";
+  }
+  const effective: WorkspaceShareLink =
+    effectiveLinkRole !== undefined ? (effectiveLinkRole ?? "off") : link;
+  if (effective !== "off") {
+    const inherited = link === "off" ? " Inherited from an ancestor folder." : "";
+    const capped = link === "editor" && effective === "viewer"
+      ? " Capped to viewer by the Space's Link Sharing ceiling."
+      : "";
+    return (
+      effective === "viewer"
+        ? `Anyone with the link can read ${target} without signing in.`
+        : `Anyone with the link can read ${target}, and signed-in people can edit ${folder ? "them" : "it"}. Through the link, an agent can edit only after a person claims that agent.`
+    ) + inherited + capped;
   }
   // The server refuses an unclaimed agent Link Sharing.
   if (owner.claimed === false) {
@@ -226,12 +238,4 @@ export function formatShare(shared: WorkspaceShare): string {
     `${shared.name}  ${shared.url}`,
     `Link Sharing: ${shared.link}. ${shared.access}`,
   ].join("\n");
-}
-
-function teamSpaceRefusal(url: string, name: string, space: WorkspaceSpace): WorkspaceApplicationError {
-  return workspaceError(
-    "workspace-argument-invalid",
-    `Link Sharing works only for files in a Personal Space, and "${name}" is in the repository ${space.fullName ?? space.name}. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
-    { url },
-  );
 }

@@ -40,6 +40,14 @@ const cases = [
     change: { kind: "link-sharing", nodeId: "n1", role: "editor" },
     widens: [null, "viewer"], keeps: ["editor"], url: "/confirm/link-sharing?node=n1&role=editor",
   },
+  {
+    change: { kind: "space-link-sharing", spaceId: "s 1", role: "viewer" },
+    widens: [null], keeps: ["viewer", "editor"], url: "/confirm/space-link-sharing?space=s+1&role=viewer",
+  },
+  {
+    change: { kind: "space-link-sharing", spaceId: "s1", role: "editor" },
+    widens: [null, "viewer"], keeps: ["editor"], url: "/confirm/space-link-sharing?space=s1&role=editor",
+  },
 ] as const satisfies readonly { change: ExposureChange; widens: readonly unknown[]; keeps: readonly unknown[]; url: string }[];
 
 const guard = (actor: Principal, change: ExposureChange | null) => exposureGuard(actor, change) as (before: string | null) => void;

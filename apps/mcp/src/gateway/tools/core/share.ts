@@ -33,7 +33,7 @@ export const shareTool: ToolDefinition = {
   scope: "publish",
   title: "Share a file by link",
   description:
-    "Read or set Link Sharing for a file in a Personal Space. A shared file is a drop: anyone who has the returned url can open it without signing in. Share a file after its pull request is merged, and only its owner can share it. Turning the link on or raising it to editor needs the user to confirm it in the browser: the refusal says what to give them. To read a drop, pass its url as unit with trunk: true to read, find, inspect, outline or screenshot. Through an editor link, anonymous visitors still only read.",
+    "Read or set Link Sharing for a file in a Personal Space (owner) or Team Space (owner or admin, within the Team Space's linkSharing ceiling). A shared file is a drop: anyone who has the returned url can open it without signing in. Share a file after its pull request is merged. Turning the link on or raising it to editor needs the user to confirm it in the browser: the refusal says what to give them. To read a drop, pass its url as unit with trunk: true to read, find, inspect, outline or screenshot. Through an editor link, anonymous visitors still only read.",
   inputSchema,
   outputSchema,
   annotations: writeAnnotations,

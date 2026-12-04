@@ -84,6 +84,7 @@ export interface WorkspaceFileUser {
 }
 
 export type WorkspaceFileShareRole = "editor" | "viewer";
+export type WorkspaceFileSpaceLinkSharing = "off" | "viewer" | "editor";
 
 export interface WorkspaceFileGrant {
   readonly user: WorkspaceFileUser;
@@ -94,6 +95,8 @@ export interface WorkspaceFileGrant {
 export interface WorkspaceFileLinkSharing {
   readonly enabled: boolean;
   readonly role: WorkspaceFileShareRole;
+  readonly spacePolicy?: WorkspaceFileSpaceLinkSharing;
+  readonly effectiveLinkRole?: WorkspaceFileShareRole | null;
 }
 
 export interface WorkspaceFileSharingDataSource {

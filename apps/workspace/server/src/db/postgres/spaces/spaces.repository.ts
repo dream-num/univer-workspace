@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
-import { resolveStoredSpaceAccess, type ExposureGuard } from "../../../modules/access/index.js";
+import { resolveStoredSpaceAccess, type SpaceLinkSharing } from "../../../modules/access/index.js";
 import { spaceDeleteForbidden, spaceNotFound, spaceUpdateForbidden } from "../../../modules/spaces/spaces.errors.js";
 import type {
-  CreateTeamSpaceInput, DeletedTeamSpace, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository,
+  CreateTeamSpaceInput, DeletedTeamSpace, SpaceListEntry, SpaceListScope, SpaceSettingsPatch, SpacesRepository, SpaceUpdateGuards, UpdatedSpaceSettings,
 } from "../../../modules/spaces/spaces.repository.js";
 import type { SpaceStar } from "../../../modules/spaces/spaces.types.js";
 import { assertTeamSpaceQuota } from "../access/access.repository.js";
@@ -69,14 +69,15 @@ export class PostgresSpacesRepository implements SpacesRepository {
   }
 
   async updateSettings(
-    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guard: ExposureGuard<"public">,
-  ): Promise<SpaceListEntry | null> {
+    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guards: SpaceUpdateGuards,
+  ): Promise<UpdatedSpaceSettings | null> {
     try {
       return await withPostgresTransaction(this.pool, async (client) => {
         const before = await findSpaceView(client, userId, { spaceId });
         if (!before) throw spaceNotFound();
         if (!resolveStoredSpaceAccess(userId, before)?.capabilities.renameSpace) throw spaceUpdateForbidden();
-        guard(before.publicRead ? "public" : null);
+        guards.publicRead(before.publicRead ? "public" : null);
+        guards.linkSharing(before.linkSharing === "off" ? null : before.linkSharing);
         if (settings.slug !== undefined && (await client.query(
           `SELECT 1 FROM forks WHERE owner_user_id = $1 AND lower(name COLLATE "C") = lower($2::text COLLATE "C")`,
           [before.ownerUserId, settings.slug],
@@ -85,7 +86,7 @@ export class PostgresSpacesRepository implements SpacesRepository {
         const assignments = ["updated_at = $2"];
         const values: (string | number | boolean | null)[] = [spaceId, updatedAt];
         for (const [column, value] of [
-          ["name", settings.name], ["description", settings.description], ["public_read", settings.publicRead], ["slug", settings.slug], ["proposals", settings.proposals], ["accept_after_hours", settings.acceptAfterHours], ["landing", settings.landing],
+          ["name", settings.name], ["description", settings.description], ["public_read", settings.publicRead], ["slug", settings.slug], ["proposals", settings.proposals], ["accept_after_hours", settings.acceptAfterHours], ["landing", settings.landing], ["link_sharing", settings.linkSharing],
         ] as const) {
           if (value === undefined) continue;
           values.push(value);
@@ -94,7 +95,10 @@ export class PostgresSpacesRepository implements SpacesRepository {
         await client.query(`UPDATE spaces SET ${assignments.join(", ")} WHERE id = $1`, values);
         const after = await findSpaceView(client, userId, { spaceId });
         if (!after) throw spaceNotFound();
-        return after;
+        const accessNarrowed =
+          (before.publicRead && !after.publicRead) ||
+          linkSharingRank(after.linkSharing) < linkSharingRank(before.linkSharing);
+        return { space: after, accessNarrowed };
       });
     } catch (error) {
       if (error instanceof Error && "code" in error && error.code === "23505" &&
@@ -304,4 +308,8 @@ function collectSkillDraftObjectKeys(
     }
   }
   return keys;
+}
+
+function linkSharingRank(value: SpaceLinkSharing): number {
+  return value === "editor" ? 2 : value === "viewer" ? 1 : 0;
 }

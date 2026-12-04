@@ -18,6 +18,8 @@ const changes: readonly ExposureChange[] = [
   { kind: "grant", nodeId: "node-3", userId: "user-2", role: "viewer" },
   { kind: "link-sharing", nodeId: "node-3", role: "editor" },
   { kind: "link-sharing", nodeId: "node-3", role: "viewer" },
+  { kind: "space-link-sharing", spaceId: "space 1&x=y", role: "viewer" },
+  { kind: "space-link-sharing", spaceId: "space-1", role: "editor" },
 ];
 
 function refusedUrl(change: ExposureChange): string | undefined {

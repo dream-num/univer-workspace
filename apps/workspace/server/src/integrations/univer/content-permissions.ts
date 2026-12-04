@@ -439,23 +439,42 @@ export function createContentPermissions(options: {
   router.get("/collaborator", async (request, response) => {
     const unitId = string(request.query.unitID);
     const objectId = string(request.query.objectID);
-    await requireUnit(
-      response.locals.contentUserId,
-      unitId,
-      false,
-      response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId,
-    );
+    const previewUserId = response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId;
     const entries: ContentCollaborator[] = [];
     if (objectId === unitId) {
-      for (const userId of await repository.candidateUserIds(unitId)) {
-        const resource = await access.resolveUnitContent(userId, unitId);
-        if (!resource) continue;
-        const role = resource.role === "owner" || resource.role === "admin"
-          ? UnitRole.Owner
-          : resource.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader;
-        entries.push({ userId, role });
+      // Authorize and determine Team roster visibility from a single lookup so a revoked link fails closed.
+      let requesterUnit = await access.resolveUnit(response.locals.contentUserId, unitId);
+      if (!requesterUnit && previewUserId !== undefined) {
+        requesterUnit = await access.resolveUnit(previewUserId, unitId);
+      }
+      if (!requesterUnit?.capabilities.openContent) deny();
+      const hideTeamRoster =
+        requesterUnit.node.spaceType === "team" &&
+        !requesterUnit.node.hasSpaceAccess;
+      if (hideTeamRoster) {
+        if (!isUserlessReader(response.locals.contentUserId)) {
+          entries.push({
+            userId: response.locals.contentUserId,
+            role: requesterUnit.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader,
+          });
+        }
+      } else {
+        for (const userId of await repository.candidateUserIds(unitId)) {
+          const resource = await access.resolveUnitContent(userId, unitId);
+          if (!resource) continue;
+          const role = resource.role === "owner" || resource.role === "admin"
+            ? UnitRole.Owner
+            : resource.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader;
+          entries.push({ userId, role });
+        }
       }
     } else {
+      await requireUnit(
+        response.locals.contentUserId,
+        unitId,
+        false,
+        previewUserId,
+      );
       const object = await repository.get(unitId, objectId);
       if (!object) deny();
       entries.push({ userId: object.creatorUserId, role: UnitRole.Owner }, ...object.collaborators);

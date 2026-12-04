@@ -85,7 +85,7 @@ export interface WorktreePages {
   /** Names of the pending pages among `draftIds` whose own author may not write their target. */
   foreign(worktreeId: string, draftIds: readonly string[]): Promise<readonly string[]>;
   /** Where each pending draft among `draftIds` writes: the file it replaces, or the folder a new page goes into. */
-  targets(worktreeId: string, draftIds: readonly string[]): Promise<readonly ({ readonly resourceId: string } | { readonly parentNodeId: string | null })[]>;
+  targets(worktreeId: string, draftIds: readonly string[]): Promise<readonly ({ readonly spaceId: string; readonly resourceId: string } | { readonly spaceId: string; readonly parentNodeId: string | null })[]>;
   publish(worktreeId: string, mergerId: string, draftIds: readonly string[]): Promise<readonly PublishedPage[]>;
 }
 
@@ -1432,18 +1432,36 @@ async function validateAllTargets(
         await options.repository.hasRemovalReceipt(row.id, unit.unit_id, userId)
       )
         continue;
-      if (
-        unit.node_id === null ||
-        !(await options.access.resolveNode(userId, unit.node_id))?.capabilities.trash
-      )
-        throw mergeNeedsEditAccess();
+      const targetNode =
+        unit.node_id === null
+          ? null
+          : await options.access.resolveNode(userId, unit.node_id);
+      if (!targetNode?.capabilities.trash) throw mergeNeedsEditAccess();
+      if (row.kind === "user") {
+        await options.access.assertChangesTrunk(userId, targetNode.spaceId);
+      }
       continue;
     }
     if (!(await canEditUnit(userId, row, unit, options.access))) {
       throw mergeNeedsEditAccess();
     }
+    if (row.kind === "user") {
+      const spaceId =
+        unit.source === "trunk"
+          ? (await options.access.resolveResource(userId, unit.resource_id))?.node.spaceId
+          : unit.target_space_id;
+      if (spaceId) await options.access.assertChangesTrunk(userId, spaceId);
+    }
   }
   if (!(await options.pages.writable(row.id, userId, pageDraftIds))) throw mergeNeedsEditAccess();
+  if (row.kind === "user" && pageDraftIds.length > 0) {
+    const pageSpaceIds = new Set(
+      (await options.pages.targets(row.id, pageDraftIds)).map((target) => target.spaceId),
+    );
+    for (const spaceId of pageSpaceIds) {
+      await options.access.assertChangesTrunk(userId, spaceId);
+    }
+  }
 }
 
 async function validateTarget(
@@ -1773,6 +1791,7 @@ async function requireAddableResource(
   if (!resource || resource.kind !== "univer") throw notFound();
   const { openContent, editContent } = resource.capabilities;
   if (!(worktree.kind === "team" ? openContent : editContent)) throw forbidden();
+  if (worktree.kind === "user") await access.assertChangesTrunk(userId, resource.node.spaceId);
   return resource;
 }
 

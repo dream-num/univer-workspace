@@ -2,6 +2,9 @@ export type SpaceType = "personal" | "team";
 /** How a Team Space takes changes from agents: by review alone, or only by a merge whose declared checks all passed. */
 export const SPACE_LANDINGS = ["review", "checks"] as const;
 export type SpaceLanding = (typeof SPACE_LANDINGS)[number];
+/** Maximum Link Sharing level allowed for Nodes in a Space. */
+export const SPACE_LINK_SHARINGS = ["off", "viewer", "editor"] as const;
+export type SpaceLinkSharing = (typeof SPACE_LINK_SHARINGS)[number];
 export type AccessRole = "owner" | "admin" | "editor" | "viewer";
 export type UnitType = "sheet" | "doc" | "slide" | "board" | "base" | "pdf";
 export type ResourceKind = "univer" | "blob";
@@ -42,6 +45,7 @@ export interface SpaceAccess {
   readonly ownerUserId: string;
   readonly publicRead: boolean;
   readonly landing: SpaceLanding;
+  readonly linkSharing: SpaceLinkSharing;
   /** True for the owner and Space Members; false for public-read viewers. */
   readonly member: boolean;
   readonly role: AccessRole;
@@ -67,6 +71,11 @@ export interface NodeAccess {
   readonly role: AccessRole;
   readonly capabilities: NodeCapabilities;
   readonly navigationRootNodeId: string | null;
+  readonly spaceLinkSharing: SpaceLinkSharing;
+  /** Effective Link Sharing role for signed-in visitors after ancestor inheritance and Space ceiling clipping. */
+  readonly effectiveLinkRole: "editor" | "viewer" | null;
+  /** True when the requester has Space-level read access (owner, Team Space member, public-read or handoff preview). */
+  readonly hasSpaceAccess: boolean;
 }
 
 interface ResourceAccessBase {

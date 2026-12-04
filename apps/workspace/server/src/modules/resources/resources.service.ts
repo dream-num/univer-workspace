@@ -74,6 +74,12 @@ export function createResourcesModule(options: {
     await options.repository.markAttempt(reservation.row.id, now());
     try {
       // A retry, or recovery of a creation reserved before the Space required checks, decides again.
+      await authorizeCreateTarget(
+        options.access,
+        reservation.row.actor_user_id,
+        reservation.payload.spaceId,
+        reservation.payload.parentNodeId,
+      );
       await options.access.assertChangesTrunk(reservation.row.actor_user_id, reservation.payload.spaceId);
       const created = await options.unitStore.createUnit({
         unitId: reservation.payload.unitId,
@@ -159,6 +165,7 @@ export function createResourcesModule(options: {
     async create(userId, operationIdValue, inputValue, reserved) {
       const operationId = validOperationId(operationIdValue);
       const intent = validCreateResource(inputValue);
+      await authorizeCreateTarget(options.access, userId, intent.spaceId, intent.parentNodeId);
       await options.access.assertChangesTrunk(userId, intent.spaceId);
       const reservation = await options.repository.reserveCreateResource({
         operationId,
@@ -436,6 +443,27 @@ function operationError(error: unknown): {
 
 function invalidInput(message: string, field?: string): ApplicationError {
   return new ApplicationError("INVALID_INPUT", 400, message, field);
+}
+
+async function authorizeCreateTarget(
+  access: AccessResolver,
+  userId: string,
+  spaceId: string,
+  parentNodeId: string | null,
+): Promise<void> {
+  if (parentNodeId === null) {
+    const space = await access.resolveSpace(userId, spaceId);
+    if (!space) throw notFound();
+    if (!space.capabilities.createAtRoot) {
+      throw new ApplicationError("FORBIDDEN", 403, "You do not have permission to create files here.");
+    }
+    return;
+  }
+  const parent = await access.resolveNode(userId, parentNodeId);
+  if (!parent || parent.spaceId !== spaceId) throw notFound();
+  if (!parent.capabilities.createChildren) {
+    throw new ApplicationError("FORBIDDEN", 403, "You do not have permission to create files here.");
+  }
 }
 
 function notFound(): ApplicationError {

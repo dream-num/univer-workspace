@@ -1,4 +1,4 @@
-import { SPACE_LANDINGS, SPACE_PROPOSALS, TEAM_ROLES } from "@univerjs/univer-workspace-client-core/product";
+import { SPACE_LANDINGS, SPACE_LINK_SHARINGS, SPACE_PROPOSALS, TEAM_ROLES } from "@univerjs/univer-workspace-client-core/product";
 import { z } from "zod";
 
 export const IDEMPOTENCY_KEY_DESCRIPTION =
@@ -18,6 +18,12 @@ export const landingSchema = z
     "How an agent that does not own a Team repository lands changes: review (any merge), or checks (only a merge whose every check declared in .agents/checks.md passed; no direct Trunk write).",
   );
 
+export const linkSharingSchema = z
+  .enum(SPACE_LINK_SHARINGS)
+  .describe(
+    "Maximum Node Link Sharing level allowed in a Team repository: off (default, blocks all link sharing), viewer (caps link sharing at read-only), or editor (allows viewer and signed-in editor links). Personal Spaces always report editor.",
+  );
+
 export const repoSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -35,6 +41,7 @@ export const repoSchema = z.object({
     .optional()
     .describe("Hours after a submission at which an Issue nobody sent back is accepted by deadline; null when off."),
   landing: landingSchema.optional(),
+  linkSharing: linkSharingSchema.optional(),
   slug: z.string().nullable().optional(),
   capabilities: z
     .record(z.string(), z.boolean())

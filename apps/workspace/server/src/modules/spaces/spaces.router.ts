@@ -87,6 +87,7 @@ export function createSpacesRouter(options: {
           proposals: request.body?.proposals,
           acceptAfterHours: request.body?.acceptAfterHours,
           landing: request.body?.landing,
+          linkSharing: request.body?.linkSharing,
           description: request.body?.description,
         }
       )

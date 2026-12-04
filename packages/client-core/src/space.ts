@@ -24,6 +24,7 @@ import {
   type WorkspaceNodeResource,
   type WorkspaceSpace,
   type WorkspaceSpaceLanding,
+  type WorkspaceSpaceLinkSharing,
   type WorkspaceSpaceProposals,
   type WorkspaceTrashBatch,
   type WorkspaceUnitType,
@@ -82,7 +83,7 @@ export function nodeMoveParent(
 }
 
 export const REPO_DESCRIPTION_MAX = 350;
-export const REPO_EDIT_FIELDS = ["name", "description", "visibility", "proposals", "acceptAfterHours", "landing", "slug"] as const;
+export const REPO_EDIT_FIELDS = ["name", "description", "visibility", "proposals", "acceptAfterHours", "landing", "linkSharing", "slug"] as const;
 export type RepoEditField = (typeof REPO_EDIT_FIELDS)[number];
 
 /** Creates a Team Space repository: the name defaults to the slug and the description is a second call. */
@@ -120,6 +121,7 @@ export function repoEditPatch(
     readonly name?: string;
     readonly proposals?: WorkspaceSpaceProposals;
     readonly landing?: WorkspaceSpaceLanding;
+    readonly linkSharing?: WorkspaceSpaceLinkSharing;
     readonly slug?: string;
     readonly visibility?: "public" | "private";
   },
@@ -129,6 +131,7 @@ export function repoEditPatch(
   acceptAfterHours?: number | null;
   description?: string;
   landing?: WorkspaceSpaceLanding;
+  linkSharing?: WorkspaceSpaceLinkSharing;
   name?: string;
   proposals?: WorkspaceSpaceProposals;
   publicRead?: boolean;
@@ -147,6 +150,7 @@ export function repoEditPatch(
     ...(input.proposals === undefined ? {} : { proposals: input.proposals }),
     ...(input.acceptAfterHours === undefined ? {} : { acceptAfterHours: input.acceptAfterHours }),
     ...(input.landing === undefined ? {} : { landing: input.landing }),
+    ...(input.linkSharing === undefined ? {} : { linkSharing: input.linkSharing }),
     ...(input.slug === undefined ? {} : { slug: input.slug }),
   };
 }
@@ -225,6 +229,7 @@ export class WorkspaceSpaceFeature {
       readonly acceptAfterHours?: number | null;
       readonly description?: string;
       readonly landing?: WorkspaceSpaceLanding;
+      readonly linkSharing?: WorkspaceSpaceLinkSharing;
       readonly name?: string;
       readonly proposals?: WorkspaceSpaceProposals;
       readonly publicRead?: boolean;

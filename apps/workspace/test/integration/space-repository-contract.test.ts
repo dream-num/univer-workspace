@@ -44,7 +44,7 @@ function openSqlite(): Fixture {
 
 const postgresUrl = process.env.WORKSPACE_TEST_POSTGRES_URL;
 const ids = (rows: readonly { id: string }[]) => rows.map((row) => row.id);
-const pass = () => {};
+const pass = { publicRead: () => {}, linkSharing: () => {} };
 
 const backends = [
   { name: "SQLite", open: openSqlite },
@@ -128,7 +128,10 @@ for (const { name, open } of backends) {
         loser === "own-a" ? { name: "aLPHA", slug: "First" } : { name: "Alpha", slug: "Second" },
       );
       const seen: (string | null)[] = [];
-      const refuse = (before: "public" | null) => { seen.push(before); throw new Error("refused"); };
+      const refuse = {
+        publicRead: (before: "public" | null) => { seen.push(before); throw new Error("refused"); },
+        linkSharing: () => {},
+      };
       await expect(spaces.updateSettings("alice", "joined", { publicRead: true }, 4, refuse)).rejects.toThrow("refused");
       expect(await spaces.getView("alice", "joined"), "a refused write changes nothing").toMatchObject({ publicRead: false, name: "Renamed" });
       await spaces.updateSettings("alice", "joined", { publicRead: true }, 4, pass);

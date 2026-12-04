@@ -2,6 +2,7 @@ import type {
   AccessRole,
   SpaceCapabilities,
   SpaceLanding,
+  SpaceLinkSharing,
   SpaceType,
 } from "../access/index.js";
 
@@ -20,6 +21,7 @@ export interface SpaceView {
   /** Hours after a submission at which an Issue nobody sent back is accepted; null when off. */
   readonly acceptAfterHours: number | null;
   readonly landing: SpaceLanding;
+  readonly linkSharing: SpaceLinkSharing;
   readonly description: string;
   readonly slug: string | null;
   readonly fullName: string | null;

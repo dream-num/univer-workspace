@@ -1,4 +1,4 @@
-import type { ExposureGuard, SpaceLanding, StoredSpaceAccess } from "../access/index.js";
+import type { ExposureGuard, SpaceLanding, SpaceLinkSharing, StoredSpaceAccess } from "../access/index.js";
 import type { SpaceProposals, SpaceStar } from "./spaces.types.js";
 
 export interface SpaceListEntry extends StoredSpaceAccess {
@@ -31,6 +31,17 @@ export interface SpaceSettingsPatch {
   readonly proposals?: SpaceProposals;
   readonly acceptAfterHours?: number | null;
   readonly landing?: SpaceLanding;
+  readonly linkSharing?: SpaceLinkSharing;
+}
+
+export interface SpaceUpdateGuards {
+  readonly publicRead: ExposureGuard<"public">;
+  readonly linkSharing: ExposureGuard<"editor" | "viewer">;
+}
+
+export interface UpdatedSpaceSettings {
+  readonly space: SpaceListEntry;
+  readonly accessNarrowed: boolean;
 }
 
 export interface DeletedTeamSpace {
@@ -52,8 +63,8 @@ export interface SpacesRepository {
   createTeamSpace(input: CreateTeamSpaceInput): Promise<SpaceListEntry | null>;
   /** Writes only the supplied fields. Returns null on a slug conflict. */
   updateSettings(
-    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guard: ExposureGuard<"public">,
-  ): Promise<SpaceListEntry | null>;
+    userId: string, spaceId: string, settings: SpaceSettingsPatch, updatedAt: number, guards: SpaceUpdateGuards,
+  ): Promise<UpdatedSpaceSettings | null>;
   /**
    * Permanently removes a Team Space and all of its product records, queuing every associated
    * BlobStore object key in `object_deletion_jobs` inside the same transaction.

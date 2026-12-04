@@ -14,6 +14,7 @@ type Level = TeamRole | "public";
  */
 export type ExposureChange =
   | { readonly kind: "public"; readonly spaceId: string }
+  | { readonly kind: "space-link-sharing"; readonly spaceId: string; readonly role: GrantRole }
   | { readonly kind: "member"; readonly spaceId: string; readonly userId: string; readonly role: TeamRole }
   | { readonly kind: "grant"; readonly nodeId: string; readonly userId: string; readonly role: GrantRole }
   | { readonly kind: "link-sharing"; readonly nodeId: string; readonly role: GrantRole }
@@ -44,6 +45,7 @@ function widens(change: ExposureChange, before: Level | null): boolean {
 
 const REFUSED: Readonly<Record<ExposureChange["kind"], string>> = {
   "public": "Making a repository public needs a person to confirm it in the browser.",
+  "space-link-sharing": "Raising a repository's Link Sharing ceiling needs a person to confirm it in the browser.",
   "member": "Adding a repository member or raising a member's role needs a person to confirm it in the browser.",
   "grant": "Sharing a file with a person or raising their role needs a person to confirm it in the browser.",
   "link-sharing": "Turning on Link Sharing or letting link visitors edit needs a person to confirm it in the browser.",
@@ -81,6 +83,7 @@ function countedRefusal(actor: Principal, change: ExposureChange): ApplicationEr
 function confirmPath(change: Confirmable): string {
   const query =
     change.kind === "public" ? { space: change.spaceId }
+    : change.kind === "space-link-sharing" ? { space: change.spaceId, role: change.role }
     : change.kind === "member" ? { space: change.spaceId, user: change.userId, role: change.role }
     : change.kind === "grant" ? { node: change.nodeId, user: change.userId, role: change.role }
     : { node: change.nodeId, role: change.role };

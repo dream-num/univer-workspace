@@ -1,6 +1,14 @@
 import { ApplicationError } from "../../middleware/errors.js";
 import { recordLoopEvent } from "../../middleware/loop-metrics.js";
-import { conflict, notFound, requireManageMembers, requireShare, requireTeam } from "./permissions.policy.js";
+import {
+  assertWithinLinkSharingPolicy,
+  conflict,
+  notFound,
+  requireLinkSharing,
+  requireManageMembers,
+  requireNodeGrants,
+  requireTeam,
+} from "./permissions.policy.js";
 import { assertCeiling, exposureGuard, type AccessResolver } from "../access/index.js";
 import { principalCategory, type Principal, type PrincipalCategory } from "../identity/index.js";
 import type {
@@ -144,14 +152,14 @@ export function createPermissionsModule(options: {
     },
 
     async listNodeGrants(actorUserId, nodeId) {
-      requireShare(await options.access.resolveNode(actorUserId, nodeId));
+      requireNodeGrants(await options.access.resolveNode(actorUserId, nodeId));
       return {
         grants: (await options.repository.listGrants(nodeId)).map(grantView),
       };
     },
 
     async upsertNodeGrant(actor, nodeId, userId, input) {
-      requireShare(await options.access.resolveNode(actor.user.id, nodeId));
+      requireNodeGrants(await options.access.resolveNode(actor.user.id, nodeId));
       if (actor.user.id === userId) throw conflict("The space owner already has access.");
       await requireUser(options.repository, userId);
       const role = validGrantRole(input);
@@ -172,29 +180,32 @@ export function createPermissionsModule(options: {
     },
 
     async getNodeLinkSharing(actorUserId, nodeId) {
-      requireShare(await options.access.resolveNode(actorUserId, nodeId));
+      const node = requireLinkSharing(await options.access.resolveNode(actorUserId, nodeId));
       const row = await options.repository.findLinkSharing(nodeId);
       return {
         ...(row ? linkSharingView(row) : defaultLinkSharing()),
+        spacePolicy: node.spaceLinkSharing,
+        effectiveLinkRole: node.effectiveLinkRole,
         ...ownerView(await options.repository.findNodeOwner(nodeId)),
       };
     },
 
     async updateNodeLinkSharing(actor, nodeId, input) {
-      requireShare(await options.access.resolveNode(actor.user.id, nodeId));
+      const node = requireLinkSharing(await options.access.resolveNode(actor.user.id, nodeId));
       const settings = validLinkSharing(input);
-      const { row, owner, changed, wasEnabled } = await options.repository.upsertLinkSharing({
+      assertWithinLinkSharingPolicy(node.spaceLinkSharing, settings.enabled, settings.role);
+      const { row, owner, spacePolicy, effectiveLinkRole, spaceType, changed, wasEnabled } = await options.repository.upsertLinkSharing({
         nodeId,
         ...settings,
         actorUserId: actor.user.id,
         now: now(),
       }, exposureGuard(actor, settings.enabled ? { kind: "link-sharing", nodeId, role: settings.role } : null));
       if (changed) options.onLinkSharingUpdated?.(nodeId);
-      const sharing = { ...linkSharingView(row), ...ownerView(owner) };
+      const sharing = { ...linkSharingView(row), spacePolicy, effectiveLinkRole, ...ownerView(owner) };
       if (sharing.enabled !== wasEnabled) {
         recordLoopEvent(
           "workspace.link_sharing",
-          { state: sharing.enabled ? "on" : "off", role: sharing.role, owner_category: principalCategory(sharing.owner) },
+          { state: sharing.enabled ? "on" : "off", role: sharing.role, space_type: spaceType, owner_category: principalCategory(sharing.owner) },
           { node_id: nodeId, user_id: actor.user.id }
         );
       }
@@ -301,7 +312,7 @@ function ownerView(row: NodeOwnerRow): Pick<NodeLinkSharing, "owner" | "expiresA
   };
 }
 
-function linkSharingView(row: LinkSharingRow): Omit<NodeLinkSharing, "owner" | "expiresAt"> {
+function linkSharingView(row: LinkSharingRow): Omit<NodeLinkSharing, "owner" | "expiresAt" | "spacePolicy" | "effectiveLinkRole"> {
   return {
     enabled: row.enabled === 1,
     role: row.role,
@@ -322,7 +333,7 @@ function linkSharingView(row: LinkSharingRow): Omit<NodeLinkSharing, "owner" | "
   };
 }
 
-function defaultLinkSharing(): Omit<NodeLinkSharing, "owner" | "expiresAt"> {
+function defaultLinkSharing(): Omit<NodeLinkSharing, "owner" | "expiresAt" | "spacePolicy" | "effectiveLinkRole"> {
   return {
     enabled: false,
     role: "viewer",

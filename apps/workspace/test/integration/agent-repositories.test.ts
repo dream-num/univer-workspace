@@ -229,7 +229,7 @@ describe("unclaimed agent quotas", () => {
     } } });
 
     for (const spaceId of [repo, unclaimed.spaceId]) {
-      await repositories.spaces.updateSettings(unclaimed.id, spaceId, { publicRead: true }, Date.now(), () => {});
+      await repositories.spaces.updateSettings(unclaimed.id, spaceId, { publicRead: true }, Date.now(), { publicRead: () => {}, linkSharing: () => {} });
       expect((await send(origin, "GET", `/api/spaces/${spaceId}/nodes`)).status).toBe(200);
     }
     const member = await person(origin, "member");

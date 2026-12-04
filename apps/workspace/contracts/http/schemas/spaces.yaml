@@ -68,7 +68,7 @@ SpaceView:
   allOf:
     - $ref: "#/SpaceSummary"
     - type: object
-      required: [accessRole, affiliation, capabilities, owner, description, slug, fullName, proposals, acceptAfterHours, landing]
+      required: [accessRole, affiliation, capabilities, owner, description, slug, fullName, proposals, acceptAfterHours, landing, linkSharing]
       properties:
         proposals:
           $ref: "#/SpaceProposals"
@@ -76,6 +76,8 @@ SpaceView:
           $ref: "#/SpaceAcceptAfterHours"
         landing:
           $ref: "#/SpaceLanding"
+        linkSharing:
+          $ref: "#/SpaceLinkSharing"
         slug:
           type: [string, "null"]
           description: URL-safe name unique among the owner's Team Spaces (case-insensitive). Null for a Personal Space and for a Team Space created before slugs existed.
@@ -148,6 +150,15 @@ SpaceLanding:
     merge it. Its direct Trunk writes return `403 AGENT_NOT_ALLOWED`. People and the agent that owns the Space are
     never gated. Personal Spaces report `review`.
 
+SpaceLinkSharing:
+  type: string
+  enum: [off, viewer, editor]
+  description: |
+    Maximum Link Sharing level allowed for Nodes in this Space. Team Spaces default to `off`. Personal
+    Spaces always report `editor` and cannot be changed. `off` blocks all Node Link Sharing in the Space
+    without deleting stored rows; `viewer` caps effective Link Sharing access at `viewer`; `editor` allows
+    both `viewer` and `editor` Link Sharing (anonymous visitors and unclaimed agents still only read).
+
 SpaceSlug:
   type: string
   minLength: 1
@@ -197,6 +208,9 @@ PatchSpace:
     landing:
       $ref: "#/SpaceLanding"
       description: Team Spaces only. The owner or an admin may change it, except an agent that does not own the Space.
+    linkSharing:
+      $ref: "#/SpaceLinkSharing"
+      description: Team Spaces only. The owner or an admin may change it. Raising it lets more people see data and requires a person in a browser.
     description:
       type: string
       maxLength: 350

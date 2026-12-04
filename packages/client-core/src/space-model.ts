@@ -22,6 +22,8 @@ export interface WorkspaceSpace {
   readonly acceptAfterHours?: number | null;
   /** `checks`: an agent that does not own the Team Space lands changes only by a merge whose declared checks all passed. */
   readonly landing?: WorkspaceSpaceLanding;
+  /** Maximum Link Sharing level allowed for Nodes in this Space (`editor` for Personal Spaces; defaults to `off` for Team Spaces). */
+  readonly linkSharing?: WorkspaceSpaceLinkSharing;
   readonly slug?: string | null;
   /** What the caller may do in the Space, on full Space views from a server that reports every one of them. */
   readonly capabilities?: WorkspaceSpaceCapabilities;
@@ -45,6 +47,9 @@ export type WorkspaceSpaceProposals = (typeof SPACE_PROPOSALS)[number];
 
 export const SPACE_LANDINGS = ["review", "checks"] as const;
 export type WorkspaceSpaceLanding = (typeof SPACE_LANDINGS)[number];
+
+export const SPACE_LINK_SHARINGS = ["off", "viewer", "editor"] as const;
+export type WorkspaceSpaceLinkSharing = (typeof SPACE_LINK_SHARINGS)[number];
 
 export const TEAM_ROLES = ["admin", "editor", "viewer"] as const;
 export type WorkspaceTeamRole = (typeof TEAM_ROLES)[number];
@@ -123,6 +128,10 @@ export interface WorkspaceLinkSharing {
   readonly enabled: boolean;
   /** Access for signed-in users. Anonymous visitors always read. */
   readonly role: "editor" | "viewer";
+  /** Maximum Link Sharing level allowed by the Space holding the Node. */
+  readonly spacePolicy?: WorkspaceSpaceLinkSharing;
+  /** Effective Link Sharing role for signed-in visitors after ancestor inheritance and the Space ceiling. */
+  readonly effectiveLinkRole?: "editor" | "viewer" | null;
   /** Owner of the Space that holds the Node. `claimed` is present only for an agent. */
   readonly owner: {
     readonly username: string;
@@ -226,6 +235,9 @@ export function parseSpace(value: unknown): WorkspaceSpace {
       : {}),
     ...(SPACE_LANDINGS.includes(value["landing"] as WorkspaceSpaceLanding)
       ? { landing: value["landing"] as WorkspaceSpaceLanding }
+      : {}),
+    ...(SPACE_LINK_SHARINGS.includes(value["linkSharing"] as WorkspaceSpaceLinkSharing)
+      ? { linkSharing: value["linkSharing"] as WorkspaceSpaceLinkSharing }
       : {}),
     ...(value["slug"] === null || typeof value["slug"] === "string" ? { slug: value["slug"] } : {}),
     ...(hasCapabilities
@@ -360,6 +372,14 @@ export function parseLinkSharing(value: Record<string, unknown>): WorkspaceLinkS
   return {
     enabled: value["enabled"],
     role: value["role"],
+    ...(SPACE_LINK_SHARINGS.includes(value["spacePolicy"] as WorkspaceSpaceLinkSharing)
+      ? { spacePolicy: value["spacePolicy"] as WorkspaceSpaceLinkSharing }
+      : {}),
+    ...(value["effectiveLinkRole"] === null ||
+    value["effectiveLinkRole"] === "editor" ||
+    value["effectiveLinkRole"] === "viewer"
+      ? { effectiveLinkRole: value["effectiveLinkRole"] }
+      : {}),
     owner: {
       username: owner["username"],
       kind: owner["kind"],

@@ -72,7 +72,7 @@ describe("MCP core Skill tool bindings", () => {
     expect(content).not.toContain("as the server instructions say");
     expect(content).toContain("then merge it as the finish rule above says.");
     expect(content).toContain(
-      "`share` works only on files in a Personal Space. For a Team repository, return the pull request link instead.",
+      "`share` works on Personal Space (owner) and Team Space (owner/admin, up to the Space's linkSharing ceiling, off by default; raise via `repo_edit` link_sharing) files and folders.",
     );
     expect(content).toContain("4. Verify, then follow the finish rule above. 5. Submit with `issue_verdict`");
     expect(content).toContain("Do not discard unless explicitly requested. Discard is irreversible.");

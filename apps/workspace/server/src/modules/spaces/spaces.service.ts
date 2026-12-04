@@ -5,8 +5,10 @@ import {
   exposureGuard,
   resolveStoredSpaceAccess,
   SPACE_LANDINGS,
+  SPACE_LINK_SHARINGS,
   type AccessResolver,
   type SpaceLanding,
+  type SpaceLinkSharing,
   type SpaceType,
 } from "../access/index.js";
 import { personInBrowser, principalCategory, type Principal } from "../identity/index.js";
@@ -47,6 +49,7 @@ export interface SpacesModule {
       readonly proposals?: unknown;
       readonly acceptAfterHours?: unknown;
       readonly landing?: unknown;
+      readonly linkSharing?: unknown;
     }
   ): Promise<SpaceView>;
   deleteTeamSpace(actor: Principal, spaceId: string): Promise<void>;
@@ -60,6 +63,7 @@ export function createSpacesModule(options: {
   readonly repository: SpacesRepository;
   readonly pins: SpacePinsRepository;
   readonly access: AccessResolver;
+  readonly onAccessNarrowed?: () => void;
   readonly onSpaceDeleted?: (event: SpaceDeletedEvent) => Promise<void> | void;
   readonly now?: () => number;
 }): SpacesModule {
@@ -166,7 +170,8 @@ export function createSpacesModule(options: {
         input.description === undefined &&
         input.proposals === undefined &&
         input.acceptAfterHours === undefined &&
-        input.landing === undefined
+        input.landing === undefined &&
+        input.linkSharing === undefined
       ) {
         throw new ApplicationError(
           "INVALID_INPUT",
@@ -192,8 +197,12 @@ export function createSpacesModule(options: {
       if (landing !== undefined && access.type !== "team") {
         throw new ApplicationError("INVALID_INPUT", 400, "Only a Team Space can require checks.", "landing");
       }
+      const linkSharing = input.linkSharing === undefined ? undefined : validLinkSharing(input.linkSharing);
+      if (linkSharing !== undefined && access.type !== "team") {
+        throw new ApplicationError("INVALID_INPUT", 400, "Only a Team Space has a Link Sharing ceiling.", "linkSharing");
+      }
       if (landing !== undefined) assertCeiling(principalCategory(actor.user), "changeLanding", { owns: access.role === "owner" });
-      const row = await options.repository.updateSettings(userId, spaceId, {
+      const updated = await options.repository.updateSettings(userId, spaceId, {
         ...(name !== undefined && { name }),
         ...(publicRead !== undefined && { publicRead }),
         ...(description !== undefined && { description }),
@@ -201,9 +210,19 @@ export function createSpacesModule(options: {
         ...(proposals !== undefined && { proposals }),
         ...(acceptAfterHours !== undefined && { acceptAfterHours }),
         ...(landing !== undefined && { landing }),
-      }, now(), exposureGuard(actor, publicRead === true ? { kind: "public", spaceId } : null));
-      if (!row) throw slugTaken();
-      return spaceView(userId, row);
+        ...(linkSharing !== undefined && { linkSharing }),
+      }, now(), {
+        publicRead: exposureGuard(actor, publicRead === true ? { kind: "public", spaceId } : null),
+        linkSharing: exposureGuard(
+          actor,
+          linkSharing === "viewer" || linkSharing === "editor"
+            ? { kind: "space-link-sharing", spaceId, role: linkSharing }
+            : null,
+        ),
+      });
+      if (!updated) throw slugTaken();
+      if (updated.accessNarrowed) options.onAccessNarrowed?.();
+      return spaceView(userId, updated.space);
     },
 
     async deleteTeamSpace(actor, spaceId) {
@@ -235,6 +254,7 @@ function spaceView(userId: string, row: SpaceListEntry): SpaceView {
     proposals: row.proposals,
     acceptAfterHours: row.acceptAfterHours,
     landing: access.landing,
+    linkSharing: access.linkSharing,
     description: row.description,
     ...fullNameOf(access.type, row.slug, row.ownerUsername),
     owner: { id: access.ownerUserId, username: row.ownerUsername },
@@ -289,6 +309,13 @@ function validLanding(value: unknown): SpaceLanding {
     throw new ApplicationError("INVALID_INPUT", 400, `landing must be one of ${SPACE_LANDINGS.join(", ")}.`, "landing");
   }
   return value as SpaceLanding;
+}
+
+function validLinkSharing(value: unknown): SpaceLinkSharing {
+  if (!SPACE_LINK_SHARINGS.includes(value as SpaceLinkSharing)) {
+    throw new ApplicationError("INVALID_INPUT", 400, `linkSharing must be one of ${SPACE_LINK_SHARINGS.join(", ")}.`, "linkSharing");
+  }
+  return value as SpaceLinkSharing;
 }
 
 function validProposals(value: unknown): SpaceProposals {

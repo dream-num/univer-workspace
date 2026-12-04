@@ -1,7 +1,16 @@
 import { ownsSpaceSql, type SqliteAccessRepository } from "../access/access.repository.js";
-import { conflict, forbidden, notFound, requireManageMembers, requireShare, requireTeam } from "../../../modules/permissions/permissions.policy.js";
+import {
+  assertWithinLinkSharingPolicy,
+  conflict,
+  forbidden,
+  notFound,
+  requireLinkSharing,
+  requireManageMembers,
+  requireNodeGrants,
+  requireTeam,
+} from "../../../modules/permissions/permissions.policy.js";
 import type { SqliteDatabase } from "../connection.js";
-import type { ExposureGuard } from "../../../modules/access/index.js";
+import type { ExposureGuard, SpaceLinkSharing, SpaceType } from "../../../modules/access/index.js";
 import type { GrantRole, PublicUser, TeamRole } from "../../../modules/permissions/permissions.types.js";
 import type {
   MembershipRow,
@@ -181,7 +190,7 @@ export class SqlitePermissionsRepository implements PermissionsRepository {
     readonly now: number;
   }, guard: ExposureGuard<GrantRole>): Promise<GrantRow> {
     return this._database.transaction(() => {
-      requireShare(this.access.readNodeAccess(input.grantedBy, input.nodeId));
+      requireNodeGrants(this.access.readNodeAccess(input.grantedBy, input.nodeId));
       if (input.userId === input.grantedBy) throw conflict("The space owner already has access.");
       this.requireUser(input.userId);
       guard(this.readGrants(input.nodeId, input.userId)[0]?.role ?? null);
@@ -212,7 +221,7 @@ export class SqlitePermissionsRepository implements PermissionsRepository {
 
   async removeGrant(actorUserId: string, nodeId: string, userId: string): Promise<GrantRole | null> {
     return this._database.transaction(() => {
-      requireShare(this.access.readNodeAccess(actorUserId, nodeId));
+      requireNodeGrants(this.access.readNodeAccess(actorUserId, nodeId));
       const result = this._database.connection.prepare("DELETE FROM node_grants WHERE node_id = ? AND user_id = ?").run(nodeId, userId);
       if (!result.changes) throw notFound();
       return this.effectiveRole(userId, nodeId);
@@ -307,9 +316,18 @@ export class SqlitePermissionsRepository implements PermissionsRepository {
     readonly role: GrantRole;
     readonly actorUserId: string;
     readonly now: number;
-  }, guard: ExposureGuard<GrantRole>): Promise<{ row: LinkSharingRow; owner: NodeOwnerRow; changed: boolean; wasEnabled: boolean }> {
+  }, guard: ExposureGuard<GrantRole>): Promise<{
+    row: LinkSharingRow;
+    owner: NodeOwnerRow;
+    spacePolicy: SpaceLinkSharing;
+    effectiveLinkRole: GrantRole | null;
+    spaceType: SpaceType;
+    changed: boolean;
+    wasEnabled: boolean;
+  }> {
     return this._database.transaction(() => {
-      requireShare(this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      const node = requireLinkSharing(this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      assertWithinLinkSharingPolicy(node.spaceLinkSharing, input.enabled, input.role);
       const before = this.readLinkSharing(input.nodeId);
       const wasEnabled = before?.enabled === 1;
       guard(wasEnabled ? before.role : null);
@@ -346,7 +364,16 @@ export class SqlitePermissionsRepository implements PermissionsRepository {
         );
       const row = this.readLinkSharing(input.nodeId);
       if (!row) throw new Error("Updated Link Sharing settings are missing");
-      return { row, owner: this.readNodeOwner(input.nodeId), changed: result.changes > 0, wasEnabled };
+      const after = requireLinkSharing(this.access.readNodeAccess(input.actorUserId, input.nodeId));
+      return {
+        row,
+        owner: this.readNodeOwner(input.nodeId),
+        spacePolicy: after.spaceLinkSharing,
+        effectiveLinkRole: after.effectiveLinkRole,
+        spaceType: after.spaceType,
+        changed: result.changes > 0,
+        wasEnabled,
+      };
     });
   }
 }

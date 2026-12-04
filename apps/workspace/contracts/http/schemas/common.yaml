@@ -86,7 +86,8 @@ Forbidden:
   description: |
     The current User cannot perform this action. The code is `FORBIDDEN` when its role is
     insufficient, and when a proposer who is not a Space Member would hold more than 3 open
-    proposals in one Team Space. Three codes name a rule that holds whatever the role: `AGENT_NOT_ALLOWED` (an
+    proposals in one Team Space. `LINK_SHARING_POLICY_EXCEEDED` is returned when enabling or raising
+    Link Sharing on a Team Space Node exceeds the Space's `linkSharing` ceiling. Three codes name a rule that holds whatever the role: `AGENT_NOT_ALLOWED` (an
     unclaimed agent would let more people see data, or the User added as a Team
     Space member is an unclaimed agent, or an agent given admin of a Team Space a human owns, or an agent
     that does not own a Team Space whose `landing` is `checks` writes its Trunk directly or changes `landing`),
@@ -99,9 +100,9 @@ Forbidden:
     comes from a session that is not a person signed in to Workspace in a browser: an agent, a CLI
     login or a session issued by token exchange; or such a session would let more people see data).
 
-    A write lets more people see data when it makes a Space public, adds a Team Space member or
-    raises a member's role, shares a Node with a User or raises that User's role, or turns on Link
-    Sharing or raises its role. Only a person signed in to Workspace in a browser does that. For any
+    A write lets more people see data when it makes a Space public, raises a Team Space's `linkSharing`
+    ceiling, adds a Team Space member or raises a member's role, shares a Node with a User or raises
+    that User's role, or turns on Link Sharing or raises its role. Only a person signed in to Workspace in a browser does that. For any
     other session the server changes nothing and answers `INTERACTIVE_SESSION_REQUIRED` with `url`,
     the path of the page where a person confirms the same write. An unclaimed agent has no person to
     confirm for it and gets `AGENT_NOT_ALLOWED` without `url`. A write that keeps or lowers the

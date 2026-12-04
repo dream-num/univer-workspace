@@ -1,4 +1,5 @@
 import { DROP_V35_SQL } from "./v35-downgrade.js";
+export { withoutV35Columns as withoutV34Columns } from "./v35-downgrade.js";
 
 /**
  * Rebuilds Operations with the V33 kind CHECK (no revert_worktrees) so a schema.sql-built

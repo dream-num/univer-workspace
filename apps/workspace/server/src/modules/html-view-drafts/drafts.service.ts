@@ -419,7 +419,9 @@ export function createHtmlViewDraftsModule(options: {
     },
     async targets(worktreeId: string, draftIds: readonly string[]) {
       return (await livePages(worktreeId, draftIds)).map((row) =>
-        row.kind === "replace" ? { resourceId: row.target_resource_id! } : { parentNodeId: row.parent_node_id });
+        row.kind === "replace"
+          ? { spaceId: row.space_id, resourceId: row.target_resource_id! }
+          : { spaceId: row.space_id, parentNodeId: row.parent_node_id });
     },
     /** Publishes as the merger the drafts its merge fixed when it began; a draft pending later was never reviewed with it. */
     async publishForWorktree(worktreeId: string, mergerId: string, draftIds: readonly string[]): Promise<PublishedPage[]> {

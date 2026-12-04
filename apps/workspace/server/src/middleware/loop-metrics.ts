@@ -11,7 +11,7 @@ const loopEvents = {
   "workspace.link_sharing": {
     metric: "workspace_link_sharing_changes_total",
     help: "Link Sharing turned on or off",
-    labels: { state: ["on", "off"], role: ["viewer", "editor"], owner_category: owners },
+    labels: { state: ["on", "off"], role: ["viewer", "editor"], space_type: ["personal", "team"], owner_category: owners },
     fields: ["node_id", "user_id"],
   },
   "workspace.share_page": {

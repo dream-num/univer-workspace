@@ -1437,11 +1437,13 @@ export interface paths {
         head?: never;
         /**
          * Update Space settings.
-         * @description `publicRead: true` on a private Space lets more people see data, so only a person signed in to
+         * @description `publicRead: true` on a private Space, or raising a Team Space's `linkSharing` ceiling (`off` to
+         *     `viewer`/`editor`, or `viewer` to `editor`), lets more people see data, so only a person signed in to
          *     Workspace in a browser may send it. Any other session gets `403 INTERACTIVE_SESSION_REQUIRED` with
-         *     `url` set to `/confirm/public?space=<spaceId>`, and the Space does not change. An unclaimed agent
-         *     gets `403 AGENT_NOT_ALLOWED`. Every session may set `publicRead: false`, or repeat `true` on a
-         *     Space that is already public.
+         *     `url` set to `/confirm/public?space=<spaceId>` or
+         *     `/confirm/space-link-sharing?space=<spaceId>&role=<viewer|editor>`, and the Space does not change.
+         *     An unclaimed agent gets `403 AGENT_NOT_ALLOWED`. Every session may set `publicRead: false`, lower
+         *     `linkSharing`, or repeat the stored value.
          */
         patch: operations["updateSpace"];
         trace?: never;
@@ -2326,11 +2328,19 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Get Link Sharing settings for a Personal Space Node. */
+        /**
+         * Get Link Sharing settings for a Personal or Team Space Node.
+         * @description Available to the owner of a Personal Space, or the owner or an admin of a Team Space.
+         *     Returns the Node's stored Link Sharing row alongside the Space's `spacePolicy` ceiling and the
+         *     `effectiveLinkRole` after ancestor inheritance and ceiling clipping.
+         */
         get: operations["getNodeLinkSharing"];
         /**
-         * Enable, disable, or change Link Sharing for a Personal Space Node.
-         * @description Turning Link Sharing on, or changing its role from `viewer` to `editor`, lets more people see
+         * Enable, disable, or change Link Sharing for a Personal or Team Space Node.
+         * @description Available to the owner of a Personal Space, or the owner or an admin of a Team Space.
+         *     Enabling Link Sharing or setting `role: editor` beyond the Team Space's `linkSharing` ceiling
+         *     returns `403 LINK_SHARING_POLICY_EXCEEDED`. Turning Link Sharing off is always allowed.
+         *     Turning Link Sharing on, or changing its role from `viewer` to `editor`, lets more people see
          *     data, so only a person signed in to Workspace in a browser may do it. Any other session that may
          *     share the Node gets `403 INTERACTIVE_SESSION_REQUIRED` with `url` set to
          *     `/confirm/link-sharing?node=<nodeId>&role=<role>`, and the settings do not change. An unclaimed
@@ -2979,6 +2989,7 @@ export interface components {
             proposals: components["schemas"]["SpaceProposals"];
             acceptAfterHours: components["schemas"]["SpaceAcceptAfterHours"];
             landing: components["schemas"]["SpaceLanding"];
+            linkSharing: components["schemas"]["SpaceLinkSharing"];
             /** @description URL-safe name unique among the owner's Team Spaces (case-insensitive). Null for a Personal Space and for a Team Space created before slugs existed. */
             slug: string | null;
             /**
@@ -3081,6 +3092,9 @@ export interface components {
         NodeLinkSharing: {
             enabled: boolean;
             role: components["schemas"]["LinkSharingRole"];
+            spacePolicy: components["schemas"]["SpaceLinkSharing"];
+            /** @description Effective Link Sharing role for signed-in visitors after ancestor inheritance and the Space's linkSharing ceiling. Null when no active link sharing applies. */
+            effectiveLinkRole: components["schemas"]["LinkSharingRole"] | null;
             /** @description Owner of the Space that holds the Node. */
             owner: {
                 username: string;
@@ -3969,6 +3983,14 @@ export interface components {
          */
         SpaceLanding: "review" | "checks";
         /**
+         * @description Maximum Link Sharing level allowed for Nodes in this Space. Team Spaces default to `off`. Personal
+         *     Spaces always report `editor` and cannot be changed. `off` blocks all Node Link Sharing in the Space
+         *     without deleting stored rows; `viewer` caps effective Link Sharing access at `viewer`; `editor` allows
+         *     both `viewer` and `editor` Link Sharing (anonymous visitors and unclaimed agents still only read).
+         * @enum {string}
+         */
+        SpaceLinkSharing: "off" | "viewer" | "editor";
+        /**
          * @description Ownership or Team membership, independent of the effective access role. Public readers have none.
          * @enum {string}
          */
@@ -4042,6 +4064,8 @@ export interface components {
             acceptAfterHours?: components["schemas"]["SpaceAcceptAfterHours"];
             /** @description Team Spaces only. The owner or an admin may change it, except an agent that does not own the Space. */
             landing?: components["schemas"]["SpaceLanding"];
+            /** @description Team Spaces only. The owner or an admin may change it. Raising it lets more people see data and requires a person in a browser. */
+            linkSharing?: components["schemas"]["SpaceLinkSharing"];
             /** @description Plain text. Surrounding whitespace is trimmed; an empty string clears the description. */
             description?: string;
         };
@@ -4997,7 +5021,8 @@ export interface components {
         /**
          * @description The current User cannot perform this action. The code is `FORBIDDEN` when its role is
          *     insufficient, and when a proposer who is not a Space Member would hold more than 3 open
-         *     proposals in one Team Space. Three codes name a rule that holds whatever the role: `AGENT_NOT_ALLOWED` (an
+         *     proposals in one Team Space. `LINK_SHARING_POLICY_EXCEEDED` is returned when enabling or raising
+         *     Link Sharing on a Team Space Node exceeds the Space's `linkSharing` ceiling. Three codes name a rule that holds whatever the role: `AGENT_NOT_ALLOWED` (an
          *     unclaimed agent would let more people see data, or the User added as a Team
          *     Space member is an unclaimed agent, or an agent given admin of a Team Space a human owns, or an agent
          *     that does not own a Team Space whose `landing` is `checks` writes its Trunk directly or changes `landing`),
@@ -5010,9 +5035,9 @@ export interface components {
          *     comes from a session that is not a person signed in to Workspace in a browser: an agent, a CLI
          *     login or a session issued by token exchange; or such a session would let more people see data).
          *
-         *     A write lets more people see data when it makes a Space public, adds a Team Space member or
-         *     raises a member's role, shares a Node with a User or raises that User's role, or turns on Link
-         *     Sharing or raises its role. Only a person signed in to Workspace in a browser does that. For any
+         *     A write lets more people see data when it makes a Space public, raises a Team Space's `linkSharing`
+         *     ceiling, adds a Team Space member or raises a member's role, shares a Node with a User or raises
+         *     that User's role, or turns on Link Sharing or raises its role. Only a person signed in to Workspace in a browser does that. For any
          *     other session the server changes nothing and answers `INTERACTIVE_SESSION_REQUIRED` with `url`,
          *     the path of the page where a person confirms the same write. An unclaimed agent has no person to
          *     confirm for it and gets `AGENT_NOT_ALLOWED` without `url`. A write that keeps or lowers the
