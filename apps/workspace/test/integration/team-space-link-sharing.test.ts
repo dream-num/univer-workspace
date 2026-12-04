@@ -23,6 +23,34 @@ afterEach(async () => {
 async function createApp(): Promise<SqliteTestApplication> {
   const blobDirectory = mkdtempSync(join(tmpdir(), "workspace-team-link-sharing-"));
   directories.push(blobDirectory);
+  const worktrees = new Map<
+    string,
+    {
+      id: string;
+      status: "draft" | "ready" | "merged" | "discarded";
+      units: Array<{
+        unitId: string;
+        unitType: string;
+        name: string;
+        source: "trunk" | "worktree";
+        change: "added" | "modified" | "deleted" | "unchanged";
+        removed?: boolean;
+        baseRevision: number;
+        draftHeadRevision: number;
+        trunkHeadRevision: number;
+      }>;
+      createdAt: number;
+      updatedAt: number;
+    }
+  >();
+  const getWt = (worktreeId: string) => {
+    const existing = worktrees.get(worktreeId);
+    if (existing) return existing;
+    const now = Date.now();
+    const created = { id: worktreeId, status: "draft" as const, units: [], createdAt: now, updatedAt: now };
+    worktrees.set(worktreeId, created);
+    return created;
+  };
   const application = await createSqliteTestApplication(
     {
       host: "127.0.0.1",
@@ -38,37 +66,46 @@ async function createApp(): Promise<SqliteTestApplication> {
         createUnit: async (input) => ({ unitId: input.unitId, headRevision: 1 }),
       },
       worktreeBackend: {
-        createWorktree: async (worktreeId) => ({
-          id: worktreeId,
-          status: "draft",
-          units: [],
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        }),
-        getWorktree: async (worktreeId) => ({
-          id: worktreeId,
-          status: "draft",
-          units: [],
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-        }),
-        addUnit: async () => {
-          throw new Error("addUnit should have been blocked before calling backend");
+        createWorktree: async (worktreeId) => getWt(worktreeId),
+        getWorktree: async (worktreeId) => getWt(worktreeId),
+        addUnit: async (worktreeId, unitId) => {
+          const wt = getWt(worktreeId);
+          const unit = {
+            unitId,
+            unitType: "sheet",
+            name: "Sheet",
+            source: "trunk" as const,
+            change: "unchanged" as const,
+            baseRevision: 1,
+            draftHeadRevision: 1,
+            trunkHeadRevision: 1,
+          };
+          wt.units.push(unit);
+          return unit;
         },
         createUnit: async () => {
           throw new Error("unexpected createUnit");
         },
-        markReady: async () => {
-          throw new Error("unexpected markReady");
+        markReady: async (worktreeId) => {
+          const wt = getWt(worktreeId);
+          wt.status = "ready";
+          wt.updatedAt = Date.now();
+          return wt;
         },
-        setUnitRemoved: async () => {
-          throw new Error("unexpected setUnitRemoved");
+        setUnitRemoved: async (worktreeId, unitId, removed) => {
+          const wt = getWt(worktreeId);
+          const unit = wt.units.find((entry) => entry.unitId === unitId);
+          if (!unit) throw new Error(`Missing unit ${unitId}`);
+          unit.change = removed ? "deleted" : "unchanged";
+          unit.removed = removed;
+          wt.updatedAt = Date.now();
+          return wt;
         },
         reopen: async () => {
           throw new Error("unexpected reopen");
         },
         merge: async () => {
-          throw new Error("unexpected merge");
+          throw new Error("merge should have been blocked by checks gate");
         },
         discard: async () => {
           throw new Error("unexpected discard");
@@ -576,5 +613,122 @@ describe("Team Space Link Sharing (L2)", () => {
     expect(invalidated).toBe(2);
     await trackedSpaces.update(owner.browser, team.id, { linkSharing: "off" });
     expect(invalidated).toBe(3);
+  });
+
+  it("blocks unauthorized create target before checks lookup, enforces checks on User Worktree page drafts and live deletions, and fails closed on revoked collaborator access", async () => {
+    const app = await createApp();
+    const owner = await registerHuman(app, "checks-guard-owner");
+    const outsider = await registerHuman(app, "checks-guard-outsider");
+    const agent = await createClaimedAgent(app, owner.id);
+    const outsiderAgent = await createClaimedAgent(app, outsider.id);
+
+    const team = await app.spaces.createTeamSpace(owner.browser, { name: "Checks Guard Team" });
+    await app.spaces.update(owner.browser, team.id, { linkSharing: "editor" });
+
+    // Create a sheet and an HTML View page in the Team Space
+    const sheet = await app.resources.create(owner.id, "checks-guard-sheet-0001", {
+      spaceId: team.id,
+      parentNodeId: null,
+      kind: "univer",
+      unitType: "sheet",
+      name: "Live Sheet",
+    });
+    if (sheet.status === 202) throw new Error("Unexpected pending sheet");
+    const sheetNodeId = sheet.body.node.id;
+    const sheetResource = sheet.body.node.resource!;
+    if (sheetResource.kind !== "univer") throw new Error("Expected univer resource");
+
+    const htmlBody = "<!doctype html><html><body>v1</body></html>";
+    const preparedPage = await app.blobs.createUpload(owner.browser, "checks-guard-page-0001", {
+      spaceId: team.id,
+      parentNodeId: null,
+      name: "dashboard.univer.html",
+      originalFilename: "dashboard.univer.html",
+      mediaType: "text/html",
+      byteSize: Buffer.byteLength(htmlBody),
+    });
+    await app.blobs.upload(owner.id, preparedPage.body.upload.id, Buffer.byteLength(htmlBody), Readable.from([Buffer.from(htmlBody)]));
+    const completedPage = await app.blobs.complete(owner.browser, preparedPage.body.upload.id);
+    if (completedPage.status === 202) throw new Error("Unexpected pending page");
+    const pageNodeId = completedPage.body.node.id;
+    const pageResource = completedPage.body.node.resource!;
+    if (pageResource.kind !== "blob") throw new Error("Expected blob resource");
+
+    await app.permissions.updateNodeLinkSharing(owner.browser, sheetNodeId, { enabled: true, role: "editor" });
+    await app.permissions.updateNodeLinkSharing(owner.browser, pageNodeId, { enabled: true, role: "editor" });
+
+    // Switch Team Space to landing='checks' after making agent an editor-link visitor
+    // First queue a User Worktree page replacement draft while landing='checks' is active:
+    await app.spaces.update(owner.browser, team.id, { landing: "checks" });
+
+    // P2 #8: Unauthorized agent trying to create a node/resource in private checks Space gets 404 NOT_FOUND (no checks oracle)
+    await expect(
+      app.nodes.create(outsiderAgent.id, { spaceId: team.id, parentNodeId: null, name: "Probe" }),
+    ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" });
+    await expect(
+      app.resources.create(outsiderAgent.id, "checks-probe-res-0001", {
+        spaceId: team.id,
+        parentNodeId: null,
+        kind: "univer",
+        unitType: "sheet",
+        name: "Probe Sheet",
+      }),
+    ).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" });
+
+    // P1 #3: Claimed non-member with editor link attaches a replacement page draft to a User Worktree -> merge blocked by checks
+    const pageWt = await app.worktrees.create(agent.id, "checks-page-wt-0001", {
+      kind: "user",
+      name: "Page Replace Attempt",
+      summary: null,
+    });
+    const resolvedPage = await app.access.resolveResource(owner.id, pageResource.id);
+    if (!resolvedPage || resolvedPage.kind !== "blob") throw new Error("Expected resolved blob page");
+    const draft = await app.htmlViewDrafts.submit(agent.id, "checks-page-draft-0001", {
+      kind: "replace",
+      resourceId: pageResource.id,
+      etag: `"${resolvedPage.etag}"`,
+      html: "<!doctype html><html><body>v2</body></html>",
+      sourceWorktreeId: pageWt.body.id,
+    });
+    expect(draft.status).toBe(201);
+    await app.worktrees.markReady(agent.id, pageWt.body.id);
+    await expect(
+      app.worktrees.merge(agent.id, pageWt.body.id, "checks-page-merge-0001"),
+    ).rejects.toMatchObject({ status: 403, code: "AGENT_NOT_ALLOWED" });
+
+    // P2 #5: Agent with Team admin rights queues a Trunk Unit deletion while landing='review', then Space switches to 'checks' before merge
+    const agentOwnedTeam = await app.spaces.createTeamSpace(agent.principal, { name: "Agent Admin Team" });
+    const otherAgent = await createClaimedAgent(app, outsider.id);
+    await app.permissions.upsertTeamMember(owner.browser, agentOwnedTeam.id, otherAgent.id, { role: "admin" });
+    const delSheet = await app.resources.create(agent.id, "checks-del-sheet-0001", {
+      spaceId: agentOwnedTeam.id,
+      parentNodeId: null,
+      kind: "univer",
+      unitType: "sheet",
+      name: "Deletable Sheet",
+    });
+    if (delSheet.status === 202) throw new Error("Unexpected pending sheet");
+    const delWt = await app.worktrees.create(otherAgent.id, "checks-del-wt-0001", {
+      kind: "user",
+      name: "Delete Before Checks",
+      summary: null,
+    });
+    await app.worktrees.addUnit(otherAgent.id, delWt.body.id, "checks-del-add-0001", {
+      source: "trunk",
+      resourceId: delSheet.body.node.resource!.id,
+    });
+    await app.worktrees.setUnitRemoved(otherAgent.id, delWt.body.id, delSheet.body.node.resource!.unitId!, {
+      removed: true,
+    });
+    await app.worktrees.markReady(otherAgent.id, delWt.body.id);
+    // Switch Space to checks before merge -> merge must be rejected
+    await app.spaces.update(agent.principal, agentOwnedTeam.id, { landing: "checks" });
+    await expect(
+      app.worktrees.merge(otherAgent.id, delWt.body.id, "checks-del-merge-0001"),
+    ).rejects.toMatchObject({ status: 403, code: "AGENT_NOT_ALLOWED" });
+
+    // P2 #6: Revoking the Team link causes /collaborator to fail closed with 403 rather than falling back to Team roster
+    await app.permissions.updateNodeLinkSharing(owner.browser, sheetNodeId, { enabled: false, role: "viewer" });
+    await expect(invokeCollaborators(app, outsider.cookie, sheetResource.unitId)).rejects.toThrow(/Unexpected status 403/);
   });
 });

@@ -28,6 +28,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
   const [name, setName] = useState(space?.name ?? "");
   const [publicRead, setPublicRead] = useState(space?.publicRead ?? false);
   const [linkSharing, setLinkSharing] = useState<SpaceLinkSharing>(space?.linkSharing ?? "off");
+  const [linkSharingChanged, setLinkSharingChanged] = useState(false);
   const [description, setDescription] = useState(space?.description ?? "");
   const [error, setError] = useState<string>();
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -53,7 +54,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
       name: name.trim(),
       publicRead,
       description: description.trim(),
-      ...(space.type === "team" ? { linkSharing } : {}),
+      ...(space.type === "team" && linkSharingChanged ? { linkSharing } : {}),
     });
   };
   const copySpaceId = async () => {
@@ -133,9 +134,12 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
             <Select<SpaceLinkSharing>
               className="w-56 shrink-0"
               aria-label={t("linkSharingSpacePolicy")}
-              value={linkSharing}
+              value={linkSharingChanged ? linkSharing : (space.linkSharing ?? "off")}
               disabled={!canEdit}
-              onValueChange={setLinkSharing}
+              onValueChange={(next) => {
+                setLinkSharing(next);
+                setLinkSharingChanged(true);
+              }}
               options={[
                 { label: t("linkSharingPolicyOffOption"), value: "off" },
                 { label: t("linkSharingPolicyViewerOption"), value: "viewer" },

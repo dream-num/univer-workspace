@@ -6,7 +6,7 @@ import { nodeForbidden, nodeNotFound } from "../../../modules/nodes/nodes.errors
 import { checkCreateTarget } from "../access/resource-target.js";
 import type { SqliteAccessRepository } from "../access/access.repository.js";
 import type { SqliteDatabase } from "../connection.js";
-import type { NodePatch, NodeCursor, NodeListRow, BreadcrumbRow, NodesRepository, SpaceOwnerRow } from "../../../modules/nodes/nodes.repository.js";
+import type { NodePatch, NodeCursor, NodeListRow, BreadcrumbRow, NodesRepository, SpaceOwnerRow, UpdateNodeResult } from "../../../modules/nodes/nodes.repository.js";
 
 export class SqliteNodesRepository implements NodesRepository {
   constructor(private readonly _database: SqliteDatabase, private readonly access: SqliteAccessRepository) {}
@@ -140,7 +140,7 @@ export class SqliteNodesRepository implements NodesRepository {
     );
   }
 
-  async updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<NodeAccess> {
+  async updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<UpdateNodeResult> {
     return this._database.transaction((db) => {
       const userId = actor.user.id;
       const source = this.requireNode(userId, nodeId);
@@ -158,7 +158,13 @@ export class SqliteNodesRepository implements NodesRepository {
       db.prepare("UPDATE nodes SET name = ?, parent_id = ?, updated_at = ? WHERE id = ?").run(
         patch.name ?? source.name, patch.parentNodeId === undefined ? source.parentNodeId : patch.parentNodeId, updatedAt, nodeId,
       );
-      return this.requireNode(userId, nodeId);
+      const node = this.requireNode(userId, nodeId);
+      return {
+        node,
+        accessNarrowed:
+          patch.parentNodeId !== undefined &&
+          effectiveLinkRank(node.effectiveLinkRole) < effectiveLinkRank(source.effectiveLinkRole),
+      };
     });
   }
 
@@ -173,4 +179,8 @@ export class SqliteNodesRepository implements NodesRepository {
     if (target === "notFound") throw nodeNotFound();
     if (target === "forbidden") throw nodeForbidden();
   }
+}
+
+function effectiveLinkRank(role: "editor" | "viewer" | null): number {
+  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
 }

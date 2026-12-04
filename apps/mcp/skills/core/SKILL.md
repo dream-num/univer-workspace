@@ -323,13 +323,14 @@ To require checks in a repository you own, put `checks.md` in a root `.agents`
 folder (`space_node`, then `file_upload_create` with purpose blob and
 `blob_upload`), then set `landing` to checks with `repo_edit`.
 On `FILES_IN_TRASH`, `pr_edit` leave_out_trashed, then merge.
-`share` works only on files in a Personal Space. For a Team repository, return the
-pull request link instead.
+`share` works on files and folders in a Personal Space (for the owner) and in a Team Space
+(for the Space owner or an admin, bounded by the Space's `linkSharing` ceiling, which defaults
+to `off`; raise it with `repo_edit` `link_sharing`).
 Letting more people see data needs a person. Turning a link on or raising it to editor,
-making a repository public, adding a member or raising a role changes nothing and returns
-a confirm link: give it to the user. An unclaimed agent has no confirm link; `claim` and owned
-resource links (`shareUrl`, file/repo/unit `url`) reuse a 7-day handoff link (`node` targets a
-file; `immersive` defaults true for `.univer.html`) that opens live signed out or signed in to
-preview and take in place.
+making a repository public, raising a repository's `link_sharing` ceiling, adding a member or
+raising a role changes nothing and returns a confirm link: give it to the user. An unclaimed agent
+has no confirm link; `claim` and owned resource links (`shareUrl`, file/repo/unit `url`) reuse a
+7-day handoff link (`node` targets a file; `immersive` defaults true for `.univer.html`) that
+opens live signed out or signed in to preview and take in place.
 A `share` url also says, in `access`, who can open it.
 There is no separate close or reopen tool for a pull request.

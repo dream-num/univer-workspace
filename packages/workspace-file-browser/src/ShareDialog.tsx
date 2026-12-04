@@ -279,7 +279,8 @@ export function ShareDialog(props: {
             {linkSharing.enabled && spacePolicy === "viewer" && linkSharing.role === "editor" ? (
               <p>{copy.spacePolicyCapped}</p>
             ) : null}
-            {!linkSharing.enabled && effectiveLinkRole !== null ? (
+            {effectiveLinkRole !== null &&
+            linkRoleRank(effectiveLinkRole) > linkRoleRank(linkSharing.enabled ? linkSharing.role : null) ? (
               <p>{copy.inheritedLinkActive(roleLabel(props.locale, effectiveLinkRole))}</p>
             ) : null}
           </div>
@@ -377,4 +378,8 @@ function roleLabel(locale: WorkspaceFileLocale, role: WorkspaceFileAccessRole): 
 
 function errorMessage(reason: unknown, fallback: string): string {
   return reason instanceof Error ? reason.message : fallback;
+}
+
+function linkRoleRank(role: WorkspaceFileShareRole | null): number {
+  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
 }

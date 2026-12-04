@@ -27,6 +27,12 @@ export interface SpaceOwnerRow {
   readonly claimed: 0 | 1;
 }
 
+export interface UpdateNodeResult {
+  readonly node: NodeAccess;
+  /** True when a move reduced the Node's effective inherited/direct Link Sharing role inside the transaction. */
+  readonly accessNarrowed: boolean;
+}
+
 export interface NodesRepository {
   findSpaceOwner(spaceId: string): Promise<SpaceOwnerRow>;
   createReport(input: {
@@ -53,6 +59,6 @@ export interface NodesRepository {
   breadcrumbs(nodeId: string): Promise<BreadcrumbRow[]>;
   /** The Node this one was copied from, while that Node still exists, and how many Nodes are copies of this one. */
   copies(nodeId: string): Promise<{ readonly copiedFromNodeId: string | null; readonly copyCount: number }>;
-  /** Authorize and apply the patch together so concurrent moves cannot form a cycle. */
-  updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<NodeAccess>;
+  /** Authorize and apply the patch together so concurrent moves cannot form a cycle or miss narrowing. */
+  updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<UpdateNodeResult>;
 }

@@ -440,26 +440,22 @@ export function createContentPermissions(options: {
     const unitId = string(request.query.unitID);
     const objectId = string(request.query.objectID);
     const previewUserId = response.locals.contentDraft ? undefined : response.locals.contentPreviewUserId;
-    const requesterAccess = await requireUnit(
-      response.locals.contentUserId,
-      unitId,
-      false,
-      previewUserId,
-    );
     const entries: ContentCollaborator[] = [];
     if (objectId === unitId) {
-      const requesterUnit =
-        (await access.resolveUnit(response.locals.contentUserId, unitId)) ??
-        (previewUserId === undefined ? null : await access.resolveUnit(previewUserId, unitId));
+      // Authorize and determine Team roster visibility from a single lookup so a revoked link fails closed.
+      let requesterUnit = await access.resolveUnit(response.locals.contentUserId, unitId);
+      if (!requesterUnit && previewUserId !== undefined) {
+        requesterUnit = await access.resolveUnit(previewUserId, unitId);
+      }
+      if (!requesterUnit?.capabilities.openContent) deny();
       const hideTeamRoster =
-        requesterUnit !== null &&
         requesterUnit.node.spaceType === "team" &&
         !requesterUnit.node.hasSpaceAccess;
       if (hideTeamRoster) {
         if (!isUserlessReader(response.locals.contentUserId)) {
           entries.push({
             userId: response.locals.contentUserId,
-            role: requesterAccess.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader,
+            role: requesterUnit.capabilities.editContent ? UnitRole.Editor : UnitRole.Reader,
           });
         }
       } else {
@@ -473,6 +469,12 @@ export function createContentPermissions(options: {
         }
       }
     } else {
+      await requireUnit(
+        response.locals.contentUserId,
+        unitId,
+        false,
+        previewUserId,
+      );
       const object = await repository.get(unitId, objectId);
       if (!object) deny();
       entries.push({ userId: object.creatorUserId, role: UnitRole.Owner }, ...object.collaborators);

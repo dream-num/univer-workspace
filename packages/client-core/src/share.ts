@@ -166,6 +166,7 @@ export async function shareNode(
   const link = sharing.enabled ? sharing.role : "off";
   let url = directUrl;
   let expiresAt = sharing.expiresAt ?? undefined;
+  let handoffUrl = false;
   if (sharing.owner.claimed === false && link === "off" && !sharing.effectiveLinkRole) {
     const claim = input.handoffClaim
       ? await input.handoffClaim()
@@ -176,6 +177,7 @@ export async function shareNode(
       const target = `/nodes/${encodeURIComponent(nodeId)}${resource?.kind === "blob" && isHtmlViewFilename(name) ? "?view=immersive" : ""}`;
       url = buildClaimUrl(claim.claimUrl, origin, target);
       expiresAt ??= claim.expiresAt;
+      handoffUrl = true;
     }
   }
   return {
@@ -184,7 +186,7 @@ export async function shareNode(
     link,
     owner: sharing.owner,
     ...(expiresAt === undefined ? {} : { expiresAt }),
-    access: describeAccess(link, sharing, resource === null, input.caller, input.turnOn),
+    access: describeAccess(link, sharing, resource === null, input.caller, input.turnOn, handoffUrl),
   };
 }
 
@@ -195,9 +197,13 @@ function describeAccess(
   folder: boolean,
   caller: WorkspaceSubject,
   turnOn: string,
+  handoffUrl: boolean,
 ): string {
   const { owner, spacePolicy, effectiveLinkRole } = sharing;
   const target = folder ? "the folder and everything in it" : "the file";
+  if (handoffUrl) {
+    return "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.";
+  }
   if (spacePolicy === "off") {
     return link !== "off"
       ? `The Space's Link Sharing ceiling is off, so this Node's stored ${link} link is currently inactive. Raise the Space's linkSharing setting to re-enable it.`

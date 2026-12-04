@@ -306,7 +306,8 @@ export function ShareDialog(props: {
                 {t("linkSharingSpacePolicyCapped")}
               </p>
             ) : null}
-            {!linkSharingEnabled && effectiveLinkRole !== null ? (
+            {effectiveLinkRole !== null &&
+            linkRoleRank(effectiveLinkRole) > linkRoleRank(linkSharingEnabled ? linkSharingRole : null) ? (
               <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
                 {t("linkSharingInheritedActive", {
                   role: t(effectiveLinkRole === "editor" ? "accessEditor" : "accessViewer"),
@@ -410,4 +411,8 @@ export function ShareDialog(props: {
       {defaultView === "immersive" && <SourceSheets key={nodeId} nodeId={nodeId} linkSharingEnabled={effectiveActive} />}
     </Dialog>
   );
+}
+
+function linkRoleRank(role: "editor" | "viewer" | null): number {
+  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
 }

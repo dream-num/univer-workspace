@@ -594,16 +594,19 @@ the link read the file without signing in. `--link editor` also lets signed-in p
 through the link, an agent can edit only after a person claims that agent.
 `--link off` stops sharing. Without `--link`, the command only reads the current setting; for an
 unclaimed guest agent's own file with Link Sharing off, it returns the reused 7-day handoff link as
-`url`. Only the owner of a file can read or change its Link Sharing, and only for a file in a
-Personal Space. Give the user `url` and tell them who can open it, from `access`.
+`url`. The owner of a Personal Space, or the owner or an admin of a Team Space, can read or change
+Link Sharing (in a Team Space, bounded by the Space's `linkSharing` ceiling, which defaults to
+`off`; raise it with `uvw repo edit --link-sharing viewer|editor`). Give the user `url` and tell
+them who can open it, from `access`.
 
 With a person's session, treat `uvw share --link` like a merge: run it only when the user asks.
 
 Only a person in a browser lets more people see data. `uvw share --link viewer` or `--link editor`,
-`uvw repo edit --visibility public`, `uvw repo member add` and a higher `uvw repo member edit --role`
-change nothing and exit 1 with `INTERACTIVE_SESSION_REQUIRED` and a confirm link. Give the link to
-the user, who opens it and confirms. An unclaimed agent has no person to confirm for it, so for it
-these commands exit 1 with `AGENT_NOT_ALLOWED`, which says to give the user its handoff link.
+`uvw repo edit --visibility public`, raising `uvw repo edit --link-sharing`, `uvw repo member add`
+and a higher `uvw repo member edit --role` change nothing and exit 1 with
+`INTERACTIVE_SESSION_REQUIRED` and a confirm link. Give the link to the user, who opens it and
+confirms. An unclaimed agent has no person to confirm for it, so for it these commands exit 1 with
+`AGENT_NOT_ALLOWED`, which says to give the user its handoff link.
 
 ## Command map
 

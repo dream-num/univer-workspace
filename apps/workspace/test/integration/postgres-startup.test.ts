@@ -765,7 +765,7 @@ VALUES ($1, 'u', $1, 'create', 's', 'Page.univer.html', $1, 3, $2, 'text/html', 
           VALUES ('tr', 't', NULL, 'Team', 'u', 1, 2), ('td', 't', 'tr', 'Team Doc', 'u', 1, 2);
       `);
       await expect(
-        schema.pool.query("INSERT INTO node_link_sharing (node_id, enabled, role, created_by, updated_by, created_at, updated_at) VALUES ('td', true, 'viewer', 'u', 'u', 3, 3)"),
+        schema.pool.query("INSERT INTO node_link_sharing (node_id, enabled, role, created_by, updated_by, created_at, updated_at) VALUES ('td', 1, 'viewer', 'u', 'u', 3, 3)"),
       ).rejects.toThrow(/personal-space node/);
     }
     const before = await spaces();
@@ -781,7 +781,7 @@ VALUES ($1, 'u', $1, 'create', 's', 'Page.univer.html', $1, 3, $2, 'text/html', 
     if (seeded) {
       await schema.pool.query("UPDATE spaces SET link_sharing = 'viewer' WHERE id = 't'");
       await expect(schema.pool.query("UPDATE spaces SET link_sharing = 'admin' WHERE id = 't'")).rejects.toThrow(/spaces_link_sharing_check/);
-      await schema.pool.query("INSERT INTO node_link_sharing (node_id, enabled, role, created_by, updated_by, created_at, updated_at) VALUES ('td', true, 'viewer', 'u', 'u', 3, 3)");
+      await schema.pool.query("INSERT INTO node_link_sharing (node_id, enabled, role, created_by, updated_by, created_at, updated_at) VALUES ('td', 1, 'viewer', 'u', 'u', 3, 3)");
     }
   });
 

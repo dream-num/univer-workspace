@@ -6,7 +6,7 @@ import { nodeForbidden, nodeNotFound } from "../../../modules/nodes/nodes.errors
 import { checkCreateTarget } from "../access/resource-target.js";
 import type { PostgresAccessRepository } from "../access/access.repository.js";
 import type { PostgresDatabase } from "../connection.js";
-import type { NodePatch, NodeCursor, NodeListRow, BreadcrumbRow, NodesRepository, SpaceOwnerRow } from "../../../modules/nodes/nodes.repository.js";
+import type { NodePatch, NodeCursor, NodeListRow, BreadcrumbRow, NodesRepository, SpaceOwnerRow, UpdateNodeResult } from "../../../modules/nodes/nodes.repository.js";
 
 export class PostgresNodesRepository implements NodesRepository {
   constructor(private readonly _database: PostgresDatabase, private readonly access: PostgresAccessRepository) {}
@@ -140,9 +140,13 @@ export class PostgresNodesRepository implements NodesRepository {
     );
   }
 
-  async updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<NodeAccess> {
+  async updateNode(actor: Principal, nodeId: string, patch: NodePatch, updatedAt: number): Promise<UpdateNodeResult> {
     return await this._database.transaction(async (db) => {
       const userId = actor.user.id;
+      if (patch.parentNodeId !== undefined) {
+        // Lock the moved row before reading its pre-move effective link role so concurrent moves serialize.
+        await db.prepare("SELECT id FROM nodes WHERE id = ? FOR UPDATE").get(nodeId);
+      }
       const source = await this.requireNode(userId, nodeId);
       if (patch.name !== undefined) {
         if (!source.capabilities.rename) throw nodeForbidden();
@@ -158,7 +162,13 @@ export class PostgresNodesRepository implements NodesRepository {
       await db.prepare("UPDATE nodes SET name = ?, parent_id = ?, updated_at = ? WHERE id = ?").run(
         patch.name ?? source.name, patch.parentNodeId === undefined ? source.parentNodeId : patch.parentNodeId, updatedAt, nodeId,
       );
-      return await this.requireNode(userId, nodeId);
+      const node = await this.requireNode(userId, nodeId);
+      return {
+        node,
+        accessNarrowed:
+          patch.parentNodeId !== undefined &&
+          effectiveLinkRank(node.effectiveLinkRole) < effectiveLinkRank(source.effectiveLinkRole),
+      };
     });
   }
 
@@ -173,4 +183,8 @@ export class PostgresNodesRepository implements NodesRepository {
     if (target === "notFound") throw nodeNotFound();
     if (target === "forbidden") throw nodeForbidden();
   }
+}
+
+function effectiveLinkRank(role: "editor" | "viewer" | null): number {
+  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
 }

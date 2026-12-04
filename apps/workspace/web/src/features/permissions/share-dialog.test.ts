@@ -195,4 +195,17 @@ it("shows capped and inherited Team Space link notices and folder publishing not
     })))));
   await waitFor(() => expect(document.body.textContent).toContain("inherits link sharing (Can view)"));
   expect(document.body.textContent).toContain("move into this folder");
+
+  // Local viewer link enabled under an editor-shared ancestor folder still shows the higher inherited editor role
+  spacePolicy = "editor";
+  linkEnabled = true;
+  linkRole = "viewer";
+  effectiveLinkRole = "editor";
+  queries.clear();
+  await act(async () => root.render(createElement(LanguageProvider, null,
+    createElement(QueryClientProvider, { client: queries }, createElement(ShareDialog, {
+      node: { id: "child-doc", name: "Spec", resource: { kind: "univer" } },
+      onClose: vi.fn(),
+    })))));
+  await waitFor(() => expect(document.body.textContent).toContain("inherits link sharing (Can edit)"));
 });

@@ -8,7 +8,7 @@ import type {
 } from "../access/index.js";
 import { resourceCapabilities } from "../access/access.service.js";
 import { createSourceRateLimiter, isUserlessReader, type Principal, type SourceRateStore } from "../identity/index.js";
-import { nodeNotFound as notFound } from "./nodes.errors.js";
+import { nodeForbidden as forbidden, nodeNotFound as notFound } from "./nodes.errors.js";
 import type {
   NodesRepository,
   BreadcrumbRow,
@@ -150,6 +150,7 @@ export function createNodesModule(options: {
 
     async create(userId, inputValue) {
       const input = validCreate(inputValue);
+      await authorizeCreateTarget(options.access, userId, input.spaceId, input.parentNodeId);
       await options.access.assertChangesTrunk(userId, input.spaceId);
       const node = await options.repository.createNode({
         ...input,
@@ -164,15 +165,9 @@ export function createNodesModule(options: {
       const patch = validPatch(inputValue);
       const source = await options.access.resolveNode(actor.user.id, nodeId);
       if (source) await options.access.assertChangesTrunk(actor.user.id, source.spaceId);
-      const node = await options.repository.updateNode(actor, nodeId, patch, now());
-      if (
-        patch.parentNodeId !== undefined &&
-        source &&
-        effectiveLinkRank(node.effectiveLinkRole) < effectiveLinkRank(source.effectiveLinkRole)
-      ) {
-        options.onAccessNarrowed?.();
-      }
-      return nodeSummary(node);
+      const updated = await options.repository.updateNode(actor, nodeId, patch, now());
+      if (updated.accessNarrowed) options.onAccessNarrowed?.();
+      return nodeSummary(updated.node);
     },
 
     async report(userId, nodeId, inputValue, originIp) {
@@ -419,6 +414,19 @@ function invalidInput(message: string, field?: string): ApplicationError {
   return new ApplicationError("INVALID_INPUT", 400, message, field);
 }
 
-function effectiveLinkRank(role: "editor" | "viewer" | null): number {
-  return role === "editor" ? 2 : role === "viewer" ? 1 : 0;
+async function authorizeCreateTarget(
+  access: AccessResolver,
+  userId: string,
+  spaceId: string,
+  parentNodeId: string | null,
+): Promise<void> {
+  if (parentNodeId === null) {
+    const space = await access.resolveSpace(userId, spaceId);
+    if (!space) throw notFound();
+    if (!space.capabilities.createAtRoot) throw forbidden();
+    return;
+  }
+  const parent = await access.resolveNode(userId, parentNodeId);
+  if (!parent || parent.spaceId !== spaceId) throw notFound();
+  if (!parent.capabilities.createChildren) throw forbidden();
 }

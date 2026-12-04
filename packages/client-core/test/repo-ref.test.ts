@@ -200,6 +200,29 @@ describe("file links", () => {
     expect(shared.access).not.toContain("again");
   });
 
+  it("describes the returned handoff URL for a guest-owned Team file even when spacePolicy is off", async () => {
+    const { spaces } = clients((call) =>
+      call.path === "/api/agents/claim-codes"
+        ? Response.json({ claimUrl: "/claim/code-team", expiresIn: 3600 })
+        : Response.json(
+            call.path.endsWith("/link-sharing")
+              ? sharing({
+                  enabled: false,
+                  role: "viewer",
+                  spacePolicy: "off",
+                  effectiveLinkRole: null,
+                  owner: { username: "guest-agent", kind: "agent", claimed: false },
+                  expiresAt: null,
+                })
+              : node(sheet),
+          ));
+    const shared = await shareNode(spaces, origin, { node: "n1", caller: agent, turnOn });
+    expect(shared.url).toBe(`${origin}/claim/code-team?to=%2Fnodes%2Fn1`);
+    expect(shared.access).toBe(
+      "This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.",
+    );
+  });
+
   it.each([
     ["viewer", "Anyone with the link can read the folder and everything in it without signing in."],
     ["editor", "Anyone with the link can read the folder and everything in it, and signed-in people can edit them. Through the link, an agent can edit only after a person claims that agent."],
