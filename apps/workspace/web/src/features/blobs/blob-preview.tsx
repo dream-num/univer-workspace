@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { Download, FileQuestion } from "lucide-react";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { isMarkdownFile } from "@univerjs/univer-workspace-markdown-viewer/content";

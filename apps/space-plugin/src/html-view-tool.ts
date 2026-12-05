@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import type { Context } from '@deepseek-ai/cordis';
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools';
 import type { IWorkbookData } from '@univerjs/core';
-import { isHtmlViewFilename } from '@univerjs-labs/html-view';
+import { isHtmlViewFilename } from '@univerkit/html-view';
 import { validateHtmlView } from '@univerjs/univer-workspace-agent-runtime/workspace-html-view';
 import { authorizedSessionPath } from '@univerjs/univer-workspace-agent-runtime/workspace-session-path';
 import { uploadBlob } from '@univerjs/univer-workspace-agent-runtime/workspace-blob';

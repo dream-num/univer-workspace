@@ -17,7 +17,7 @@ The CLI does the same with `uvw html-view validate` and `uvw html-view create`. 
 
 ## How data binding works
 
-HTML Views are built on the Univer data-binding SDK (`@univerjs-labs/html-view`, `html-view-renderer` and `binding-engine`). The page is plain HTML, CSS and JavaScript. It never stores a copy of the data. It declares which cells each element shows or edits, and the SDK keeps those elements and the Sheet in sync in both directions.
+HTML Views are built on the Univer data-binding SDK (`@univerkit/html-view`, `html-view-renderer` and `binding-engine`). The page is plain HTML, CSS and JavaScript. It never stores a copy of the data. It declares which cells each element shows or edits, and the SDK keeps those elements and the Sheet in sync in both directions.
 
 ```mermaid
 flowchart LR

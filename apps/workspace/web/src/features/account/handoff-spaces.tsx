@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { components } from "../../../../generated/http/schema.js";

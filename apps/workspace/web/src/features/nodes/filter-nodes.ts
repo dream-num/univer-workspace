@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import type { components } from "../../../../generated/http/schema.js";
 
 type Node = components["schemas"]["NodePage"]["nodes"][number];

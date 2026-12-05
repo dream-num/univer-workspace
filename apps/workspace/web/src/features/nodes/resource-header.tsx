@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { ExternalLink, Download, Lock, Maximize, MoreHorizontal, Pencil, Share2 } from "lucide-react";
 import { useState } from "react";
 import type { IMember } from "@univerjs/protocol";

@@ -1,4 +1,4 @@
-import type { BindingEngineOptions } from "@univerjs-labs/binding-engine";
+import type { BindingEngineOptions } from "@univerkit/binding-engine";
 import { CollaborationStatus } from "@univerjs-pro/collaboration-client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,7 +34,7 @@ vi.mock("@univerjs/core/facade", async (importOriginal) => {
 vi.mock("@univerjs-pro/collaboration-client-ui", () => ({
   BrowserCollaborationSocketService: class {},
 }));
-vi.mock("@univerjs-labs/binding-engine", () => ({
+vi.mock("@univerkit/binding-engine", () => ({
   BindingEngine: class {
     constructor(private readonly options: BindingEngineOptions) {
       writes.config(options.collaborationClientConfig);

@@ -105,8 +105,8 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
 - [`dream-num/univer-cli-sdk`](https://github.com/dream-num/univer-cli-sdk) — owns the target-neutral headless,
   execution, inspection, rendering, daemon, and Commander capabilities composed by Workspace CLI.
   Contract: [repository boundary](AGENTS.md).
-- [`dream-num/univer-data-binding-sdk`](https://github.com/dream-num/univer-data-binding-sdk) — owns HTML
-  binding syntax and runtime APIs. CLI and Agent consume the published HTML parser; Browser and Agent compose page execution
+- [`dream-num/univerkit`](https://github.com/dream-num/univerkit) — owns HTML
+  binding syntax and runtime APIs (`@univerkit/html-view`, `@univerkit/html-view-renderer`, `@univerkit/binding-engine`). CLI and Agent consume the published HTML parser; Browser and Agent compose page execution
   through their shared private viewer and Binding Engine factory, with application-specific
   source authorization, collaboration endpoints and referenced-Unit providers.
   Contract: [HTML Views integration](docs/design/html-views/README.md).

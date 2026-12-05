@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import type { BlobResourceAccess, NodeAccess, ResourceAccess, SpaceAccess } from "../access/index.js";
 import type { StoredBlob } from "../../integrations/blob/blob-store.js";
 import { ApplicationError } from "../../middleware/errors.js";

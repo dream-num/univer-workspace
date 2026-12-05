@@ -20,10 +20,10 @@
     "react-dom": "18.3.1"
   },
   "peerDependencies": {
-    "@univerjs-labs/html-view": "1.0.0-dev.0529939d",
-    "@univerjs-labs/html-view-renderer": "1.0.0-dev.0529939d",
+    "@univerkit/html-view": "1.0.0-rc.2",
+    "@univerkit/html-view-renderer": "1.0.0-rc.2",
     "react": ">=18 <20",
-    "@univerjs-labs/binding-engine": "1.0.0-dev.0529939d",
+    "@univerkit/binding-engine": "1.0.0-rc.2",
     "@univerjs/core": "1.6.1",
     "@univerjs-pro/engine-formula": "1.6.1",
     "@univerjs/docs": "1.6.1",

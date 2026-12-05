@@ -11,7 +11,7 @@ import type { BoundUnits } from "./bound-units";
 import { DiagnosticsPanel, type CheckResult } from "./diagnostics-panel";
 import { buildReport, type LocalPreviewReport } from "./report";
 import type { PreviewPage } from "./use-preview-page";
-import type { HtmlViewBinding } from "@univerjs-labs/html-view";
+import type { HtmlViewBinding } from "@univerkit/html-view";
 
 export type PreviewWriteMode = "trial" | "saved";
 

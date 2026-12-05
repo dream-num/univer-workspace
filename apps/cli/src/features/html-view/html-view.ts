@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import {
   WorkspaceHtmlViewFeature as CoreHtmlViewFeature,
   normalizeHtmlViewDestination,

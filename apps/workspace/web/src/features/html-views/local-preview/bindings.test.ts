@@ -1,4 +1,4 @@
-import type { HtmlViewBinding } from "@univerjs-labs/html-view";
+import type { HtmlViewBinding } from "@univerkit/html-view";
 import { expect, it } from "vitest";
 import { bindingAddress, byPosition, engineProbe, sampleBindings, type BindingProbe, type CellFacts } from "./bindings";
 

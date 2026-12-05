@@ -1,4 +1,4 @@
-import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView } from "@univerkit/html-view";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 import { waitForCreatedResource } from "./wait-for-created-resource";

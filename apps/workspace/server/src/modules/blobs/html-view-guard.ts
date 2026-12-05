@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { ApplicationError } from "../../middleware/errors.js";
 import type { Principal } from "../identity/index.js";
 

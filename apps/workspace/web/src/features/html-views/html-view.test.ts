@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { BindingEngineOptions } from "@univerjs-labs/binding-engine";
+import type { BindingEngineOptions } from "@univerkit/binding-engine";
 import type { ComponentProps } from "react";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -19,7 +19,7 @@ const mocks = await vi.hoisted(async () => {
     import.meta.resolve("@univerjs/univer-workspace-html-viewer/engine"),
   ], { encoding: "utf8" }).trim());
   return { core: resolvePeer("@univerjs/core"), facade: resolvePeer("@univerjs/core/facade"),
-    binding: resolvePeer("@univerjs-labs/binding-engine"),
+    binding: resolvePeer("@univerkit/binding-engine"),
     collaborationUI: resolvePeer("@univerjs-pro/collaboration-client-ui"), bridge: vi.fn((source: string, _nonce: string, _nativePreview: boolean) => source + "<!-- navigation bridge -->"), GET: vi.fn(), POST: vi.fn(), collaboration: vi.fn(), override: vi.fn(), reference: vi.fn(), render: vi.fn(), cell: vi.fn(), flush: vi.fn(), editable: vi.fn(),
     service: { setCurrentUser: vi.fn(), dispose: vi.fn(), updatePermissionPoint: vi.fn() }, plugins: [] as unknown[] };
 });
