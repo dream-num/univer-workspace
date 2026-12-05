@@ -5,8 +5,8 @@ HTML Views 在 Workspace 中以 `.univer.html` Blob 保存，页面使用 HTML�
 
 ## 集成边界
 
-数据绑定 SDK 由 [univerkit](https://github.com/dream-num/univerkit)
-维护。Workspace 使用其公开 exports；registry 配置在[根 `.npmrc`](../../../.npmrc)，
+数据绑定 SDK 由开源仓库 [univerkit](https://github.com/dream-num/univerkit)（Apache-2.0；依赖
+Univer Pro 的包遵循 Univer 许可规则）维护。Workspace 使用其公开 exports；registry 配置在[根 `.npmrc`](../../../.npmrc)，
 版本以 consumer manifest 与 lockfile 为准。
 
 | 依赖 | Workspace 中的用途 | Consumer |
@@ -72,10 +72,10 @@ flowchart LR
 
 ## SDK 文档
 
-- [HTML 绑定属性与解析](https://github.com/dream-num/univerkit/blob/main/packages/html-view/README.md)
-- [JavaScript 页面接口](https://github.com/dream-num/univerkit/blob/main/packages/html-view-renderer/docs/javascript-api.md)
-- [Renderer 接入与生命周期](https://github.com/dream-num/univerkit/blob/main/packages/html-view-renderer/README.md)
-- [Engine 配置与工厂](https://github.com/dream-num/univerkit/blob/main/packages/binding-engine/README.md)
-- [单元格变化订阅方案与关键代码](https://github.com/dream-num/univerkit/blob/main/packages/binding-engine/docs/change-subscription.md)
+- [HTML 绑定属性与解析](https://github.com/dream-num/univerkit/blob/main/packages/html-view/README.zh-CN.md)
+- [JavaScript 页面接口](https://github.com/dream-num/univerkit/blob/main/packages/html-view-renderer/docs/javascript-api.zh-CN.md)
+- [Renderer 接入与生命周期](https://github.com/dream-num/univerkit/blob/main/packages/html-view-renderer/README.zh-CN.md)
+- [Engine 配置与工厂](https://github.com/dream-num/univerkit/blob/main/packages/binding-engine/README.zh-CN.md)
+- [单元格变化订阅方案与关键代码](https://github.com/dream-num/univerkit/blob/main/packages/binding-engine/docs/change-subscription.zh-CN.md)
 
 以上链接指向上游主分支；接入和升级时以实际安装版本的公开 exports、类型和随包文档为准。
