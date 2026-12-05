@@ -358,8 +358,8 @@ UserProfilePatch:
       minLength: 1
       maxLength: 100
       description: |
-        Follows the rule in `PasswordRegistration.displayName`. A Personal Space still named
-        `<old display name> 的个人空间` is renamed to match; a renamed Personal Space keeps its name.
+        Follows the rule in `PasswordRegistration.displayName`. A Personal Space always reports its owner's
+        current `displayName`.
     avatarUrl:
       type: [string, "null"]
       format: uri

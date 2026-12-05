@@ -73,10 +73,6 @@ export function isUnsafeDisplayName(stored: string): boolean {
   return strip(stored) !== stored || !VISIBLE.test(name) || holdsEmail(stored, name);
 }
 
-export function personalSpaceName(displayName: string): string {
-  return `${displayName} 的个人空间`;
-}
-
 function strip(name: string): string {
   return name
     .replace(SPACE_LIKE, " ")

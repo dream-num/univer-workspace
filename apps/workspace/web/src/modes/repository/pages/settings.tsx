@@ -110,33 +110,33 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
           {t("settingsReadOnly")}
         </p>
       ) : null}
-      <form onSubmit={submit} aria-label={t("spaceName")}>
-        <Field label={t("spaceName")} htmlFor="space-name" error={error}>
-          <div className="flex flex-wrap items-start gap-1.5">
-            <Input
-              id="space-name"
-              className="h-8 max-w-[250px] rounded-[6px] px-3"
-              maxLength={100}
-              value={name}
-              disabled={!canEdit || rename.isPending}
-              invalid={Boolean(error)}
-              onChange={(event) => {
-                setError(undefined);
-                setName(event.target.value);
-              }}
-            />
-            <Button
-              type="submit"
-              size="sm"
-              variant="secondary"
-              className="rounded-[6px] bg-secondary text-sm"
-              disabled={!canEdit || rename.isPending || name.trim() === space.name}
-            >
-              {t("rename")}
-            </Button>
-          </div>
-        </Field>
-        {space.type === "team" ? (
+      {space.type === "team" ? (
+        <form onSubmit={submit} aria-label={t("spaceName")}>
+          <Field label={t("spaceName")} htmlFor="space-name" error={error}>
+            <div className="flex flex-wrap items-start gap-1.5">
+              <Input
+                id="space-name"
+                className="h-8 max-w-[250px] rounded-[6px] px-3"
+                maxLength={100}
+                value={name}
+                disabled={!canEdit || rename.isPending}
+                invalid={Boolean(error)}
+                onChange={(event) => {
+                  setError(undefined);
+                  setName(event.target.value);
+                }}
+              />
+              <Button
+                type="submit"
+                size="sm"
+                variant="secondary"
+                className="rounded-[6px] bg-secondary text-sm"
+                disabled={!canEdit || rename.isPending || name.trim() === space.name}
+              >
+                {t("rename")}
+              </Button>
+            </div>
+          </Field>
           <div className="mt-2 flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
             <span className="shrink-0">{t("teamSpaceId")}:</span>
             <code className="truncate" title={spaceId}>
@@ -153,8 +153,8 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
               <Copy />
             </Button>
           </div>
-        ) : null}
-      </form>
+        </form>
+      ) : null}
       {space.type === "team" ? (
         <form onSubmit={submitSlug} aria-label={t("spaceSlug")}>
           <Field

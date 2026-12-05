@@ -24,7 +24,7 @@ import type {
   SignInCodePut,
   StoredSession,
 } from "./identity.repository.js";
-import { deriveDisplayName, deriveUserDisplayName, personalSpaceName, validDisplayName } from "./display-name.js";
+import { deriveDisplayName, deriveUserDisplayName, validDisplayName } from "./display-name.js";
 import { emailLoginMessage } from "./email-login-mail.js";
 import { ANONYMOUS_USER_ID, previewReaderId } from "./anonymous-user.js";
 import { readHandoffCode } from "./handoff.js";
@@ -442,7 +442,7 @@ export function createIdentityModule(options: {
           passwordHash: await hashPassword(password),
           personalSpace: {
             id: randomUUID(),
-            name: personalSpaceName(displayName),
+            name: displayName,
           },
           session: issued.stored,
           createdAt,
@@ -593,7 +593,7 @@ export function createIdentityModule(options: {
             email,
             personalSpace: {
               id: randomUUID(),
-              name: personalSpaceName(user.displayName),
+              name: user.displayName,
             },
             session: issued.stored,
             createdAt,
@@ -646,7 +646,7 @@ export function createIdentityModule(options: {
             user,
             personalSpace: {
               id: randomUUID(),
-              name: personalSpaceName(user.displayName),
+              name: user.displayName,
             },
             originLabel: label,
             createdAt,
@@ -725,7 +725,7 @@ export function createIdentityModule(options: {
           providerUsername,
           personalSpace: {
             id: randomUUID(),
-            name: personalSpaceName(displayName),
+            name: displayName,
           },
           session: token.stored,
           createdAt,
@@ -1137,7 +1137,7 @@ export function createIdentityModule(options: {
       providerUsername: identity.username,
       personalSpace: {
         id: randomUUID(),
-        name: personalSpaceName(user.displayName),
+        name: user.displayName,
       },
       session: token.stored,
       createdAt,

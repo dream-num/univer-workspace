@@ -207,9 +207,9 @@ Personal Access Token（PAT）：`id`、`user_id`（`ON DELETE CASCADE`）、`na
 ### `spaces`
 
 `type` 为 `personal | team`。一个 User 最多拥有一个 Personal Space。
-Personal Space 创建时名为 `<display_name> 的个人空间`。User 修改 `display_name` 时，若其 Personal Space
-名仍等于 `<原 display_name> 的个人空间`，同一事务内改为新名；改过名的 Personal Space 保持不变。
-是否仍为默认名只按这条等式判断，不另存标记。
+Personal Space 不支持单独重命名：创建时在 `spaces.name` 写入 owner 的 `display_name`，服务端读取与展示
+Personal Space 时始终动态取 owner 当前的 `users.display_name`（修改 `display_name` 实时生效，无需
+更新 `spaces` 表），各前端再按当前语言规则展示。仅 Team Space 支持通过设置修改 `name`。
 `public_read` 默认关闭；开启后，任意访问者（含匿名访客）无需 Membership 或 Node Grant 即可按
 `viewer` 浏览 Space 树并打开其中内容。已有更高权限优先，公开策略不授予任何写能力。
 `description` 是 Space 的纯文本简介（`TEXT NOT NULL DEFAULT ''`，修剪空白后至多 350 字符），

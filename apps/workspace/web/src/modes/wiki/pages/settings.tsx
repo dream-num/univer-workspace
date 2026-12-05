@@ -45,9 +45,10 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
   if (!space) return null;
 
   const canEdit = space.capabilities.renameSpace;
+  const canRename = canEdit && space.type === "team";
   const trimmedName = name.trim();
   const trimmedDescription = description.trim();
-  const isNameDirty = trimmedName !== space.name;
+  const isNameDirty = canRename && trimmedName !== space.name;
   const isDescriptionDirty = trimmedDescription !== space.description;
   const isProfileDirty = isNameDirty || isDescriptionDirty;
   const spaceUrl = new URL(`/spaces/${encodeURIComponent(spaceId)}`, window.location.origin).toString();
@@ -69,7 +70,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
 
   const submitProfile = (event: FormEvent) => {
     event.preventDefault();
-    if (!trimmedName) {
+    if (canRename && !trimmedName) {
       setNameError(t("enterSpaceName"));
       return;
     }
@@ -120,27 +121,27 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
 
       {/* Section 1: Basic Information (light, stacked form directly on canvas) */}
       <form className="grid max-w-xl gap-5" onSubmit={submitProfile}>
-        <div className="grid gap-1.5">
-          <label htmlFor="wiki-space-name" className="text-[13.5px] font-medium text-foreground">
-            {t("spaceName")}
-          </label>
-          <Input
-            id="wiki-space-name"
-            maxLength={100}
-            value={name}
-            disabled={!canEdit || updateSpace.isPending}
-            invalid={Boolean(nameError)}
-            onChange={(event) => {
-              setNameError(undefined);
-              setName(event.target.value);
-            }}
-          />
-          {nameError ? (
-            <p role="alert" className="m-0 text-xs text-destructive">
-              {nameError}
-            </p>
-          ) : null}
-          {space.type === "team" ? (
+        {space.type === "team" ? (
+          <div className="grid gap-1.5">
+            <label htmlFor="wiki-space-name" className="text-[13.5px] font-medium text-foreground">
+              {t("spaceName")}
+            </label>
+            <Input
+              id="wiki-space-name"
+              maxLength={100}
+              value={name}
+              disabled={!canEdit || updateSpace.isPending}
+              invalid={Boolean(nameError)}
+              onChange={(event) => {
+                setNameError(undefined);
+                setName(event.target.value);
+              }}
+            />
+            {nameError ? (
+              <p role="alert" className="m-0 text-xs text-destructive">
+                {nameError}
+              </p>
+            ) : null}
             <div className="flex min-w-0 items-center gap-1 text-xs text-subtle-foreground">
               <span className="shrink-0">{t("teamSpaceId")}:</span>
               <code className="truncate font-mono text-muted-foreground" title={spaceId}>
@@ -160,8 +161,8 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
                 )}
               </button>
             </div>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
 
         <div className="grid gap-1.5">
           <div className="flex items-baseline justify-between gap-2">
@@ -188,7 +189,7 @@ function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
             <Button
               type="submit"
               size="sm"
-              disabled={!isProfileDirty || !trimmedName || updateSpace.isPending}
+              disabled={!isProfileDirty || (canRename && !trimmedName) || updateSpace.isPending}
             >
               {t("saveChanges")}
             </Button>

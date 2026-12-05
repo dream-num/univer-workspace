@@ -5,8 +5,8 @@ type Space = Pick<components["schemas"]["SpaceView"], "type" | "name"> &
 
 /**
  * Name shown for a Space in the repository view. GitHub names a personal
- * Space after its owner, so the stored `name` ("weimin 的个人空间") is only
- * used for team spaces. Never substitute the viewer for a known owner.
+ * Space after its owner's username, while Team Spaces show their `name`.
+ * Never substitute the viewer for a known owner.
  */
 export function spaceDisplayName(
   space: Space | undefined,

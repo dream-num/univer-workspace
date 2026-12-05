@@ -227,9 +227,9 @@ describe("ceilings", () => {
     const personal = await personalSpaceId(origin, agent.cookie);
 
     await expectRefused(send(origin, "PATCH", `/api/spaces/${personal}`, { publicRead: true }, { cookie: agent.cookie }), "AGENT_NOT_ALLOWED");
-    expect((await send(origin, "PATCH", `/api/spaces/${personal}`, { name: "Renamed" }, { cookie: agent.cookie })).status).toBe(200);
+    expect((await send(origin, "PATCH", `/api/spaces/${personal}`, { description: "Working notes" }, { cookie: agent.cookie })).status).toBe(200);
     expect(await (await fetch(`${origin}/api/spaces`, { headers: { cookie: agent.cookie } })).json()).toMatchObject({
-      spaces: [{ type: "personal", name: "Renamed", publicRead: false }],
+      spaces: [{ type: "personal", description: "Working notes", publicRead: false }],
     });
     claim(application, agent.id, human.id);
     const asked = await send(origin, "PATCH", `/api/spaces/${personal}`, { publicRead: true }, { cookie: agent.cookie });
@@ -431,7 +431,7 @@ describe("ceilings", () => {
     const before = await spaces();
 
     for (const spaceId of [personal, team.id]) {
-      for (const settings of [{ publicRead: true }, { name: "Published", publicRead: true }]) {
+      for (const settings of [{ publicRead: true }, { description: "Published", publicRead: true }]) {
         await expectRefused(send(origin, "PATCH", `/api/spaces/${spaceId}`, settings, { cookie: delegated }), "INTERACTIVE_SESSION_REQUIRED");
       }
     }
@@ -441,9 +441,9 @@ describe("ceilings", () => {
 
     expect((await send(origin, "PATCH", `/api/spaces/${personal}`, { publicRead: true }, { cookie: human.cookie })).status).toBe(200);
     expect(await accessRole(origin, nodeId, undefined)).toBe("viewer");
-    const unpublished = await send(origin, "PATCH", `/api/spaces/${personal}`, { name: "Renamed", publicRead: false }, { cookie: delegated });
+    const unpublished = await send(origin, "PATCH", `/api/spaces/${personal}`, { description: "Private notes", publicRead: false }, { cookie: delegated });
     expect(unpublished.status).toBe(200);
-    expect(await unpublished.json()).toMatchObject({ name: "Renamed", publicRead: false });
+    expect(await unpublished.json()).toMatchObject({ description: "Private notes", publicRead: false });
     expect(await accessRole(origin, nodeId, undefined)).toBeNull();
     expect((await send(origin, "PATCH", `/api/spaces/${team.id}`, { description: "Notes" }, { cookie: delegated })).status).toBe(200);
     expect((await post(origin, "/api/team-spaces", { name: "Public team", publicRead: true }, { cookie: human.cookie })).status).toBe(201);

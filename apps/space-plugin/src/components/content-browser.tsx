@@ -108,6 +108,7 @@ export function ContentBrowser({ face, v }: { face: Face; v: State }) {
               role="menuitem"
               className={button + ' tw-w-full'}
               disabled={
+                v.spaces.find((s) => s.id === v.space)?.type !== 'team' ||
                 !v.spaces.find((s) => s.id === v.space)?.capabilities
                   ?.renameSpace
               }

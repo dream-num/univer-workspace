@@ -1,13 +1,12 @@
 import type { WorkspaceSnapshot, WorkspaceSource } from "@deepseek-ai/dsh-api-workspace-controller/client";
 import type { WorkspaceSpace } from "./workspace-contract.ts";
 
-/** Only the server-generated personal-space pattern is presentation copy. */
+/** Personal Spaces report their owner's displayName; format them with the active locale template. */
 export function localizedSpaceName(
   space: Pick<WorkspaceSpace, "type" | "name">,
   template: string,
 ): string {
-  const owner = space.type === "personal" ? /^(.*) 的个人空间$/u.exec(space.name)?.[1] : undefined;
-  return owner ? template.replace("{name}", () => owner) : space.name;
+  return space.type === "personal" ? template.replace("{name}", () => space.name) : space.name;
 }
 
 /**
@@ -41,7 +40,7 @@ export function localizeWorkspaceNames(
         ...snapshot,
         items: snapshot.items.map(item => {
           const space = spaces.get(String(item.workspaceId));
-          if (!space || item.title !== space.name) return item;
+          if (!space || (space.type !== "personal" && item.title !== space.name)) return item;
           const title = localizedSpaceName(space, template);
           return title === item.title ? item : { ...item, title };
         }),

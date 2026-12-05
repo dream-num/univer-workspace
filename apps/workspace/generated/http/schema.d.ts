@@ -3879,8 +3879,8 @@ export interface components {
             /** @description A changed username follows the rule in `PasswordRegistration.username`. */
             username?: string;
             /**
-             * @description Follows the rule in `PasswordRegistration.displayName`. A Personal Space still named
-             *     `<old display name> 的个人空间` is renamed to match; a renamed Personal Space keeps its name.
+             * @description Follows the rule in `PasswordRegistration.displayName`. A Personal Space always reports its owner's
+             *     current `displayName`.
              */
             displayName?: string;
             /** Format: uri */
@@ -3937,6 +3937,7 @@ export interface components {
         SpaceSummary: {
             id: string;
             type: components["schemas"]["SpaceType"];
+            /** @description Display name for a Team Space, or the owner's current `displayName` for a Personal Space. */
             name: string;
             /** @description Whether anyone with a link can browse and open this Space read-only. */
             publicRead: boolean;
@@ -4032,6 +4033,7 @@ export interface components {
             proposals?: components["schemas"]["SpaceProposals"];
         };
         PatchSpace: {
+            /** @description Team Spaces only. Personal Spaces always take their owner's `displayName`. */
             name?: string;
             /** @description Team Spaces only. The previous slug is not reserved or redirected. */
             slug?: components["schemas"]["SpaceSlug"];

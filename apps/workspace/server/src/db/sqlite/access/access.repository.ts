@@ -37,8 +37,12 @@ export function proposesSql(space: string, userId = "$userId"): string {
           OR EXISTS (SELECT 1 FROM agents AS claimed WHERE claimed.user_id = proposer.id AND claimed.owner_user_id IS NOT NULL))))))))`;
 }
 
+export function effectiveSpaceNameSql(spaceAlias = "spaces", ownerAlias = "users"): string {
+  return `CASE WHEN ${spaceAlias}.type = 'personal' THEN ${ownerAlias}.display_name ELSE ${spaceAlias}.name END`;
+}
+
 export const spaceAccessColumns = `
-  spaces.id, spaces.type, spaces.name, spaces.owner_user_id AS ownerUserId,
+  spaces.id, spaces.type, ${effectiveSpaceNameSql("spaces", "users")} AS name, spaces.owner_user_id AS ownerUserId,
   ${ownsSpaceSql("spaces.owner_user_id")} AS owned,
   spaces.public_read AS publicRead, ${previewedSql("spaces.owner_user_id")} AS previewed, space_members.role AS memberRole,
   ${proposesSql("spaces")} AS proposes, spaces.landing`;
@@ -287,7 +291,9 @@ export class SqliteAccessRepository implements AccessRepository {
   private readSpaceRow(userId: string, spaceId: string): StoredSpaceAccess | null {
     const row = this._database.connection.prepare(`
       SELECT ${spaceAccessColumns}
-      FROM spaces ${spaceMemberJoin}
+      FROM spaces
+      JOIN users ON users.id = spaces.owner_user_id
+      ${spaceMemberJoin}
       WHERE spaces.id = $spaceId AND ${visibleSpaceSql}
     `).get({ userId, spaceId }) as SqliteSpaceAccessRow | undefined;
     return row ? storedSpaceAccess(row) : null;
@@ -342,13 +348,14 @@ export class SqliteAccessRepository implements AccessRepository {
     return this._database.connection
       .prepare(`
       SELECT ${nodeDisplayColumns()}
-        space.type AS space_type, space.name AS space_name, space.landing AS space_landing,
+        space.type AS space_type, ${effectiveSpaceNameSql("space", "space_owner")} AS space_name, space.landing AS space_landing,
         1 AS requester_owns, space.public_read, 0 AS previewed,
         NULL AS member_role, NULL AS grant_role,
         NULL AS grant_navigation_root_id, NULL AS link_sharing_role,
         NULL AS navigation_root_id, NULL AS requester_kind, NULL AS requester_claimed
       FROM nodes AS node
       JOIN spaces AS space ON space.id = node.space_id
+      JOIN users AS space_owner ON space_owner.id = space.owner_user_id
       ${resourceJoins()}
       WHERE resource.id IN (${resourceIds.map(() => "?").join(", ")})
         AND ${ownsSpaceSql("space.owner_user_id", "?")}
@@ -414,7 +421,7 @@ function nodeAccessQuery(contentOnly: boolean): string {
              ${contentOnly ? "" : nodeDisplayColumns()}
              space.type AS space_type,
              space.landing AS space_landing,
-             ${contentOnly ? "" : "space.name AS space_name,"}
+             ${contentOnly ? "" : `${effectiveSpaceNameSql("space", "space_owner")} AS space_name,`}
              ${ownsSpaceSql("space.owner_user_id")} AS requester_owns,
              space.public_read,
              ${previewedSql("space.owner_user_id")} AS previewed,
@@ -479,6 +486,7 @@ function nodeAccessQuery(contentOnly: boolean): string {
              ${requesterColumns}
            FROM nodes AS node
            JOIN spaces AS space ON space.id = node.space_id
+           ${contentOnly ? "" : "JOIN users AS space_owner ON space_owner.id = space.owner_user_id"}
            ${contentOnly ? "" : resourceJoins()}
            LEFT JOIN space_members AS member
              ON member.space_id = space.id
