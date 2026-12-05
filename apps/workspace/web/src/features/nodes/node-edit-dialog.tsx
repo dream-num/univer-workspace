@@ -6,16 +6,20 @@ import { Button, Dialog, DialogClose, Field, Input, toast } from "../../shared/u
 
 type Node = components["schemas"]["NodePage"]["nodes"][number];
 
+/**
+ * Pure rename dialog for list rows. Moving items is handled separately by
+ * `MoveNodeDialog` so renaming a file never overwrites its parent folder.
+ */
 export function useNodeEditDialog() {
   const [editNode, setEditNode] = useState<Node | null>(null);
   const [editName, setEditName] = useState("");
-  const [editParentNodeId, setEditParentNodeId] = useState("");
   const { t } = useI18n();
   const updateNode = useUpdateNode();
 
   const submitEdit = (event: FormEvent) => {
     event.preventDefault();
-    if (!editName.trim()) return;
+    const trimmed = editName.trim();
+    if (!trimmed) return;
     if (!editNode) {
       toast.error("No node is selected.");
       return;
@@ -23,10 +27,7 @@ export function useNodeEditDialog() {
     updateNode.mutate(
       {
         nodeId: editNode.id,
-        body: {
-          ...(editNode.capabilities.rename ? { name: editName.trim() } : {}),
-          ...(editNode.capabilities.move ? { parentNodeId: editParentNodeId.trim() || null } : {}),
-        },
+        body: { name: trimmed },
       },
       {
         onSuccess: () => {
@@ -41,20 +42,15 @@ export function useNodeEditDialog() {
   return {
     onEdit: (node: Node) => {
       setEditName(node.name);
-      setEditParentNodeId("");
       setEditNode(node);
     },
     dialog: (
       <NodeEditDialog
-        {...{
-          editNode,
-          setEditNode,
-          editName,
-          setEditName,
-          editParentNodeId,
-          setEditParentNodeId,
-          submitEdit,
-        }}
+        editNode={editNode}
+        setEditNode={setEditNode}
+        editName={editName}
+        setEditName={setEditName}
+        submitEdit={submitEdit}
         pending={updateNode.isPending}
       />
     ),
@@ -66,8 +62,6 @@ export function NodeEditDialog({
   setEditNode,
   editName,
   setEditName,
-  editParentNodeId,
-  setEditParentNodeId,
   submitEdit,
   pending,
 }: {
@@ -75,8 +69,6 @@ export function NodeEditDialog({
   readonly setEditNode: (node: Node | null) => void;
   readonly editName: string;
   readonly setEditName: (name: string) => void;
-  readonly editParentNodeId: string;
-  readonly setEditParentNodeId: (id: string) => void;
   readonly submitEdit: (event: FormEvent) => void;
   readonly pending: boolean;
 }) {
@@ -91,36 +83,27 @@ export function NodeEditDialog({
       footer={
         <>
           <DialogClose render={<Button variant="secondary">{t("cancel")}</Button>} />
-          <Button onClick={submitEdit} disabled={pending}>
+          <Button onClick={submitEdit} disabled={pending || !editName.trim()}>
             {t("save")}
           </Button>
         </>
       }
     >
       <form onSubmit={submitEdit} className="grid gap-4">
-        {editNode?.capabilities.rename ? (
-          <Field label={t("name")} htmlFor="edit-node-name" required>
-            <Input
-              id="edit-node-name"
-              maxLength={255}
-              value={editName}
-              onChange={(event) => setEditName(event.target.value)}
-            />
-          </Field>
-        ) : null}
-        {editNode?.capabilities.move ? (
-          <Field
-            label={t("destinationParentNodeId")}
-            htmlFor="edit-node-parent"
-            hint={t("destinationParentNodeHint")}
-          >
-            <Input
-              id="edit-node-parent"
-              value={editParentNodeId}
-              onChange={(event) => setEditParentNodeId(event.target.value)}
-            />
-          </Field>
-        ) : null}
+        <Field label={t("name")} htmlFor="edit-node-name" required>
+          <Input
+            id="edit-node-name"
+            autoFocus
+            maxLength={255}
+            value={editName}
+            onChange={(event) => setEditName(event.target.value)}
+            onFocus={(event) => {
+              const value = event.currentTarget.value;
+              const dotIndex = value.lastIndexOf(".");
+              event.currentTarget.setSelectionRange(0, dotIndex > 0 ? dotIndex : value.length);
+            }}
+          />
+        </Field>
       </form>
     </Dialog>
   );

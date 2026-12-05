@@ -11,7 +11,14 @@ import {
   spaceNodesQueryOptions,
 } from "../../features/nodes";
 
+function isSettingsSection(value: unknown): value is "more" {
+  return value === "more";
+}
+
 export const Route = createFileRoute("/_workspace/spaces_/$spaceId/settings")({
+  validateSearch: (search: Readonly<Record<string, unknown>>) => ({
+    ...(isSettingsSection(search.section) ? { section: search.section } : {}),
+  }),
   loader: async ({ context, params, location }) => {
     await requireAuthenticatedSession(context.queryClient, location.href);
     try {
@@ -29,7 +36,7 @@ export const Route = createFileRoute("/_workspace/spaces_/$spaceId/settings")({
 });
 
 function SpaceSettingsPage() {
-  const props = Route.useParams();
+  const props = { ...Route.useParams(), ...Route.useSearch() };
   const { pages } = useModeDefinition();
   return <pages.settings {...props} />;
 }

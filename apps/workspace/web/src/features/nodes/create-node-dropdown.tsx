@@ -31,6 +31,7 @@ export function CreateNodeDropdown(props: {
   readonly parentNodeId?: string | null;
   readonly placement?: "toolbar" | "tree" | "home";
   readonly action?: "all" | "create" | "upload";
+  readonly variant?: "primary" | "secondary";
   readonly onCreated?: () => void | Promise<void>;
 }) {
   const [groupDialogOpen, setGroupDialogOpen] = useState(false);
@@ -121,13 +122,15 @@ export function CreateNodeDropdown(props: {
     importDocument.isPending;
 
   const selectFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (!file) return;
-    if (isImportableDocument(file.name)) {
-      importDocument.mutate({ spaceId: props.spaceId ?? "", parentNodeId, file }, importDocumentCallbacks);
-    } else {
-      uploadBlob.mutate({ spaceId: props.spaceId ?? "", parentNodeId, file }, uploadBlobCallbacks);
+    if (files.length === 0) return;
+    for (const file of files) {
+      if (isImportableDocument(file.name)) {
+        importDocument.mutate({ spaceId: props.spaceId ?? "", parentNodeId, file }, importDocumentCallbacks);
+      } else {
+        uploadBlob.mutate({ spaceId: props.spaceId ?? "", parentNodeId, file }, uploadBlobCallbacks);
+      }
     }
   };
 
@@ -211,7 +214,7 @@ export function CreateNodeDropdown(props: {
         )}
       </button>
     ) : (
-      <Button variant="secondary">
+      <Button variant={props.variant ?? "secondary"} size="sm">
         <Plus />
         {t("new")}
       </Button>
@@ -263,6 +266,7 @@ export function CreateNodeDropdown(props: {
         ref={fileInput}
         className="hidden"
         type="file"
+        multiple
         aria-label={t("uploadFile")}
         onChange={selectFile}
       />

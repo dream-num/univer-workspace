@@ -8,7 +8,7 @@ import {
   type ItemInstance,
 } from "@headless-tree/core";
 import { useTree } from "@headless-tree/react";
-import { ChevronRightIcon, UsersIcon } from "@univerjs/univer-workspace-ui";
+import { ChevronRightIcon, GlobeIcon, UserIcon, UsersIcon } from "@univerjs/univer-workspace-ui";
 import {
   useCallback,
   useEffect,
@@ -202,11 +202,14 @@ function ScopedWorkspaceFileTree(props: WorkspaceFileTreeProps): ReactElement {
 
   const selectedItems = useMemo<string[]>(() => {
     if (selectedNodeId !== undefined) return [nodeItemId(selectedNodeId)];
+    if (selectedSpaceId !== undefined && grouped.personal?.id === selectedSpaceId) {
+      return [PERSONAL_SECTION_ID];
+    }
     if (selectedSpaceId !== undefined && grouped.teams.some((s) => s.id === selectedSpaceId)) {
       return [spaceItemId(selectedSpaceId)];
     }
     return [];
-  }, [grouped.teams, selectedNodeId, selectedSpaceId]);
+  }, [grouped.personal?.id, grouped.teams, selectedNodeId, selectedSpaceId]);
 
   const [focusedItem, setFocusedItem] = useState<string | null>(() => selectedItems[0] ?? null);
 
@@ -561,12 +564,12 @@ function ScopedWorkspaceFileTree(props: WorkspaceFileTreeProps): ReactElement {
     },
     onPrimaryAction: (item) => {
       const entry = item.getItemData();
-      if (entry.kind === "personal-section" || entry.kind === "teams-section") {
+      if (entry.kind === "teams-section") {
         if (item.isExpanded()) item.collapse();
         else item.expand();
         return;
       }
-      if (entry.kind === "team-space") {
+      if (entry.kind === "personal-section" || entry.kind === "team-space") {
         latestRef.current.onOpenSpace(entry.space);
         return;
       }
@@ -718,6 +721,7 @@ function ScopedWorkspaceFileTree(props: WorkspaceFileTreeProps): ReactElement {
         const rawItemProps = item.getProps();
 
         if (entry.kind === "personal-section") {
+          const isSelected = selectedSpaceId === entry.space.id && selectedNodeId === undefined;
           const controls: WorkspaceFileTreeControls = {
             expand: () => item.expand(),
             refresh: () => fetchBranch(entry.space.id, null, id, { force: true }),
@@ -726,26 +730,34 @@ function ScopedWorkspaceFileTree(props: WorkspaceFileTreeProps): ReactElement {
             <div
               key={item.getKey()}
               {...rawItemProps}
-              className={`${css.sectionRow} ${isDropTarget ? css.dropActive : ""} ${isFocused ? css.focused : ""}`}
+              className={`${css.spaceRow} ${isSelected ? css.selected : ""} ${isDropTarget ? css.dropActive : ""} ${isFocused ? css.focused : ""}`}
+              data-depth={0}
               onClick={(event) => {
                 rawItemProps.onClick?.(event);
-                if (expanded) item.collapse();
-                else item.expand();
+                onOpenSpace(entry.space);
               }}
+              onMouseEnter={() => setHoveredGuideOwner(expanded ? id : null)}
             >
-              <button
-                type="button"
-                tabIndex={-1}
-                className={css.sectionButton}
-                aria-expanded={expanded}
-              >
-                {isSpinning ? (
-                  <span className={css.inlineSpinner} aria-hidden="true" />
-                ) : (
-                  <ChevronRightIcon className={`${css.chevron} ${expanded ? css.expanded : ""}`} />
-                )}
-                <span>{entry.label}</span>
-              </button>
+              <TreeToggle
+                expanded={expanded}
+                spinning={isSpinning}
+                name={entry.label}
+                actionLabel={expanded ? copy.collapse : copy.expand}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  if (expanded) item.collapse();
+                  else item.expand();
+                }}
+              />
+              <span className={css.itemLabel}>
+                <UserIcon className={css.spaceIcon} />
+                <span className={css.itemName} title={entry.label}>
+                  {entry.label}
+                </span>
+                {entry.space.publicRead ? (
+                  <GlobeIcon className={css.publicIcon} aria-hidden="true" />
+                ) : null}
+              </span>
               <span
                 className={css.actions}
                 onClick={stopPropagation}
@@ -825,6 +837,9 @@ function ScopedWorkspaceFileTree(props: WorkspaceFileTreeProps): ReactElement {
                 <span className={css.itemName} title={entry.space.name}>
                   {entry.space.name}
                 </span>
+                {entry.space.publicRead ? (
+                  <GlobeIcon className={css.publicIcon} aria-hidden="true" />
+                ) : null}
               </span>
               <span
                 className={css.actions}
@@ -1048,7 +1063,9 @@ function computeVisualDepth(entry: TreeEntry, rawLevel: number): number {
   if (entry.kind === "personal-section" || entry.kind === "teams-section" || entry.kind === "team-space") {
     return 0;
   }
-  // Personal root nodes sit at rawLevel=1 -> visualDepth=0.
+  if (entry.kind === "node" && entry.space.type === "personal") {
+    return rawLevel;
+  }
   // Team root nodes sit at rawLevel=2 -> visualDepth=1.
   return Math.max(0, rawLevel - 1);
 }
@@ -1058,7 +1075,7 @@ function collectGuideOwners(item: ItemInstance<TreeEntry>): string[] {
   let cursor = item.getParent();
   while (cursor !== undefined) {
     const id = cursor.getId();
-    if (id !== ROOT_ID && id !== PERSONAL_SECTION_ID && id !== TEAMS_SECTION_ID) {
+    if (id !== ROOT_ID && id !== TEAMS_SECTION_ID) {
       owners.unshift(id);
     }
     cursor = cursor.getParent();

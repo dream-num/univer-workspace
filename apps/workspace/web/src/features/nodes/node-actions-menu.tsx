@@ -1,10 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CircleDot, Ellipsis, ExternalLink, Link2, Pencil, Share2, Trash2 } from "lucide-react";
+import { CircleDot, Ellipsis, ExternalLink, FolderInput, Link2, Pencil, Share2, Trash2 } from "lucide-react";
 import { useState, type ReactElement, type ReactNode } from "react";
 import { useUpdateNode, useTrashNode } from "./nodes.commands";
 import type { components } from "../../../../generated/http/schema.js";
 import { ShareDialog } from "../permissions";
+import { MoveNodeDialog } from "./move-node-dialog";
 import { spaceQueryOptions } from "../spaces/spaces.queries";
 import { spaceSupportsIssues } from "../spaces/space.rules";
 import { useI18n } from "../../shared/i18n";
@@ -44,6 +45,7 @@ export function NodeActionsMenu(props: {
   const router = useRouter();
   const [shareOpen, setShareOpen] = useState(false);
   const [renameOpen, setRenameOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
   const [editName, setEditName] = useState(props.node.name);
   const [trashOpen, setTrashOpen] = useState(false);
   const spaces = useQuery(spaceQueryOptions(props.showIssueAction ? props.node.spaceId : undefined));
@@ -115,6 +117,10 @@ export function NodeActionsMenu(props: {
       }
       setEditName(props.node.name);
       setRenameOpen(true);
+      return;
+    }
+    if (action === "move") {
+      setMoveOpen(true);
       return;
     }
     setTrashOpen(true);
@@ -190,6 +196,14 @@ export function NodeActionsMenu(props: {
         onClose={() => setShareOpen(false)}
       />
 
+      {moveOpen ? (
+        <MoveNodeDialog
+          node={props.node}
+          onClose={() => setMoveOpen(false)}
+          {...(props.onMutated ? { onMoved: props.onMutated } : {})}
+        />
+      ) : null}
+
       <Dialog
         open={renameOpen}
         onOpenChange={(open) => {
@@ -232,7 +246,7 @@ export function NodeActionsMenu(props: {
   );
 }
 
-type NodeAction = "open" | "share" | "copy" | "issue" | "rename" | "trash";
+type NodeAction = "open" | "share" | "copy" | "issue" | "rename" | "move" | "trash";
 
 function NodeActionItems(props: {
   readonly node: Node;
@@ -244,8 +258,8 @@ function NodeActionItems(props: {
   const { t } = useI18n();
   const Item = props.context ? ContextMenuItem : MenuItem;
   const Separator = props.context ? ContextMenuSeparator : MenuSeparator;
-  const canEdit =
-    props.node.capabilities.rename || (props.customEdit && props.node.capabilities.move);
+  const canRename = props.node.capabilities.rename;
+  const canMove = props.node.capabilities.move;
 
   return (
     <>
@@ -269,11 +283,17 @@ function NodeActionItems(props: {
           {t("issueReferenceFromNode")}
         </Item>
       ) : null}
-      {canEdit ? <Separator /> : null}
-      {canEdit ? (
+      {canRename || canMove ? <Separator /> : null}
+      {canRename ? (
         <Item onClick={() => props.onAction("rename")}>
           <Pencil />
-          {props.customEdit ? t("editItem") : t("rename")}
+          {t("rename")}
+        </Item>
+      ) : null}
+      {canMove ? (
+        <Item onClick={() => props.onAction("move")}>
+          <FolderInput />
+          {t("moveTo")}
         </Item>
       ) : null}
       {props.node.capabilities.trash ? <Separator /> : null}

@@ -27,7 +27,7 @@ import { apiError } from "../../shared/api/errors";
 import { useI18n, type MessageKey } from "../../shared/i18n";
 import { ModeSettings } from "../mode-settings";
 import { SidebarResizeHandle, useMediaQuery, useResizableSidebar } from "../../shared/resizable-sidebar";
-import { Button, Drawer, LoadingScreen, Tooltip } from "../../shared/ui";
+import { Button, Drawer, LoadingScreen, MenuItem, Tooltip } from "../../shared/ui";
 import { cn } from "../../shared/utils/cn";
 import {
   AccountMenu,
@@ -329,16 +329,6 @@ export function WikiShell({
                   </Button>
                 </Tooltip>
               ) : null}
-              <Tooltip content={t("appSettings")}>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label={t("appSettings")}
-                  onClick={() => setAppSettingsOpen(true)}
-                >
-                  <Settings />
-                </Button>
-              </Tooltip>
               <AccountMenu
                 currentSession={currentSession}
                 onProfile={() => setProfileDialogOpen(true)}
@@ -346,7 +336,12 @@ export function WikiShell({
                 onAccessTokens={() => setAccessTokensOpen(true)}
                 logoutPending={logout.isPending}
                 onLogout={() => logout.mutate()}
-                extraItems={null}
+                extraItems={
+                  <MenuItem onClick={() => setAppSettingsOpen(true)}>
+                    <Settings />
+                    {t("appSettings")}
+                  </MenuItem>
+                }
               />
             </div>
           </header>
