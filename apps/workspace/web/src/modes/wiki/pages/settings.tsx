@@ -1,151 +1,351 @@
 import type { SpaceSettingsPageProps } from "../../page.types";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Copy } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { AlertTriangle, Check, Copy, Globe, Link2, LockKeyhole } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { DeleteSpaceDialog, spaceQueryOptions, useUpdateSpace } from "../../../features/spaces";
 import { useI18n } from "../../../shared/i18n";
-import { Button, Field, Input, Textarea, toast } from "../../../shared/ui";
+import { Button, ConfirmDialog, Input, Switch, Textarea, toast } from "../../../shared/ui";
+import { SpaceVisibilityBadge } from "../space-visibility-badge";
+import { WikiSpaceSettingsLayout } from "../wiki-space-settings-layout";
 
-export function WikiSpaceSettingsPage({ spaceId }: SpaceSettingsPageProps) {
+export function WikiSpaceSettingsPage({ spaceId, section }: SpaceSettingsPageProps) {
+  const current = section === "more" ? "more" : "general";
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto bg-background">
-      <div className="mx-auto max-w-6xl px-6 py-6 max-[720px]:px-4 max-[720px]:py-4">
+    <WikiSpaceSettingsLayout spaceId={spaceId} current={current}>
+      {current === "more" ? (
+        <SpaceMoreSettings key={spaceId} spaceId={spaceId} />
+      ) : (
         <SpaceGeneralSettings key={spaceId} spaceId={spaceId} />
-      </div>
-    </div>
+      )}
+    </WikiSpaceSettingsLayout>
   );
 }
 
 function SpaceGeneralSettings({ spaceId }: { readonly spaceId: string }) {
-  const navigate = useNavigate();
   const spaces = useQuery(spaceQueryOptions(spaceId));
   const { t } = useI18n();
   const space = spaces.data;
+
   const [name, setName] = useState(space?.name ?? "");
-  const [publicRead, setPublicRead] = useState(space?.publicRead ?? false);
   const [description, setDescription] = useState(space?.description ?? "");
-  const [error, setError] = useState<string>();
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const rename = useUpdateSpace(spaceId);
-  function update(values: Parameters<typeof rename.mutate>[0]) {
-    rename.mutate(values, {
+  const [nameError, setNameError] = useState<string>();
+  const [copiedField, setCopiedField] = useState<"id" | "link" | null>(null);
+  const [confirmPrivateOpen, setConfirmPrivateOpen] = useState(false);
+  const [confirmPersonalPublicOpen, setConfirmPersonalPublicOpen] = useState(false);
+
+  const updateSpace = useUpdateSpace(spaceId);
+
+  useEffect(() => {
+    if (!space) return;
+    setName(space.name);
+    setDescription(space.description);
+  }, [space?.name, space?.description]);
+
+  if (!space) return null;
+
+  const canEdit = space.capabilities.renameSpace;
+  const trimmedName = name.trim();
+  const trimmedDescription = description.trim();
+  const isNameDirty = trimmedName !== space.name;
+  const isDescriptionDirty = trimmedDescription !== space.description;
+  const isProfileDirty = isNameDirty || isDescriptionDirty;
+  const spaceUrl = new URL(`/spaces/${encodeURIComponent(spaceId)}`, window.location.origin).toString();
+
+  function mutateSpace(
+    values: Parameters<typeof updateSpace.mutate>[0],
+    options?: { readonly onSuccess?: () => void },
+  ) {
+    updateSpace.mutate(values, {
       onSuccess: () => {
-        toast.success(t("spaceRenamed"));
-        void navigate({ to: "/spaces/$spaceId", params: { spaceId } });
+        toast.success(t("spaceSettingsSaved"));
+        options?.onSuccess?.();
       },
-      onError: (mutationError) => toast.error(mutationError.message),
+      onError: (mutationError) => {
+        toast.error(mutationError.message);
+      },
     });
   }
-  if (!space) return null;
-  const canEdit = space.capabilities.renameSpace;
-  const submit = (event: FormEvent) => {
+
+  const submitProfile = (event: FormEvent) => {
     event.preventDefault();
-    if (!name.trim()) {
-      setError(t("enterSpaceName"));
+    if (!trimmedName) {
+      setNameError(t("enterSpaceName"));
       return;
     }
-    update({ name: name.trim(), publicRead, description: description.trim() });
+    mutateSpace({
+      ...(isNameDirty ? { name: trimmedName } : {}),
+      ...(isDescriptionDirty ? { description: trimmedDescription } : {}),
+    });
   };
-  const copySpaceId = async () => {
+
+  const resetProfile = () => {
+    setName(space.name);
+    setDescription(space.description);
+    setNameError(undefined);
+  };
+
+  const copyValue = async (field: "id" | "link", value: string) => {
     try {
-      await navigator.clipboard.writeText(spaceId);
-      toast.success(t("spaceIdCopied"));
+      await navigator.clipboard.writeText(value);
+      setCopiedField(field);
+      toast.success(t(field === "link" ? "linkCopied" : "spaceIdCopied"));
+      window.setTimeout(() => {
+        setCopiedField((current) => (current === field ? null : current));
+      }, 1800);
     } catch {
-      toast.error(t("copySpaceIdFailed"));
+      toast.error(t(field === "link" ? "copyLinkFailed" : "copySpaceIdFailed"));
     }
   };
 
-  const canDelete = space.type === "team" && space.capabilities.deleteSpace;
+  const handlePublicReadChange = (next: boolean) => {
+    if (!next && space.publicRead) {
+      setConfirmPrivateOpen(true);
+      return;
+    }
+    if (next && !space.publicRead && space.type === "personal") {
+      setConfirmPersonalPublicOpen(true);
+      return;
+    }
+    mutateSpace({ publicRead: next });
+  };
 
   return (
-    <div className="grid max-w-xl gap-8">
-      <form className="grid gap-6" onSubmit={submit}>
-        <Field label={t("spaceName")} htmlFor="space-name" error={error}>
+    <div className="grid gap-8 pb-12" aria-busy={updateSpace.isPending}>
+      {!canEdit ? (
+        <p role="status" className="m-0 rounded-lg border border-border bg-surface/50 px-4 py-3 text-sm text-muted-foreground">
+          {t("settingsReadOnly")}
+        </p>
+      ) : null}
+
+      {/* Section 1: Basic Information (light, stacked form directly on canvas) */}
+      <form className="grid max-w-xl gap-5" onSubmit={submitProfile}>
+        <div className="grid gap-1.5">
+          <label htmlFor="wiki-space-name" className="text-[13.5px] font-medium text-foreground">
+            {t("spaceName")}
+          </label>
           <Input
-            id="space-name"
+            id="wiki-space-name"
             maxLength={100}
             value={name}
-            disabled={!canEdit}
-            invalid={Boolean(error)}
+            disabled={!canEdit || updateSpace.isPending}
+            invalid={Boolean(nameError)}
             onChange={(event) => {
-              setError(undefined);
+              setNameError(undefined);
               setName(event.target.value);
             }}
           />
+          {nameError ? (
+            <p role="alert" className="m-0 text-xs text-destructive">
+              {nameError}
+            </p>
+          ) : null}
           {space.type === "team" ? (
             <div className="flex min-w-0 items-center gap-1 text-xs text-subtle-foreground">
               <span className="shrink-0">{t("teamSpaceId")}:</span>
-              <code className="truncate text-foreground" title={spaceId}>
+              <code className="truncate font-mono text-muted-foreground" title={spaceId}>
                 {spaceId}
               </code>
-              <Button
+              <button
                 type="button"
                 aria-label={t("copySpaceId")}
                 title={t("copySpaceId")}
-                size="icon-sm"
-                variant="ghost"
-                onClick={() => void copySpaceId()}
+                onClick={() => void copyValue("id", spaceId)}
+                className="grid size-5 shrink-0 cursor-pointer place-items-center rounded text-subtle-foreground transition-colors hover:bg-accent hover:text-foreground"
               >
-                <Copy />
+                {copiedField === "id" ? (
+                  <Check className="size-3 text-success" />
+                ) : (
+                  <Copy className="size-3" />
+                )}
+              </button>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="grid gap-1.5">
+          <div className="flex items-baseline justify-between gap-2">
+            <label htmlFor="wiki-space-description" className="text-[13.5px] font-medium text-foreground">
+              {t("spaceDescription")}
+            </label>
+            <span className="text-[11px] text-subtle-foreground tnum">
+              {description.length} / 350
+            </span>
+          </div>
+          <Textarea
+            id="wiki-space-description"
+            maxLength={350}
+            rows={3}
+            placeholder={t("spaceDescriptionHint")}
+            value={description}
+            disabled={!canEdit || updateSpace.isPending}
+            onChange={(event) => setDescription(event.target.value)}
+          />
+        </div>
+
+        {canEdit ? (
+          <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!isProfileDirty || !trimmedName || updateSpace.isPending}
+            >
+              {t("saveChanges")}
+            </Button>
+            {isProfileDirty ? (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={updateSpace.isPending}
+                  onClick={resetProfile}
+                >
+                  {t("cancel")}
+                </Button>
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className="size-1.5 rounded-full bg-brand-600" aria-hidden="true" />
+                  {t("unsavedChanges")}
+                </span>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+      </form>
+
+      {/* Section 2: Access & Visibility */}
+      <section className="grid max-w-xl gap-3 border-t border-border pt-7">
+        <div>
+          <h2 className="m-0 text-sm font-semibold text-foreground">{t("spaceSettingsAccess")}</h2>
+          <p className="m-0 mt-0.5 text-xs text-muted-foreground">{t("spaceSettingsAccessDescription")}</p>
+        </div>
+
+        <div className="overflow-hidden rounded-lg border border-border bg-background divide-y divide-border">
+          <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+            <div className="flex min-w-0 items-start gap-3">
+              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700">
+                {space.publicRead ? <Globe className="size-4" /> : <LockKeyhole className="size-4" />}
+              </span>
+              <div className="grid min-w-0 gap-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span id="wiki-public-read-label" className="text-[13.5px] font-medium text-foreground">
+                    {t("publicRead")}
+                  </span>
+                  <SpaceVisibilityBadge publicRead={space.publicRead} showIcon={false} />
+                </div>
+                <p id="wiki-public-read-desc" className="m-0 text-xs leading-5 text-muted-foreground">
+                  {t("publicReadDescription")}
+                </p>
+              </div>
+            </div>
+            <Switch
+              checked={space.publicRead}
+              disabled={!canEdit || updateSpace.isPending}
+              aria-labelledby="wiki-public-read-label"
+              aria-describedby="wiki-public-read-desc"
+              onCheckedChange={handlePublicReadChange}
+            />
+          </div>
+
+          {space.publicRead ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-surface/40 px-4 py-2.5">
+              <span className="flex min-w-0 flex-1 items-center gap-1.5 text-xs text-muted-foreground">
+                <Link2 className="size-3.5 shrink-0" aria-hidden="true" />
+                <code className="truncate font-mono text-[11px] text-foreground">{spaceUrl}</code>
+              </span>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => void copyValue("link", spaceUrl)}
+              >
+                {copiedField === "link" ? <Check className="text-success" /> : <Copy />}
+                {t("copySpaceLink")}
               </Button>
             </div>
           ) : null}
-        </Field>
-        <Field label={t("spaceDescription")} htmlFor="space-description" hint={t("spaceDescriptionHint")}>
-          <Textarea
-            id="space-description"
-            maxLength={350}
-            rows={3}
-            value={description}
-            disabled={!canEdit}
-            onChange={(event) => setDescription(event.target.value)}
-          />
-        </Field>
-        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-lg border border-border p-4">
-          <span className="grid gap-1">
-            <span className="text-sm font-medium text-foreground">{t("publicRead")}</span>
-            <span className="text-sm text-subtle-foreground">{t("publicReadDescription")}</span>
-          </span>
-          <input
-            className="mt-0.5 size-4 accent-primary"
-            type="checkbox"
-            checked={publicRead}
-            disabled={!canEdit}
-            onChange={(event) => setPublicRead(event.target.checked)}
-          />
-        </label>
-        <div className="flex justify-end">
-          <Button type="submit" disabled={!canEdit || rename.isPending}>
-            {t("save")}
-          </Button>
         </div>
-      </form>
-      {canDelete ? (
-        <section className="grid gap-3" aria-labelledby="wiki-settings-danger-heading">
-          <h3 id="wiki-settings-danger-heading" className="text-base font-semibold text-destructive">
-            {t("settingsDangerZone")}
-          </h3>
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-destructive/30 p-4">
-            <div className="min-w-0 flex-1 basis-56">
-              <h4 className="text-sm font-medium text-foreground">{t("deleteSpace")}</h4>
-              <p className="mt-1 text-sm text-subtle-foreground">{t("deleteSpaceDescription")}</p>
-            </div>
-            <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
-              {t("deleteSpace")}
-            </Button>
-          </div>
-          <DeleteSpaceDialog
-            spaceId={spaceId}
-            spaceName={space.name}
-            open={deleteOpen}
-            onOpenChange={setDeleteOpen}
-            onDeleted={async () => {
-              await navigate({ to: "/home", replace: true });
-            }}
-          />
-        </section>
-      ) : null}
+      </section>
+
+      <ConfirmDialog
+        open={confirmPersonalPublicOpen}
+        onOpenChange={setConfirmPersonalPublicOpen}
+        title={t("spaceSettingsPublicPersonalOnTitle")}
+        description={t("spaceSettingsPublicPersonalOnDescription")}
+        confirmText={t("turnOn")}
+        cancelText={t("cancel")}
+        danger
+        disabled={updateSpace.isPending}
+        onConfirm={() => {
+          mutateSpace({ publicRead: true }, { onSuccess: () => setConfirmPersonalPublicOpen(false) });
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmPrivateOpen}
+        onOpenChange={setConfirmPrivateOpen}
+        title={t("spaceSettingsPublicOffTitle")}
+        description={t("spaceSettingsPublicOffDescription")}
+        confirmText={t("turnOff")}
+        cancelText={t("cancel")}
+        danger
+        disabled={updateSpace.isPending}
+        onConfirm={() => {
+          mutateSpace({ publicRead: false }, { onSuccess: () => setConfirmPrivateOpen(false) });
+        }}
+      />
     </div>
+  );
+}
+
+function SpaceMoreSettings({ spaceId }: { readonly spaceId: string }) {
+  const navigate = useNavigate();
+  const spaces = useQuery(spaceQueryOptions(spaceId));
+  const { t } = useI18n();
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const space = spaces.data;
+
+  if (!space) return null;
+
+  const canDelete = space.type === "team" && space.capabilities.deleteSpace;
+
+  if (!canDelete) {
+    return (
+      <p role="status" className="m-0 max-w-xl rounded-lg border border-border bg-surface/50 px-4 py-3 text-sm text-muted-foreground">
+        {t("settingsReadOnly")}
+      </p>
+    );
+  }
+
+  return (
+    <section
+      className="grid max-w-xl gap-4 pb-12"
+      aria-labelledby="wiki-settings-more-heading"
+    >
+      <h2 id="wiki-settings-more-heading" className="m-0 text-sm font-semibold text-foreground">
+        {t("spaceManagement")}
+      </h2>
+
+      <div className="flex items-start gap-2.5 rounded-lg bg-warning-soft px-3.5 py-3 text-[13px] leading-5 text-warning-soft-foreground">
+        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+        <p className="m-0">{t("deleteSpaceDescription")}</p>
+      </div>
+
+      <div>
+        <Button variant="destructive" size="sm" onClick={() => setDeleteOpen(true)}>
+          {t("deleteSpace")}
+        </Button>
+      </div>
+
+      <DeleteSpaceDialog
+        spaceId={spaceId}
+        spaceName={space.name}
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        onDeleted={async () => {
+          await navigate({ to: "/home", replace: true });
+        }}
+      />
+    </section>
   );
 }

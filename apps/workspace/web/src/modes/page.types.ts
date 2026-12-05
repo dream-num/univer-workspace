@@ -27,8 +27,10 @@ export interface FolderPageProps {
   readonly username: string | undefined;
 }
 
+export type SpaceSettingsSection = "general" | "more";
 export interface SpaceSettingsPageProps {
   readonly spaceId: string;
+  readonly section?: SpaceSettingsSection;
 }
 
 export type { WorktreeDashboardSearch as WorktreesPageProps } from "../features/worktrees/worktree-review-search";

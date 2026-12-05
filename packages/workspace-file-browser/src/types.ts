@@ -16,6 +16,7 @@ export interface WorkspaceFileSpace {
   readonly id: string;
   readonly type: "personal" | "team";
   readonly name: string;
+  readonly publicRead?: boolean;
   readonly accessRole: WorkspaceFileAccessRole;
   readonly capabilities: WorkspaceFileSpaceCapabilities;
 }
@@ -147,6 +148,11 @@ export interface WorkspaceFileBrowserProps {
   readonly refreshKey?: number;
   readonly onOpenSpace: (space: WorkspaceFileSpace) => void;
   readonly onOpenNode: (node: WorkspaceFileNode) => void;
+  /** Additional space actions owned by the embedding product. */
+  readonly renderSpaceActions?: (
+    space: WorkspaceFileSpace,
+    controls: WorkspaceFileTreeControls,
+  ) => ReactNode;
   /** Additional node actions owned by the embedding product. */
   readonly renderNodeActions?: (
     node: WorkspaceFileNode,

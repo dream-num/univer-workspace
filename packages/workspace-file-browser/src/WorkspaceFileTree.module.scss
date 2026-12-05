@@ -50,7 +50,17 @@
 }
 
 .teamsSectionRow {
-  margin-top: 10px;
+  margin-top: 16px;
+}
+
+.teamsSectionRow::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  inset-inline: 6px;
+  height: 1px;
+  background: color-mix(in srgb, var(--uwfb-border) 70%, transparent);
+  pointer-events: none;
 }
 
 .sectionButton,
@@ -284,6 +294,13 @@
   height: 15px;
   flex: none;
   color: var(--color-muted-foreground, var(--uwfb-text-subtle));
+}
+
+.publicIcon {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--uwfb-text-subtle);
 }
 
 /* Floating overlay action bar with soft gradient backdrop — zero horizontal text shift */

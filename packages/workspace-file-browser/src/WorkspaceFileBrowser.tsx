@@ -4,7 +4,6 @@ import {
   DialogClose,
   Field,
   Input,
-  ListTreeIcon,
   PlusIcon,
   Tooltip,
   toast,
@@ -89,18 +88,7 @@ export function WorkspaceFileBrowser(props: WorkspaceFileBrowserProps) {
                 }}
               />
             ) : null}
-            {space.type === "personal" ? (
-              <Tooltip content={copy.openInNewTab}>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={copy.openInNewTab}
-                  onClick={() => props.onOpenSpace(space)}
-                >
-                  <ListTreeIcon />
-                </Button>
-              </Tooltip>
-            ) : null}
+            {props.renderSpaceActions?.(space, controls)}
           </>
         )}
         decorateNodeRow={(node, controls, renderRow) => (

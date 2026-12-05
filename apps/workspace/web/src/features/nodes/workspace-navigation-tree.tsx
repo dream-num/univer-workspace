@@ -9,10 +9,19 @@ import {
 } from "@univerjs/univer-workspace-file-browser";
 import { isCancelledError, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Ellipsis, FolderOpen, Settings, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { components } from "../../../../generated/http/schema.js";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
+import {
+  Button,
+  MenuContent,
+  MenuItem,
+  MenuRoot,
+  MenuTrigger,
+  Tooltip,
+} from "../../shared/ui";
 import { useSetNodeGrant, useRemoveNodeGrant, useSetLinkSharing } from "../permissions/permissions.commands";
 import { useI18n } from "../../shared/i18n";
 import { useCreateTeamSpace } from "../spaces/spaces.commands";
@@ -182,6 +191,58 @@ export function WorkspaceNavigationTree(props: {
       {...(props.selectedNodeId === undefined ? {} : { selectedNodeId: props.selectedNodeId })}
       {...(props.selectedNodePath === undefined ? {} : { selectedNodePath: props.selectedNodePath })}
       refreshKey={refreshKey}
+      renderSpaceActions={(space) => {
+        const showMembers = space.type === "team";
+        const showSettings = space.capabilities.renameSpace;
+        return (
+          <MenuRoot>
+            <Tooltip content={t("spaceActions")}>
+              <MenuTrigger
+                render={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t("spaceActions")}
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <Ellipsis />
+                  </Button>
+                }
+              />
+            </Tooltip>
+            <MenuContent align="end" sideOffset={4} className="w-48">
+              <MenuItem
+                onClick={() => {
+                  void navigate({ to: "/spaces/$spaceId", params: { spaceId: space.id } });
+                }}
+              >
+                <FolderOpen />
+                {t("openSpaceFiles")}
+              </MenuItem>
+              {showMembers ? (
+                <MenuItem
+                  onClick={() => {
+                    void navigate({ to: "/spaces/$spaceId/members", params: { spaceId: space.id } });
+                  }}
+                >
+                  <Users />
+                  {t("members")}
+                </MenuItem>
+              ) : null}
+              {showSettings ? (
+                <MenuItem
+                  onClick={() => {
+                    void navigate({ to: "/spaces/$spaceId/settings", params: { spaceId: space.id } });
+                  }}
+                >
+                  <Settings />
+                  {t("spaceSettings")}
+                </MenuItem>
+              ) : null}
+            </MenuContent>
+          </MenuRoot>
+        );
+      }}
       onOpenSpace={(space) => {
         void navigate({ to: "/spaces/$spaceId", params: { spaceId: space.id } });
       }}
@@ -197,6 +258,7 @@ function toWorkspaceFileSpace(space: Space): WorkspaceFileSpace {
     id: space.id,
     type: space.type,
     name: space.name,
+    publicRead: space.publicRead,
     accessRole: space.accessRole,
     capabilities: space.capabilities,
   };

@@ -127,7 +127,7 @@ export function resolveWorkspaceShellProps(input: {
             }
           : {}),
         selectedView: "members",
-        headerTitle: t("members"),
+        ...(mode === "wiki" ? {} : { headerTitle: t("members") }),
       };
     case "/_workspace/spaces_/$spaceId/settings":
       return {
@@ -138,7 +138,7 @@ export function resolveWorkspaceShellProps(input: {
               repositoryBreadcrumbs: [{ label: t("spaceSettings"), settingsSpaceId: spaceId }],
             }
           : {}),
-        headerTitle: t("settingsGeneral"),
+        ...(mode === "wiki" ? {} : { headerTitle: t("settingsGeneral") }),
       };
     case "/_workspace/spaces_/$spaceId/trash":
       return {
