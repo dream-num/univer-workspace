@@ -174,6 +174,9 @@ export function createSpacesModule(options: {
           "At least one Space setting is required."
         );
       }
+      if (input.name !== undefined && access.type !== "team") {
+        throw new ApplicationError("INVALID_INPUT", 400, "Only a Team Space can be renamed.", "name");
+      }
       const name = input.name === undefined ? undefined : validName(input.name);
       const publicRead = input.publicRead === undefined ? undefined : validBoolean(input.publicRead, "publicRead");
       const description = input.description === undefined ? undefined : validDescription(input.description);

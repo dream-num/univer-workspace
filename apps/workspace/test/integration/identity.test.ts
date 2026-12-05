@@ -608,8 +608,9 @@ describe("identity", () => {
         };
       },
     };
+    const repositories = createSqliteRepositories(database);
     const identity = createIdentityModule({
-      repository: createSqliteRepositories(database).identity,
+      repository: repositories.identity,
       sessionTtlMs: 60_000,
       discordOAuthProvider: discordProvider,
       oauthStateSecret: "test-oauth-state-secret",
@@ -652,7 +653,7 @@ describe("identity", () => {
           ],
         },
       });
-      expect(database.connection.prepare("SELECT name FROM spaces").all()).toEqual([{ name: "Alice on Discord 的个人空间" }]);
+      expect(await repositories.spaces.listViews(botLogin.view.user.id, "mine")).toMatchObject([{ name: "Alice on Discord" }]);
       expect(tableCount(database, "users")).toBe(1);
       expect(tableCount(database, "spaces")).toBe(1);
       expect(tableCount(database, "external_identities")).toBe(1);

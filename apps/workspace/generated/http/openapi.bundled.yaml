@@ -7808,8 +7808,8 @@ components:
           minLength: 1
           maxLength: 100
           description: |
-            Follows the rule in `PasswordRegistration.displayName`. A Personal Space still named
-            `<old display name> 的个人空间` is renamed to match; a renamed Personal Space keeps its name.
+            Follows the rule in `PasswordRegistration.displayName`. A Personal Space always reports its owner's
+            current `displayName`.
         avatarUrl:
           type:
             - string
@@ -7969,6 +7969,7 @@ components:
           $ref: '#/components/schemas/SpaceType'
         name:
           type: string
+          description: Display name for a Team Space, or the owner's current `displayName` for a Personal Space.
         publicRead:
           type: boolean
           description: Whether anyone with a link can browse and open this Space read-only.
@@ -8166,6 +8167,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
+          description: Team Spaces only. Personal Spaces always take their owner's `displayName`.
         slug:
           $ref: '#/components/schemas/SpaceSlug'
           description: Team Spaces only. The previous slug is not reserved or redirected.

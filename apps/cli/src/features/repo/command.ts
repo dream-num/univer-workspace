@@ -135,7 +135,7 @@ export function createRepoCommand(spaces: WorkspaceSpaceFeature, context: RepoCo
   const edit = new Command("edit")
     .description("Change a repository's display name, description, visibility, proposals setting, acceptance deadline or landing setting")
     .argument("[ref]", "owner/slug, unique bare slug from repo list, Space ID or URL (default: $UVW_REPO)")
-    .option("--name <name>")
+    .option("--name <name>", "new display name (Team Spaces only)")
     .option("--description <text>", "plain text; an empty string clears it")
     .option("--visibility <visibility>", "public or private")
     .option("--proposals <who>", PROPOSALS_HELP)

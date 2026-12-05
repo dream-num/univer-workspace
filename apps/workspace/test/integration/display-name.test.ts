@@ -27,7 +27,7 @@ describe("display names", () => {
     expect(hostile.status).toBe(201);
     const cookie = hostile.headers.get("set-cookie")!.split(";", 1)[0]!;
     expect(await hostile.json()).toMatchObject({ user: { displayName: "Mallory Smith" } });
-    expect(await personalSpaceName(origin, cookie)).toBe("Mallory Smith 的个人空间");
+    expect(await personalSpaceName(origin, cookie)).toBe("Mallory Smith");
 
     for (const [username, displayName, message] of [
       ["alice", "alice@example.com", /cannot contain an email address/u],
@@ -119,23 +119,31 @@ describe("display names", () => {
     expect(await bot.json()).toMatchObject({ user: { username: `${userId}-0000000010` } });
   });
 
-  it("renames a default-named Personal Space with its owner and leaves a renamed one alone", async () => {
+  it("derives a Personal Space name from its owner's displayName and refuses renaming it", async () => {
     const origin = await start();
     const registered = await call(origin, "POST", "/api/auth/password/register", { username: "alice", displayName: "Alice", password: "correct horse battery staple" });
     const cookie = registered.headers.get("set-cookie")!.split(";", 1)[0]!;
     const rename = (displayName: string) => call(origin, "PATCH", "/api/users/me", { displayName }, { cookie });
 
+    expect(await personalSpaceName(origin, cookie)).toBe("Alice");
     expect((await rename("Alicia")).status).toBe(200);
-    expect(await personalSpaceName(origin, cookie)).toBe("Alicia 的个人空间");
+    expect(await personalSpaceName(origin, cookie)).toBe("Alicia");
 
     const refused = await rename("alicia@example.com");
     expect(refused.status).toBe(400);
-    expect(await personalSpaceName(origin, cookie)).toBe("Alicia 的个人空间");
+    expect(await personalSpaceName(origin, cookie)).toBe("Alicia");
 
     const space = await personalSpace(origin, cookie);
-    expect((await call(origin, "PATCH", `/api/spaces/${space.id}`, { name: "Alicia's drafts" }, { cookie })).status).toBe(200);
+    const spaceRename = await call(origin, "PATCH", `/api/spaces/${space.id}`, { name: "Alicia's drafts" }, { cookie });
+    expect(spaceRename.status).toBe(400);
+    expect(await spaceRename.json()).toMatchObject({ error: { code: "INVALID_INPUT", field: "name" } });
+    // Even if an older row still stores a legacy suffixed name, reads derive the owner's current displayName.
+    applications.at(-1)!.database.connection
+      .prepare("UPDATE spaces SET name = ? WHERE id = ?")
+      .run("Legacy 的个人空间", space.id);
+    expect(await personalSpaceName(origin, cookie)).toBe("Alicia");
     expect((await rename("Ali")).status).toBe(200);
-    expect(await personalSpaceName(origin, cookie)).toBe("Alicia's drafts");
+    expect(await personalSpaceName(origin, cookie)).toBe("Ali");
   });
 
   it("derives a clean name for the Discord bot instead of refusing the profile it relays", async () => {
@@ -176,7 +184,7 @@ describe("display names", () => {
       });
       expect(finished.issuedSession?.view.user).toMatchObject({ username: "alice.example", displayName: "alice.example" });
       expect(database.connection.prepare("SELECT name FROM spaces WHERE type = 'personal'").all().map(({ name }) => name))
-        .toEqual(["alice.example 的个人空间"]);
+        .toEqual(["alice.example"]);
     } finally {
       database.close();
     }

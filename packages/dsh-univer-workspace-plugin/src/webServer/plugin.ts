@@ -389,11 +389,12 @@ function createCapabilityHandler(
         if (!current.ok) return jsonResponse(res, 502, { error: "workspace_unavailable" });
         const currentBody = (await current.json()) as {
           id?: unknown;
+          type?: unknown;
           capabilities?: { renameSpace?: unknown };
         };
         if (currentBody.id !== spaceId)
           return jsonResponse(res, 502, { error: "workspace_unavailable" });
-        if (currentBody.capabilities?.renameSpace !== true)
+        if (currentBody.type !== "team" || currentBody.capabilities?.renameSpace !== true)
           return jsonResponse(res, 403, { error: "space_rename_forbidden" });
         const updated = await client.request(path, {
           method: "PATCH",

@@ -8,7 +8,7 @@ import { spaceFeature } from "../core/pr-support.js";
 
 const inputSchema = z.object({
   repo: repoInput,
-  name: z.string().optional().describe("New display name."),
+  name: z.string().optional().describe("New display name (Team Spaces only)."),
   description: z.string().optional().describe("Plain text; an empty string clears it."),
   visibility: z.enum(["public", "private"]).optional(),
   proposals: proposalsSchema.optional(),

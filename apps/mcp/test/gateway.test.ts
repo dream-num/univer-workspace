@@ -730,7 +730,7 @@ describe("gateway over real HTTP and the MCP client", () => {
       surface.push({ suffix, instructions: client.getInstructions(), tools });
     }
     const digest = createHash("sha256").update(`${JSON.stringify(surface, null, 2)}\n`).digest("hex");
-    expect(digest).toMatchInlineSnapshot(`"39d503312564da3f099dd733707da695d88961dd22fdc0c48be1771faa6f8b26"`);
+    expect(digest).toMatchInlineSnapshot(`"fb953ad33a1ce646d434f1cd986f04a998e23283188123a1a6bbb5221691ad3a"`);
   });
 
   it("says in pr_view's own output schema what to do with each freshness label, for clients that drop server instructions", async () => {

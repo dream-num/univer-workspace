@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from "pg";
 import type { SpaceListEntry, SpaceListScope } from "../../../modules/spaces/spaces.repository.js";
 import type { SpaceStar } from "../../../modules/spaces/spaces.types.js";
 import { previewedSql } from "../../preview-sql.js";
-import { ownsSpaceSql, proposesSql } from "../access/access.repository.js";
+import { effectiveSpaceNameSql, ownsSpaceSql, proposesSql } from "../access/access.repository.js";
 
 type Connection = Pool | PoolClient;
 
@@ -21,7 +21,7 @@ const starred = `EXISTS (SELECT 1 FROM space_stars WHERE space_stars.space_id = 
 const pinnable = `(${mine} OR (spaces.public_read AND ${starred}))`;
 const starCount = `(SELECT COUNT(*) FROM space_stars WHERE space_stars.space_id = spaces.id)`;
 // SQLite NOCASE folds only ASCII. The C collation also preserves its bytewise tie-break on IDs.
-const nameOrder = 'lower(spaces.name COLLATE "C"), spaces.id COLLATE "C"';
+const nameOrder = `lower((${effectiveSpaceNameSql("spaces", "users")}) COLLATE "C"), spaces.id COLLATE "C"`;
 
 const scopes: Record<SpaceListScope | "pins", { join: string; where: string; order: string }> = {
   mine: {
@@ -48,7 +48,7 @@ const scopes: Record<SpaceListScope | "pins", { join: string; where: string; ord
 };
 
 const selectSpaceView = `
-  SELECT spaces.id, spaces.type, spaces.name, spaces.owner_user_id AS "ownerUserId", ${owned} AS "owned",
+  SELECT spaces.id, spaces.type, ${effectiveSpaceNameSql("spaces", "users")} AS name, spaces.owner_user_id AS "ownerUserId", ${owned} AS "owned",
     spaces.public_read AS "publicRead", ${previewed} AS "previewed", space_members.role AS "memberRole", ${proposesSql("spaces", "$1")} AS "proposes", spaces.landing,
     users.username AS "ownerUsername", spaces.description, spaces.slug, spaces.proposals,
     spaces.accept_after_hours AS "acceptAfterHours"

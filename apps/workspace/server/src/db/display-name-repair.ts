@@ -1,4 +1,4 @@
-import { deriveUserDisplayName, isUnsafeDisplayName, personalSpaceName } from "../modules/identity/display-name.js";
+import { deriveUserDisplayName, isUnsafeDisplayName } from "../modules/identity/display-name.js";
 
 export interface StoredDisplayName {
   readonly id: string;
@@ -17,7 +17,8 @@ export interface DisplayNameRepair {
   readonly spaces: readonly { readonly id: string; readonly name: string }[];
 }
 
-const DEFAULT_NAME_SUFFIX = personalSpaceName("");
+// Historical V22/V25 migration suffix for Personal Spaces created before names were derived on read.
+const LEGACY_DEFAULT_NAME_SUFFIX = " 的个人空间";
 
 /**
  * Single entry of the display-name data repair. Two product versions run it over every User and Personal Space:
@@ -47,9 +48,9 @@ export function planDisplayNameRepair(
     }),
     spaces: personalSpaces.flatMap((space) => {
       const owner = names.get(space.owner_user_id);
-      if (!owner || !space.name.endsWith(DEFAULT_NAME_SUFFIX)) return [];
-      const held = space.name.slice(0, -DEFAULT_NAME_SUFFIX.length);
-      const name = personalSpaceName(owner.after);
+      if (!owner || !space.name.endsWith(LEGACY_DEFAULT_NAME_SUFFIX)) return [];
+      const held = space.name.slice(0, -LEGACY_DEFAULT_NAME_SUFFIX.length);
+      const name = `${owner.after}${LEGACY_DEFAULT_NAME_SUFFIX}`;
       return (held === owner.before || isUnsafeDisplayName(held)) && name !== space.name ? [{ id: space.id, name }] : [];
     }),
   };

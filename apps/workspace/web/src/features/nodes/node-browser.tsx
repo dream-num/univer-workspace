@@ -178,6 +178,9 @@ export function NodeBrowser(props: {
     }
   };
 
+  const spaceRootLabel =
+    props.page.space.type === "personal" ? t("personalSpace") : props.page.space.name;
+
   const folderBreadcrumb =
     parentNodeId && !props.showParentRow ? (
       <Breadcrumb
@@ -185,10 +188,10 @@ export function NodeBrowser(props: {
           ...(props.page.navigationRootNodeId === null
             ? [
                 {
-                  label: props.page.space.name,
+                  label: spaceRootLabel,
                   link: (
                     <Link to="/spaces/$spaceId" params={{ spaceId: props.page.space.id }}>
-                      {props.page.space.name}
+                      {spaceRootLabel}
                     </Link>
                   ),
                 },

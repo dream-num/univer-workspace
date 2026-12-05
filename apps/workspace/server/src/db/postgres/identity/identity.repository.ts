@@ -1,6 +1,5 @@
 import type { PostgresDatabase } from "../connection.js";
 import type { AgentSpace, AuthenticationMethods, ExternalIdentityProvider, User } from "../../../modules/identity/identity.types.js";
-import { personalSpaceName } from "../../../modules/identity/display-name.js";
 import type { WriteSource } from "../../../modules/identity/write-source.js";
 import type {
   StoredPrincipal,
@@ -68,10 +67,13 @@ export class PostgresIdentityRepository implements IdentityRepository {
   async listAgentSpaces(agentUserId: string): Promise<readonly AgentSpace[]> {
     return await this._database
       .prepare(
-        `SELECT spaces.id, spaces.type, spaces.name,
+        `SELECT spaces.id, spaces.type,
+           CASE WHEN spaces.type = 'personal' THEN users.display_name ELSE spaces.name END AS name,
            (SELECT COUNT(*) FROM nodes JOIN resources ON resources.node_id = nodes.id
             WHERE nodes.space_id = spaces.id AND nodes.trash_batch_id IS NULL)::integer AS files
-         FROM spaces WHERE spaces.owner_user_id = ?
+         FROM spaces
+         JOIN users ON users.id = spaces.owner_user_id
+         WHERE spaces.owner_user_id = ?
          ORDER BY spaces.type, spaces.created_at, spaces.id COLLATE "C"`
       )
       .all(agentUserId) as unknown as readonly AgentSpace[];
@@ -801,18 +803,11 @@ export class PostgresIdentityRepository implements IdentityRepository {
         values.push(value);
       }
     }
-    return this._database.transaction(async (database) => {
-      const before = await database.prepare("SELECT display_name FROM users WHERE id = ?").get(userId) as Pick<UserRow, "display_name"> | undefined;
-      const row = await database.prepare(`
-        UPDATE users SET ${fields.join(", ")} WHERE id = ? RETURNING id, username, display_name, avatar_url
-      `).get(...values, userId) as UserRow | undefined;
-      if (!before || !row) throw new Error("Authenticated user is missing.");
-      if (row.display_name !== before.display_name) {
-        await database.prepare("UPDATE spaces SET name = ?, updated_at = ? WHERE owner_user_id = ? AND type = 'personal' AND name = ?")
-          .run(personalSpaceName(row.display_name), updatedAt, userId, personalSpaceName(before.display_name));
-      }
-      return toUser(row);
-    });
+    const row = await this._database.prepare(`
+      UPDATE users SET ${fields.join(", ")} WHERE id = ? RETURNING id, username, display_name, avatar_url
+    `).get(...values, userId) as UserRow | undefined;
+    if (!row) throw new Error("Authenticated user is missing.");
+    return toUser(row);
   }
 
   async renewSession(sessionId: string, expiresAt: number): Promise<void> {
