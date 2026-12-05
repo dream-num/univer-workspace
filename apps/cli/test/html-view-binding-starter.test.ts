@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import { Script } from "node:vm";
-import { parseHtmlView } from "@univerjs-labs/html-view";
+import { parseHtmlView } from "@univerkit/html-view";
 import { expect, it, vi } from "vitest";
 
 const root = new URL("../skill-data/html-view/", import.meta.url);

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useQueries } from "@tanstack/react-query";
-import { getHtmlViewUnitIds, parseHtmlView } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, parseHtmlView } from "@univerkit/html-view";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 

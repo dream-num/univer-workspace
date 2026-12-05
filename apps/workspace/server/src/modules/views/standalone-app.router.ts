@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
-import { isHtmlViewFilename, parseHtmlView } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename, parseHtmlView } from "@univerkit/html-view";
 import type { AccessResolver } from "../access/index.js";
 import type { BlobsModule } from "../blobs/index.js";
 import type { IdentityModule } from "../identity/index.js";

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { parseHtmlView } from "@univerjs-labs/html-view";
+import { parseHtmlView } from "@univerkit/html-view";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

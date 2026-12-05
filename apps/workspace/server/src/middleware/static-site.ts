@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import express, { type Router } from "express";
 import { ANONYMOUS_USER_ID } from "../modules/identity/anonymous-user.js";
 import type { IdentityModule } from "../modules/identity/index.js";

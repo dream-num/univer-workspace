@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import type { Context } from "@deepseek-ai/cordis";
 import type { IWorkbookData } from "@univerjs/core";
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { validateHtmlView } from "@univerjs/univer-workspace-agent-runtime/workspace-html-view";
 import { resolveToolScope, resolveTargetSpace } from "./tool-scope.ts";
 import { existingSessionPath } from "./workspace-path.ts";

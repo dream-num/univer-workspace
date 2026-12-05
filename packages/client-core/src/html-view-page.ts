@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import type { WorkspaceSubject } from "./auth.js";
 import { WorkspaceBlobFeature } from "./blob.js";
 import { workspaceError } from "./errors.js";

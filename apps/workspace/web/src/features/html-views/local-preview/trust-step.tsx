@@ -1,4 +1,4 @@
-import type { HtmlViewBinding } from "@univerjs-labs/html-view";
+import type { HtmlViewBinding } from "@univerkit/html-view";
 import { Check, CircleCheck, Lock, Sheet, Shield } from "lucide-react";
 import { useI18n } from "../../../shared/i18n";
 import { Badge, Button, Skeleton } from "../../../shared/ui";

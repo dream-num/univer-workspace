@@ -10,7 +10,7 @@ vi.mock("../html-view", () => ({ HtmlView: ({ draft, source }: { draft: boolean;
   return createElement("iframe", { title: "page" });
 } }));
 vi.mock("../use-html-view-sources", async () => {
-  const { getHtmlViewUnitIds, parseHtmlView } = await import("@univerjs-labs/html-view");
+  const { getHtmlViewUnitIds, parseHtmlView } = await import("@univerkit/html-view");
   return { useHtmlViewSources: (html: string | undefined) => {
     const sourceIds = html === undefined ? null : getHtmlViewUnitIds(parseHtmlView(html));
     return { sourceIds, sources: (sourceIds ?? []).map((unitId) => controls.sources[unitId] ?? { isError: true }) };

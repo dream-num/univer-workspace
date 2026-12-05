@@ -1,4 +1,4 @@
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { worktreeBelongsToSpace } from "../../../features/worktrees/worktree.rules";
 import { actorOf, segmentsOf, tally } from "./actor";
 import { issueRef, pullRef } from "./activity";

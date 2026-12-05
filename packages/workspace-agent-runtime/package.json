@@ -141,7 +141,7 @@
     "@univerjs-pro/exchange-node": "1.6.1",
     "@univerjs/protocol": "1.6.1",
     "@univerjs/core": "1.6.1",
-    "@univerjs-labs/html-view": "1.0.0-dev.0529939d",
+    "@univerkit/html-view": "1.0.0-rc.2",
     "@univer-cli/svg-facade": "1.6.1",
     "@univer-cli/resource-library": "1.6.1",
     "@univer-cli/unit-layout-lint": "1.6.1",

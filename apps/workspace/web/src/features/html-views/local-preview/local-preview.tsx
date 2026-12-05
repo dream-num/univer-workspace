@@ -1,4 +1,4 @@
-import { getHtmlViewUnitIds, parseHtmlView, type HtmlViewDocument } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, parseHtmlView, type HtmlViewDocument } from "@univerkit/html-view";
 import { CircleX, CodeXml, FileText, FileUp, FlaskConical, Monitor, PenLine, Sheet, ShieldCheck, ShieldOff, Unplug } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Badge, Button, ConfirmDialog, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuRoot, MenuTrigger, Segmented } from "../../../shared/ui";

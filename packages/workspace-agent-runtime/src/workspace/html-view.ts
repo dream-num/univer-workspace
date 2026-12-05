@@ -1,5 +1,5 @@
 import { DEFAULT_WORKSHEET_ROW_COUNT, DEFAULT_WORKSHEET_COLUMN_COUNT, type IWorkbookData } from "@univerjs/core";
-import { getHtmlViewUnitIds, parseHtmlView } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, parseHtmlView } from "@univerkit/html-view";
 
 /** The original Workspace HTML View binding validation, shared by both Agent hosts. */
 export async function validateHtmlView(html: string, loadSheet: (unitId: string) => Promise<IWorkbookData>, signal?: AbortSignal) {

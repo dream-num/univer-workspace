@@ -4,7 +4,7 @@
  * Blob formats remain read-only media/text previews.
  */
 import type { ViewerLocale, ViewerLocaleInjected } from "../viewer-locale.ts";
-import { isHtmlViewFilename } from "@univerjs-labs/html-view";
+import { isHtmlViewFilename } from "@univerkit/html-view";
 import { WorkspaceHtmlFile } from "../html-views/WorkspaceHtmlFile.tsx";
 import { useEffect, useState, type ReactElement } from "react";
 import { CloseIcon, ExternalLinkIcon, FileIcon, FileTextIcon } from "@univerjs/univer-workspace-ui";

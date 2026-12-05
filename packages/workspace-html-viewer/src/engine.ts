@@ -4,8 +4,8 @@ import {
   type CellReference,
   type CellValue,
   type InsertRowsWithValuesParams,
-} from "@univerjs-labs/binding-engine";
-import type { BindingUnitMetadata } from "@univerjs-labs/html-view-renderer/render";
+} from "@univerkit/binding-engine";
+import type { BindingUnitMetadata } from "@univerkit/html-view-renderer";
 import "@univerjs/sheets/facade";
 import { FUniver } from "@univerjs/core/facade";
 import {

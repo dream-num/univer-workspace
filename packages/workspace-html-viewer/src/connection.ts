@@ -1,10 +1,10 @@
-import { getHtmlViewUnitIds, parseHtmlView } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, parseHtmlView } from "@univerkit/html-view";
 import {
   renderHtmlView,
   type BindingEnginePort,
   type BindingUnitMetadata,
   type HtmlViewLocale,
-} from "@univerjs-labs/html-view-renderer/render";
+} from "@univerkit/html-view-renderer";
 import type { CollaborationStatus } from "@univerjs-pro/collaboration-client";
 
 /** Metadata comes from the same authorized workbook used for binding reads and writes. */
