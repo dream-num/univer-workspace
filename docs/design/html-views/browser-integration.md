@@ -60,7 +60,7 @@ Workspace 宿主在用户点击或通过键盘激活链接后打开目标，使�
 私有媒体即使当前读者有权限也不解析。能编辑 HTML 的人可能写入自己无权读取的 Node ID，
 若按读者权限解析，内容会被带出沙箱。iframe 是不透明 origin，媒体请求本身也不携带会话 Cookie。
 
-`policy.mediaSources` 由 `@univerkit/html-view-renderer` 提供（最初在原仓库 `dream-num/univer-data-binding-sdk#11` 引入）。
+`policy.mediaSources` 由 `@univerkit/html-view-renderer` 提供。
 
 ## 来源授权与 Univer 装配
 
