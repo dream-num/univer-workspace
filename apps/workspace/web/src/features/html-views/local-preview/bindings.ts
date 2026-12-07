@@ -1,4 +1,4 @@
-import type { HtmlCellReference, HtmlRangeReference, HtmlViewBinding } from "@univerjs-labs/html-view";
+import type { HtmlCellReference, HtmlRangeReference, HtmlViewBinding } from "@univerkit/html-view";
 
 export const BINDING_WARNINGS = ["empty", "header-text", "formula-under-control", "date-serial"] as const;
 export type BindingWarning = (typeof BINDING_WARNINGS)[number];

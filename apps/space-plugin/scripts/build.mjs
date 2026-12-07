@@ -82,9 +82,9 @@ execFileSync(
 );
 // The Host treats packages as external, but HTML View is a build dependency.
 // Bundle it with its own dependency graph so installed plugins do not depend on
-// the private Labs registry or on development-only node_modules.
+// the insider registry or on development-only node_modules.
 const htmlViewBundle = (await build({
-  entryPoints: [fileURLToPath(import.meta.resolve('@univerjs-labs/html-view'))],
+  entryPoints: [fileURLToPath(import.meta.resolve('@univerkit/html-view'))],
   bundle: true,
   platform: 'node',
   format: 'esm',
@@ -135,7 +135,7 @@ await build({
   packages: 'external',
   splitting: true,
   plugins: [{ name: 'bundle-shared-content-runtime', setup(build) {
-    build.onResolve({ filter: /^@univerjs-labs\/html-view$/ }, () => ({ path: 'html-view', namespace: 'space-html-view' }));
+    build.onResolve({ filter: /^@univerkit\/html-view$/ }, () => ({ path: 'html-view', namespace: 'space-html-view' }));
     build.onResolve({ filter: /^@univerjs\/univer-workspace-client-core\/(?:markdown|document-materialize)$/ }, args => ({ path: fileURLToPath(import.meta.resolve(args.path)) }));
     build.onResolve({ filter: /^@univerjs\/univer-workspace-markdown-viewer\/content$/ }, args => ({ path: fileURLToPath(import.meta.resolve(args.path)) }));
     build.onLoad({ filter: /.*/, namespace: 'space-html-view' }, () => ({ contents: htmlViewBundle, loader: 'js' }));

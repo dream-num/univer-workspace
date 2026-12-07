@@ -3,7 +3,7 @@ import type {
   BindingInspectOptions,
   HtmlViewState,
   RenderHtmlViewOptions,
-} from "@univerjs-labs/html-view-renderer/render";
+} from "@univerkit/html-view-renderer";
 import { CollaborationStatus } from "@univerjs-pro/collaboration-client";
 import { connectHtmlView, type HtmlViewEngine } from "../src/connection.js";
 
@@ -17,7 +17,7 @@ const sdk = vi.hoisted(() => ({
   unsubscribe: vi.fn(),
   renderHtmlView: vi.fn(),
 }));
-vi.mock("@univerjs-labs/html-view-renderer/render", () => ({ renderHtmlView: sdk.renderHtmlView }));
+vi.mock("@univerkit/html-view-renderer", () => ({ renderHtmlView: sdk.renderHtmlView }));
 const container = {} as HTMLElement;
 const loadEngine = vi.fn();
 const signal = () => new AbortController().signal;

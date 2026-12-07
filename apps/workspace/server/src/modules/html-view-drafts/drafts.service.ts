@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { z } from "zod";
-import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView, type HtmlViewDocument } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView, type HtmlViewDocument } from "@univerkit/html-view";
 import type { BlobStore } from "../../integrations/blob/blob-store.js";
 import { logger } from "../../logging/logger.js";
 import type { WorktreeDetail, WorktreesModule } from "../worktrees/index.js";

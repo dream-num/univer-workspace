@@ -17,7 +17,7 @@ CLI 用 `uvw html-view validate` 和 `uvw html-view create` 完成同样的流�
 
 ## 数据绑定如何工作
 
-HTML View 建立在 Univer 数据绑定 SDK 之上（`@univerjs-labs/html-view`、`html-view-renderer` 和 `binding-engine`）。页面就是普通的 HTML、CSS 和 JavaScript，从不保存数据副本。页面只声明每个元素显示或编辑哪些单元格，由 SDK 负责让这些元素和表格双向保持同步。
+HTML View 建立在开源的 [univerkit](https://github.com/dream-num/univerkit) 数据绑定包之上（`@univerkit/html-view`、`html-view-renderer` 和 `binding-engine`）。页面就是普通的 HTML、CSS 和 JavaScript，从不保存数据副本。页面只声明每个元素显示或编辑哪些单元格，由 SDK 负责让这些元素和表格双向保持同步。
 
 ```mermaid
 flowchart LR

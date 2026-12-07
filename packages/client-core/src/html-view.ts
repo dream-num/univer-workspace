@@ -8,7 +8,7 @@ import {
   type IWorksheetData,
   type ICellData,
 } from "@univerjs/core";
-import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView, type HtmlViewBinding } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, isHtmlViewFilename, parseHtmlView, type HtmlViewBinding } from "@univerkit/html-view";
 import { WorkspaceBlobFeature } from "./blob.js";
 import type { WorkspaceSubject } from "./auth.js";
 import type { WorkspaceContentRuntimeOperations } from "./content-runtime.js";

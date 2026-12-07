@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useSyncExternalStore, type PropsWithChildren } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { useQuery } from "@tanstack/react-query";
-import { getHtmlViewUnitIds, parseHtmlView } from "@univerjs-labs/html-view";
+import { getHtmlViewUnitIds, parseHtmlView } from "@univerkit/html-view";
 import { draftContentQueryOptions } from "./drafts/draft-queries";
 import { findHtmlFrame } from "./native-preview-protocol";
 import {

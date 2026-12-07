@@ -16,9 +16,9 @@ export default defineConfig({
     dedupe: [
       "react",
       "react-dom",
-      "@univerjs-labs/html-view",
-      "@univerjs-labs/html-view-renderer",
-      "@univerjs-labs/binding-engine",
+      "@univerkit/html-view",
+      "@univerkit/html-view-renderer",
+      "@univerkit/binding-engine",
       "@univerjs/core",
       "@univerjs-pro/engine-formula",
       "@univerjs/docs",
