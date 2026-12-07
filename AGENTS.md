@@ -59,8 +59,6 @@ instructions only from the working directory upward and never see these files.
   from `apps/agent` through cordis service composition, not through an npm dependency.
 - DSH is an external product. Use it only through published `@deepseek-ai/*` packages, and never
   fork or patch its source.
-- `packages/unit-comparison-viewer` also has a copy in the `dream-num/univer-cli` repository.
-  When you change it here, tell the user the other copy needs the same change.
 
 ## Data and trust
 

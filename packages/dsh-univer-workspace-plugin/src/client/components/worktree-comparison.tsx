@@ -2,7 +2,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { Segmented } from "@univerjs/univer-workspace-ui";
 import { LocaleType } from "@univerjs/core";
-import { UnitComparisonViewer, type UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import { UnitComparisonViewer, type UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import type { UniverLocaleKey } from "../locales.ts";
 import { comparisonUniverFactory } from "../viewer/comparison.ts";
 import { loadComparison, type ComparisonView } from "../api/comparison-api.ts";

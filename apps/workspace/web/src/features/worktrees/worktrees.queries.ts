@@ -1,5 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
-import type { UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import type { UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 import { resolveMergeReviewStatus, type MergeReviewStatus } from "../editor/merge-review";

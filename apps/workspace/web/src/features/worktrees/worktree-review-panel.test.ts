@@ -51,7 +51,7 @@ vi.mock("../../shared/i18n", () => ({
 }));
 vi.mock("../../shared/theme", () => ({ useTheme: () => ({ resolvedTheme: "light" }) }));
 vi.mock("@univerjs/core", () => ({ LocaleType: { EN_US: "en-US", ZH_CN: "zh-CN" } }));
-vi.mock("@univer/unit-comparison-viewer", () => ({ UnitComparisonViewer: () => null }));
+vi.mock("@univerkit/unit-comparison-viewer", () => ({ UnitComparisonViewer: () => null }));
 vi.mock("../editor/comparison-univer", () => ({ createComparisonUniver: vi.fn() }));
 vi.mock("./worktrees.queries", () => ({
   worktreesQueryKey: ["worktrees"],

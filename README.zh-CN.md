@@ -361,7 +361,6 @@ packages/workspace-file-browser    私有的 Workspace 文件导航 UI
 packages/workspace-html-viewer 私有的共享 HTML View sandbox 与 binding host
 packages/workspace-markdown-viewer 私有的共享只读 Markdown 预览
 packages/workspace-ui          私有的共享 Workspace UI 基础组件
-packages/unit-comparison-viewer    私有的只读 Unit 对比视图
 packages/dsh-runtime           锁定的 DSH CLI runtime 依赖集，用 pnpm deploy 物化
 packages/dsh-univer-workspace-plugin        Workspace Agent 的 Workspace 能力与浏览器 UI
 packages/dsh-univer-workspace-skin-plugin   Workspace Agent 的 Workspace 视觉皮肤

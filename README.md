@@ -388,7 +388,6 @@ packages/workspace-file-browser    Private Workspace file navigation UI
 packages/workspace-html-viewer Private shared HTML View sandbox and binding host
 packages/workspace-markdown-viewer Private shared read-only Markdown preview
 packages/workspace-ui          Private shared Workspace UI primitives
-packages/unit-comparison-viewer    Private read-only Unit comparison viewer
 packages/dsh-runtime           Pinned DSH CLI runtime cohort, materialized with pnpm deploy
 packages/dsh-univer-workspace-plugin        Workspace Agent Workspace capabilities and browser UI
 packages/dsh-univer-workspace-skin-plugin   Workspace Agent Workspace visual skin
