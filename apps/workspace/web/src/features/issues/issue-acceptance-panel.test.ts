@@ -18,7 +18,7 @@ vi.mock("@tanstack/react-router", () => ({
     createElement("a", { "data-node": params?.nodeId }, children),
 }));
 vi.mock("@univerjs/core", () => ({ LocaleType: {} }));
-vi.mock("@univer/unit-comparison-viewer", () => ({ UnitComparisonViewer: () => null }));
+vi.mock("@univerkit/unit-comparison-viewer", () => ({ UnitComparisonViewer: () => null }));
 vi.mock("../editor/comparison-univer", () => ({ createComparisonUniver: vi.fn() }));
 vi.mock("../html-views/drafts/draft-queries", () => ({ worktreeHtmlViewDraftsQueryOptions: vi.fn() }));
 vi.mock("../../shared/i18n", () => ({ useI18n: () => ({ language: "en-US", t: (key: string) => key }) }));

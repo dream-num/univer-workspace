@@ -27,10 +27,6 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   applications and is not a separately published SDK.
 - The private Browser reference-provider policy under `packages/reference-provider`. It is an internal module,
   not a separately provided application or a cross-repository SDK contract.
-- The private read-only Unit comparison UI under `packages/unit-comparison-viewer`, including decoded-UnitData
-  rendering and its host-injected Univer runtime boundary. Workspace Browser and Workspace Agent consume
-  the same repository source in separate React/Univer peer contexts; Agent bundles its copy into its browser artifact. Until an application-level shared component home is
-  available, changes remain synchronized with the copies in `dream-num/univer-cli` and the DSH plugin.
 
 - The private `packages/workspace-agent-runtime` headless content runtime, extracted from the existing Workspace Agent plugin. It supplies the same Facade worker and Worktree changeset path to that plugin and the isolated Space application. It owns no DSH Agent, conversation, document authority or permission model.
 
@@ -107,9 +103,11 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   Contract: [repository boundary](AGENTS.md).
 - [`dream-num/univerkit`](https://github.com/dream-num/univerkit) — open-source (Apache-2.0)
   application components repository that owns HTML binding syntax and runtime APIs
-  (`@univerkit/html-view`, `@univerkit/html-view-renderer`, `@univerkit/binding-engine`). CLI and Agent consume the published HTML parser; Browser and Agent compose page execution
-  through their shared private viewer and Binding Engine factory, with application-specific
-  source authorization, collaboration endpoints and referenced-Unit providers.
+  (`@univerkit/html-view`, `@univerkit/html-view-renderer`, `@univerkit/binding-engine`) and the
+  read-only Unit comparison viewer (`@univerkit/unit-comparison-viewer`). CLI and Agent consume the
+  published HTML parser; Browser and Agent compose HTML page execution through their shared private
+  viewer and Binding Engine factory, and consume `@univerkit/unit-comparison-viewer` in separate
+  React/Univer peer contexts with host-injected Univer runtimes.
   Contract: [HTML Views integration](docs/design/html-views/README.md).
 - [`dream-num/univer-protocol`](https://github.com/dream-num/univer-protocol) — owns the protocol types consumed by
   collaboration and content workflows. Contract: [repository boundary](AGENTS.md).

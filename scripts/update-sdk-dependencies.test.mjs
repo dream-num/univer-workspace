@@ -172,29 +172,26 @@ test("requires independently versioned SDK declarations to stay exact", () => {
   );
 });
 
-test("allows only the Agent development comparison copy for React peer isolation", () => {
+test("rejects file dependencies to workspace packages", () => {
   const validate = (consumer, field, specifier) => validateWorkspaceSdkDependencies([
-    { manifest: { name: "@univer/unit-comparison-viewer", dependencies: { "@univerjs/core": "1.0.0" } } },
-    { manifest: { name: consumer, [field]: { "@univer/unit-comparison-viewer": specifier } } },
+    { manifest: { name: "@univer/example-local", dependencies: { "@univerjs/core": "1.0.0" } } },
+    { manifest: { name: consumer, [field]: { "@univer/example-local": specifier } } },
   ], "1.0.0");
-  assert.doesNotThrow(() => validate("dsh-univer-workspace-plugin", "devDependencies", "file:../unit-comparison-viewer"));
+  assert.doesNotThrow(() => validate("dsh-univer-workspace-plugin", "devDependencies", "workspace:*"));
   for (const [consumer, field, specifier] of [
-    ["other", "devDependencies", "file:../unit-comparison-viewer"],
-    ["dsh-univer-workspace-plugin", "dependencies", "file:../unit-comparison-viewer"],
-    ["dsh-univer-workspace-plugin", "devDependencies", "file:../../other"],
+    ["other", "devDependencies", "file:../example-local"],
+    ["dsh-univer-workspace-plugin", "dependencies", "file:../example-local"],
+    ["dsh-univer-workspace-plugin", "devDependencies", "file:../example-local"],
   ]) assert.throws(() => validate(consumer, field, specifier), /must use workspace/);
 
   const align = (consumer, field, specifier) =>
     alignManifestSdkDependencies(
-      { name: consumer, [field]: { "@univer/unit-comparison-viewer": specifier } },
+      { name: consumer, [field]: { "@univer/example-local": specifier } },
       "1.0.0",
-      new Set(["@univer/unit-comparison-viewer"])
+      new Set(["@univer/example-local"])
     );
-  assert.doesNotThrow(() =>
-    align("dsh-univer-workspace-plugin", "devDependencies", "file:../unit-comparison-viewer")
-  );
   assert.throws(
-    () => align("dsh-univer-workspace-plugin", "devDependencies", "file:../../other"),
+    () => align("dsh-univer-workspace-plugin", "devDependencies", "file:../example-local"),
     /must use workspace/
   );
 });

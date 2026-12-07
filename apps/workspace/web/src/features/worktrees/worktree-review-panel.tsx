@@ -4,7 +4,7 @@ import { LocaleType } from "@univerjs/core";
 import {
   UnitComparisonViewer,
   type UnitComparisonViewerValue,
-} from "@univer/unit-comparison-viewer";
+} from "@univerkit/unit-comparison-viewer";
 import {
   CheckCircle2,
   Database,

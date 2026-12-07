@@ -25,7 +25,7 @@ import {
 import type {
   IUnitComparisonUniverInstance,
   UnitComparisonUniverFactory,
-} from "@univer/unit-comparison-viewer";
+} from "@univerkit/unit-comparison-viewer";
 import { EMPTY } from "rxjs";
 import type { AppLanguage } from "../../shared/i18n";
 import { resolveUniverLicense } from "./features/univer-license";

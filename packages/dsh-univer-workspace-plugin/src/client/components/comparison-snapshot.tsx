@@ -2,7 +2,7 @@ import * as React from "react";
 import { ICommandService, UniverInstanceType, type IDocumentData, type LocaleType } from "@univerjs/core";
 import { FUniver } from "@univerjs/core/facade";
 import { SetDocZoomRatioOperation } from "@univerjs/docs-ui";
-import type { UnitComparisonUniverFactory, UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import type { UnitComparisonUniverFactory, UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import { createComparisonUnit } from "../viewer/comparison.ts";
 import { disposeViewerResources } from "../viewer/dispose.ts";
 import css from "./review-panel.module.scss";

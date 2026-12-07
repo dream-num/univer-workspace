@@ -1,7 +1,7 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LocaleType } from "@univerjs/core";
-import { UnitComparisonViewer, type UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import { UnitComparisonViewer, type UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import { CircleCheck, GitPullRequest, Undo2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import type { components } from "../../../../generated/http/schema.js";

@@ -1,6 +1,6 @@
 import { ICommandService, IPermissionService, IUniverInstanceService, Univer, UniverInstanceType, type UnitModel } from "@univerjs/core";
 import { CollaborationController } from "@univerjs-pro/collaboration-client";
-import type { UnitComparisonUniverFactory, UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import type { UnitComparisonUniverFactory, UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import { EMPTY } from "rxjs";
 import { setDocumentPermissionValue } from "@univerjs/docs";
 import { UnitAction } from "@univerjs/protocol";

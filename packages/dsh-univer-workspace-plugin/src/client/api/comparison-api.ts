@@ -1,4 +1,4 @@
-import type { UnitComparisonViewerValue } from "@univer/unit-comparison-viewer";
+import type { UnitComparisonViewerValue } from "@univerkit/unit-comparison-viewer";
 import { PROXY_PREFIX, confirmCreatedUnitMergePreview } from "../viewer/proxy.ts";
 
 export type ComparisonView = "draft" | "merged" | "preview";

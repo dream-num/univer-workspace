@@ -120,6 +120,7 @@ minimumReleaseAgeExclude:
   - "@univerkit/binding-engine@1.0.0-rc.2"
   - "@univerkit/html-view@1.0.0-rc.2"
   - "@univerkit/html-view-renderer@1.0.0-rc.2"
+  - "@univerkit/unit-comparison-viewer@1.0.0-rc.3"
   - "@oxfmt/binding-android-arm-eabi@0.66.0"
   - "@oxfmt/binding-android-arm64@0.66.0"
   - "@oxfmt/binding-darwin-arm64@0.66.0"

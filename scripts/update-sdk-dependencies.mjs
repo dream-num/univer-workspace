@@ -75,10 +75,7 @@ export function alignManifestSdkDependencies(
     if (declarations === undefined) continue;
     for (const [name, specifier] of Object.entries(declarations)) {
       if (workspaceNames.has(name)) {
-        if (
-          specifier !== "workspace:*" &&
-          !isAllowedFileDependency(manifest, field, name, specifier)
-        ) {
+        if (specifier !== "workspace:*") {
           throw new Error(`${manifest.name} ${field}.${name} must use workspace:*.`);
         }
         continue;
@@ -130,10 +127,7 @@ export function validateWorkspaceSdkDependencies(packages, baselineVersion) {
     for (const field of DEPENDENCY_FIELDS) {
       for (const [name, specifier] of Object.entries(manifest[field] ?? {})) {
         if (workspaceNames.has(name)) {
-          if (
-            specifier !== "workspace:*" &&
-            !isAllowedFileDependency(manifest, field, name, specifier)
-          ) {
+          if (specifier !== "workspace:*") {
             throw new Error(`${manifest.name} ${field}.${name} must use workspace:*.`);
           }
           continue;
@@ -327,18 +321,6 @@ export async function main(argv) {
   process.stdout.write(
     `Aligned ${aligned.aligned} SDK dependency declarations across ${packages.length} workspace packages to ${version}, ` +
       `removed ${aligned.removed} transitive binding declarations and ${overrides.length} SDK overrides.\n`
-  );
-}
-
-// Agent must instantiate this source with React 18 peers, separately from
-// Workspace Browser's React 19 workspace link. Keep this single development-only
-// copy explicit; do not allow arbitrary file SDKs.
-function isAllowedFileDependency(manifest, field, name, specifier) {
-  return (
-    manifest.name === "dsh-univer-workspace-plugin" &&
-    field === "devDependencies" &&
-    name === "@univer/unit-comparison-viewer" &&
-    specifier === "file:../unit-comparison-viewer"
   );
 }
 
