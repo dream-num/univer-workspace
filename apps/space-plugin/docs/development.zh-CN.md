@@ -31,7 +31,7 @@ npm run typecheck
 npm run package:release -- /absolute/output/outside/repository
 ```
 
-使用官方 DSH 插件管理器安装产出的 tarball。耦合的 Univer 依赖固定为 1.4.0；React 18 由官方
+使用官方 DSH 插件管理器安装产出的 tarball。耦合的 Univer 依赖固定为 1.6.3；React 18 由官方
 宿主模块加载器解析。Tailwind 工具类带前缀/作用域，preflight 关闭。打包器从已提交的
 `package-lock.json` 复制生产依赖闭包；它绝不重新解析新的传递依赖版本。清单/版本变更需要
 同步更新 package-lock。桌面安装包在仅宿主可见的 `lib/runtime-license.json` 中包含仓库现有
@@ -192,7 +192,7 @@ Shell 图标使用 Lucide React 0.468.0；ISC/Feather 声明保留在 `THIRD_PAR
 
 正式 HTML Viewer 是对 Fork 既有 `packages/workspace-html-viewer` 的构建期 `file:` 依赖；
 `.npmrc` 用隔离的 consumer peers 物化其源码，而不是链接第二套 SDK/React 依赖图。浏览器 JSX
-对该共享组件使用自动转换。所有耦合 SDK 保持在 1.4.0。桌面打包通过仅宿主的运行时配置携带
+对该共享组件使用自动转换。所有耦合 SDK 保持在 1.6.3。桌面打包通过仅宿主的运行时配置携带
 Fork 既有的开发 license。非空的 UNIVER_LICENSE 会覆盖它；普通的 Desktop 启动无需环境变量
 设置。该 license 既有的范围与到期时间仍然适用；校验仍由 SDK 负责。请从本仓库运行构建/
 安装，并保留那些源码目录。
