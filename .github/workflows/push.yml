@@ -104,7 +104,7 @@ jobs:
 
   deploy-k8s:
     name: DeployK8s
-    runs-on: arc-runner-set
+    runs-on: ubuntu-latest
     needs: build-docker-image
     environment: ${{ inputs.environment }}
     env:
