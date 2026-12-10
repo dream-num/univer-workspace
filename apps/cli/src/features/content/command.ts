@@ -47,7 +47,7 @@ export function createContentExecuteCommand(
         });
       });
       const text = [
-        JSON.stringify(result.value, null, 2),
+        JSON.stringify(result.value),
         ...(result.committed
           ? [
               `committed revision ${String(result.revision)}${

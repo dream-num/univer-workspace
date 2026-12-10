@@ -65,7 +65,7 @@ describe("Workspace compile-svg command", () => {
       unitId: " deck-1 ",
       worktreeId: " wt-1 ",
     });
-    expect(harness.out.join("")).toBe(`${JSON.stringify(applyResult, null, 2)}\n`);
+    expect(harness.out.join("")).toBe(`${JSON.stringify(applyResult)}\n`);
     expect(harness.err).toEqual([]);
   });
 

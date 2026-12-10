@@ -222,7 +222,7 @@ uniquely matches `uvw repo list`. Unknown or ambiguous slugs return
 | Content | `space browse/find/node`, `unit`, `execute`, `outline`, `read`, `find` (Sheet only), `inspect`, `screenshot`, `lint`, `print-pdf`, `import`, `export`, `compile-markdown`, `export-markdown`, `compile-typst`, `compile-svg`, `blob`, `asset`, `html-view`                                      |
 | Setup   | `config`, `daemon`, `skills`, `resources`, `api`                                                                                                                                                                                                        |
 
-`--json [fields]` prints the bare object or array, optionally narrowed to the listed fields. Exit code 4
+`--json [fields]` prints compact single-line JSON for the bare object or array, optionally narrowed to the listed fields. Exit code 4
 means sign-in is required. `pr discard` is irreversible; there is no `pr close` or `pr reopen`
 (use `pr ready --undo` to return to draft). Content commands take `--worktree <id>`, the `id` from
 `uvw pr view <n> -R <repo> --json id`. A person who claimed an agent works on the agent's pull requests with

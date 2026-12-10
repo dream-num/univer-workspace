@@ -43,7 +43,7 @@ export async function executeCommand<Result>(
     if (isCodedError(error)) {
       const detail =
         error instanceof WorkspaceApplicationError && error.detail !== undefined
-          ? `\n${JSON.stringify(error.detail, null, 2)}`
+          ? `\n${JSON.stringify(error.detail)}`
           : "";
       const authenticationRequired = error.code === "workspace-authentication-required";
       const hint = authenticationRequired
@@ -67,7 +67,7 @@ export function present(
   command
     .configureOutput()
     .writeOut?.(
-      `${options.json === true || text === undefined ? JSON.stringify(value, null, 2) : text}\n`,
+      `${options.json === true || text === undefined ? JSON.stringify(value) : text}\n`,
     );
 }
 
@@ -84,7 +84,7 @@ export function emit(
   const out =
     options.json === undefined
       ? text
-      : JSON.stringify(options.json === true ? value : pickFields(value, options.json), null, 2);
+      : JSON.stringify(options.json === true ? value : pickFields(value, options.json));
   command.configureOutput().writeOut?.(`${out}\n`);
 }
 

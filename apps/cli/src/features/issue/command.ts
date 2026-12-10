@@ -135,7 +135,7 @@ export function createIssueCommand({ context, feature, origin }: IssueCommandDep
             ...(issue.acceptance?.deadline ? [`accepted by deadline: ${issue.acceptance.deadline} unless sent back`] : []),
             "",
             issue.body,
-            ...(timeline === undefined ? [] : ["", JSON.stringify(timeline, null, 2)]),
+            ...(timeline === undefined ? [] : ["", JSON.stringify(timeline)]),
             "",
             issueUrl(await origin(), issue.space.id, issue.number),
           ].join("\n"),

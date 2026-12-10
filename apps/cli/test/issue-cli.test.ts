@@ -86,7 +86,7 @@ describe("Workspace CLI Issue commands", () => {
       await runCli(["issue", "list", "-R", "s1", "-l", "bug", "-l", "docs", "-a", "@me", "--json"], env);
       for (const args of [["submit", "3", "-b", "Done"], ["send-back", "3", "-F", "-"], ["accept", "3"]]) {
         expect(await runCli(["issue", ...args, "-R", "s1", "--json", "number"], env, "West is missing\n"))
-          .toMatchObject({ code: 0, stderr: "", stdout: '{\n  "number": 3\n}\n' });
+          .toMatchObject({ code: 0, stderr: "", stdout: '{"number":3}\n' });
       }
       await runCli(["search", "issues", "-a", "@me", "--acceptance", "sent_back", "--json"], env);
       const rejected = await runCli(["issue", "view", "abc", "-R", "s1"], env);
