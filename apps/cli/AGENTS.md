@@ -32,6 +32,11 @@ concerns:
 - The npm package name, both bins (`uvw`, `univer-workspace-cli`), `~/.univer-workspace-cli`, the
   session file, the daemon socket and identity, and the `UNIVER_HOME`, `UNIVER_LICENSE`, and
   `UNIVER_WORKSPACE_CLI_BUILD_ID` variables keep their old names. Do not rename them.
+- CLI JSON output on stdout and stderr (including `--json`, `present()`, `emit()`, and `execute`
+  return values) must use compact single-line `JSON.stringify(value)` with a trailing newline,
+  never pretty-printed indentation such as `JSON.stringify(value, null, 2)`. Indentation bloats
+  payloads, wastes agent context tokens, and triggers tool stdout truncation (humans can use default
+  text output or pipe through `jq`).
 
 ## Content behavior
 

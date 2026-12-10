@@ -70,7 +70,7 @@ export function createWorkspaceCompileSvgCommand(
       });
 
       if (options.json === true) {
-        command.configureOutput().writeOut?.(`${JSON.stringify(result, null, 2)}\n`);
+        command.configureOutput().writeOut?.(`${JSON.stringify(result)}\n`);
         return;
       }
       writeDiagnostics(command, result.warnings, result.lints);

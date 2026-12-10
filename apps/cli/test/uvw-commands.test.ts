@@ -1479,7 +1479,7 @@ describe("uvw share", () => {
     expect(error).toMatchObject({ exitCode: 1 });
     const { message } = error as Error;
     expect(message).toContain(`INTERACTIVE_SESSION_REQUIRED: A person confirms it. Give the user this link so they can confirm it in the browser: ${confirm}`);
-    expect(message).toContain(`"url": "${confirm}"`);
+    expect(message).toContain(`{"status":403,"url":"${confirm}"}`);
   });
 });
 
