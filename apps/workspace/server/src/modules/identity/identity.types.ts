@@ -193,6 +193,12 @@ export interface ExternalIdentity {
   readonly username: string;
   readonly displayName: string;
   readonly avatarUrl: string | null;
+  /**
+   * The provider's verified email address, lowercased, or null when the provider did not supply one.
+   * Only a verified address may match an existing Workspace account; a provider must never report an
+   * address it has not verified.
+   */
+  readonly email?: string | null;
 }
 
 export interface ExternalOAuthProvider {

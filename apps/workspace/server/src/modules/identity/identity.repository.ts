@@ -160,6 +160,8 @@ export interface IdentityRepository {
     readonly user: User;
     readonly providerSubject: string;
     readonly providerUsername: string;
+    /** The provider's verified address; omitted or null when it supplied none or the address is taken. */
+    readonly email?: string | null;
     readonly personalSpace: NewPasswordUser["personalSpace"];
     readonly session: NewPasswordUser["session"];
     readonly createdAt: number;
@@ -183,6 +185,19 @@ export interface IdentityRepository {
     readonly providerUsername: string;
     readonly updatedAt: number;
   }): Promise<void>;
+  /**
+   * Links a provider subject that no User holds to `userId`, unless that User already has an identity
+   * for the provider. Never replaces an existing identity; false when nothing was inserted.
+   */
+  linkExternalIdentityIfAbsent(input: {
+    readonly provider: ExternalIdentityProvider;
+    readonly userId: string;
+    readonly providerSubject: string;
+    readonly providerUsername: string;
+    readonly updatedAt: number;
+  }): Promise<boolean>;
+  /** Fills `users.email` while it is NULL and no other User holds the address; false when it stays unset. */
+  attachUserEmail(userId: string, email: string, updatedAt: number): Promise<boolean>;
   updateExternalUsername(
     provider: ExternalIdentityProvider,
     providerSubject: string,
@@ -190,7 +205,14 @@ export interface IdentityRepository {
     updatedAt: number
   ): Promise<void>;
   /** Returns false if removing this identity would leave the User without a sign-in method. */
-  removeExternalIdentity(userId: string, provider: ExternalIdentityProvider, passwordAuthEnabled: boolean): Promise<boolean>;
+  removeExternalIdentity(
+    userId: string,
+    provider: ExternalIdentityProvider,
+    signInMethods: {
+      readonly passwordAuthEnabled: boolean;
+      readonly emailAuthEnabled: boolean;
+    }
+  ): Promise<boolean>;
   usernameExists(username: string): Promise<boolean>;
   findUser(userId: string): Promise<User | null>;
   findPrincipal(userId: string): Promise<StoredPrincipal | null>;

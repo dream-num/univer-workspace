@@ -55,12 +55,14 @@ export function createGoogleOAuthProvider(config: {
         readonly sub?: unknown;
         readonly name?: unknown;
         readonly email?: unknown;
+        readonly email_verified?: unknown;
         readonly picture?: unknown;
       };
       if (!userResponse.ok || typeof user.sub !== "string" || !user.sub) {
         throw oauthError("Google user profile could not be loaded.");
       }
-      const email = typeof user.email === "string" ? user.email.trim() : "";
+      const email =
+        typeof user.email === "string" ? user.email.trim().toLowerCase() : "";
       const username = googleUsername(email, user.sub);
       return {
         subject: user.sub,
@@ -71,6 +73,8 @@ export function createGoogleOAuthProvider(config: {
             : email.split("@")[0] || username,
         avatarUrl:
           typeof user.picture === "string" ? user.picture : null,
+        // Matching an existing Workspace account is only safe for an address Google verified.
+        email: user.email_verified === true && email ? email : null,
       };
     },
   };

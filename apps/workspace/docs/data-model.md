@@ -85,11 +85,14 @@ Object Deletion Job ── idempotent delete ── BlobStore Object
 
 用户的稳定身份和公开资料。`username` 使用 `NOCASE UNIQUE`。它出现在 Space 全名和其他人看到的列表里，因此注册或修改资料时新选择的 username 不得含韩文填充符等不可见字符，也不得是 User ID 的 UUID 形状；由邮箱或 Provider 派生的 username 删除这些字符，删空时回退为 `user` 或 `<provider>-<subject>`，是 UUID 形状时追加后缀。已存储的 username 保持不变，照常登录。
 
-`email`（V14，`TEXT COLLATE NOCASE`，可空）是邮箱验证码登录使用的已验证地址，通过部分唯一索引
-`users_email`（`WHERE email IS NOT NULL`）保证非空值全局唯一；未使用邮箱登录的 User 保持 `NULL`，
-可以存在多个。只有在向该地址发送的六位验证码验证成功后才会写入该列。邮箱首次验证成功时，
-User、`users.email`、Personal Space 与 Session 在同一事务中创建。Google 登录以 OpenID Connect
-`sub` 作为 Subject；Email 登录与 Google 登录之间不按邮箱自动关联已有 User。
+`email`（V14，`TEXT COLLATE NOCASE`，可空）是已验证地址，通过部分唯一索引
+`users_email`（`WHERE email IS NOT NULL`）保证非空值全局唯一；没有已验证地址的 User 保持 `NULL`，
+可以存在多个。地址只在验证成功后写入：邮箱登录在六位验证码验证成功时写入，GitHub 与 Google
+登录写入 Provider 报告为已验证的地址（GitHub 取 `user:email` 返回的 primary 且 verified 的地址，
+Google 要求 `email_verified = true`），无法规范化的地址按没有处理。邮箱首次验证成功时，
+User、`users.email`、Personal Space 与 Session 在同一事务中创建。已存在的 User 只在 `email` 为
+`NULL` 且没有其它 User 持有该地址时补写；已有值从不被覆盖，因此线上两个各自独立的旧账号不会
+因为地址相同而被改写。登录时按已验证地址复用账号的规则见 [`external_identities`](#external_identities)。
 
 `kind`（V21，`'human' | 'agent'`，非空，默认 `'human'`）区分人和 agent。它与
 `login_sessions.write_source = 'agent'` 无关：后者标记凭据签发的 Session，人的个人访问令牌也会产生。
@@ -143,8 +146,20 @@ Space 的任何角色。
 ### `external_identities`
 
 外部身份映射。Provider 允许 `github`、`google` 和 `discord`；同一 Provider Subject 唯一，
-同一 User 在一个 Provider 下最多一个身份。Google 登录以 OpenID Connect `sub` 作为 Subject，
-不按邮箱自动关联已有 User；Email 登录同样不会自动合并到已有 GitHub、Google 或 Discord 账号。
+同一 User 在一个 Provider 下最多一个身份。Google 登录以 OpenID Connect `sub` 作为 Subject。
+`discord` 与 Discord Bot 登录没有已验证地址，不按地址关联。
+
+GitHub 与 Google 的登录按以下顺序选择 User，只使用 Provider 报告为已验证的地址：
+
+1. 已有 `(provider, provider_subject)` 身份时登录到它所属的 User。已有的身份不会被移动到另一个
+   User，因此上线前就独立存在的旧账号不会被改绑到同地址的另一个账号，旧数据仍在原账号里。
+2. 首次使用该 Provider 身份，且地址属于某个 `kind = 'human'` 的 User 时，把新身份写到该 User 上并
+   登录，不再创建第二个账号；该 User 已有同一 Provider 的身份时只登录、不覆盖旧身份。
+3. 否则创建新 User，并把已验证地址写进 `users.email`（地址已被占用时新账号不写地址）。
+
+邮箱验证码登录先用地址查找 User，命中则登录该 User，否则创建新 User，因此与第 2 条产生的账号
+自然复用同一行。该规则只在登录时生效，没有批量回填或合并 User 的迁移：既有 User、Space、Node
+和 Grant 的归属都不改变；地址相同的两个旧账号仍然各自独立，直到本人分别登录。
 
 ### `login_sessions`
 

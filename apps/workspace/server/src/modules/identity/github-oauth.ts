@@ -13,9 +13,13 @@ export function createGitHubOAuthProvider(config: {
       const url = new URL("https://github.com/login/oauth/authorize");
       url.searchParams.set("client_id", config.clientId);
       url.searchParams.set("redirect_uri", config.callbackUrl);
+      // user:email reads the verified primary address, which links a first GitHub sign-in to the
+      // Workspace account that already owns that address.
       url.searchParams.set(
         "scope",
-        allowedOrganizations.length > 0 ? "read:user read:org" : "read:user"
+        allowedOrganizations.length > 0
+          ? "read:user user:email read:org"
+          : "read:user user:email"
       );
       url.searchParams.set("state", input.state);
       url.searchParams.set("code_challenge", input.codeChallenge);
@@ -89,9 +93,41 @@ export function createGitHubOAuthProvider(config: {
             : user.login,
         avatarUrl:
           typeof user.avatar_url === "string" ? user.avatar_url : null,
+        email: await verifiedPrimaryEmail(tokenBody.access_token),
       };
     },
   };
+}
+
+/**
+ * The account's primary verified address, or its first verified address. Reading it is optional for
+ * signing in, so a failed request reports no address instead of failing the login.
+ */
+async function verifiedPrimaryEmail(accessToken: string): Promise<string | null> {
+  try {
+    const response = await fetch("https://api.github.com/user/emails", {
+      headers: {
+        accept: "application/vnd.github+json",
+        authorization: `Bearer ${accessToken}`,
+        "user-agent": "univer-workspace-example",
+        "x-github-api-version": "2022-11-28",
+      },
+    });
+    if (!response.ok) return null;
+    const body = (await response.json()) as unknown;
+    if (!Array.isArray(body)) return null;
+    const verified = body.filter(
+      (entry): entry is { email: string; primary?: boolean } =>
+        typeof entry === "object" &&
+        entry !== null &&
+        (entry as { verified?: unknown }).verified === true &&
+        typeof (entry as { email?: unknown }).email === "string"
+    );
+    const primary = verified.find((entry) => entry.primary === true) ?? verified[0];
+    return primary ? primary.email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
 }
 
 async function requireAllowedOrganization(
