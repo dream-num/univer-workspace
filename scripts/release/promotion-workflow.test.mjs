@@ -27,10 +27,10 @@ test("credentialed workflow stays manual/default-branch only with exact selectio
   assert.match(workflow, /toJSON\(inputs.package\), toJSON\(inputs.version\)/u);
   assert.match(workflow, /toJSON\(inputs.latest && 'latest' \|\| 'promoted'\)/u);
   assert.match(workflow, /batch: \$\{\{ steps.resolve.outputs.batch \}\}/u);
-  assert.match(workflow, /id: resolve[\s\S]*uses: dream-num\/release-actions\/assemble-npm-batch@[0-9a-f]{40}/u);
+  assert.match(workflow, /id: resolve[\s\S]*uses: dream-num\/release-actions\/assemble-npm-batch@v1/u);
   assert.doesNotMatch(workflow, /allowed_packages/u);
   assert.match(workflow, /npm@11\.21\.0/u);
-  const actions = workflow.match(/uses: dream-num\/release-actions\/promote-npm@[0-9a-f]{40}$/gmu);
+  const actions = workflow.match(/uses: dream-num\/release-actions\/promote-npm@v1$/gmu);
   assert.equal(actions?.length, 1);
   const ci = await readFile(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8");
   assert.match(ci, /if: matrix.stage == 'test-cli'\s+run: node --test scripts\/release\/\*.test\.mjs/u);
