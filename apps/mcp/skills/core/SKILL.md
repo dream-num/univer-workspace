@@ -230,14 +230,9 @@ need the original bytes, use `asset_download` with that id and Worktree.
 
 ### Facade API lookup
 
-Use `api_find` with API-name keywords or identifier fragments when no symbol is
-known. Terms are case-insensitive and searched independently, not combined as AND
-or interpreted as intent. Its optional Unit filter retains shared APIs.
-Pass a found symbol directly to `api_show`. For a known class, type or exact
-Class.member, use `api_show` immediately, batching known symbols. Read authoritative
-signatures, documentation, referenced types and examples. Do not guess argument
-shapes or enum values. Only find accepts a Unit-type filter. Follow returned
-cursors when a class is truncated.
+1. **Locate (`api_find`)** — Search short single-word stems (`pivot`, `outline`, `freeze`); terms are case-insensitive and independent (not AND). Optional `unit` (retains shared APIs) and `kinds` apply only to `api_find`.
+2. **Inspect (`api_show`)** — Batch found symbols, known classes, or `FUniver.<member>` directly in `api_show`; follow cursors when truncated.
+3. **Verify** — Check signatures, parameter shapes, index bases, and `univerAPI.Enum.*` from `api_show` before `execute`. Do not guess.
 
 ## File handling
 

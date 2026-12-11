@@ -167,6 +167,30 @@ describe("Workspace CLI skills command", () => {
       expect(await readFile(join(root, file.path), "utf8")).toBe(file.content);
   });
 
+  it("loads Sheet references only on demand and resolves their installed paths", async () => {
+    const entry = await runSkills(["skills", "get", "sheet", "--json"]);
+    const data = entry.data as Array<{ content: string; files?: unknown }>;
+    expect(data[0]?.files).toBeUndefined();
+    const full = await runSkills(["skills", "get", "sheet", "--full", "--json"]);
+    const files = (full.data as Array<{ files: Array<{ path: string; content: string }> }>)[0]!
+      .files;
+    expect(files).toHaveLength(14);
+    const located = await runSkills(["skills", "path", "sheet", "--json"]);
+    const root = (located.data as { path: string }).path;
+    const documents = [{ path: "SKILL.md", content: data[0]!.content }, ...files];
+    for (const document of documents) {
+      for (const link of document.content.matchAll(/\]\(([^)]+\.md)\)/g)) {
+        if (/^[a-z]+:/i.test(link[1]!)) continue;
+        const target = resolve(root, dirname(document.path), link[1]!);
+        expect(await readFile(target, "utf8")).not.toBe("");
+      }
+    }
+    for (const file of files)
+      expect(await readFile(join(root, file.path), "utf8")).toBe(file.content);
+    const chartRef = await runSkillsText(["skills", "read", "sheet", "references/charts.md"]);
+    expect(chartRef).toContain("FWorksheet.newChart");
+  });
+
   it("bundles the current direct-owner Chart Facade contract", async () => {
     const contracts = [
       {
