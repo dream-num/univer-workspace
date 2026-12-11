@@ -22,10 +22,11 @@ const smokeUser = {
 
 const packageRoot = resolve(process.argv[2] ?? "package-dist");
 const packageManifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
-const registry = packageManifest.publishConfig?.registry;
-if (typeof registry !== "string" || registry === "") {
+const publishRegistry = packageManifest.publishConfig?.registry;
+if (typeof publishRegistry !== "string" || publishRegistry === "") {
   throw new Error("Package manifest must declare publishConfig.registry");
 }
+const installRegistry = "https://registry.npmjs.org/";
 const temporaryRoot = await mkdtemp(join(tmpdir(), "univer-workspace-cli-package-"));
 const workspaceFixture = await startWorkspaceFixture();
 let executable;
@@ -68,7 +69,7 @@ try {
       "--no-audit",
       "--no-fund",
       "--package-lock=false",
-      `--registry=${registry}`,
+      `--registry=${installRegistry}`,
       tarball,
     ],
     installRoot,

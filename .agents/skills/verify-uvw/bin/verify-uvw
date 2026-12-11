@@ -60,7 +60,11 @@ wait_http() { # url timeout-seconds
 
 # Without workspace.origin uvw targets production, so refuse unless the CLI home resolves this run's origin.
 uvw_raw() {
-  [[ "$(node "$CLI_MAIN" config get workspace.origin --json 2>/dev/null)" == *"\"value\": \"$ORIGIN\""* ]] \
+  node "$CLI_MAIN" config get workspace.origin --json 2>/dev/null | node -e '
+    const fs = require("node:fs");
+    try { process.exit(JSON.parse(fs.readFileSync(0, "utf8"))?.entry?.value === process.argv[1] ? 0 : 1); }
+    catch { process.exit(1); }
+  ' "$ORIGIN" \
     || { echo "verify-uvw: refusing uvw: workspace.origin in $UNIVER_HOME is not $ORIGIN; run: verify-uvw down, then up" >&2; return 1; }
   node "$CLI_MAIN" "$@"
 }
@@ -729,7 +733,11 @@ cmd_doctor() {
   if [[ -f "$RUN/user.env" ]]; then
     # shellcheck disable=SC1091
     source "$RUN/user.env"
-    uvw_raw auth status --json 2>/dev/null | grep -q "\"name\": \"Verify $RUN_ID\"" \
+    uvw_raw auth status --json 2>/dev/null | node -e '
+      const fs = require("node:fs");
+      try { process.exit(JSON.parse(fs.readFileSync(0, "utf8"))?.subject?.name === process.argv[1] ? 0 : 1); }
+      catch { process.exit(1); }
+    ' "Verify $RUN_ID" \
       && ok "uvw is signed in to $ORIGIN as $USERNAME (UNIVER_HOME=$UNIVER_HOME)" \
       || bad "uvw is not signed in as $USERNAME; run: verify-uvw user"
   else

@@ -8,7 +8,11 @@ import { createHash } from "node:crypto";
 import { skillEntry } from "@modelcontextprotocol/server/ext/skills";
 import { SkillsClient, SKILLS_EXTENSION_ID } from "@modelcontextprotocol/client/ext/skills";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
-import { createStandardApiReference } from "@univer-cli/api-reference";
+import {
+  createStandardApiReference,
+  renderFindResults,
+  renderShowResults,
+} from "@univer-cli/api-reference";
 import { pino } from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createGateway } from "./gateway.js";
@@ -16,6 +20,7 @@ import { listenGateway } from "./listen-gateway.js";
 import { parseGatewayConfig } from "../src/shared/config.js";
 import { IDEMPOTENCY_KEY_DESCRIPTION } from "../src/gateway/tools/schemas.js";
 import { htmlViewStylesSchema } from "../src/gateway/tools/core/html-view-styles.js";
+import { formatMcpApiHint } from "../src/gateway/tools/core/api-reference.js";
 
 const cliSkillData = new URL("../../cli/skill-data/", import.meta.url).pathname;
 const mcpSkillData = new URL("../skills/", import.meta.url).pathname;
@@ -411,7 +416,7 @@ describe("API reference, Skills, resources and server instructions", () => {
     expect(content).toBe(long);
   });
 
-  it("maps api_find onto the reference library and wraps the array in results", async () => {
+  it("maps api_find onto the reference library and returns compact rendered text", async () => {
     await start();
     const client = await connect();
     const reference = createStandardApiReference();
@@ -419,34 +424,88 @@ describe("API reference, Skills, resources and server instructions", () => {
       terms: ["setValues", "conditionalformat"],
       unit: "sheet",
     });
-    expect(both.structured).toEqual({
-      results: json(reference.find({ terms: ["setValues", "conditionalformat"], unit: "sheet" })),
+    const expectedBoth = renderFindResults(
+      reference.find({ terms: ["setValues", "conditionalformat"], unit: "sheet" }),
+      { unit: "sheet", hints: formatMcpApiHint },
+    );
+    expect(both.structured).toEqual({ text: expectedBoth });
+    expect((both.content as { type: string; text: string }[])[0]?.text).toBe(expectedBoth);
+
+    const filtered = await call(client, "api_find", {
+      terms: ["FRange"],
+      unit: "sheet",
+      kinds: ["class"],
     });
+    const expectedFiltered = renderFindResults(
+      reference.find({ terms: ["FRange"], unit: "sheet", kinds: ["class"] }),
+      { unit: "sheet", kinds: ["class"], hints: formatMcpApiHint },
+    );
+    expect(filtered.structured).toEqual({ text: expectedFiltered });
+    expect(filtered.structured["text"]).toContain("[class] class FRange");
+
     const plain = await call(client, "api_find", { terms: ["setValues"] });
-    expect(plain.structured).toEqual({ results: json(reference.find({ terms: ["setValues"] })) });
+    expect(plain.structured).toEqual({
+      text: renderFindResults(reference.find({ terms: ["setValues"] }), {
+        hints: formatMcpApiHint,
+      }),
+    });
     expect((await call(client, "api_find", { terms: ["x"], unit: "nope" })).isError).toBe(true);
+    expect((await call(client, "api_find", { terms: ["x"], kinds: ["nope"] })).isError).toBe(true);
+    expect((await call(client, "api_find", { terms: ["x"], kinds: [] })).isError).toBe(true);
     expect((await call(client, "api_find", { terms: [] })).isError).toBe(true);
   });
 
-  it("maps api_show onto the reference library, including not-found symbols", async () => {
+  it("maps api_show onto compact rendered text, including classes and not-found symbols", async () => {
     await start();
     const client = await connect();
+    const reference = createStandardApiReference();
     const symbols = ["FRange.setValues", "ICellData.v", "NoSuchSymbolAnywhere"];
     const shown = await call(client, "api_show", { symbols });
+    const expected = renderShowResults(reference.show(symbols), { hints: formatMcpApiHint });
     expect(shown.isError).toBeUndefined();
-    expect(shown.structured).toEqual({ results: json(createStandardApiReference().show(symbols)) });
-    expect(shown.structured["results"][2]).toMatchObject({ status: "not-found" });
+    expect(shown.structured).toEqual({ text: expected });
+    expect((shown.content as { type: string; text: string }[])[0]?.text).toBe(expected);
+    expect(shown.structured["text"]).toContain("Not found: NoSuchSymbolAnywhere");
+    expect(shown.structured["text"]).toContain("api_find");
+
+    // Compact class outlines fit comfortably in a single page without truncation.
+    const range = await call(client, "api_show", { symbols: ["FRange"] });
+    const expectedRange = renderShowResults(reference.show(["FRange"]), {
+      hints: formatMcpApiHint,
+    });
+    expect(range.isError).toBeUndefined();
+    expect(range.structured).toEqual({ text: expectedRange });
+    expect(range.structured["truncated"]).toBeUndefined();
+    expect(range.structured["cursor"]).toBeUndefined();
+    expect(range.structured["text"]).toContain('api_show with ["FRange.<member>"]');
   });
 
-  it("pages a long class through stateless cursors and rejects a cursor for other arguments", async () => {
+  it("pages an oversized api_show batch through stateless cursors and rejects a cursor for other arguments", async () => {
     await start();
     const client = await connect();
-    const symbols = ["FRange"];
-    const expected = json(createStandardApiReference().show(symbols))[0] as unknown as {
-      groups: { owner: string; relation: string; members: unknown[] }[];
-    };
-    expect(JSON.stringify({ results: [expected] }).length).toBeGreaterThan(LIMIT);
-    const members: unknown[] = [];
+    const symbols = [
+      "FWorksheet",
+      "FRange",
+      "FWorkbook",
+      "FUniver",
+      "FWorksheet",
+      "FRange",
+      "FWorksheet",
+      "FRange",
+      "FWorksheet",
+      "FRange",
+      "FWorksheet",
+      "FRange",
+      "FWorksheet",
+      "FRange",
+      "FWorksheet",
+      "FRange",
+    ];
+    const expected = renderShowResults(createStandardApiReference().show(symbols), {
+      hints: formatMcpApiHint,
+    });
+    expect(JSON.stringify({ text: expected }).length).toBeGreaterThan(LIMIT);
+    let combined = "";
     let cursor: string | undefined;
     let pages = 0;
     do {
@@ -456,15 +515,19 @@ describe("API reference, Skills, resources and server instructions", () => {
       });
       expect(page.isError).toBeUndefined();
       expect(JSON.stringify(page.structured).length).toBeLessThanOrEqual(LIMIT);
-      expect(page.structured["results"]).toHaveLength(1);
-      expect(page.structured["results"][0]).toMatchObject({ kind: "class", name: "FRange" });
-      for (const group of page.structured["results"][0].groups) members.push(...group.members);
-      cursor = page.structured["cursor"];
+      combined += page.structured["text"] as string;
+      cursor = page.structured["cursor"] as string | undefined;
       expect(page.structured["truncated"]).toBe(cursor === undefined ? undefined : true);
+      const modelText = (page.content as { type: string; text: string }[])[0]?.text;
+      if (cursor !== undefined) {
+        expect(modelText).toContain(cursor);
+      } else {
+        expect(modelText).toBe(page.structured["text"]);
+      }
       pages += 1;
     } while (cursor !== undefined);
     expect(pages).toBeGreaterThan(1);
-    expect(members).toEqual(expected.groups.flatMap((group) => group.members));
+    expect(combined).toBe(expected);
 
     const first = await call(client, "api_show", { symbols });
     const continued = first.structured["cursor"] as string;

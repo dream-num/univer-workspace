@@ -1,7 +1,11 @@
-import { API_REFERENCE_UNITS } from "@univer-cli/api-reference";
+import {
+  API_REFERENCE_FIND_MATCH_KINDS,
+  API_REFERENCE_UNITS,
+  renderFindResults,
+} from "@univer-cli/api-reference";
 import { z } from "zod";
 import { readOnlyAnnotations, type ToolDefinition } from "../definition.js";
-import { apiReference } from "./api-reference.js";
+import { apiReference, formatMcpApiHint } from "./api-reference.js";
 
 const inputSchema = z.object({
   terms: z
@@ -12,14 +16,13 @@ const inputSchema = z.object({
     .enum(API_REFERENCE_UNITS)
     .optional()
     .describe("Limit results to one unit type while keeping the shared APIs."),
-});
-const matchSchema = z.object({
-  kind: z.string(),
-  label: z.string(),
-  signature: z.string(),
-  summary: z.string(),
-  packageName: z.string(),
-  score: z.number(),
+  kinds: z
+    .array(z.enum(API_REFERENCE_FIND_MATCH_KINDS))
+    .min(1)
+    .optional()
+    .describe(
+      "Limit results to one or more symbol kinds (for example class, interface, method, property, enum).",
+    ),
 });
 
 export const apiFindTool: ToolDefinition = {
@@ -31,14 +34,21 @@ export const apiFindTool: ToolDefinition = {
     "Search the offline Univer Facade API reference for methods, types, fields and enums by API-name keyword or identifier fragment. Each term is searched on its own. Pass a symbol from the result to api_show for its declaration and documentation.",
   inputSchema,
   outputSchema: z.object({
-    results: z.array(
-      z.object({ term: z.string(), matches: z.array(matchSchema), totalMatches: z.number() }),
-    ),
+    text: z.string(),
   }),
   annotations: readOnlyAnnotations,
   async run(_context, args) {
-    const { terms, unit } = inputSchema.parse(args);
-    const results = apiReference().find({ terms, ...(unit === undefined ? {} : { unit }) });
-    return { output: { results }, repo: null };
+    const { terms, unit, kinds } = inputSchema.parse(args);
+    const results = apiReference().find({
+      terms,
+      ...(unit === undefined ? {} : { unit }),
+      ...(kinds === undefined ? {} : { kinds }),
+    });
+    const text = renderFindResults(results, {
+      ...(unit === undefined ? {} : { unit }),
+      ...(kinds === undefined ? {} : { kinds }),
+      hints: formatMcpApiHint,
+    });
+    return { output: { text }, text, repo: null };
   },
 };

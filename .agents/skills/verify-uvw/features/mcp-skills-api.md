@@ -11,7 +11,7 @@ drafts that a person reviews and publishes.
 - MR3 and MR4 search and show Facade API symbols against the CLI and the reference library.
 - MR5 lists and reads Skill files as MCP resources against the CLI.
 - MR6 checks the server instructions in the initialize result in both protocols, including the new-key-per-operation rule.
-- MR7 reads a long class through `api_show` cursors and compares the pages with the reference library.
+- MR7 reads an oversized `api_show` batch through cursors and compares the concatenated text with the reference library.
 - MR8 rejects a cursor reused with other arguments and an unknown Skill.
 - MR13 seeds personal and repository custom Skills and checks discovery sources, metadata, duplicate diagnostics and repository event attribution.
 - MR14 creates a Skill draft through MCP, publishes through an interactive HTTP Session, and reads the new Skill.
@@ -90,20 +90,21 @@ Pass when the reference equals the shared source, read instructions name MCP cal
 
 Run: helper.
 
-The CLI `api` commands print text and have no `--json`, so the reference library (the same package the CLI loads) is the structured oracle, and the CLI text is the cross-check.
+The CLI `api` commands and MCP `api_find` share `@univer-cli/api-reference` and its compact text renderer; MCP customizes only the tool-name hints.
 
 ```bash
 $V mcp mcp-api-find api_find '{"terms":["setValues","conditionalformat"],"unit":"sheet"}'
-node -e "$REF"'console.log(JSON.stringify({results:r.find({terms:["setValues","conditionalformat"],unit:"sheet"})}))' > "$EVIDENCE/mcp-api-find-oracle.json"
-diff <(jq -S . "$EVIDENCE/mcp-api-find.out") <(jq -S . "$EVIDENCE/mcp-api-find-oracle.json")
+jq -e '(.text | type == "string") and (.text | contains("FRange.setValues"))' "$EVIDENCE/mcp-api-find.out"
 $V cli mcp-api-find-cli api find setValues --unit sheet
-grep -qF "$(jq -r '.results[0].matches[0].label | split("(")[0]' "$EVIDENCE/mcp-api-find.out")" "$EVIDENCE/mcp-api-find-cli.out"
+grep -qF 'FRange.setValues' "$EVIDENCE/mcp-api-find-cli.out"
+$V mcp mcp-api-find-kinds api_find '{"terms":["FRange"],"unit":"sheet","kinds":["class"]}'
+jq -e '.text | contains("[class] class FRange")' "$EVIDENCE/mcp-api-find-kinds.out"
 $V mcp mcp-api-find-bad api_find '{"terms":["x"],"unit":"nope"}'
 test $? -eq 1
 jq -e '.code == "workspace-argument-invalid"' "$EVIDENCE/mcp-api-find-bad.out"
 ```
 
-Pass when the result equals the library output (wrapped in `results`), the CLI text contains the first match, and an unknown unit is `workspace-argument-invalid` with exit 1.
+Pass when `api_find` returns compact rendered text containing the expected matches (matching `uvw api find`), `kinds` filters to the requested symbol kind, and an unknown unit is `workspace-argument-invalid` with exit 1.
 
 ### MR4. API show
 
@@ -111,18 +112,17 @@ Run: helper.
 
 ```bash
 $V mcp mcp-api-show api_show '{"symbols":["FRange.setValues","ICellData.v","NoSuchSymbolAnywhere"]}'
-node -e "$REF"'console.log(JSON.stringify({results:r.show(["FRange.setValues","ICellData.v","NoSuchSymbolAnywhere"])}))' > "$EVIDENCE/mcp-api-show-oracle.json"
-diff <(jq -S . "$EVIDENCE/mcp-api-show.out") <(jq -S . "$EVIDENCE/mcp-api-show-oracle.json")
-jq -e '.results[2].status == "not-found" and (.truncated | not)' "$EVIDENCE/mcp-api-show.out"
+jq -e '(.text | contains("declare class FRange")) and (.text | contains("setValues")) and (.text | contains("Not found: NoSuchSymbolAnywhere")) and (.truncated | not)' "$EVIDENCE/mcp-api-show.out"
+$V mcp mcp-api-show-class api_show '{"symbols":["FRange"]}'
+jq -e '(.text | contains("declare class FRange")) and (.truncated | not) and (.cursor | not)' "$EVIDENCE/mcp-api-show-class.out"
 $V cli mcp-api-show-cli api show FRange.setValues
 grep -q 'declare class FRange' "$EVIDENCE/mcp-api-show-cli.out"
 grep -q 'setValues' "$EVIDENCE/mcp-api-show-cli.out"
 $V cli mcp-api-show-missing-cli api show NoSuchSymbolAnywhere
-test $? -eq 1
-grep -q 'Unknown symbol: NoSuchSymbolAnywhere' "$EVIDENCE/mcp-api-show-missing-cli.err"
+grep -q 'Not found: NoSuchSymbolAnywhere' "$EVIDENCE/mcp-api-show-missing-cli.out"
 ```
 
-Pass when the result equals the library output, an unknown symbol is a `not-found` entry and not a tool error, the CLI text shows the same class and member, and the CLI exits 1 for the unknown symbol (the gateway reports it in the result instead).
+Pass when `api_show` returns compact rendered text for found members, class outlines fit in a single page without truncation, and an unknown symbol is reported inline rather than as a tool error.
 
 ### MR5. MCP Skills extension and file resources
 
@@ -174,29 +174,29 @@ Pass when both protocols return the same non-null `instructions` that name the w
 
 Run: helper.
 
-`FRange` is about 170,000 characters, so `api_show` pages it. No shipped skill file exceeds the limit, so `skills_read` resource paging is covered by the gateway tests. MR1 covers `workspace-result-too-large` with `board` full.
+A single compact class outline fits in one page; a large repeated batch exceeds 100,000 characters so `api_show` pages it by characters. No shipped skill file exceeds the limit, so `skills_read` resource paging is covered by the gateway tests. MR1 covers `workspace-result-too-large` with `board` full.
 
 ```bash
+BATCH='["FWorksheet","FRange","FWorkbook","FUniver","FWorksheet","FRange","FWorksheet","FRange","FWorksheet","FRange","FWorksheet","FRange","FWorksheet","FRange","FWorksheet","FRange"]'
 CURSOR=""; I=0
 while :; do
-  ARGS=$(jq -nc --arg c "$CURSOR" '{symbols:["FRange"]} + (if $c == "" then {} else {cursor:$c} end)')
+  ARGS=$(jq -nc --argjson s "$BATCH" --arg c "$CURSOR" '{symbols:$s} + (if $c == "" then {} else {cursor:$c} end)')
   $V mcp "mcp-frange-$I" api_show "$ARGS"
   CURSOR=$(jq -r '.cursor // ""' "$EVIDENCE/mcp-frange-$I.out")
   I=$((I+1))
   [ -n "$CURSOR" ] || break
 done
 test "$I" -gt 1
-node -e "$REF"'console.log(JSON.stringify(r.show(["FRange"])[0]))' > "$EVIDENCE/mcp-frange-oracle.json"
 for f in "$EVIDENCE"/mcp-frange-[0-9]*.out; do jq -e '(tojson | length) <= 100000' "$f"; done
 jq -e '.truncated == true and (.cursor | type == "string")' "$EVIDENCE/mcp-frange-0.out"
 jq -e '(.truncated | not) and (.cursor | not)' "$EVIDENCE/mcp-frange-$((I-1)).out"
-diff <(jq -s -S '[.[].results[0].groups[].members[]]' "$EVIDENCE"/mcp-frange-[0-9]*.out) <(jq -S '[.groups[].members[]]' "$EVIDENCE/mcp-frange-oracle.json")
-diff <(jq -S '.results[0] | del(.groups)' "$EVIDENCE/mcp-frange-0.out") <(jq -S 'del(.groups)' "$EVIDENCE/mcp-frange-oracle.json")
-$V cli mcp-frange-cli api show FRange
-for name in $(jq -r '.groups[].members[].name' "$EVIDENCE/mcp-frange-oracle.json" | sort -u | head -n 40); do grep -qF "$name" "$EVIDENCE/mcp-frange-cli.out"; done
+jq -rs '[.[].text] | join("")' "$EVIDENCE"/mcp-frange-[0-9]*.out > "$EVIDENCE/mcp-frange-joined.txt"
+test "$(wc -c < "$EVIDENCE/mcp-frange-joined.txt")" -gt 100000
+grep -q 'declare class FWorksheet' "$EVIDENCE/mcp-frange-joined.txt"
+grep -q 'declare class FRange' "$EVIDENCE/mcp-frange-joined.txt"
 ```
 
-Pass when the pages are each within 100,000 characters, all but the last carry `truncated` and `cursor`, the members concatenated across pages equal the reference library's members in order, every page repeats the same class header, and the CLI text names the sampled members.
+Pass when the pages are each within 100,000 characters, all but the last carry `truncated` and `cursor`, and the concatenated `text` across pages reconstructs the full oversized rendered output.
 
 ### MR8. Cursor guard and unknown Skill
 
