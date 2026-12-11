@@ -564,9 +564,9 @@ function structuredResult(
 ): Record<string, unknown> | null {
   const text = data.message.content[0].content
     .flatMap((block) => (block.type === "text" ? [block.text] : []))
-    .join("\n");
-  const firstBrace = text.indexOf("{");
-  return firstBrace === -1 ? null : parseRecord(text.slice(firstBrace));
+    .join("\n")
+    .trimStart();
+  return text.startsWith("{") ? parseRecord(text) : null;
 }
 
 function operationName(name: string): UniverOperationName | null {

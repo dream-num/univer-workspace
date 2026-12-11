@@ -1,5 +1,10 @@
 import type { Context } from '@deepseek-ai/cordis';
-import { ApiReferenceInputError, queryWorkspaceApi } from '@univerjs/univer-workspace-agent-runtime/api-reference';
+import {
+  API_REFERENCE_FIND_MATCH_KINDS,
+  ApiReferenceInputError,
+  queryWorkspaceApi,
+  renderWorkspaceApiResult,
+} from '@univerjs/univer-workspace-agent-runtime/api-reference';
 import { SpaceError } from './workspace.js';
 
 /** Original Workspace Agent API discovery, registered with the Host's Tools service. */
@@ -13,6 +18,11 @@ export function registerApiTool(ctx: Context) {
         action: { type: 'string', description: 'find discovers API labels; show documents a known symbol or member.', enum: ['find', 'show'] },
         queries: { type: 'array', description: 'One or more non-empty API terms, such as conditionalFormat, FRange, or FRange.setValue.', items: { type: 'string' } },
         unit: { type: 'string', description: 'Optional Unit filter for find.', enum: ['sheet', 'doc', 'slide', 'base', 'board'] },
+        kinds: {
+          type: 'array',
+          description: 'Optional symbol kinds filter for find (e.g. class, interface, method, property, enum).',
+          items: { type: 'string', enum: [...API_REFERENCE_FIND_MATCH_KINDS] },
+        },
         limit: { type: 'integer', description: 'Optional positive maximum matches per find term.' },
       },
       required: ['action', 'queries'],
@@ -21,7 +31,7 @@ export function registerApiTool(ctx: Context) {
       schema: { type: 'object', additionalProperties: false, properties: {
         ok: { type: 'boolean', const: true }, operation: { type: 'string', const: 'api' }, result: {},
       }, required: ['ok', 'operation', 'result'] },
-      render: (_args: unknown, value: unknown) => [{ type: 'text' as const, text: JSON.stringify(value ?? {}) }],
+      render: (args: unknown, value: unknown) => [{ type: 'text' as const, text: renderWorkspaceApiResult(args, value) }],
     },
     async execute(args: any) {
       try { return await queryWorkspaceApi(args); }

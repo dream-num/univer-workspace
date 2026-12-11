@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ToolBindings } from '../lib/tools.js';
+import { ToolBindings, registerReadTools } from '../lib/tools.js';
 function setup() {
   let user = 'user1',
     resource = 'r1',
@@ -375,4 +375,70 @@ test('identity clear retires its owner before a delayed RPC can create a new ass
   assert.equal(b.claimOwner('new-identity').accepted, true);
   assert.equal((await b.setCurrent('s1', 'n1', 'new-identity', 1)).applied, true);
   assert.equal(b.setFocus('s1', version('register', 99, 99), null).accepted, false);
+});
+
+test('univer_inspect renders SDK inspection envelopes compactly and keeps Space custom payloads as JSON', () => {
+  const registered = new Map();
+  const dispose = registerReadTools(
+    { tools: { register: (tool) => { registered.set(tool.name, tool); return () => {}; } } },
+    {},
+    setup().bindings,
+  );
+  try {
+    const inspectTool = registered.get('univer_inspect');
+    assert.ok(inspectTool);
+    assert.deepEqual(inspectTool.output.schema, {});
+
+    const sdkEnvelope = {
+      ok: true,
+      operation: 'inspect',
+      unitId: 'u1',
+      unitType: 'sheet',
+      result: {
+        kind: 'worksheet-range',
+        unitId: 'u1',
+        ranges: [
+          {
+            worksheet: { id: 's1', index: 1, name: 'Budget' },
+            range: 'A1:B2',
+            rowCount: 2,
+            columnCount: 2,
+            values: [
+              ['Item', 'Amount'],
+              ['Cloud', 4270],
+            ],
+            displayValues: [
+              ['Item', 'Amount'],
+              ['Cloud', '4270'],
+            ],
+            formulas: [
+              [null, null],
+              [null, null],
+            ],
+            cells: [
+              [{ v: 'Item' }, { v: 'Amount' }],
+              [{ v: 'Cloud' }, { v: 4270 }],
+            ],
+          },
+        ],
+      },
+    };
+    const [sdkBlock] = inspectTool.output.render({}, sdkEnvelope);
+    assert.equal(sdkBlock.type, 'text');
+    assert.ok(!sdkBlock.text.trimStart().startsWith('{'), sdkBlock.text);
+    assert.match(sdkBlock.text, /Budget/);
+    assert.match(sdkBlock.text, /Cloud/);
+    assert.match(sdkBlock.text, /4270/);
+
+    const customPayload = {
+      file: { nodeId: 'n1', type: 'board' },
+      format: 'board',
+      lines: [{ index: 0, text: 'Sticky note' }],
+    };
+    const [customBlock] = inspectTool.output.render({}, customPayload);
+    assert.equal(customBlock.type, 'text');
+    assert.equal(customBlock.text, JSON.stringify(customPayload));
+  } finally {
+    dispose();
+  }
 });

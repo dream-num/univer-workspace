@@ -10,7 +10,12 @@
  * @module dsh-univer-workspace-plugin/tools/api
  */
 
-import { ApiReferenceInputError, queryWorkspaceApi } from "@univerjs/univer-workspace-agent-runtime/api-reference";
+import {
+  API_REFERENCE_FIND_MATCH_KINDS,
+  ApiReferenceInputError,
+  queryWorkspaceApi,
+  renderWorkspaceApiResult,
+} from "@univerjs/univer-workspace-agent-runtime/api-reference";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import type { Context } from "@deepseek-ai/cordis";
 import type { ContentBlock } from "@deepseek-ai/dsh-llm";
@@ -21,6 +26,11 @@ import { UniverError } from "./errors.ts";
 const apiUnitEnum = {
   type: "string" as const,
   enum: ["sheet", "doc", "slide", "base", "board"] as const,
+};
+
+const apiKindEnum = {
+  type: "string" as const,
+  enum: [...API_REFERENCE_FIND_MATCH_KINDS] as (typeof API_REFERENCE_FIND_MATCH_KINDS)[number][],
 };
 
 function text(value: string): ContentBlock[] {
@@ -50,6 +60,12 @@ export function registerApiTool(ctx: Context): () => void {
             "One or more non-empty API terms, such as conditionalFormat, FRange, or FRange.setValue.",
         },
         unit: { ...apiUnitEnum, description: "Optional Unit filter for find." },
+        kinds: {
+          type: "array",
+          items: apiKindEnum,
+          description:
+            "Optional symbol kinds filter for find (e.g. class, interface, method, property, enum).",
+        },
         limit: { type: "integer", description: "Optional positive maximum matches per find term." },
       },
       output: {
@@ -62,7 +78,7 @@ export function registerApiTool(ctx: Context): () => void {
             result: { type: "json", required: true },
           },
         },
-        render: (_args: unknown, value: unknown) => text(JSON.stringify(value ?? {})),
+        render: (args: unknown, value: unknown) => text(renderWorkspaceApiResult(args, value)),
       },
       async execute(args) {
         try {

@@ -1,6 +1,7 @@
 import type { Context } from '@deepseek-ai/cordis';
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools';
 import { listOptions, listOutput, listSpaceDocuments, type ListArguments } from '@univerjs/univer-workspace-agent-runtime/workspace-spaces';
+import { renderWorkspaceInspectionResult } from '@univerjs/univer-workspace-agent-runtime/workspace-inspection';
 import { workspaceListParameters, workspaceListOutput } from './workspace-list-contract.js';
 import { referenceText, type Content, type FileReference } from './model.js';
 export type { FileReference } from './model.js';
@@ -493,7 +494,10 @@ export function registerReadTools(
           sheet: { type: 'string' }, range: { type: 'string' }, worktreeId: { type: 'string' },
         },
       },
-      output,
+      output: {
+        ...output,
+        render: (_args: unknown, value: unknown) => [{ type: 'text' as const, text: renderWorkspaceInspectionResult(value) }],
+      },
       async execute(args: any, exec: ToolRunContext) {
         const id = session(exec);
         if (!id) throw new SpaceError(403, 'A native Agent Session is required.');
