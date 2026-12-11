@@ -7,7 +7,7 @@ description: "Create, import, read, write, format, calculate, export, and verify
 
 `outline`, `read`, and `find` accept only Sheet Units. Use `inspect` for Doc, Slide, Base, and Board Units.
 
-Reads target one remote Unit in either trunk or an explicit Worktree. Edits target a draft by Worktree and Unit ID. `execute` provides `univerAPI`, `api` (the same object), and `workbook` (an `FWorkbook` bound to the selected Unit). Obtain a worksheet with `workbook.getActiveSheet()` or `workbook.getSheetByName("…")`. Examples from `api show` use the already available `univerAPI` variable. Never redeclare these injected variables. `execute` is ESM and has no `require`.
+Reads target one remote Unit in either trunk or an explicit Worktree. Edits target a draft by Worktree and Unit ID. `execute` provides `univerAPI`, `api` (the same object), and `workbook` (an `FWorkbook` bound to the selected Unit). Examples from `api show` use `univerAPI`. Never redeclare these injected variables. `execute` is ESM and has no `require`.
 
 ## Read a sheet
 
@@ -21,7 +21,7 @@ Region kinds and bounds are heuristics for where to read, not business meaning. 
 
 Refs are content-derived and bound to the revision on the first output line. Run `outline` again after structural edits. A large sheet appears as one `block` with a `note:` line. Read it in pages or locate cells with `find`.
 
-`uncached=N` means formulas lack stored results. Trigger calculation with `execute` in a Worktree using the recipe below, then read that Worktree again; trunk shows the calculated values only after the Worktree is merged. Reading does not calculate formulas.
+`uncached=N` means formulas lack stored results. Trigger calculation with `execute` in a Worktree using the recalculation recipe below, then read that Worktree again; trunk shows the calculated values only after the Worktree is merged. Reading does not calculate formulas.
 
 Read [Sheet reading operations](references/reading.md) for options, refs, continuations, and JSON fields. The `core` Skill binds these operations to your entry.
 
@@ -36,143 +36,99 @@ for every content command; never reuse an imported workbook's internal id as the
 For original-file preservation without an editable Sheet Unit, read the [Blob Skill](../blob/SKILL.md).
 Blob Resources have no `unitId` and cannot use this Skill's commands.
 
-Use `api find` with a term and `api show` with an exact symbol instead of guessing Facade signatures.
+## Facade model
 
-## Cell model: v, t, f, and number formats
+Four-level hierarchy (most reads and edits happen on `FRange`):
 
-A cell is structured data: `{ v, t, f?, s? }`.
+`api` (`FUniver`) → `workbook` (`FWorkbook`) → `sheet` (`FWorksheet`) → `range` (`FRange`)
 
-| Field          | Meaning                                                                         |
-| -------------- | ------------------------------------------------------------------------------- |
-| `v`            | Stored value, used for calculation, comparison, and writeback.                  |
-| `t`            | Type: `1` text, `2` number, `3` boolean, `4` forced text.                       |
-| `f`            | Formula source. Its cached result is stored separately in `v`.                  |
-| `s.n.pattern`  | Number format. It changes display only, never `v`.                              |
-| `p`            | Rich text; when present it overrides the displayed form of `v`.                 |
-| `si`           | Shared-formula id. Preserve it only when deep-copying an existing formula cell. |
-| `displayValue` | Visible text rendered from `v`, `t`, and the number format.                     |
+- **Sheets**: `getActiveSheet()`, `getSheetByName("Sheet1")`, `getSheets()`, `getSheetName()` (`FWorksheet` has no `getName()`), `insertSheet(name)`, and `deleteSheet(sheetOrId)` (pass an `FWorksheet` instance or `sheetId`, never a sheet name).
+- **Indexing & bounds (1-based A1 vs 0-based numeric)**:
+  - **Prefer 1-based A1 strings** (``sheet.getRange(`A1:E${lastRow + 1}`)``) to avoid off-by-one shifts.
+  - **Every numeric worksheet API is 0-based**: `getRange(row, col, numRows, numCols)` (`"B3:D9"` = `getRange(2, 1, 7, 3)`), `getLastRow()` / `getLastColumn()` (0-based last stored index, so row count = `getLastRow() + 1`), and row/column mutations (`deleteRows`, `insertRowsBefore`, `hideRows`).
+  - **Grid capacity**: read bounds with `getMaxRows()` / `getMaxColumns()` (`FWorksheet` has no `getRowCount()`). `getRange(...)` throws `Range is out of bounds` past capacity—clamp reads to capacity, and call `setRowCount(n)` / `setColumnCount(n)` before writing beyond it.
+- **Merges & structural batching**:
+  - Merge / unmerge with `range.merge()` and `range.breakApart()` (no `unmerge()`). `sheet.getMergedRanges()` returns `FRange[]` directly (`r.getA1Notation()`).
+  - Merge contiguous row deletions into bottom-up `deleteRows(start, count)` calls instead of deleting one row per loop iteration; for many scattered deletions or shifting a subset of columns, rewrite via `getCellDataGrid()` + `clear().setValues(kept)` (see [Rows and outline](references/rows-and-outline.md)).
 
-Use `v` and `t` for comparison and writeback; use `displayValue` for presentation. Never write display text back as the stored value.
+## Values
 
-Always write explicit `ICellData`. Bare values are inferred and can corrupt identifiers, scores, leading zeros, or date-like strings:
+Cells are structured `ICellData`: `{ v, t, f?, si?, s?, p? }` — raw stored `v` (also cached formula result), type `t` (`1` text, `2` number, `3` boolean `1`/`0`, `4` forced text), formula `f` / shared-formula `si`, style `s` (workbook style ID when read; inline `IStyleData` when writing; `s.n.pattern` formats display without changing `v`), and rich text `p` (overrides displayed `v`).
 
-```js
-{ v: "text", t: 1 }    { v: 42, t: 2 }    { v: 1, t: 3 }   // boolean; v: 0 is false
-{ v: "00123", t: 4 }   // forced text for IDs, scores, phone numbers, or postal codes
-{ f: "=A1+B1" }        // formula
-{ v: "=A1+B1", t: 4 }  // literal formula text, stored as text and never calculated
-```
-
-Dates, percentages, and currencies are numbers plus number formats, not separate types:
+- **Read**: for exploring a Sheet, start with `outline`, `read`, and `find` above (`read` JSON returns `type`, `value`, `display`, and `formula`). Inside an editing script, use `getCellData()` / `getCellDataGrid()` for authoritative `{ v, t, f, s }`, `getRawValues()` for computation/matching, and `getDisplayValues()` for formatted visible text. Avoid `getValue()` / `getValues()` for authoritative reads (formatted dates/currencies coerce to display strings and booleans to `1`/`0`), and never write display text back as `v`.
+- **Imported types**:
+  - Imported numeric cells (`t: 2`) may store numeric strings such as `{ v: "42", t: 2 }`; `setValues()` normalizes them to numbers (`42`). Coerce with `Number(v)` when computing or comparing across snapshots.
+  - After importing `.csv` / `.tsv`, inspect each column's stored `t` and formulas before computing: a single `N/A`, `-`, or `1,234` imports the whole column as text, and leading `=` imports as forced text.
+- **Write**: pass explicit `ICellData` in a **non-empty 2D array matching exact range dimensions—even for a single column (`[[cell], ...]`)**; passing a 1D array to `setValues()` silently clears the range to `null`:
 
 ```js
-{ v: 44900, t: 2, s: { n: { pattern: "yyyy-MM-DD" } } }   // date serial, not display text
-{ v: 0.25,  t: 2, s: { n: { pattern: "0%" } } }
+{ v: "text", t: 1 }    { v: 42, t: 2 }    { v: 1, t: 3 }   // boolean: 1 true, 0 false
+{ v: "00123", t: 4 }   { v: "=A1+B1", t: 4 }               // forced text (IDs, literal formula text)
+{ v: 44900, t: 2, s: { n: { pattern: "yyyy-MM-DD" } } }    // date serial + number format
+{ v: 0.25,  t: 2, s: { n: { pattern: "0%" } } }            // percent = number + format
 ```
 
-## Reading evidence
+- **Merge vs replace**: `setValues()` merges into existing cells (`{}` or `{ s }` preserves `v/f/p`, and a new `s` merges into existing styles). Leave a cell blank with `null` or `clearContent()` (never `""`, which writes empty text `t: 1`), or clear one cell explicitly with `{ v: null, f: null, p: null, si: null, custom: null, s: null }`. To replace a whole region cleanly, call `clearContent()` (content only) or `clear()` (content + styles) before `setValues()`.
 
-- Use `read` JSON for stored values, types, and formulas. Each cell has `type`, `value`, and `display`, plus `formula` when present. Display text can round numbers or format dates and is not evidence of stored values.
-- Use `inspect` with target `range` only for raw `ICellData` fields such as `si` or `custom`. For full styles or rich text, read `getCellDataGrid()` through `execute`.
+## Styles
 
-## Common APIs
+- **Read**: `cell.s` in `getCellDataGrid()` is a workbook style ID string. Read resolved styles on `FRange` with:
+  - `getCellStyles(type?)`: 2D array `st[r][c]` of `TextStyleValue | null` (empty cells return `null` even under row/col defaults); read via `st[r][c]?.getValue()` (`IStyleData`) or wrapper getters (`.background?.rgb`, `.color?.rgb`, `.bold`, `.italic`, `.fontSize`, `.numberFormat?.pattern`, `.border`).
+  - `getCellStyleData(type?)`: resolved `IStyleData` for the **top-left cell only** (resolves row/col defaults on empty cells).
+  - `getBackgrounds()` returns `"#fff"` when unstyled—check `st[r][c]?.background?.rgb` or `getCellStyleData()?.bg?.rgb` for explicit fills.
+- **Write**: apply styles via `FRange` setters (`setBackgroundColor`, `setFontColor`, `setFontWeight`, `setFontStyle`, `setFontSize`, `setNumberFormat`, `setBorder`, `setWrap`, `clearFormat`). Non-obvious conventions:
+  - `setHorizontalAlignment("left" | "center" | "normal")` (**`"normal"` = right**; `"right"` throws); `setVerticalAlignment("top" | "middle" | "bottom")`.
+  - `setTextRotation(deg)` (`-90..90`: **negative = counterclockwise/tilt up**, positive = clockwise/tilt down).
+  - Use xlsx-safe colors only (`"#RRGGBB"` or `"rgb(r,g,b)"`—invalid colors can corrupt exported `.xlsx` files permanently).
+- **Default layers**: styles inherit `sheet → col → row → theme → cell`. `getCellStyles()` / `getCellStyleData()` return the composed style by default (pass `'cell'` for cell-only style without inheritance). Read or set layer defaults directly on `sheet` with `getDefaultStyle` / `setDefaultStyle`, `getRowDefaultStyle` / `setRowDefaultStyle`, and `getColumnDefaultStyle` / `setColumnDefaultStyle`.
 
-- Ranges: `sheet.getRange("A1:C9")` or `getRange(row, col, numRows, numCols)`. Rows and columns are zero-based; `"B3"` equals `getRange(2, 1)`.
-- Sheets: `getActiveSheet()`, `getSheetByName("Sheet1")`, `getSheets()`. Use `getSheetName()`; `FWorksheet` has no `getName()`.
-- Read within an editing script: prefer `getCellDataGrid()` for authoritative `v/t/f/s` (single-cell `getCellData()` returns the formatted value like `getValue()`); use `getDisplayValues()` for visible text, `getFormula()` for formulas, and `getRawValues()` for stored values without trimming or normalization. For reading a Sheet, start with `outline`, `read`, and `find` above.
-- Write: `setValue(cell)`, `setValues(grid)`, `setFormula("=…")`, `clearContent()` for content only, and `clear()` for content plus formatting.
-- Style: `setBackgroundColor("#RRGGBB")`, `setFontColor("#RRGGBB")`. Dimensions: `getLastRow()`, `getLastColumn()`, and `setRowCount(n)` before out-of-range writes.
-- `setValues()` merges cell data. `{}` or `{ s }` does not clear existing `v/f/p`. Clear a cell explicitly with `{ v: null, f: null, p: null, si: null, custom: null }`. To replace a whole region, call `clearContent()` first, then `setValues()`.
+## Formulas
 
-## Over-grid images
-
-Create an image through `sheet.newOverGridImage()`, set an explicit size and position, await
-`buildAsync()`, then pass the built data to `sheet.insertImages()`. For a local image, pass the
-original image data URI with `api.Enum.ImageSourceType.BASE64`:
+- **Read / write**: `getFormulas()` expands shared formulas (`si`), whereas `getCellDataGrid()` only carries `f` on the anchor cell. Write with `setFormula("=…")` or `{ f: "=…", v: null, p: null }` via `setValues()`. Preserve `si` only when deep-copying an existing shared formula.
+- **Recalculate (`FFormula`)**: loading a Worktree or trunk snapshot does not recalculate existing formulas, and **structural edits (`deleteRows`, `insertRowsBefore`) clear cached `v` on affected formula cells**. On `const formula = api.getFormula()`, register `onCalculationResultApplied()` **before** `setFormula()` or `executeCalculation()`, then await it inside the **same `execute`** so cached `v` is persisted before readback or export:
 
 ```js
-const sheet = workbook.getActiveSheet();
-const image = await sheet
-  .newOverGridImage()
-  .setSource(imageDataUri, api.Enum.ImageSourceType.BASE64)
-  .setColumn(1)
-  .setRow(1)
-  .setWidth(640)
-  .setHeight(360)
-  .buildAsync();
-sheet.insertImages([image]);
+const formula = api.getFormula();
+const applied = formula.onCalculationResultApplied(10_000);
+formula.executeCalculation();
+await applied;
 ```
 
-Verify later with `sheet.getImages()[0].toBuilder().getSource()` and `getSourceType()`.
+- **Audit & `FFormula` helpers**: locate formula errors and cycles with `workbook.getAllFormulaError()`, `range.getFormulaError()`, and `workbook.getCircularReferences()`. `FFormula` (`api.getFormula()`) also provides dependency queries (`getRangeDependents`, `getInRangeFormulas`, `getCellDependencyTree`), scratch evaluation (`executeFormulas`), and reference helpers (`moveFormulaRefOffset`, `buildReference`)—inspect signatures with `api show` for `FFormula.<member>`.
+- If only a final value is required and cache freshness cannot be guaranteed, writing the stored value directly is the stronger contract.
 
-## Formulas and recalculation
+## Copy and move
 
-Formula calculation is asynchronous, and nothing recalculates implicitly: writing a formula stores `f` and triggers calculation, but an immediate `getValue()` in the same `execute` call can still return `null`, and loading a Workspace Worktree head does not recalculate existing formulas. Formula text and cached result are separate: `getFormula()` reads `f`, while `getValue()` or `getCellData().v` reads the cache.
+- **Copy values & styles**: use `dst.clear().setValues(src.getCellDataGrid())` (`clear()` prevents merging with existing target styles). **`clearContent()` mutates previously read `getCellDataGrid()` objects in place**—clone with `structuredClone(grid)` whenever reading a range before clearing it. Reuse a template style via `s: srcCell.s` (same-workbook style ID) or `s: srcRange.getCellStyleData()`.
+- **Copy/fill formulas**: for adjacent fills, use `await srcRange.autoFill(targetRange, applyType?)` (`targetRange` includes `srcRange`; `applyType`: `"COPY" | "SERIES" | "ONLY_FORMAT" | "NO_FORMAT"`). For non-adjacent formula copies, shift references with `api.getFormula().moveFormulaRefOffset(formula, colOffset, rowOffset, ignoreAbsolute?)` (keeps `$` locked unless `ignoreAbsolute` is `true`).
+- **Move a cell block (with formula reference updates)**: execute `await api.executeCommand("sheet.command.move-range", { fromUnitId, toUnitId, fromSubUnitId, toSubUnitId, fromRange: src.getRange(), toRange: dst.getRange() })` (always pass explicit `fromSubUnitId` / `toSubUnitId`—otherwise it targets the active sheet; returns `false` if an overlapping move crosses merged cells), then recalculate formulas.
+- **Shift whole rows/columns**: use `moveRows`, `moveColumns`, `insertRowsBefore`, `deleteRows`, or `deleteCells` (see [Rows and outline](references/rows-and-outline.md)).
 
-The completion API is `onCalculationResultApplied()`. Register the promise **before** triggering calculation, then await it:
+## Module references
 
-```js
-const calculated = api.getFormula().onCalculationResultApplied();
-api.getFormula().executeCalculation(); // force recalculation of existing formulas
-await calculated;
-return workbook.getActiveSheet().getRange("A3").getValue();
-```
+Before calling `api find` for any module below, read only the relevant reference of the `sheet` Skill. The `core` Skill explains how to load it. Loading every reference is unnecessary for ordinary tasks.
 
-For a newly written formula, `setFormula` itself triggers calculation, so register the completion promise before the write and await it afterward. XLSX export stores the cached value beside each formula, so calculate before exporting. If only a final value is required and cache freshness cannot be guaranteed, writing the stored value directly is the stronger contract.
-
-## OOXML Sheet table formulas
-
-Use explicit Excel structured-reference scopes for every Sheet table formula. Do not rely on an
-invented table alias or implicit intersection:
-
-- `Orders[[#This Row],[Amount]]` (or `Orders[@[Amount]]`) is the scalar value in the formula
-  row.
-- `Orders[[#Data],[Amount]]` is the complete data column.
-- `Orders[Amount]` is a valid column reference, but use the explicit `#Data` form whenever a
-  whole-column aggregate is intended.
-- `[@[Amount]]` is valid only inside the Host table's calculated column.
-- `table[Amount]` is invalid unless the real Sheet table name is exactly `table`.
-
-Copy the exact table name from the workbook's table metadata; do not use a table id, Sheet tab name,
-display label, guessed case, or the word `table` as a placeholder. Keep current-row and full-column
-references distinct when copying formulas. Await calculation, then verify both the stored formula
-text and computed cell values.
-
-## Failure prevention
-
-- Write explicit `ICellData` and specify `t` for every written cell.
-- Do not use `getValue()` / `getValues()` for authoritative reads. Any number format (`#,##0`, `0.00`, `0%`, dates, currencies) makes them return display strings, and booleans become `1`/`0`; the cell still stores a number, so `typeof getValue()` says nothing about the stored type. Use `getRawValues()` or `getCellDataGrid()` for stored values and `getDisplayValues()` for display text.
-- Colors must be xlsx-safe: only `"#RRGGBB"` or `"rgb(r,g,b)"`. Invalid colors can make an exported `.xlsx` unreadable and cannot be repaired by later overwriting the color.
-- Sheet tab name, Unit display name, Unit id, and resource id are distinct. Use `outline` for
-  Sheet tab names. Raw `inspect` with target `range` requires one explicit worksheet selector with a `name:`, `id:`,
-  or 1-based `index:` prefix and accepts multiple A1 ranges within that worksheet.
-- Formulas do not trigger an implicit full recalculation. Follow the recalculation recipe above before reading calculated values or exporting.
-- Copy formatted cells with a deep copy of `getCellData()` or complete explicit `ICellData`, never `getValues()` followed by `setValues()`.
-- After importing csv or tsv, check the value type and formula of every column before computing. Types are inferred per column, so one `N/A`, `-`, or `1,234` stores a whole numeric column as text, and a cell starting with `=` becomes forced text instead of a formula. Display text hides both.
+| Task                                                        | Read when needed                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| Sheet `outline`, `read`, `find` options and JSON fields     | [Sheet reading operations](references/reading.md)                |
+| Rows, columns, bulk delete, resize, hide, freeze, outline   | [Rows and outline](references/rows-and-outline.md)               |
+| AutoFilters and multi-key sorting                           | [Filter and sort](references/filter-and-sort.md)                 |
+| Conditional formatting rules, priority, and deletion        | [Conditional formatting](references/conditional-formatting.md)   |
+| Data validation rules and dropdown lists                    | [Data validation](references/data-validation.md)                 |
+| Structured tables (create, theme, filter, table formulas)   | [Tables](references/tables.md)                                   |
+| Pivot tables (fields, subtotals, readback)                  | [Pivot tables](references/pivot-tables.md)                       |
+| Table slicers and Pivot timelines                           | [Slicers and timelines](references/slicers-and-timelines.md)     |
+| Charts (column, line, pie, dual-axis combination, readback) | [Charts](references/charts.md)                                   |
+| Sparklines and floating shapes                              | [Sparklines and shapes](references/sparklines-and-shapes.md)     |
+| Cell comments, Excel classic notes, and hyperlinks          | [Comments, notes, and links](references/comments-notes-links.md) |
+| Workbook defined names and named formulas                   | [Defined names](references/defined-names.md)                     |
+| Mixed styling inside one cell (`cell.p`)                    | [Rich text](references/rich-text.md)                             |
+| Floating over-grid images                                   | [Over-grid images](references/images.md)                         |
 
 ## Verification
 
+- Sheet tab name, Unit display name, Unit id, and resource id are distinct. Use `outline` for Sheet tab names.
 - Values, types, and formulas: run `read` with range `s1!A1:C9` and JSON output for the Sheet Unit in its Worktree. Check `type`, `value`, and `formula` after calculation.
-- Styles and number formats: use `read` with style content and JSON output. For borders, full styles, or rich text, read back `getCellDataGrid()` through `execute`.
-- Raw cell metadata such as `si` or `custom`: `inspect` with target `range`, range `A1:C9`, and worksheet selector `name:<sheet-name>` for the Sheet Unit in its Worktree.
-
-## Rich text (when mixed styling inside one cell is required)
-
-Rich text stores styled runs in `cell.p`, not `cell.v`. Build it with `api.newRichText()`; never construct `cell.p.body.textRuns` by hand.
-
-```js
-const rich = api.newRichText();
-rich.insertText("Hello World");
-rich.setStyle(0, 5, { bl: 1, cl: { rgb: "#FF0000" } });
-workbook.getActiveSheet().getRange("A1").setRichTextValueForCell(rich);
-```
-
-- `setStyle(start, end, style)` uses a half-open character range `[start, end)`. The builder has no `getLength`/`getText` helper, so derive offsets from the JavaScript strings you insert.
-- Common style fields: `bl` bold, `it` italic, `cl` text color, `bg` background color. Colors must be xlsx-safe `#RRGGBB` or `rgb(r,g,b)`.
-- For ranges, call `setRichTextValues` with one builder or `RichTextValue` per cell.
-- When highlighting repeated terms, find each substring and apply one style per matched range; do not style one character at a time.
-- Verify by reading back `getCellData().p` and checking `body.textRuns` ranges and `ts` styles.
-
-Export only after formula and style verification:
-
-Run `screenshot` for worksheet name `<name>` and range `A1:H40` in the Unit's Worktree, then `export` with format `xlsx` for the same Unit. Follow the `core` Skill for output handling.
+- Styles and number formats: use `read` with style content and JSON output. For borders, full styles, or rich text, read back `getCellDataGrid()`, `getCellStyles()`, or `getCellStyleData()` through `execute`.
+- Raw cell metadata such as `si` or `custom`: `inspect` with target `range`, range `A1:C9`, and worksheet selector `name:<sheet-name>` for the Sheet Unit in its Worktree. Raw `inspect` with target `range` requires one explicit worksheet selector with a `name:`, `id:`, or 1-based `index:` prefix and accepts multiple A1 ranges within that worksheet.
+- Export only after formula and style verification: run `screenshot` for worksheet name `<name>` and range `A1:H40` in the Unit's Worktree, then `export` with format `xlsx` for the same Unit. Follow the `core` Skill for output handling.

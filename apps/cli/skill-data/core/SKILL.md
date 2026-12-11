@@ -494,21 +494,9 @@ uvw asset download <output> --id <uuid> --worktree <worktree-id>
 
 ### Facade API lookup
 
-- When no relevant class or API symbol is known, use
-  `uvw api find <query...>` with API-name keywords or identifier fragments.
-- When a class is known, use `uvw api show <Class>` to inspect its supported APIs.
-- When a type or exact `Class.member` symbol is known, use
-  `uvw api show <symbol>` for its authoritative signature, documentation,
-  referenced types, and examples.
-
-`find` is case-insensitive. Each query is searched independently and returns its own matches;
-queries are not combined as AND, and `find` does not interpret intent. Pass a useful symbol returned
-by `find` directly to `show` instead of searching for that symbol again.
-
-`show` accepts one or more exact symbols. When several relevant symbols are known, pass them in one
-command. Only `find` accepts `--unit sheet|slide|doc|base|board`; use it to reduce irrelevant
-Unit-specific results while retaining shared APIs. Do not pass `--unit` to `show`, and do not guess
-signatures, parameter shapes, or enum values.
+1. **Locate (`uvw api find`)** — When no relevant class or API symbol is known, search with short, single-word noun stems (`pivot`, `outline`, `freeze`, `split`), one stem per query; `find` is case-insensitive, each query is searched independently (`queries are not combined as AND`), and `find` does not interpret intent. Filter by Unit type (`--unit sheet|slide|doc|base|board` — never pass a Unit ID) to retain target-Unit and shared APIs, and optionally narrow by `--kind <kind>`.
+2. **Inspect (`uvw api show`)** — Wait for `find` results, then pass useful returned symbols directly to `uvw api show <symbol...>` instead of searching for them again (or pass a known `<Class>` to browse its member outline). `show` accepts one or more exact symbols in one command for authoritative signatures, documentation, referenced types, and examples. Look up `univerAPI` methods under `FUniver.<member>`. Do not pass `--unit` to `show`.
+3. **Verify before calling** — Before running `execute`, verify unfamiliar Facade calls—for both writes and readback checks—against `show` output: method names, parameter shapes, index bases, and `univerAPI.Enum.*` values. Do not guess signatures, parameter shapes, or enum values.
 
 `execute` injects only the selected root: Sheet → `workbook` by explicit
 `getWorkbook(unitId)`, Doc → `doc`, Slide → `presentation`, Base → `base`, and Board → `board`.

@@ -64,6 +64,29 @@ describe("bundled Workspace Skills", () => {
     expect(files.size).toBe(10);
   });
 
+  it("ships every linked Sheet reference beside its entrypoint", async () => {
+    const sheet = await readSkill("univer-sheet");
+    const root = fileURLToPath(new URL("../skills/univer-sheet", import.meta.url));
+    const files = new Map<string, string>();
+    async function visit(content: string, directory: string): Promise<void> {
+      for (const match of content.matchAll(/\]\(([^)]+\.md)\)/g)) {
+        if (/^[a-z]+:/i.test(match[1]!)) continue;
+        const path = resolve(directory, match[1]!);
+        const name = relative(root, path).split(sep).join("/");
+        expect(name.startsWith("..")).toBe(false);
+        if (files.has(name)) continue;
+        const text = await readFile(path, "utf8");
+        files.set(name, text);
+        await visit(text, dirname(path));
+      }
+    }
+    await visit(sheet, root);
+    expect([...files.keys()].sort()).toEqual(
+      (await readdir(join(root, "references"))).map((name) => `references/${name}`).sort(),
+    );
+    expect(files.size).toBe(13);
+  });
+
   it("accepts Base skill examples with the installed execution prelude", async () => {
     const base = await readSkill("univer-base");
     const examples = [...base.matchAll(/```js\n([\s\S]*?)```/g)];
