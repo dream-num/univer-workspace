@@ -5,9 +5,61 @@
  * @module dsh-univer-workspace-plugin/provider/inspection
  */
 
-import type { ContentInspectionQuery } from "@univer-cli/content-inspection";
+import {
+  renderContentInspection,
+  type ContentInspectionQuery,
+  type ContentInspectionResult,
+} from "@univer-cli/content-inspection";
 
 export type InspectableUnitType = "sheet" | "doc" | "slide" | "base" | "board";
+
+const CONTENT_INSPECTION_KINDS = new Set<string>([
+  "workbook",
+  "worksheet",
+  "worksheet-range",
+  "document",
+  "paragraph",
+  "presentation",
+  "slide",
+  "base",
+  "board",
+  "board-element",
+]);
+
+function isContentInspectionResult(value: unknown): value is ContentInspectionResult {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    typeof (value as { kind?: unknown }).kind === "string" &&
+    CONTENT_INSPECTION_KINDS.has((value as { kind: string }).kind) &&
+    typeof (value as { unitId?: unknown }).unitId === "string"
+  );
+}
+
+/**
+ * Render a structured content-inspection result (wrapped in a tool envelope or bare)
+ * as compact model-facing text, falling back to JSON for non-SDK inspection payloads
+ * or legacy replayed turns.
+ */
+export function renderWorkspaceInspectionResult(value: unknown): string {
+  const candidate =
+    typeof value === "object" &&
+    value !== null &&
+    !Array.isArray(value) &&
+    (value as { ok?: unknown }).ok === true &&
+    (value as { operation?: unknown }).operation === "inspect"
+      ? (value as { result?: unknown }).result
+      : value;
+  if (isContentInspectionResult(candidate)) {
+    try {
+      return renderContentInspection(candidate);
+    } catch {
+      // Fall back to JSON if a legacy/replayed payload does not match the v2 schema.
+    }
+  }
+  return JSON.stringify(value ?? {});
+}
 
 /**
  * Convert an Office-style optional range into the public SDK query model.

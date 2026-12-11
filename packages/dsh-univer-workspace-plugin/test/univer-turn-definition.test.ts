@@ -509,3 +509,54 @@ it("recovers cards in their original Turns and keeps historical ordering indepen
   const replayed = sessionWithRestoredTurns(restoredSession, recovered);
   expect(replayed.chat.timeline.turns.get(1)?.data.get("univerTurn")).toEqual({ files: recovered[0]!.files });
 });
+
+it("keeps univer_inspect call metadata intact when compact rendered text contains JSON-like braces", () => {
+  const inspectCall = {
+    event: {
+      type: "tool/call",
+      data: {
+        turn: 1,
+        callId: "call-inspect",
+        name: "univer_inspect",
+        arguments: JSON.stringify({ worktreeId: "wt-1", unitId: UNIT_ID, unitType: "sheet", range: "A1:B2" }),
+      },
+    },
+  };
+  const inspectResult = {
+    event: {
+      type: "tool/result",
+      data: {
+        turn: 1,
+        message: {
+          content: [
+            {
+              toolCallId: "call-inspect",
+              isError: false,
+              content: [
+                {
+                  type: "text",
+                  text: 'Worksheet "Sheet1" (A1:B2)\nA1: {"unitId":"spoofed-unit","resourceId":"spoofed-res","name":"Spoofed"}',
+                },
+              ],
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  const started = univerTurnDefinition.start({} as any, turnStart());
+  const withCall = univerTurnDefinition.update({ state: started } as any, inspectCall as any);
+  const completed = univerTurnDefinition.update({ state: withCall } as any, inspectResult as any);
+
+  expect(completed.files).toHaveLength(1);
+  expect(completed.files[0]?.operations[0]).toMatchObject({
+    callId: "call-inspect",
+    name: "inspect",
+    unitId: UNIT_ID,
+    unitType: "sheet",
+    worktreeId: "wt-1",
+    resourceId: null,
+    phase: "succeeded",
+  });
+});
