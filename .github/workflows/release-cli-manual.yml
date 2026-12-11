@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: univer-workspace-cli-release
@@ -194,4 +195,3 @@ jobs:
           status: ${{ job.status }}
           product: univer-workspace-cli
           version: ${{ needs.prepare.outputs.version }}
-          wecom-insider-webhook-key: ${{ secrets.WECOM_INSIDER_NPM_WEBHOOK_KEY }}

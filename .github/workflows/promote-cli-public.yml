@@ -87,4 +87,3 @@ jobs:
           version: ${{ inputs.version }}
           channel: ${{ inputs.latest && 'latest' || 'promoted' }}
           batch-result-path: .promotion/batch/batch-result.json
-          wecom-public-webhook-key: ${{ secrets.WECOM_RELEASE_WEBHOOK_KEY }}
