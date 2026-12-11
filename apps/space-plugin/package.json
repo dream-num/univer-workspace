@@ -189,9 +189,9 @@
     "@univerjs/univer-workspace-html-viewer": "file:../../packages/workspace-html-viewer",
     "@univerjs/univer-workspace-markdown-viewer": "file:../../packages/workspace-markdown-viewer",
     "@univerjs/univer-workspace-reference-provider": "file:../../packages/reference-provider",
-    "@univerkit/binding-engine": "1.0.0-rc.2",
-    "@univerkit/html-view": "1.0.0-rc.2",
-    "@univerkit/html-view-renderer": "1.0.0-rc.2",
+    "@univerkit/binding-engine": "1.0.0-rc.3",
+    "@univerkit/html-view": "1.0.0-rc.3",
+    "@univerkit/html-view-renderer": "1.0.0-rc.3",
     "echarts": "6.1.0",
     "esbuild": "0.27.7",
     "immer": "10.1.1",
@@ -225,22 +225,6 @@
     "@univerjs/protocol": "1.7.0-alpha.1",
     "lucide-react": "0.468.0",
     "rxjs": "7.8.2"
-  },
-  "overrides": {
-    "@univerkit/binding-engine": {
-      "@univerjs-pro/collaboration": "$@univerjs-pro/collaboration",
-      "@univerjs-pro/collaboration-client": "$@univerjs-pro/collaboration-client",
-      "@univerjs-pro/engine-formula": "$@univerjs-pro/engine-formula",
-      "@univerjs-pro/license": "$@univerjs-pro/license",
-      "@univerjs/core": "$@univerjs/core",
-      "@univerjs/docs": "$@univerjs/docs",
-      "@univerjs/engine-formula": "$@univerjs/engine-formula",
-      "@univerjs/engine-render": "$@univerjs/engine-render",
-      "@univerjs/network": "$@univerjs/network",
-      "@univerjs/presets": "$@univerjs/presets",
-      "@univerjs/sheets": "$@univerjs/sheets",
-      "@univerjs/sheets-formula": "$@univerjs/sheets-formula"
-    }
   },
   "license": "Apache-2.0"
 }
