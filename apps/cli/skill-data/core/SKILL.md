@@ -41,16 +41,6 @@ For Sheet `read`, the shared content modes map to CLI options. Omit content flag
 
 For local inputs, output paths, structured JSON, overwrite controls, browser setup, and file-backed sources, read [CLI files and sources](references/files-and-sources.md). It covers Office exchange, screenshots and PDFs, Slide SVG assets and resources, Typst bundles, Markdown maps and assets, Blob transfer, and HTML View sources.
 
-## SVG resources
-
-When a Unit needs icons, logos, emoji, or illustrations, use the built-in SVG resource library:
-
-```bash
-uvw resources registries
-uvw resources find <query> [<query>...]
-uvw resources export <handle> [<handle>...] --out <directory>
-```
-
 ## Concepts
 
 Understand these identities before running a mutation:
@@ -460,7 +450,7 @@ Every content command requires the full remote address:
 
 ```bash
 uvw execute \
-  --worktree <worktree-id> --unit <unit-id> -e '…' --json
+  --worktree <worktree-id> --unit <unit-id> -e '…; return { ok: true };' --json
 uvw read 's1!A1:C9' \
   --worktree <worktree-id> --unit <unit-id> --json
 ```
@@ -474,7 +464,9 @@ uvw inspect range A1:C9 \
 ```
 
 There is no implicit Unit and no separate save command. `execute` commits captured mutations as one
-revision; read-only code creates no revision. `inspect` is always read-only.
+revision; read-only code creates no revision. Output data from `execute` with an explicit `return`
+of plain JSON (primitives, arrays, plain objects)—`console.log` is discarded, and non-JSON values
+(`Map`, `Set`, Facade instances) fail and abort the commit. `inspect` is always read-only.
 
 ### Embedded image commit behavior
 
@@ -494,7 +486,9 @@ uvw asset download <output> --id <uuid> --worktree <worktree-id>
 
 ### Facade API lookup
 
-1. **Locate (`uvw api find`)** — When no relevant class or API symbol is known, search with short, single-word noun stems (`pivot`, `outline`, `freeze`, `split`), one stem per query; `find` is case-insensitive, each query is searched independently (`queries are not combined as AND`), and `find` does not interpret intent. Filter by Unit type (`--unit sheet|slide|doc|base|board` — never pass a Unit ID) to retain target-Unit and shared APIs, and optionally narrow by `--kind <kind>`.
+Read the matching Unit Skill and any relevant module references first. For APIs not covered there:
+
+1. **Locate (`uvw api find`)** — Search with short, single-word noun stems (`border`, `merge`, `freeze`, `split`), one stem per query; `find` is case-insensitive, each query is searched independently (`queries are not combined as AND`), and `find` does not interpret intent. Filter by Unit type (`--unit sheet|slide|doc|base|board` — never pass a Unit ID) to retain target-Unit and shared APIs, and optionally narrow by `--kind <kind>`.
 2. **Inspect (`uvw api show`)** — Wait for `find` results, then pass useful returned symbols directly to `uvw api show <symbol...>` instead of searching for them again (or pass a known `<Class>` to browse its member outline). `show` accepts one or more exact symbols in one command for authoritative signatures, documentation, referenced types, and examples. Look up `univerAPI` methods under `FUniver.<member>`. Do not pass `--unit` to `show`.
 3. **Verify before calling** — Before running `execute`, verify unfamiliar Facade calls—for both writes and readback checks—against `show` output: method names, parameter shapes, index bases, and `univerAPI.Enum.*` values. Do not guess signatures, parameter shapes, or enum values.
 
@@ -624,4 +618,5 @@ repository; there is no stored default repository.
 | Share a file by link      | `share <file-link-or-node-id> [--link off\|viewer\|editor]` (turning it on needs a person)          |
 | Hand work to the user     | `claim [--node <file-link-or-node-id>] [--immersive]` (an unclaimed guest agent only; the handoff link works for 7 days) |
 | User-authorized cleanup   | `space node trash`                                                                                   |
-| Find APIs/assets/guidance | `api find/show`, `resources`, `skills`                                                               |
+| SVG assets                | `resources registries\|find\|export` (discover and export built-in SVG icons, logos, emoji, and illustrations with `--out <directory>`) |
+| Find APIs and guidance    | `api find/show`, `skills`                                                                            |

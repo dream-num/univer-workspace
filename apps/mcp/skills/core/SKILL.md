@@ -216,6 +216,9 @@ Do not stage a read-only Source merely to reference it, or resolve it by name.
 
 Use `execute` with the explicit Worktree and Unit. Captured mutations commit as
 one revision; read-only code creates none. There is no separate save operation.
+Output data from `execute` with an explicit `return` of plain JSON (primitives,
+arrays, plain objects)—`console.log` is discarded, and non-JSON values (`Map`,
+`Set`, Facade instances) fail and abort the commit.
 `inspect` is always read-only and takes either trunk true or an explicit Worktree.
 Execution injects only the selected root, workbook for Sheet, doc, presentation,
 base or board. Never redeclare it. Sheet execution uses the explicit Unit's
@@ -230,7 +233,9 @@ need the original bytes, use `asset_download` with that id and Worktree.
 
 ### Facade API lookup
 
-1. **Locate (`api_find`)** — Search short single-word stems (`pivot`, `outline`, `freeze`); terms are case-insensitive and independent (not AND). Optional `unit` (retains shared APIs) and `kinds` apply only to `api_find`.
+Read the matching Unit Skill and any relevant module references first. For APIs not covered there:
+
+1. **Locate (`api_find`)** — Search short single-word stems (`border`, `merge`, `freeze`, `split`); terms are case-insensitive and independent (not AND). Optional `unit` (retains shared APIs) and `kinds` apply only to `api_find`.
 2. **Inspect (`api_show`)** — Batch found symbols, known classes, or `FUniver.<member>` directly in `api_show`; follow cursors when truncated.
 3. **Verify** — Check signatures, parameter shapes, index bases, and `univerAPI.Enum.*` from `api_show` before `execute`. Do not guess.
 

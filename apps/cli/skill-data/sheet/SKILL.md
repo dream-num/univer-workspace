@@ -9,6 +9,8 @@ description: "Create, import, read, write, format, calculate, export, and verify
 
 Reads target one remote Unit in either trunk or an explicit Worktree. Edits target a draft by Worktree and Unit ID. `execute` provides `univerAPI`, `api` (the same object), and `workbook` (an `FWorkbook` bound to the selected Unit). Examples from `api show` use `univerAPI`. Never redeclare these injected variables. `execute` is ESM and has no `require`.
 
+When a task involves a specialized module (charts, pivot tables, conditional formatting, rich text, etc.), check **Module references** at the bottom and load the matching guide before writing code or calling `api find`.
+
 ## Read a sheet
 
 1. Run `outline` on the Unit for a map of sheets, regions, headers, column types, formulas, errors, and objects.
