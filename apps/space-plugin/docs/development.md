@@ -37,7 +37,7 @@ npm run package:release -- /absolute/output/outside/repository
 ```
 
 Install the resulting tarball with the official DSH Plugins manager. Coupled
-Univer dependencies are pinned to 1.6.3; React 18 is resolved by the official
+Univer dependencies are pinned to 1.7.0-alpha.1; React 18 is resolved by the official
 host module loader. Tailwind utilities are prefixed/scoped with preflight off.
 The packager copies the production closure from committed `package-lock.json`;
 it never resolves fresh transitive versions. Manifest/version changes require a
@@ -224,7 +224,7 @@ The formal HTML Viewer is a build-time `file:` dependency on the Fork's existing
 `packages/workspace-html-viewer`; `.npmrc` materializes its sources with isolated
 consumer peers, rather than linking a second SDK/React graph. Browser JSX uses
 automatic transformation for that shared component. All coupled SDKs stay at
-1.6.3. Desktop packaging carries the Fork's existing development license through
+1.7.0-alpha.1. Desktop packaging carries the Fork's existing development license through
 the Host-only runtime configuration. A nonempty UNIVER_LICENSE overrides it;
 an ordinary Desktop launch needs no environment-variable setup. The license's
 existing scope and expiry still apply; the SDK remains responsible for validation.

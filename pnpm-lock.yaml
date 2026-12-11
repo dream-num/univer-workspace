@@ -516,8 +516,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/client-core
       '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -1220,17 +1220,17 @@ importers:
         specifier: workspace:*
         version: link:../../packages/workspace-ui
       '@univerkit/binding-engine':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
-      '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
-      '@univerkit/html-view-renderer':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
-      '@univerkit/unit-comparison-viewer':
         specifier: 1.0.0-rc.3
-        version: 1.0.0-rc.3(7d15be8f8fed0f96a3b704e352403b08)
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
+      '@univerkit/html-view':
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
+      '@univerkit/html-view-renderer':
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
+      '@univerkit/unit-comparison-viewer':
+        specifier: 1.0.0-rc.4
+        version: 1.0.0-rc.4(7d15be8f8fed0f96a3b704e352403b08)
       ai:
         specifier: 7.0.166
         version: 7.0.166(zod@4.4.3)
@@ -1401,8 +1401,8 @@ importers:
         specifier: 1.7.0-alpha.1
         version: 1.7.0-alpha.1
       '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
     devDependencies:
       '@univerjs-pro/boards':
         specifier: 1.7.0-alpha.1
@@ -2039,17 +2039,17 @@ importers:
         specifier: workspace:*
         version: link:../workspace-ui
       '@univerkit/binding-engine':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
-      '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
-      '@univerkit/html-view-renderer':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
-      '@univerkit/unit-comparison-viewer':
         specifier: 1.0.0-rc.3
-        version: 1.0.0-rc.3(00a595ec3c62e02ef3bd6e2c03d832d3)
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
+      '@univerkit/html-view':
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
+      '@univerkit/html-view-renderer':
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
+      '@univerkit/unit-comparison-viewer':
+        specifier: 1.0.0-rc.4
+        version: 1.0.0-rc.4(00a595ec3c62e02ef3bd6e2c03d832d3)
       esbuild:
         specifier: 0.27.7
         version: 0.27.7
@@ -2195,8 +2195,8 @@ importers:
         specifier: 1.7.0-alpha.1
         version: 1.7.0-alpha.1
       '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
     devDependencies:
       '@univer-cli/api-reference':
         specifier: 1.7.0-alpha.1
@@ -2642,14 +2642,14 @@ importers:
         specifier: 1.7.0-alpha.1
         version: 1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2)
       '@univerkit/binding-engine':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
       '@univerkit/html-view':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3
       '@univerkit/html-view-renderer':
-        specifier: 1.0.0-rc.2
-        version: 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
+        specifier: 1.0.0-rc.3
+        version: 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
     devDependencies:
       '@types/react':
         specifier: 18.3.18
@@ -6923,50 +6923,50 @@ packages:
       react-dom: ^16.9.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
       rxjs: '>=7.0.0'
 
-  '@univerkit/binding-engine@1.0.0-rc.2':
-    resolution: {integrity: sha512-Q30VDgmSeIVRUZ/AjAUhsNm0sfZuRxVEOyx97PwKsF8DVnqy5dP+8mzHbYHIH4tOVttPEALdfKiTKOR0HLXyAQ==}
+  '@univerkit/binding-engine@1.0.0-rc.3':
+    resolution: {integrity: sha512-XRWox6cUB/16v/KvHffhOTQumTONyNDXXUQEo4GDL6uKkCxcgrgHcj1VSq8W3aklN9g5bJjtsyLJt5wHQ51uWQ==}
     peerDependencies:
-      '@univerjs-pro/collaboration': ^1.6.0
-      '@univerjs-pro/collaboration-client': ^1.6.0
-      '@univerjs-pro/engine-formula': ^1.6.0
-      '@univerjs-pro/license': ^1.6.0
-      '@univerjs/core': ^1.6.0
-      '@univerjs/docs': ^1.6.0
-      '@univerjs/engine-formula': ^1.6.0
-      '@univerjs/engine-render': ^1.6.0
-      '@univerjs/network': ^1.6.0
-      '@univerjs/presets': ^1.6.0
-      '@univerjs/sheets': ^1.6.0
-      '@univerjs/sheets-formula': ^1.6.0
+      '@univerjs-pro/collaboration': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/collaboration-client': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/engine-formula': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/license': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/core': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/docs': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/engine-formula': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/engine-render': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/network': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/presets': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-formula': ^1.6.0 || ^1.7.0-alpha.0
 
-  '@univerkit/html-view-renderer@1.0.0-rc.2':
-    resolution: {integrity: sha512-8ze9yFSYKSG6blbqAI0lJjtGcdtj5oqXghlO1GXHqEON7M9cmwxmF8Av8JUA6b0ZEwMeV0Q7+KUS6g9ogqy4pw==}
+  '@univerkit/html-view-renderer@1.0.0-rc.3':
+    resolution: {integrity: sha512-6UdTJw0mfR7FhbAewsBQMVcxleQNDfZ3JX0ohdR0BIy7Hvq1aJfoOdeB4XzNbHakFiAfQo+7v0ikCnfX0aaf1A==}
 
-  '@univerkit/html-view@1.0.0-rc.2':
-    resolution: {integrity: sha512-eZkD4MOFKpHUELTenkJ000/GgHfxy+RgM9Mfus7jieRC6YgQvj3Fbx14Nhe4VlpkUpA1Fr/OZiIIuadLivaKYw==}
+  '@univerkit/html-view@1.0.0-rc.3':
+    resolution: {integrity: sha512-OleYUAW0sV9nl5mudI7DlOw33xrQC4JZv0QI75WT1QLGgqdtU/DorriLPlUR6YhTreDq/WDTxSrytuvgppSqFg==}
 
-  '@univerkit/unit-comparison-viewer@1.0.0-rc.3':
-    resolution: {integrity: sha512-h2UkyoBnmoXK+hbX3+11dUjceWEtZiFYbkziD1my0kMO6ma7gTfTGF4iE3KLRZhiBj5UFQPSgt0vK/nr4vKipQ==}
+  '@univerkit/unit-comparison-viewer@1.0.0-rc.4':
+    resolution: {integrity: sha512-dvOJGrAXQ05Zjgmde0l3N5ApG//QNdZWsaqHdMU1k60Bf6CnLBqzFGUNXbA7MmFGPXBupExZA4XPnRTMks1Rmw==}
     peerDependencies:
-      '@univerjs-pro/bases': ^1.6.0
-      '@univerjs-pro/boards': ^1.6.0
-      '@univerjs-pro/boards-ui': ^1.6.0
-      '@univerjs-pro/edit-history-ui': ^1.6.0
-      '@univerjs-pro/slides': ^1.6.0
-      '@univerjs-pro/slides-ui': ^1.6.0
-      '@univerjs/core': ^1.6.0
-      '@univerjs/docs-ui': ^1.6.0
-      '@univerjs/drawing': ^1.6.0
-      '@univerjs/engine-formula': ^1.6.0
-      '@univerjs/engine-render': ^1.6.0
-      '@univerjs/sheets': ^1.6.0
-      '@univerjs/sheets-conditional-formatting': ^1.6.0
-      '@univerjs/sheets-filter': ^1.6.0
-      '@univerjs/sheets-formula': ^1.6.0
-      '@univerjs/sheets-numfmt': ^1.6.0
-      '@univerjs/sheets-table': ^1.6.0
-      '@univerjs/sheets-ui': ^1.6.0
-      '@univerjs/ui': ^1.6.0
+      '@univerjs-pro/bases': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/boards': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/boards-ui': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/edit-history-ui': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/slides': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs-pro/slides-ui': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/core': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/docs-ui': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/drawing': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/engine-formula': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/engine-render': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-conditional-formatting': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-filter': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-formula': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-numfmt': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-table': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/sheets-ui': ^1.6.0 || ^1.7.0-alpha.0
+      '@univerjs/ui': ^1.6.0 || ^1.7.0-alpha.0
       react: '>=18 <20'
       react-dom: '>=18 <20'
       tailwindcss: '>=4'
@@ -23881,7 +23881,7 @@ snapshots:
       - '@types/react'
       - '@types/react-dom'
 
-  '@univerkit/binding-engine@1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))':
+  '@univerkit/binding-engine@1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))':
     dependencies:
       '@univerjs-pro/collaboration': 1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2)
       '@univerjs-pro/collaboration-client': 1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2)
@@ -23896,7 +23896,7 @@ snapshots:
       '@univerjs/sheets': 1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2)
       '@univerjs/sheets-formula': 1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2)
 
-  '@univerkit/binding-engine@1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))':
+  '@univerkit/binding-engine@1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))':
     dependencies:
       '@univerjs-pro/collaboration': 1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/collaboration-client': 1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2)
@@ -23911,10 +23911,10 @@ snapshots:
       '@univerjs/sheets': 1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2)
       '@univerjs/sheets-formula': 1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2)
 
-  '@univerkit/html-view-renderer@1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))':
+  '@univerkit/html-view-renderer@1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))':
     dependencies:
-      '@univerkit/binding-engine': 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
-      '@univerkit/html-view': 1.0.0-rc.2
+      '@univerkit/binding-engine': 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2))
+      '@univerkit/html-view': 1.0.0-rc.3
     transitivePeerDependencies:
       - '@univerjs-pro/collaboration'
       - '@univerjs-pro/collaboration-client'
@@ -23929,10 +23929,10 @@ snapshots:
       - '@univerjs/sheets'
       - '@univerjs/sheets-formula'
 
-  '@univerkit/html-view-renderer@1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))':
+  '@univerkit/html-view-renderer@1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))':
     dependencies:
-      '@univerkit/binding-engine': 1.0.0-rc.2(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
-      '@univerkit/html-view': 1.0.0-rc.2
+      '@univerkit/binding-engine': 1.0.0-rc.3(@univerjs-pro/collaboration-client@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/collaboration@1.7.0-alpha.1(@univerjs-pro/resources@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs-pro/license@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/core@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/docs@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/engine-render@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/network@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/presets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets-formula@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))(@univerjs/sheets@1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2))
+      '@univerkit/html-view': 1.0.0-rc.3
     transitivePeerDependencies:
       - '@univerjs-pro/collaboration'
       - '@univerjs-pro/collaboration-client'
@@ -23947,11 +23947,11 @@ snapshots:
       - '@univerjs/sheets'
       - '@univerjs/sheets-formula'
 
-  '@univerkit/html-view@1.0.0-rc.2':
+  '@univerkit/html-view@1.0.0-rc.3':
     dependencies:
       parse5: 8.0.0
 
-  '@univerkit/unit-comparison-viewer@1.0.0-rc.3(00a595ec3c62e02ef3bd6e2c03d832d3)':
+  '@univerkit/unit-comparison-viewer@1.0.0-rc.4(00a595ec3c62e02ef3bd6e2c03d832d3)':
     dependencies:
       '@univerjs-pro/bases': 1.7.0-alpha.1(react@18.3.1)
       '@univerjs-pro/boards': 1.7.0-alpha.1(react@18.3.1)(rxjs@7.8.2)
@@ -23979,7 +23979,7 @@ snapshots:
       tailwind-merge: 3.6.0
       tailwindcss: 4.3.0
 
-  '@univerkit/unit-comparison-viewer@1.0.0-rc.3(7d15be8f8fed0f96a3b704e352403b08)':
+  '@univerkit/unit-comparison-viewer@1.0.0-rc.4(7d15be8f8fed0f96a3b704e352403b08)':
     dependencies:
       '@univerjs-pro/bases': 1.7.0-alpha.1(react@19.2.8)
       '@univerjs-pro/boards': 1.7.0-alpha.1(react@19.2.8)(rxjs@7.8.2)
