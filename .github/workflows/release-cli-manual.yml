@@ -184,3 +184,14 @@ jobs:
             echo "Publish attempt $attempt failed; retrying in 60 s" >&2
             sleep 60
           done
+
+      - name: Notify Insider NPM release channel
+        if: always()
+        continue-on-error: true
+        uses: dream-num/release-actions/notify-release@v1
+        with:
+          event: insider-publish
+          status: ${{ job.status }}
+          product: univer-workspace-cli
+          version: ${{ needs.prepare.outputs.version }}
+          wecom-insider-webhook-key: ${{ secrets.WECOM_INSIDER_NPM_WEBHOOK_KEY }}

@@ -75,3 +75,16 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 14
+
+      - name: Notify Public NPM release channel
+        if: always() && !inputs.dry_run
+        continue-on-error: true
+        uses: dream-num/release-actions/notify-release@v1
+        with:
+          event: public-promote
+          status: ${{ job.status }}
+          product: ${{ inputs.package }}
+          version: ${{ inputs.version }}
+          channel: ${{ inputs.latest && 'latest' || 'promoted' }}
+          batch-result-path: .promotion/batch/batch-result.json
+          wecom-public-webhook-key: ${{ secrets.WECOM_RELEASE_WEBHOOK_KEY }}
