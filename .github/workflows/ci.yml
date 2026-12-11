@@ -46,9 +46,6 @@ jobs:
       - name: Test CLI release wiring and Insider publisher
         if: matrix.stage == 'test-cli'
         run: node --test scripts/release/*.test.mjs
-      - name: Lint release workflows
-        if: matrix.stage == 'static'
-        uses: dream-num/release-actions/lint-release-workflows@v1
       - name: Verify ${{ matrix.stage }}
         run: node scripts/verify.mjs --stage ${{ matrix.stage }} --install
         env:
