@@ -13,8 +13,62 @@ describe("GitHub OAuth", () => {
       allowedOrganizations: ["dream-num"],
     });
 
-    expect(scope(unrestricted.authorizationUrl(oauthInput()))).toBe("read:user");
-    expect(scope(restricted.authorizationUrl(oauthInput()))).toBe("read:user read:org");
+    expect(scope(unrestricted.authorizationUrl(oauthInput()))).toBe(
+      "read:user user:email"
+    );
+    expect(scope(restricted.authorizationUrl(oauthInput()))).toBe(
+      "read:user user:email read:org"
+    );
+  });
+
+  it("reports the verified primary address", async () => {
+    vi.stubGlobal(
+      "fetch",
+      githubFetch((url) =>
+        url.endsWith("/emails")
+          ? json([
+              { email: "second@example.test", primary: false, verified: true },
+              { email: "Primary@Example.test", primary: true, verified: true },
+            ])
+          : json({}, { status: 404 })
+      )
+    );
+    const provider = createGitHubOAuthProvider(config());
+
+    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+      email: "primary@example.test",
+    });
+  });
+
+  it("ignores an unverified address", async () => {
+    vi.stubGlobal(
+      "fetch",
+      githubFetch((url) =>
+        url.endsWith("/emails")
+          ? json([{ email: "unverified@example.test", primary: true, verified: false }])
+          : json({}, { status: 404 })
+      )
+    );
+    const provider = createGitHubOAuthProvider(config());
+
+    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+      email: null,
+    });
+  });
+
+  it("signs in without an address when the email request fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      githubFetch((url) =>
+        url.endsWith("/emails") ? json({}, { status: 403 }) : json({}, { status: 404 })
+      )
+    );
+    const provider = createGitHubOAuthProvider(config());
+
+    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+      subject: "101",
+      email: null,
+    });
   });
 
   it("accepts an active member of any allowed organization", async () => {

@@ -1052,6 +1052,8 @@ export function createIdentityModule(options: {
       code,
       oauth.verifier
     );
+    // The provider reports what it verified; the address never comes from the caller.
+    const verifiedEmail = verifiedProviderEmail(identity.email);
     const existing = await repository.findExternalIdentity(
       provider,
       identity.subject
@@ -1093,6 +1095,9 @@ export function createIdentityModule(options: {
         }
         throw error;
       }
+      if (verifiedEmail) {
+        await repository.attachUserEmail(session.user.id, verifiedEmail, now());
+      }
       return { returnTo: oauth.returnTo, issuedSession: null };
     }
 
@@ -1103,6 +1108,11 @@ export function createIdentityModule(options: {
         identity.username,
         now()
       );
+      // Recording the address here extends a pre-existing account without changing which account
+      // owns it: a NULL column is filled only while no other User holds the address.
+      if (verifiedEmail) {
+        await repository.attachUserEmail(existing.user.id, verifiedEmail, now());
+      }
       const user =
         provider === "discord"
           ? await completeDiscordPlaceholderProfile(existing.user, identity)
@@ -1113,43 +1123,135 @@ export function createIdentityModule(options: {
       };
     }
 
-    const createdAt = now();
-    const user: User = {
-      id: randomUUID(),
-      username: await availableExternalUsername(
-        identity.username,
-        identity.subject,
+    // A first provider sign-in takes the account that already verified this address, so the person
+    // keeps the Spaces and other data of that account instead of starting a second one.
+    if (verifiedEmail) {
+      const merged = await signInToAccountOwningEmail(
         provider,
-        repository
+        identity,
+        verifiedEmail
+      );
+      if (merged) {
+        return { returnTo: oauth.returnTo, issuedSession: merged };
+      }
+    }
+
+    return {
+      returnTo: oauth.returnTo,
+      issuedSession: await createExternalAccount(
+        provider,
+        identity,
+        verifiedEmail,
+        oauth.returnTo
       ),
-      displayName: deriveUserDisplayName(identity.displayName, identity.username),
-      avatarUrl: validAvatarUrl(identity.avatarUrl),
     };
+  }
+
+  /**
+   * Signs in to the human User that already has `email` and records this new provider identity on it.
+   * The caller only reaches this for an identity no User had, so an existing identity is never moved
+   * between accounts. Null when the address belongs to no usable account.
+   */
+  async function signInToAccountOwningEmail(
+    provider: ExternalIdentityProvider,
+    identity: ExternalIdentity,
+    email: string
+  ): Promise<IssuedSession | null> {
+    const matched = await repository.findUserByEmail(email);
+    if (!matched) return null;
+    const stored = await repository.findPrincipal(matched.id);
+    if (!stored || stored.kind !== "human") return null;
+    await repository.linkExternalIdentityIfAbsent({
+      provider,
+      userId: matched.id,
+      providerSubject: identity.subject,
+      providerUsername: identity.username,
+      updatedAt: now(),
+    });
+    // A concurrent first sign-in may have claimed this identity; its User is the owner either way.
+    const linked = await repository.findExternalIdentity(provider, identity.subject);
+    return issueSession(linked?.user ?? matched, "browser");
+  }
+
+  /**
+   * Creates the User, Personal Space, identity, and Session for a first provider sign-in. A username
+   * clash retries; an address another account claimed meanwhile merges into that account.
+   */
+  async function createExternalAccount(
+    provider: ExternalIdentityProvider,
+    identity: ExternalIdentity,
+    verifiedEmail: string | null,
+    returnTo: string
+  ): Promise<IssuedSession> {
+    const createdAt = now();
     const token = createSessionToken(
       createdAt,
       createdAt + options.sessionTtlMs,
       "browser"
     );
-    await repository.createExternalUser({
-      provider,
-      user,
-      providerSubject: identity.subject,
-      providerUsername: identity.username,
-      personalSpace: {
+    let email = verifiedEmail;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const user: User = {
         id: randomUUID(),
-        name: user.displayName,
-      },
-      session: token.stored,
-      createdAt,
-    });
-    recordSignup(provider, user.id, oauth.returnTo);
-    return {
-      returnTo: oauth.returnTo,
-      issuedSession: {
+        username: await availableExternalUsername(
+          identity.username,
+          identity.subject,
+          provider,
+          repository
+        ),
+        displayName: deriveUserDisplayName(identity.displayName, identity.username),
+        avatarUrl: validAvatarUrl(identity.avatarUrl),
+      };
+      try {
+        await repository.createExternalUser({
+          provider,
+          user,
+          providerSubject: identity.subject,
+          providerUsername: identity.username,
+          ...(email === null ? {} : { email }),
+          personalSpace: {
+            id: randomUUID(),
+            name: user.displayName,
+          },
+          session: token.stored,
+          createdAt,
+        });
+      } catch (error) {
+        if (await repository.isIdentityConflict(error, "username")) continue;
+        if (await repository.isIdentityConflict(error, "externalIdentity")) {
+          const concurrent = await repository.findExternalIdentity(
+            provider,
+            identity.subject
+          );
+          if (concurrent) return issueSession(concurrent.user, "browser");
+        }
+        if (
+          email !== null &&
+          (await repository.isIdentityConflict(error, "email"))
+        ) {
+          const concurrent = await signInToAccountOwningEmail(
+            provider,
+            identity,
+            email
+          );
+          if (concurrent) return concurrent;
+          // The address belongs to an account this sign-in must not take over; keep this one separate.
+          email = null;
+          continue;
+        }
+        throw error;
+      }
+      recordSignup(provider, user.id, returnTo);
+      return {
         cookieValue: token.cookieValue,
         view: await authenticatedSession(user),
-      },
-    };
+      };
+    }
+    throw new ApplicationError(
+      "CONFLICT",
+      409,
+      "A Workspace account could not be created for this sign-in."
+    );
   }
 
   async function unlinkExternalIdentity(
@@ -1157,7 +1259,10 @@ export function createIdentityModule(options: {
     cookieHeader: string | undefined
   ) {
     const session = await requireSession(cookieHeader);
-    if (!(await repository.removeExternalIdentity(session.user.id, provider, passwordAuthEnabled))) {
+    if (!(await repository.removeExternalIdentity(session.user.id, provider, {
+      passwordAuthEnabled,
+      emailAuthEnabled: emailAuthEnabled && emailSender !== null,
+    }))) {
       throw new ApplicationError(
         "CONFLICT",
         409,
@@ -1486,6 +1591,19 @@ function validEmail(value: unknown): string {
   const email = value.trim().toLowerCase();
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
     throw invalidInput("Enter a valid email address.", "email");
+  }
+  return email;
+}
+
+/**
+ * Normalizes an address a provider reports as verified. An unusable value means no address, so a bad
+ * provider response never fails the sign-in and never matches an account.
+ */
+function verifiedProviderEmail(value: string | null | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const email = value.trim().toLowerCase();
+  if (email.length === 0 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
+    return null;
   }
   return email;
 }

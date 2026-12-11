@@ -69,6 +69,11 @@ V14 为邮箱验证码登录在 `users` 上新增可空的 `email` 列（部分�
 `email_login_codes`：验证码只保存 scrypt Hash，十分钟过期、单次使用并限制尝试与请求频率；
 验证成功后才在同一事务中创建 User、Personal Space、`users.email` 和 Session。邮件发送由 `EmailSender` 接口承担，配置层提供 SMTP（含 SES SMTP）与
 仅写入 Server 日志的 console Provider，产品模块不依赖具体邮件厂商。
+Email、GitHub 与 Google 登录按 `users.email` 复用账号：已有 Provider 身份先登录到该身份所属的 User，
+首次使用某个 Provider 身份时才按已验证地址关联到已有 human User，都没有才创建新 User。GitHub
+请求 `user:email` 并只取 verified 地址，Google 只取 `email_verified = true` 的地址；既有 User 的
+`email` 只在为空且地址未被占用时补写。该规则没有数据迁移，地址相同但各自独立的旧账号不会被合并
+或改绑，详见 `docs/data-model.md`。
 V12 为 Team Space 增加 `slug`、为 Worktree 增加仓库级 `number`，供 Browser 与 CLI 以 `owner/slug` 和 `#N` 寻址。
 Spaces Module 在创建时校验或生成 slug（`POST /api/team-spaces` 的 `slug` 可选，供 DSH 插件等未更新的调用方继续使用），
 `PATCH /api/spaces/{spaceId}` 可修改，`GET /api/spaces/lookup?owner=&slug=` 解析 `owner/slug` 与 `owner/personal`，

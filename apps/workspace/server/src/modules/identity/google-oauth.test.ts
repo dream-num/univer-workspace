@@ -31,7 +31,8 @@ describe("Google OAuth", () => {
       googleFetch({
         sub: "109876543210987654321",
         name: "Alice Example",
-        email: "alice.example@gmail.com",
+        email: "Alice.Example@Gmail.com",
+        email_verified: true,
         picture: "https://lh3.googleusercontent.com/alice.png",
       })
     );
@@ -42,6 +43,24 @@ describe("Google OAuth", () => {
       username: "alice.example",
       displayName: "Alice Example",
       avatarUrl: "https://lh3.googleusercontent.com/alice.png",
+      email: "alice.example@gmail.com",
+    });
+  });
+
+  it("does not report an address Google has not verified", async () => {
+    vi.stubGlobal(
+      "fetch",
+      googleFetch({
+        sub: "42",
+        email: "alice.example@gmail.com",
+        email_verified: false,
+      })
+    );
+    const provider = createGoogleOAuthProvider(config());
+
+    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+      subject: "42",
+      email: null,
     });
   });
 

@@ -164,6 +164,7 @@ export class PostgresIdentityRepository implements IdentityRepository {
     readonly user: User;
     readonly providerSubject: string;
     readonly providerUsername: string;
+    readonly email?: string | null;
     readonly personalSpace: NewPasswordUser["personalSpace"];
     readonly session: NewPasswordUser["session"];
     readonly createdAt: number;
@@ -172,8 +173,8 @@ export class PostgresIdentityRepository implements IdentityRepository {
       await database
         .prepare(
           `INSERT INTO users
-            (id, username, display_name, avatar_url, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?)`
+            (id, username, display_name, avatar_url, created_at, updated_at, email)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`
         )
         .run(
           input.user.id,
@@ -181,7 +182,8 @@ export class PostgresIdentityRepository implements IdentityRepository {
           input.user.displayName,
           input.user.avatarUrl,
           input.createdAt,
-          input.createdAt
+          input.createdAt,
+          input.email ?? null
         );
       await database
         .prepare(
@@ -365,6 +367,52 @@ export class PostgresIdentityRepository implements IdentityRepository {
       );
   }
 
+  async linkExternalIdentityIfAbsent(input: {
+    readonly provider: ExternalIdentityProvider;
+    readonly userId: string;
+    readonly providerSubject: string;
+    readonly providerUsername: string;
+    readonly updatedAt: number;
+  }): Promise<boolean> {
+    try {
+      const result = await this._database
+        .prepare(
+          `INSERT INTO external_identities
+            (provider, provider_subject, user_id, provider_username, created_at, updated_at)
+           SELECT ?, ?, ?, ?, ?, ?
+           WHERE NOT EXISTS (
+             SELECT 1 FROM external_identities WHERE user_id = ? AND provider = ?
+           )`
+        )
+        .run(
+          input.provider,
+          input.providerSubject,
+          input.userId,
+          input.providerUsername,
+          input.updatedAt,
+          input.updatedAt,
+          input.userId,
+          input.provider
+        );
+      return result.changes > 0;
+    } catch (error) {
+      if (await this.isIdentityConflict(error, "externalIdentity")) return false;
+      throw error;
+    }
+  }
+
+  async attachUserEmail(userId: string, email: string, updatedAt: number): Promise<boolean> {
+    try {
+      const result = await this._database
+        .prepare("UPDATE users SET email = ?, updated_at = ? WHERE id = ? AND email IS NULL")
+        .run(email, updatedAt, userId);
+      return result.changes > 0;
+    } catch (error) {
+      if (await this.isIdentityConflict(error, "email")) return false;
+      throw error;
+    }
+  }
+
   async updateExternalUsername(
     provider: ExternalIdentityProvider,
     providerSubject: string,
@@ -380,13 +428,25 @@ export class PostgresIdentityRepository implements IdentityRepository {
       .run(providerUsername, updatedAt, provider, providerSubject);
   }
 
-  async removeExternalIdentity(userId: string, provider: ExternalIdentityProvider, passwordAuthEnabled: boolean): Promise<boolean> {
+  async removeExternalIdentity(
+    userId: string,
+    provider: ExternalIdentityProvider,
+    signInMethods: { readonly passwordAuthEnabled: boolean; readonly emailAuthEnabled: boolean }
+  ): Promise<boolean> {
     return await this._database.transaction(async (db) => {
       const hasAnotherMethod = await db.prepare(`
         SELECT 1 FROM external_identities WHERE user_id = ? AND provider <> ?
         UNION ALL SELECT 1 FROM password_credentials WHERE user_id = ? AND ? = 1
+        UNION ALL SELECT 1 FROM users WHERE id = ? AND email IS NOT NULL AND ? = 1
         LIMIT 1
-      `).get(userId, provider, userId, Number(passwordAuthEnabled));
+      `).get(
+        userId,
+        provider,
+        userId,
+        Number(signInMethods.passwordAuthEnabled),
+        userId,
+        Number(signInMethods.emailAuthEnabled)
+      );
       if (!hasAnotherMethod) {
         return !await db.prepare("SELECT 1 FROM external_identities WHERE user_id = ? AND provider = ?").get(userId, provider);
       }
