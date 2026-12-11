@@ -198,9 +198,9 @@
       }
     },
     "node_modules/@noble/ciphers": {
-      "version": "2.4.0",
-      "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.4.0.tgz",
-      "integrity": "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==",
+      "version": "2.5.0",
+      "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.5.0.tgz",
+      "integrity": "sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==",
       "license": "MIT",
       "engines": {
         "node": ">= 20.19.0"
@@ -288,12 +288,12 @@
       "license": "BSD-3-Clause"
     },
     "node_modules/@puppeteer/browsers": {
-      "version": "3.3.1",
-      "resolved": "https://registry.npmjs.org/@puppeteer/browsers/-/browsers-3.3.1.tgz",
-      "integrity": "sha512-uPUGYSnpCmCbCgY+eGXeneCDeLmNOjNxeyyXhxPyYRg/E6ZKQqsNDB+njfrtFqRuv3I/n/Gt1xNc+yeqatR3Xw==",
+      "version": "3.3.2",
+      "resolved": "https://registry.npmjs.org/@puppeteer/browsers/-/browsers-3.3.2.tgz",
+      "integrity": "sha512-1rWoNCQQycUgZX0Wtn3yQBO58zxFaQa6DXMXLHZC4lNPpS5SJ1FDEzdl5iNf6d4TXERXdAl9j7aw1h8it8VqFA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "modern-tar": "^0.8.6",
+        "modern-tar": "^0.8.7",
         "yargs": "^18.0.0"
       },
       "bin": {
@@ -316,12 +316,12 @@
       }
     },
     "node_modules/@radix-ui/react-arrow": {
-      "version": "1.1.19",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.19.tgz",
-      "integrity": "sha512-j6sr4PXM6H0F6CUKaUBKgQO1Ie0spPBArL5rWK3jPiuBO7sS2krbZeuijpZKUY5PmXxSQ18XkHhbYfuc8V/rlA==",
+      "version": "1.1.20",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-arrow/-/react-arrow-1.1.20.tgz",
+      "integrity": "sha512-hRuxpiY9akpOFe1LBzSXvST2/qzor5POE2cTyWMcvmCrIp+EZhSnQu11ml9+5gS0A0j7OQ0m0uH/v2N3VGDUPw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-primitive": "2.2.2"
+        "@radix-ui/react-primitive": "2.2.3"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -339,16 +339,16 @@
       }
     },
     "node_modules/@radix-ui/react-collection": {
-      "version": "1.2.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.2.tgz",
-      "integrity": "sha512-HC6V+7tyvdaW6G/jIMNgFIiFS3t7JPFGnwm0bw4sLGY18DnCAjtOIwQPYRlVxu2lF4tYzOV6CYAQHJciOLP84Q==",
+      "version": "1.2.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-collection/-/react-collection-1.2.3.tgz",
+      "integrity": "sha512-ByuDXrnXmEkaOj+eKZ5BnABpbedXP8Vr5fqjaOxqqWJjyDL/3/aI+tXldG56M3xYgW2rwDYryFlVLOG5c31NQA==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-slot": "1.5.2",
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-slot": "1.5.3",
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -366,9 +366,9 @@
       }
     },
     "node_modules/@radix-ui/react-compose-refs": {
-      "version": "1.1.6",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.6.tgz",
-      "integrity": "sha512-FtYCMA62EkojLYUyZ8NbSNbnsCrcv5S65KAFSLEcl+5Np+dOgeaDzd3IeYPpl4VOEy88sLLj+uOi6gJnYBsp1Q==",
+      "version": "1.1.7",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-compose-refs/-/react-compose-refs-1.1.7.tgz",
+      "integrity": "sha512-e6g9aoeXgkZmhXjQAgEYEfZp9Pn7xu/RquJI2SkR+QvAZy6rMP2zUcZJOXcmzAL2/arwQrx69L+3KfkJsqNG7Q==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -381,9 +381,9 @@
       }
     },
     "node_modules/@radix-ui/react-context": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.1.tgz",
-      "integrity": "sha512-sl8so9aSh5OLy7C+v4OBAtAb4L1ZdFdGelEY4e3QwOF6zCIwioe+cS8Lbr/jU5dMTmItwXe/HQuoZl+PJvK6QA==",
+      "version": "1.3.2",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-context/-/react-context-1.3.2.tgz",
+      "integrity": "sha512-phE60tbercHmwN6uy8iREpTCVcIRJc3eihj3NlwbVPOL4cdO0zWlgAu5Cl9trFz2lmRhXGW2ar1IPyvkNc832w==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -396,24 +396,24 @@
       }
     },
     "node_modules/@radix-ui/react-dialog": {
-      "version": "1.3.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.3.tgz",
-      "integrity": "sha512-y3FS3vnXXU4pSKPvpEhOJrKYXtHhvfHIQ24PlJr/XQG32jR5kl+lwj84C9zDaoOSJSK3nLl7yKAzkDu2a8pXTw==",
+      "version": "1.3.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-dialog/-/react-dialog-1.3.4.tgz",
+      "integrity": "sha512-Fr9dJRSQRE/gz1v3z54V0IaUMumfkAPfK/fMuhMyp7/xIuhZHWuTKZg+8km2wb69OtsjRnkCoPRai59fe9gaSQ==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-dismissable-layer": "1.2.3",
-        "@radix-ui/react-focus-guards": "1.2.1",
-        "@radix-ui/react-focus-scope": "1.3.3",
-        "@radix-ui/react-id": "1.1.5",
-        "@radix-ui/react-portal": "1.2.2",
-        "@radix-ui/react-presence": "1.1.12",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-slot": "1.5.2",
-        "@radix-ui/react-use-controllable-state": "1.3.2",
-        "@radix-ui/react-use-layout-effect": "1.1.5",
-        "@radix-ui/utils": "0.0.4",
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-dismissable-layer": "1.2.4",
+        "@radix-ui/react-focus-guards": "1.2.2",
+        "@radix-ui/react-focus-scope": "1.3.4",
+        "@radix-ui/react-id": "1.1.6",
+        "@radix-ui/react-portal": "1.2.3",
+        "@radix-ui/react-presence": "1.1.13",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-slot": "1.5.3",
+        "@radix-ui/react-use-controllable-state": "1.3.3",
+        "@radix-ui/react-use-layout-effect": "1.1.6",
+        "@radix-ui/utils": "0.0.5",
         "react-remove-scroll": "^2.7.2"
       },
       "peerDependencies": {
@@ -432,9 +432,9 @@
       }
     },
     "node_modules/@radix-ui/react-direction": {
-      "version": "1.2.1",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.1.tgz",
-      "integrity": "sha512-H4gUbUTFrZPVXgW1zUG3XasYO3L4gdyD5dgwARsinuo8kVUPOna6G8aGZBdfwJl4sq64Ncfans0PP69muLg5JQ==",
+      "version": "1.2.2",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-direction/-/react-direction-1.2.2.tgz",
+      "integrity": "sha512-dNiNHNfvt2T3yr5qONBNi2a9KBuYohbW3ReM8F10VnOYhl4mDFa2qWuUUWI70ebr4yevCTaB+787GCxd+Sb0WA==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -447,16 +447,16 @@
       }
     },
     "node_modules/@radix-ui/react-dismissable-layer": {
-      "version": "1.2.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.3.tgz",
-      "integrity": "sha512-7ErV1BZfNG3heyRGTAbltw2tMvZ+eGdWQXtpKn2abqbi9Gsfz6HLIx/qVYhlWnZxG6TOM4hQR509UaINohGL2g==",
+      "version": "1.2.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-dismissable-layer/-/react-dismissable-layer-1.2.4.tgz",
+      "integrity": "sha512-DphCV/FMD1DPI9+iG/dH3o7XPgTXB6hEl1UETcDrGP2Jt5DXEPArKMC9hsST2TQp2QD4U+cNdQBWU0uZ5vx5RA==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-callback-ref": "1.1.6",
-        "@radix-ui/react-use-effect-event": "0.0.6",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-callback-ref": "1.1.7",
+        "@radix-ui/react-use-effect-event": "0.0.7",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -474,18 +474,18 @@
       }
     },
     "node_modules/@radix-ui/react-dropdown-menu": {
-      "version": "2.2.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.3.tgz",
-      "integrity": "sha512-4voldmrw2PJJOVPYxU2n8YJrcRNkccs1TBarjBu9U6TrYyL6sjDW73tCQCdjjRzRrYnnfSeQiMYF9L/Cubmw3g==",
+      "version": "2.2.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-dropdown-menu/-/react-dropdown-menu-2.2.4.tgz",
+      "integrity": "sha512-xk5mIZsQS/pA6dDcI3DVLGpG0TsIll5+kEClUguESriYU3Gx01oLImX8kVTiERf0uPwZuEbFhkxlHyGs/LLlng==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-id": "1.1.5",
-        "@radix-ui/react-menu": "2.2.3",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-controllable-state": "1.3.2",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-id": "1.1.6",
+        "@radix-ui/react-menu": "2.2.4",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-controllable-state": "1.3.3",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -503,9 +503,9 @@
       }
     },
     "node_modules/@radix-ui/react-focus-guards": {
-      "version": "1.2.1",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.1.tgz",
-      "integrity": "sha512-wHJeQYs2Mj6eFjPjhRfwdXpPKri7L/sswF3MUaG+b4a2vyKSmLDx1BUxoY2RWX3c1pC8LkRI5Me1FlzvLTeZbQ==",
+      "version": "1.2.2",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-focus-guards/-/react-focus-guards-1.2.2.tgz",
+      "integrity": "sha512-/OofybH0EeMGXMFMOF1dElj0SRIbCJjq54MsGXSAIjDjvUWoLbdlK6bCu4CtXeNlDvOgEoyfY13FskmyQBS3mQ==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -518,14 +518,14 @@
       }
     },
     "node_modules/@radix-ui/react-focus-scope": {
-      "version": "1.3.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.3.tgz",
-      "integrity": "sha512-DzYqS0BQ6TSzJBhepbIuo4o9Czy0P9akJpJvmcSHHtMnFEOXQ9d/u7vy4bZrpCBNIi4lbuDsMy/LCYWtLpsRZQ==",
+      "version": "1.3.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-focus-scope/-/react-focus-scope-1.3.4.tgz",
+      "integrity": "sha512-dIPLYWS/3xXyI4ps4gDjKDVvJyrohS0jLNqV+QCZTl7ZwSWvKYI+fq11WTCJvwFCvu7zgI3Zi5k5s36Ay2l1+A==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-callback-ref": "1.1.6"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-callback-ref": "1.1.7"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -543,21 +543,21 @@
       }
     },
     "node_modules/@radix-ui/react-hover-card": {
-      "version": "1.2.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.2.3.tgz",
-      "integrity": "sha512-esJ4cVkNLmIdhPQRkHJR3jaJOr5ZSwKFMk/trd/v0IptGRtYH/tAHS5tKYzr3b110v5Dqve9/8hZS7rrB64wFw==",
+      "version": "1.2.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-hover-card/-/react-hover-card-1.2.4.tgz",
+      "integrity": "sha512-kYAxUOBblOGc1/7w2CVVNHW7NrvQMpq5gOyEecxq7ROoTs1coHhZMr/R7RNTiSHBdys4xqOc26av5w30oGHFpw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-dismissable-layer": "1.2.3",
-        "@radix-ui/react-focus-scope": "1.3.3",
-        "@radix-ui/react-popper": "1.4.2",
-        "@radix-ui/react-portal": "1.2.2",
-        "@radix-ui/react-presence": "1.1.12",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-controllable-state": "1.3.2",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-dismissable-layer": "1.2.4",
+        "@radix-ui/react-focus-scope": "1.3.4",
+        "@radix-ui/react-popper": "1.4.3",
+        "@radix-ui/react-portal": "1.2.3",
+        "@radix-ui/react-presence": "1.1.13",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-controllable-state": "1.3.3",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -575,12 +575,12 @@
       }
     },
     "node_modules/@radix-ui/react-id": {
-      "version": "1.1.5",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.5.tgz",
-      "integrity": "sha512-BJKoH8TUAViemawpe7/YHAuG2fNXRnrBje/NX+wKkr91KA7sellVSF4YFAdHvbVimVlAlTqgC+x84tXhXzx+BA==",
+      "version": "1.1.6",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-id/-/react-id-1.1.6.tgz",
+      "integrity": "sha512-JUdaGKOeSt6TbL9rVYQbG4Dvfm84fmbUUS6caYo9D98TNXCNqc2bcpYjfp7NvVAE44cZVM4r/PiTV8cOqUOOOw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -593,27 +593,27 @@
       }
     },
     "node_modules/@radix-ui/react-menu": {
-      "version": "2.2.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.3.tgz",
-      "integrity": "sha512-DLt2R3diYFjFv9wTsqRQ9jfHfYqDTykdbZ+M2ea559j441fcNRs+wUQMaOlawVFGmxzvteSm6sL/tOqqUhfe0A==",
+      "version": "2.2.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-menu/-/react-menu-2.2.4.tgz",
+      "integrity": "sha512-WD57+zEjNDHkwkb4IKHGUppV+itHbLkgumAT6cUsDYXGSAYjKouUph/Qa9z4UigXuDN2cwJFOrFUyvkmsjwXSg==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-collection": "1.2.2",
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-direction": "1.2.1",
-        "@radix-ui/react-dismissable-layer": "1.2.3",
-        "@radix-ui/react-focus-guards": "1.2.1",
-        "@radix-ui/react-focus-scope": "1.3.3",
-        "@radix-ui/react-id": "1.1.5",
-        "@radix-ui/react-popper": "1.4.2",
-        "@radix-ui/react-portal": "1.2.2",
-        "@radix-ui/react-presence": "1.1.12",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-roving-focus": "1.2.3",
-        "@radix-ui/react-slot": "1.5.2",
-        "@radix-ui/react-use-callback-ref": "1.1.6",
-        "@radix-ui/utils": "0.0.4",
+        "@radix-ui/react-collection": "1.2.3",
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-direction": "1.2.2",
+        "@radix-ui/react-dismissable-layer": "1.2.4",
+        "@radix-ui/react-focus-guards": "1.2.2",
+        "@radix-ui/react-focus-scope": "1.3.4",
+        "@radix-ui/react-id": "1.1.6",
+        "@radix-ui/react-popper": "1.4.3",
+        "@radix-ui/react-portal": "1.2.3",
+        "@radix-ui/react-presence": "1.1.13",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-roving-focus": "1.2.4",
+        "@radix-ui/react-slot": "1.5.3",
+        "@radix-ui/react-use-callback-ref": "1.1.7",
+        "@radix-ui/utils": "0.0.5",
         "react-remove-scroll": "^2.7.2"
       },
       "peerDependencies": {
@@ -632,25 +632,25 @@
       }
     },
     "node_modules/@radix-ui/react-popover": {
-      "version": "1.3.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.3.tgz",
-      "integrity": "sha512-Jj4YZvM//Q10b6ORdzZRF8p+qsHawW580KgB1LLf3u5R3PFCaGLLI4AQMm3Juz5a6KBBcRSMZJi6Sr/jVLv+Jg==",
+      "version": "1.3.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-popover/-/react-popover-1.3.4.tgz",
+      "integrity": "sha512-CatPkTTKHcP594AIOZbnZlNItvsCJNpunlF5pJkywZ7LIpkX7cRbBMoaZHBMnHLTsjdGf4hzfKzq2TZBDwFGpA==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-dismissable-layer": "1.2.3",
-        "@radix-ui/react-focus-guards": "1.2.1",
-        "@radix-ui/react-focus-scope": "1.3.3",
-        "@radix-ui/react-id": "1.1.5",
-        "@radix-ui/react-popper": "1.4.2",
-        "@radix-ui/react-portal": "1.2.2",
-        "@radix-ui/react-presence": "1.1.12",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-slot": "1.5.2",
-        "@radix-ui/react-use-controllable-state": "1.3.2",
-        "@radix-ui/react-use-layout-effect": "1.1.5",
-        "@radix-ui/utils": "0.0.4",
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-dismissable-layer": "1.2.4",
+        "@radix-ui/react-focus-guards": "1.2.2",
+        "@radix-ui/react-focus-scope": "1.3.4",
+        "@radix-ui/react-id": "1.1.6",
+        "@radix-ui/react-popper": "1.4.3",
+        "@radix-ui/react-portal": "1.2.3",
+        "@radix-ui/react-presence": "1.1.13",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-slot": "1.5.3",
+        "@radix-ui/react-use-controllable-state": "1.3.3",
+        "@radix-ui/react-use-layout-effect": "1.1.6",
+        "@radix-ui/utils": "0.0.5",
         "react-remove-scroll": "^2.7.2"
       },
       "peerDependencies": {
@@ -669,20 +669,20 @@
       }
     },
     "node_modules/@radix-ui/react-popper": {
-      "version": "1.4.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.2.tgz",
-      "integrity": "sha512-S9ZQpFj0l85zmoKHK9m679zjOBeLF2Lr4TTjWvbjW34ZjNmDG/pcGzCiRoCMk299lEvIjc7Ok7vfKGPRNHYJ/A==",
+      "version": "1.4.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-popper/-/react-popper-1.4.3.tgz",
+      "integrity": "sha512-cI8RKE4rWhxpix1T9Tc6lIHoSi4kGkFsLCtSsEXm4sXZQ1de7q9MfpYEXYeGaZh6X2qImQva8pvK+YLyHD3Bag==",
       "license": "MIT",
       "dependencies": {
         "@floating-ui/react-dom": "^2.0.0",
-        "@radix-ui/react-arrow": "1.1.19",
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-callback-ref": "1.1.6",
-        "@radix-ui/react-use-layout-effect": "1.1.5",
-        "@radix-ui/react-use-size": "1.1.6",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-arrow": "1.1.20",
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-callback-ref": "1.1.7",
+        "@radix-ui/react-use-layout-effect": "1.1.6",
+        "@radix-ui/react-use-size": "1.1.7",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -700,13 +700,13 @@
       }
     },
     "node_modules/@radix-ui/react-portal": {
-      "version": "1.2.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.2.tgz",
-      "integrity": "sha512-OL5jfJ5vZ20hTf/eQMBsD+wtn/cCgNyvNqNFEvj+VFVI14LnhLzP2YCfhjBQlwJzaSyd1To3lN6DdCOHOfbfYA==",
+      "version": "1.2.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-portal/-/react-portal-1.2.3.tgz",
+      "integrity": "sha512-PB+XSGO/f6/Mcp4rNBLUVGwciOr7GsCyC3oM37Kdgd6dv1LmQLm4nk+HqkzaRCxF7oKMU0goyvVLF14TshnNcw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -724,12 +724,12 @@
       }
     },
     "node_modules/@radix-ui/react-presence": {
-      "version": "1.1.12",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.12.tgz",
-      "integrity": "sha512-1TAmaWjt7MgRDWGKSm5Iw8mld7CxMeZV6cR0Btff5+Jc7elXcWZuiyHaljWNMMcIsoUIjeWnMY0pB9xZbMNMfg==",
+      "version": "1.1.13",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-presence/-/react-presence-1.1.13.tgz",
+      "integrity": "sha512-+a0yHItzfR+mFM/N1G1LYyEXajSVL2g7tRXkhsITErBOQlvy+ggor3bT7NEBywnXtPTI23ifPmrpvzavV2BAxg==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -747,12 +747,12 @@
       }
     },
     "node_modules/@radix-ui/react-primitive": {
-      "version": "2.2.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.2.tgz",
-      "integrity": "sha512-cSlHfZXwJXqhY1PuZaJ6zWr9jHKyPhJS4BFSa8NCb4DIQ2pYnRE/WZvJs2ujPadvo+wX64GjxoabkV3OCktsbg==",
+      "version": "2.2.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-primitive/-/react-primitive-2.2.3.tgz",
+      "integrity": "sha512-ZjzQ6DzzYzcdRDYq9IuA5sjee7PN+a0/WvFzfTuhrWk8KVSZzheX+9FKi5gytinF0WDf72LLP5xlyDg6dlduIg==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-slot": "1.5.2"
+        "@radix-ui/react-slot": "1.5.3"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -770,22 +770,22 @@
       }
     },
     "node_modules/@radix-ui/react-roving-focus": {
-      "version": "1.2.3",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.3.tgz",
-      "integrity": "sha512-LXm/lN7c7F/R/jT0YUcvZNg96HFr39qtihs6ouD6xY8w3/+Qk0fKY6NejRjC8TdY/2cspmtUt9bsnhcctfs/yw==",
+      "version": "1.2.4",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-roving-focus/-/react-roving-focus-1.2.4.tgz",
+      "integrity": "sha512-cTpX2Jn+4yZGh6fzwkylUbufCDiGVYPbnyT/fF6EnK0+LAnJWgn+J1tzDSfi9jP9chqpmRmrpLVo1HbYiWV8Uw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-collection": "1.2.2",
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/react-context": "1.3.1",
-        "@radix-ui/react-direction": "1.2.1",
-        "@radix-ui/react-id": "1.1.5",
-        "@radix-ui/react-primitive": "2.2.2",
-        "@radix-ui/react-use-callback-ref": "1.1.6",
-        "@radix-ui/react-use-controllable-state": "1.3.2",
-        "@radix-ui/react-use-is-hydrated": "0.1.4",
-        "@radix-ui/react-use-layout-effect": "1.1.5",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-collection": "1.2.3",
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/react-context": "1.3.2",
+        "@radix-ui/react-direction": "1.2.2",
+        "@radix-ui/react-id": "1.1.6",
+        "@radix-ui/react-primitive": "2.2.3",
+        "@radix-ui/react-use-callback-ref": "1.1.7",
+        "@radix-ui/react-use-controllable-state": "1.3.3",
+        "@radix-ui/react-use-is-hydrated": "0.1.5",
+        "@radix-ui/react-use-layout-effect": "1.1.6",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -803,12 +803,12 @@
       }
     },
     "node_modules/@radix-ui/react-separator": {
-      "version": "1.2.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.2.tgz",
-      "integrity": "sha512-dwZxq5W2LZvX6bq7ip+2J2Enxijt+zRlGhi2ZX5emXLc4uoi6JLDU19bxyglyoL2CvG56b5CvpDyTmLdB8hGEw==",
+      "version": "1.2.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-separator/-/react-separator-1.2.3.tgz",
+      "integrity": "sha512-Q3eS/4ysqeuegMTh44OAOVuRds/NEBkKwUrUnOGsjmaqsvUeOpUcUziZGLuj99MMkejOUlNqIqj0bEdLQiDVZw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-primitive": "2.2.2"
+        "@radix-ui/react-primitive": "2.2.3"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -826,13 +826,13 @@
       }
     },
     "node_modules/@radix-ui/react-slot": {
-      "version": "1.5.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.2.tgz",
-      "integrity": "sha512-gBL7E+q9hMP/LxZSvBmyqrMhH+vc+GlDoRBfXLtUp2epYm3Tg55GKiYdEMlMzlVYJuw9KZIf0ywhyHXGg3h5/w==",
+      "version": "1.5.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-slot/-/react-slot-1.5.3.tgz",
+      "integrity": "sha512-PUCzX7PM79VFt+jMLiZGZc6zUYrslrWvUt6aqDZJmH8/5Jlt4rio6ctY7IReD3Uyjn8wW11xorBuwX8bvbxL1Q==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-compose-refs": "1.1.6",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-compose-refs": "1.1.7",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -845,12 +845,12 @@
       }
     },
     "node_modules/@radix-ui/react-use-callback-ref": {
-      "version": "1.1.6",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.6.tgz",
-      "integrity": "sha512-4MAQsd3gimaumJ2KfhJNOGzAgnrv1k2Imww5m0PsjK47eh7bAAnXM8GhP+dGLbKnpTK+jSqJWlS4VWRPQH29Hw==",
+      "version": "1.1.7",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-callback-ref/-/react-use-callback-ref-1.1.7.tgz",
+      "integrity": "sha512-wu6l4yZ2EFm4UVmBs0yD2yYsvT1n/cOV2t3RBO72qO76DsQOJFobsAGA1yocMN4dYPTvm6Qr6FR2aiu+uxl4Tg==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -863,14 +863,14 @@
       }
     },
     "node_modules/@radix-ui/react-use-controllable-state": {
-      "version": "1.3.2",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.2.tgz",
-      "integrity": "sha512-VkUzH7jRJzzsyKfWF8YIUIAs33IAJZSt4HsgBzbuHaMwmNF2WUvBG+sepQ9G42XmeESGMRveuJWZvCGZjEd1dg==",
+      "version": "1.3.3",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-controllable-state/-/react-use-controllable-state-1.3.3.tgz",
+      "integrity": "sha512-7fhMFU/cH0C/37Uxa5uXQ7OBy/Je7qDEcDI/gjldG9fasI/hDZp/tpXdY9LVLrUh41WFpT6UvbcjnAdoClDTAA==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-effect-event": "0.0.6",
-        "@radix-ui/react-use-layout-effect": "1.1.5",
-        "@radix-ui/utils": "0.0.4"
+        "@radix-ui/react-use-effect-event": "0.0.7",
+        "@radix-ui/react-use-layout-effect": "1.1.6",
+        "@radix-ui/utils": "0.0.5"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -883,12 +883,12 @@
       }
     },
     "node_modules/@radix-ui/react-use-effect-event": {
-      "version": "0.0.6",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.6.tgz",
-      "integrity": "sha512-gPMwQFi5Nt+CawSORQ+wTDHl36dGpy7LHcts/FS7xSbFcDPBPoFRWduHtIVngydVAerxo4xeqtu2d05kDrDFng==",
+      "version": "0.0.7",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-effect-event/-/react-use-effect-event-0.0.7.tgz",
+      "integrity": "sha512-ucPbzze8BOWZrh+N1HvqRcBpW5YfL3msKyiySJErjAhPV1AwjyxTDlK27TymXoiSDlQ/AoHGUmDwMTjo6gGQdw==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -901,9 +901,9 @@
       }
     },
     "node_modules/@radix-ui/react-use-is-hydrated": {
-      "version": "0.1.4",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.4.tgz",
-      "integrity": "sha512-/YBw+N3MGOcnlLQaAaSdGd0WDGpWStwm8IXgY6TUBcm/oKR5zOzSrr5KPGQFfUZsRmylkdrOvLBpbw44wFbt8g==",
+      "version": "0.1.5",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-is-hydrated/-/react-use-is-hydrated-0.1.5.tgz",
+      "integrity": "sha512-SWifunAVx+RtHiFet4LMu37B6JTH4nAFxOLsw0P7ne/o/O0Xm17jFxjnnjjKxt8Fw9K2Sc55jSyxux/aVzRPXQ==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -916,9 +916,9 @@
       }
     },
     "node_modules/@radix-ui/react-use-layout-effect": {
-      "version": "1.1.5",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.5.tgz",
-      "integrity": "sha512-pcceu8i4sVNC6Ajc2b6WEAIFmKtD00oDiwqIuUyA0q3veVUMDUJs1UzPUkBklaK1ecR8Nbnb6QJNEPZFDjMJFA==",
+      "version": "1.1.6",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-layout-effect/-/react-use-layout-effect-1.1.6.tgz",
+      "integrity": "sha512-mnR6QNdzRgmbQdGUqsX87EfKC+4xYwrOJcRNAJB8P4GrNOPBovLC+0RNqYCsKY9wVy2UklIL+dnqR9g3WBEMDQ==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -931,12 +931,12 @@
       }
     },
     "node_modules/@radix-ui/react-use-size": {
-      "version": "1.1.6",
-      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.6.tgz",
-      "integrity": "sha512-wNSAEiqF3HzUQdzWKdU3dKLjEaaOfWZF1eKzmHlSum4P2+E4ZyZW1hOItfEZ9igUiTSP7UsrZ8AniouP/52iPg==",
+      "version": "1.1.7",
+      "resolved": "https://registry.npmjs.org/@radix-ui/react-use-size/-/react-use-size-1.1.7.tgz",
+      "integrity": "sha512-SVU8lpdEaNRFgItlPb+/jP5EJ9+bFGGlntsHEPipVa2eDWX2am1SFBBJz0gC6ICEApimGOwdgQAPNngPae9/KA==",
       "license": "MIT",
       "dependencies": {
-        "@radix-ui/react-use-layout-effect": "1.1.5"
+        "@radix-ui/react-use-layout-effect": "1.1.6"
       },
       "peerDependencies": {
         "@types/react": "*",
@@ -949,9 +949,9 @@
       }
     },
     "node_modules/@radix-ui/utils": {
-      "version": "0.0.4",
-      "resolved": "https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.4.tgz",
-      "integrity": "sha512-7HQ7oiaZAZqdJ5BHBNDW2Zv2lT7HA92I09Eb1bEgMEuQznLJYj8uSZobs+QLDzibFSQBfa9qN2/wFHUPq95HxQ==",
+      "version": "0.0.5",
+      "resolved": "https://registry.npmjs.org/@radix-ui/utils/-/utils-0.0.5.tgz",
+      "integrity": "sha512-oWD8ir4kwvjnW3Qk6NJLRSYxnzZeQWuLX1uGu5X3RR3IXMoGIGRipKLoVAXpYE0AGjZIs3rIQI/LTjN+7/ZmeA==",
       "license": "MIT",
       "peerDependencies": {
         "@types/react": "*",
@@ -1042,15 +1042,15 @@
       "license": "MIT"
     },
     "node_modules/@univer-cli/doc-markdown-facade": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univer-cli/doc-markdown-facade/-/doc-markdown-facade-1.6.3.tgz",
-      "integrity": "sha512-cQwfgItZMsn+VC6KyP+yr0baiRocMSk9ILt6BcrHrLBTyeKCEaNbE+OxTx83ce3+t+pUflcmvYTsmrxaCwKCxg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univer-cli/doc-markdown-facade/-/doc-markdown-facade-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-VXX4G8Z46hT7SN+21h2O9yBgj4yxEjm5dW6lRGceeoAN1FG7q4t1RnALG3j+aiGDcJPNAuD7EvhwAmZAyoXmMw==",
       "dependencies": {
-        "@univer-cli/headless-univer": "1.6.3",
-        "@univerjs-pro/docs-chart": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
+        "@univer-cli/headless-univer": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
         "image-size": "^2.0.2",
         "remark-directive": "^4.0.0",
         "remark-frontmatter": "^5.0.0",
@@ -1061,114 +1061,113 @@
       }
     },
     "node_modules/@univer-cli/headless-univer": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univer-cli/headless-univer/-/headless-univer-1.6.3.tgz",
-      "integrity": "sha512-uu6PccXSGZD47xxbOMx4DuK3CJ0wFPPi9CvzdeI8Qk+gXZnpjRSG4P+/AcXuHmRps8zhYq6LDf6qaE2Rr4YQHw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univer-cli/headless-univer/-/headless-univer-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-nMOEQU/VhBRCsDpy3csPIZo9ymffqXJ76ltvlzOdB5S5UKMXE0WTWLcx1AFEU3tRs6eD9IImwI+MLDPwOPhw1Q==",
       "dependencies": {
-        "@univer-cli/univer-render-runtime": "1.6.3",
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/bases-thread-comment": "1.6.3",
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/boards-chart": "1.6.3",
-        "@univerjs-pro/boards-mind": "1.6.3",
-        "@univerjs-pro/boards-table": "1.6.3",
-        "@univerjs-pro/boards-thread-comment": "1.6.3",
-        "@univerjs-pro/chart-embed": "1.6.3",
-        "@univerjs-pro/docs-callout": "1.6.3",
-        "@univerjs-pro/docs-chart": "1.6.3",
-        "@univerjs-pro/docs-code": "1.6.3",
-        "@univerjs-pro/docs-column": "1.6.3",
-        "@univerjs-pro/docs-latex": "1.6.3",
-        "@univerjs-pro/docs-list": "1.6.3",
-        "@univerjs-pro/docs-quote": "1.6.3",
-        "@univerjs-pro/docs-shape": "1.6.3",
-        "@univerjs-pro/docs-table": "1.6.3",
-        "@univerjs-pro/embed": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/engine-formula-rust": "1.6.3",
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/ink": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/pdfs": "1.6.3",
-        "@univerjs-pro/range-preprocess": "1.6.3",
-        "@univerjs-pro/shape-editor": "1.6.3",
-        "@univerjs-pro/sheets-chart": "1.6.3",
-        "@univerjs-pro/sheets-outline": "1.6.3",
-        "@univerjs-pro/sheets-pivot": "1.6.3",
-        "@univerjs-pro/sheets-shape": "1.6.3",
-        "@univerjs-pro/sheets-slicer": "1.6.3",
-        "@univerjs-pro/sheets-sparkline": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs-pro/slides-chart": "1.6.3",
-        "@univerjs-pro/slides-table": "1.6.3",
-        "@univerjs-pro/slides-thread-comment": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/data-validation": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-drawing": "1.6.3",
-        "@univerjs/docs-hyper-link": "1.6.3",
-        "@univerjs/docs-thread-comment": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/network": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-conditional-formatting": "1.6.3",
-        "@univerjs/sheets-data-validation": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3",
-        "@univerjs/sheets-formula": "1.6.3",
-        "@univerjs/sheets-hyper-link": "1.6.3",
-        "@univerjs/sheets-note": "1.6.3",
-        "@univerjs/sheets-numfmt": "1.6.3",
-        "@univerjs/sheets-sort": "1.6.3",
-        "@univerjs/sheets-table": "1.6.3",
-        "@univerjs/sheets-thread-comment": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univer-cli/univer-render-runtime": "1.7.0-alpha.1",
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/bases-thread-comment": "1.7.0-alpha.1",
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-mind": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-table": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-thread-comment": "1.7.0-alpha.1",
+        "@univerjs-pro/chart-embed": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-callout": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-code": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-column": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-latex": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-list": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-quote": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-table": "1.7.0-alpha.1",
+        "@univerjs-pro/embed": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/ink": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/pdfs": "1.7.0-alpha.1",
+        "@univerjs-pro/range-preprocess": "1.7.0-alpha.1",
+        "@univerjs-pro/shape-editor": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-outline": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-slicer": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-sparkline": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-table": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-thread-comment": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/data-validation": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-drawing": "1.7.0-alpha.1",
+        "@univerjs/docs-hyper-link": "1.7.0-alpha.1",
+        "@univerjs/docs-thread-comment": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/network": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-conditional-formatting": "1.7.0-alpha.1",
+        "@univerjs/sheets-data-validation": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1",
+        "@univerjs/sheets-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets-hyper-link": "1.7.0-alpha.1",
+        "@univerjs/sheets-note": "1.7.0-alpha.1",
+        "@univerjs/sheets-numfmt": "1.7.0-alpha.1",
+        "@univerjs/sheets-sort": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1",
+        "@univerjs/sheets-thread-comment": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univer-cli/unit-layout-lint": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univer-cli/unit-layout-lint/-/unit-layout-lint-1.6.3.tgz",
-      "integrity": "sha512-bWN+r8xKhWwomCZZa+LlmXXbhveXERXWihaoS8cSuOinKQpx9C1upQ5n27YCVMD4x28WobueGMmoTbU5lcPxCQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univer-cli/unit-layout-lint/-/unit-layout-lint-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-knHdzVw4KfNsV34JRYy3Gn6iZNlvJyyBr44+y1MGGD0GNOlgoT75jYVTheW9mDosOizWokLyJRl42abJvd+GbA==",
       "dependencies": {
-        "@univer-cli/univer-render-runtime": "1.6.3"
+        "@univer-cli/univer-render-runtime": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univer-cli/unit-screenshot": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univer-cli/unit-screenshot/-/unit-screenshot-1.6.3.tgz",
-      "integrity": "sha512-3Bs7m7jsOig34PfJdqFsOGrYZKo1DkjYek4NEPNFAoykmFxO6iTYxPBpTtTMf18hEoWBWNvjheGOKNboNlYd3A==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univer-cli/unit-screenshot/-/unit-screenshot-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-t/ZiyxA3H8crhAkSyAjjWu/12qtly/mB5BHwLSs2Ol+nYqYj492UB0WWJVXDtq3SjVgUAH9PRzpbRqFhmjkDzg==",
       "dependencies": {
-        "@univer-cli/univer-render-runtime": "1.6.3"
+        "@univer-cli/univer-render-runtime": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univer-cli/univer-render-runtime": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univer-cli/univer-render-runtime/-/univer-render-runtime-1.6.3.tgz",
-      "integrity": "sha512-pSoU93bWNYHdIAkdKTIW0EfCQx8necMqoSn3TQgmSgoYvSDnfcX0i1zbQ7f7L2GHYt+es3TIw1ecOn2DeIUFfA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univer-cli/univer-render-runtime/-/univer-render-runtime-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-bMUm9M0yqmBXZMuzRRuDbYiSelrCkc1KfDmLq5FU5prkRYpbsjYfTgP9S7mqzF5m/G0s8vpSNK631AkRfTBBpw==",
       "dependencies": {
         "@puppeteer/browsers": "^3.0.6",
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
         "puppeteer-core": "^25.3.0"
       }
     },
     "node_modules/@univerjs-pro/bases": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases/-/bases-1.6.3.tgz",
-      "integrity": "sha512-506d8/RQn6my3QWJd0egvZlg0/VnGXqarNXroXWMFqt8hFiq1Lc99t2NnimgUVBXcHUsmvtAWuHcAaCc12tu3g==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases/-/bases-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-hfkeAAFVcWJaULZqD0L2bpU/jMOEjMM7M+xByG17qFVAitlMVmjtVgQ82PP1wUfsN2lDuusHLfXgPRqkOF+T9Q==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
         "rxjs": "7.8.2"
       },
       "funding": {
@@ -1177,47 +1176,47 @@
       }
     },
     "node_modules/@univerjs-pro/bases-dashboard": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases-dashboard/-/bases-dashboard-1.6.3.tgz",
-      "integrity": "sha512-TwM+EyHASxJ/k0krEiNuAb+A7LoZxd/d3AjqTCmnrURlfCD+FtKFyNiYvU+FRw0TZum2tvSa1JfiyUmlSW0FFA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases-dashboard/-/bases-dashboard-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-qX/cVrNaugBxBS3oob3BLvCrDoAloY36SZa9pV7St4Iy7sqLZUkMKhCGohjMWnKAgkVcPKXsj3MDNQY0l4pVHg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/shape-editor": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/shape-editor": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
         "rxjs": "7.8.2"
       }
     },
     "node_modules/@univerjs-pro/bases-thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases-thread-comment/-/bases-thread-comment-1.6.3.tgz",
-      "integrity": "sha512-iWuZ8DaoYeBpxqM+IJdY/XRcYMFaeAnjSy5uTpLQhEOPYgAL9IDev+9BKqgUUkehOykGh6X9GWKpCWWVyR4PPA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/bases-thread-comment/-/bases-thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-ZY4bJdnwzDU4SSJa2Fq9Oe0O1QwQIhMv0ssUCkijrPAtzf8kzCr2Pboo3Nsgvvjj865jjblvjqDolZOnK+jqtA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/boards": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards/-/boards-1.6.3.tgz",
-      "integrity": "sha512-t7DcSzd45tHeAzg22R/R5mWyxB/RlXqIRyFvBg5k+Qg5CMDibP18K/ddQOV+KDyLS7WH2/yjTIjDROJEMyO2fA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards/-/boards-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-huJOnb1WzmoiUZOp5o/qWOMXqvB1RYutl8Awq57OMXwB7IzaCmlF63Z6itNsb5sDxiAJXhzLMptTW5yCWryr/A==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/ink": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/protocol": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/ink": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1228,16 +1227,16 @@
       }
     },
     "node_modules/@univerjs-pro/boards-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-chart/-/boards-chart-1.6.3.tgz",
-      "integrity": "sha512-E63heXQupYGO6NK9wwE25rq9jNhsHVMF8YWs2wTsKZuvuXEzftaE9nvIALBQ0VvoyVl0SDJDPOXS+6p4rivsPw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-chart/-/boards-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-XyEAlrzXXGNc8ZB+Y3cyMuHolJHhvv4Nb1IUgv8321QwWrFSPrYgQipbrCOn+zHMncP+A2myGyPqPHc5TD4TDw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1248,15 +1247,15 @@
       }
     },
     "node_modules/@univerjs-pro/boards-mind": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-mind/-/boards-mind-1.6.3.tgz",
-      "integrity": "sha512-v8qG2zrNPEtzfR2m9aQPKzRzZDxSYN0kOoOeqiIBCGUEsjbgjNmg2e+Z6zVHAchr4CAYHDwiat55LWcwrYDOSQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-mind/-/boards-mind-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-/r8tCgJDaT+wpoON5/ZK/ZBLt8x7Io2qZQ3zageJ4DpmLYFq7Mgoyx9cCxQPHKAURxNLaC9ETP7CgEDyAcvA1w==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1264,15 +1263,15 @@
       }
     },
     "node_modules/@univerjs-pro/boards-table": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-table/-/boards-table-1.6.3.tgz",
-      "integrity": "sha512-4uDBwCXaWE6AFQHFj+fXOcWH+reU3yxuKj7Vju885TINeCOVp8dIE2to9MHbAN4PjgzlsPWEwC28QjFuhIrpCg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-table/-/boards-table-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-wM/02h63J5dpey4hgzfITzXW2PBa6ORUdtes+2zVF3oqWj+TVGu7wpjvOA+ZvHEC6HN++PLHu6dMYYg0RsBWqw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/slides-table": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-table": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1280,27 +1279,27 @@
       }
     },
     "node_modules/@univerjs-pro/boards-thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-thread-comment/-/boards-thread-comment-1.6.3.tgz",
-      "integrity": "sha512-q6ZK7VwOmL0e1YpzyrinBOqBdMPe5vDaMUUnJgE1aHsT4qtrZ/71q0mR0pjv/3PkH4UAceFte9NtB+LM50OytA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/boards-thread-comment/-/boards-thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-o1UNzz4u1bf3vnx40yJccNBnjHpY/PgaAY2PjaqfRLugLHelTvYZo2Y2Qa4d5G5dhUio2wgbUe3cX+BJk10AaQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/chart-embed": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/chart-embed/-/chart-embed-1.6.3.tgz",
-      "integrity": "sha512-fTwBf1K/hg5agelgFtixHXQchYWymuVJMMSuXu7jmZ9Icqbd8yekMqGpMPSYptEv5gu/JsL3duDvldA6kgVtHg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/chart-embed/-/chart-embed-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-hFeS3rVvLUVO2ncZDAr+gXKBJhmG3NhcRMf3m3Xk9xpxGKd/n44fy8A/h3eTlRputTNSYpQtoIuwUrjHg9NGdQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/embed": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/embed": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1308,42 +1307,42 @@
       }
     },
     "node_modules/@univerjs-pro/collaboration": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration/-/collaboration-1.6.3.tgz",
-      "integrity": "sha512-aKB2yQyb5Ypyp8dL2GVSkhjbHGKuX9Xp649+WrGqs95BAx9r1yuFEY8zxYMS+gfb9att184DMxhGKxWRwaLe9w==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration/-/collaboration-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-E5O/m66AXMxCxTbK8AvFsgbI+OpgK8JzMnDqwyTxTPqJF8NlQBoFbV7aNVA0vFfjnYHYbIFDQNAeigS9Wc4vHA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/boards-mind": "1.6.3",
-        "@univerjs-pro/boards-table": "1.6.3",
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/pdfs": "1.6.3",
-        "@univerjs-pro/sheets-chart": "1.6.3",
-        "@univerjs-pro/sheets-outline": "1.6.3",
-        "@univerjs-pro/sheets-pivot": "1.6.3",
-        "@univerjs-pro/sheets-pivot-chart": "1.6.3",
-        "@univerjs-pro/sheets-shape": "1.6.3",
-        "@univerjs-pro/sheets-slicer": "1.6.3",
-        "@univerjs-pro/slicer": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs-pro/slides-chart": "1.6.3",
-        "@univerjs-pro/slides-table": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/data-validation": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-conditional-formatting": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3",
-        "@univerjs/sheets-hyper-link": "1.6.3",
-        "@univerjs/sheets-note": "1.6.3",
-        "@univerjs/sheets-table": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3",
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-mind": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-table": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/pdfs": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-filter-view": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-outline": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-slicer": "1.7.0-alpha.1",
+        "@univerjs-pro/slicer": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-table": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/data-validation": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-conditional-formatting": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1",
+        "@univerjs/sheets-hyper-link": "1.7.0-alpha.1",
+        "@univerjs/sheets-note": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1",
         "uuid": "^14.0.0"
       },
       "funding": {
@@ -1355,25 +1354,26 @@
       }
     },
     "node_modules/@univerjs-pro/collaboration-client": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-client/-/collaboration-client-1.6.3.tgz",
-      "integrity": "sha512-aRfLub9Go+13m2MyaHQ22SHRzPaNhAyUo1/4GdqVC1LwxLC/bhj0vxhiB1td2fifdUH7Eg2vjUXqgxxP8EVwtg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-client/-/collaboration-client-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-Y8mpH2DP6wgHhaDQh2SsqvJGsTCJTKA+YwvSD/nBULVB+zsMCq/5KTEchDiC5tcYcvcA2OitOolNiPGa9yonlQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
         "@noble/ciphers": "^2.2.0",
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/collaboration": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/print": "1.6.3",
-        "@univerjs-pro/resources": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/network": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3",
-        "@univerjs/telemetry": "1.6.3"
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/print": "1.7.0-alpha.1",
+        "@univerjs-pro/resources": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-filter-view": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/network": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1",
+        "@univerjs/telemetry": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1384,26 +1384,26 @@
       }
     },
     "node_modules/@univerjs-pro/collaboration-client-ui": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-client-ui/-/collaboration-client-ui-1.6.3.tgz",
-      "integrity": "sha512-atCSMvJIWJe9Jiud7y9xUQvAuJo8dBD2Dy1KKXAkHYB4BXHttKNRfVVhh867G6MaiPV5ENLNvw7DF5anfOmipA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-client-ui/-/collaboration-client-ui-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-pofpDjWMIQWfm93adjM7Sd4IDAAh7f8ebS81k+Pv9SJwWoKvNhegYNKOwLxDlF0295AEpS4skknOx85Z9D9HHw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/collaboration": "1.6.3",
-        "@univerjs-pro/collaboration-client": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/design": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-ui": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons": "1.50.0",
-        "@univerjs/network": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-ui": "1.6.3",
-        "@univerjs/ui": "1.6.3"
+        "@univerjs-pro/collaboration": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration-client": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/design": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-ui": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons": "1.52.0",
+        "@univerjs/network": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-ui": "1.7.0-alpha.1",
+        "@univerjs/ui": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1415,74 +1415,75 @@
       }
     },
     "node_modules/@univerjs-pro/collaboration-service": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-service/-/collaboration-service-1.6.3.tgz",
-      "integrity": "sha512-9oRTHmODM2VtXAhnWoXE4l0DOB5fHd1dvGAvGIzB213ugX21x3qFWwC93CgWtM1h5e79LdRu7HspzeOGt67hYQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/collaboration-service/-/collaboration-service-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-W4Gb8dtiPOoD99Mprr47DW33N7IMdyOw0XMpbo9VH98DuPJBwqawcy/vWRDwOiSHIfv3NS/m6MjUIGIu34D2OQ==",
       "dependencies": {
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/bases-dashboard": "1.6.3",
-        "@univerjs-pro/bases-thread-comment": "1.6.3",
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/boards-chart": "1.6.3",
-        "@univerjs-pro/boards-mind": "1.6.3",
-        "@univerjs-pro/boards-table": "1.6.3",
-        "@univerjs-pro/boards-thread-comment": "1.6.3",
-        "@univerjs-pro/collaboration": "1.6.3",
-        "@univerjs-pro/docs-callout": "1.6.3",
-        "@univerjs-pro/docs-chart": "1.6.3",
-        "@univerjs-pro/docs-code": "1.6.3",
-        "@univerjs-pro/docs-latex": "1.6.3",
-        "@univerjs-pro/docs-shape": "1.6.3",
-        "@univerjs-pro/docs-table": "1.6.3",
-        "@univerjs-pro/embed": "1.6.3",
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/engine-formula-rust": "1.6.3",
-        "@univerjs-pro/pdfs": "1.6.3",
-        "@univerjs-pro/sheets-chart": "1.6.3",
-        "@univerjs-pro/sheets-outline": "1.6.3",
-        "@univerjs-pro/sheets-pivot": "1.6.3",
-        "@univerjs-pro/sheets-pivot-chart": "1.6.3",
-        "@univerjs-pro/sheets-shape": "1.6.3",
-        "@univerjs-pro/sheets-slicer": "1.6.3",
-        "@univerjs-pro/sheets-sparkline": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs-pro/slides-chart": "1.6.3",
-        "@univerjs-pro/slides-table": "1.6.3",
-        "@univerjs-pro/slides-thread-comment": "1.6.3",
-        "@univerjs-pro/thread-comment-resource": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/data-validation": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-drawing": "1.6.3",
-        "@univerjs/docs-hyper-link": "1.6.3",
-        "@univerjs/docs-thread-comment": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-conditional-formatting": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3",
-        "@univerjs/sheets-formula": "1.6.3",
-        "@univerjs/sheets-hyper-link": "1.6.3",
-        "@univerjs/sheets-note": "1.6.3",
-        "@univerjs/sheets-sort": "1.6.3",
-        "@univerjs/sheets-table": "1.6.3",
-        "@univerjs/sheets-thread-comment": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3",
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/bases-dashboard": "1.7.0-alpha.1",
+        "@univerjs-pro/bases-thread-comment": "1.7.0-alpha.1",
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-mind": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-table": "1.7.0-alpha.1",
+        "@univerjs-pro/boards-thread-comment": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-callout": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-code": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-latex": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/docs-table": "1.7.0-alpha.1",
+        "@univerjs-pro/embed": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust": "1.7.0-alpha.1",
+        "@univerjs-pro/pdfs": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-filter-view": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-outline": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-slicer": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-sparkline": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-table": "1.7.0-alpha.1",
+        "@univerjs-pro/slides-thread-comment": "1.7.0-alpha.1",
+        "@univerjs-pro/thread-comment-resource": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/data-validation": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-drawing": "1.7.0-alpha.1",
+        "@univerjs/docs-hyper-link": "1.7.0-alpha.1",
+        "@univerjs/docs-thread-comment": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-conditional-formatting": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1",
+        "@univerjs/sheets-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets-hyper-link": "1.7.0-alpha.1",
+        "@univerjs/sheets-note": "1.7.0-alpha.1",
+        "@univerjs/sheets-sort": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1",
+        "@univerjs/sheets-thread-comment": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1",
         "rxjs": "^7.8.2"
       }
     },
     "node_modules/@univerjs-pro/docs-callout": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-callout/-/docs-callout-1.6.3.tgz",
-      "integrity": "sha512-G9QjGrTFVnqa/XDIWjG9Evg0vqZ6mLrlI4t2XecmlmNQfFEGZH08Gfus0SbCx3eRFnbM+YLP6KLuE3j7YWOqWg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-callout/-/docs-callout-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-IipvARDR5gf0URGuG+/Cdwl3Zi2N26VcthQAgt8WcUfuKB6UxTUGZUyQXvjMxlHqiSMsx9qdMDefs09JpudNsA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1493,16 +1494,16 @@
       }
     },
     "node_modules/@univerjs-pro/docs-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-chart/-/docs-chart-1.6.3.tgz",
-      "integrity": "sha512-NZvKaFtxJxbHG9GPl0Q17qkYYkDsv2dTzFK8BLQS6N+ngkl9M9j0gIJgYlcQdUob8y+3zrFt7ukAL9+V+lU4Cw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-chart/-/docs-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-OG+xvceM3qdJUzKKclA/+jiajwAPPTP+3kqPuw/A2IFF+JRr/G74A1UOJzzhKrB3K5/vDok+WprcfOiermayHQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-drawing": "1.6.3"
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1513,14 +1514,14 @@
       }
     },
     "node_modules/@univerjs-pro/docs-code": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-code/-/docs-code-1.6.3.tgz",
-      "integrity": "sha512-nT4IK+vv1wOiITTGy67kDnXGlI7ns3jAXqxX9yVwCv5CQpqc+8PuBJuWGu5MEbP8ziuSvA9mTKRV3jNaQwb1lw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-code/-/docs-code-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-iDultZjIhywBupgYnu3TE1fKzVJCLYI5su1ZtKw56Ij/ZMLjHMc1KKrtIhFmuU11AyjTaEeRXClQupVTSa7wyQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1531,15 +1532,15 @@
       }
     },
     "node_modules/@univerjs-pro/docs-column": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-column/-/docs-column-1.6.3.tgz",
-      "integrity": "sha512-QZ+agB166XcuKG9Sf4o21zcv2E6dGbVSZKigGOX+jguJNdglH/fdgRFRdkPVUoNKWTatjuEeXGG9Nc5k0oRh9w==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-column/-/docs-column-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-P6jvwp716e+zhMKmZCHGYSXWGjFKDltAD/4mN0vM5rhwmnnGazcZrXjBD6BnfKgMxYZtOVycTRXWoQZkJwDL6A==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/engine-render": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1547,15 +1548,15 @@
       }
     },
     "node_modules/@univerjs-pro/docs-latex": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-latex/-/docs-latex-1.6.3.tgz",
-      "integrity": "sha512-snMnuP38wUKpTcUBMKkYM/6mbwaF35iKlZz2A6Yy/0UjfUP7TIJP3+g+sP+A9uwd9OzG/6v/EuJkSU3YWFxcuQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-latex/-/docs-latex-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-YzSMyVAce4yx7hH3e7xnE5T3/bDoprw9MKZ5mvsMVOCkb/N0Gg9CxaeCE0Ae3ADybtpLJ2nX3lLGT5mGB5uSEQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/engine-render": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1566,14 +1567,14 @@
       }
     },
     "node_modules/@univerjs-pro/docs-list": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-list/-/docs-list-1.6.3.tgz",
-      "integrity": "sha512-kEVhkKVd9cejzatzijuO9XAYDaMEHpR6Jol4YyXFeQvmS7rMfhoGz+WaA4ooGuQ4UhuCHpf/ICKo4MXpwLI/jA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-list/-/docs-list-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-yDguxUgFet/Y0VPcucQLy8mKD0VahSdJ+wUa9D3cfeM7ubCafHpbWfZkkaFJ8l30CSrA0NdndmORemvRXdnSWw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1581,14 +1582,14 @@
       }
     },
     "node_modules/@univerjs-pro/docs-quote": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-quote/-/docs-quote-1.6.3.tgz",
-      "integrity": "sha512-UjGWPNXGLyzoYzCqOFQjxaFlzNx2d3q38epSHMCC2z+AiOQXdGoI8IVGScUywOyouyZ60PuPQwE3EXSpB2MSVw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-quote/-/docs-quote-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-wJm7k55dee2UxAbXH0BMYQ4enI5zLdmwbcywqBe1K5/UnIuRdhYD2Rt7/DnoLJWCy6hXBStij8cQyKUnsWjuwg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1596,16 +1597,16 @@
       }
     },
     "node_modules/@univerjs-pro/docs-shape": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-shape/-/docs-shape-1.6.3.tgz",
-      "integrity": "sha512-5WFaVDjy3bQV1bextx6LGGNmBniGLNCL5ggZ0sHN42FI62nD0kAt/fdJo4YtWLgG7xQ32C43ULIEUF20UyMDhg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-shape/-/docs-shape-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-4UdXyImJ3hPaFq3MSXON6CS9+ZQrng2cMIv/hAdz6bck2b9DJiTIDzUAH9MXHLyOUE2+6DKbIa29MayH8nFtJg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-drawing": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1613,14 +1614,14 @@
       }
     },
     "node_modules/@univerjs-pro/docs-table": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-table/-/docs-table-1.6.3.tgz",
-      "integrity": "sha512-NlW7nlV1Ft9+/dPGUM6gIaFRBgUoTp6JextrqAr+axeKz0jnPSMjh+2zlOk9O+rb2IjO9qUlc3PQiRaOF7qpog==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/docs-table/-/docs-table-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-ZxdrpfxNi+vmh9jTL6BOxJT7JLlesM55BcQwcDy6kzlsOovXZBb5QIrypZzy8ciybon9PM5daIkE3YBdkEW/rg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1631,22 +1632,22 @@
       }
     },
     "node_modules/@univerjs-pro/embed": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/embed/-/embed-1.6.3.tgz",
-      "integrity": "sha512-jTG2nXefHLV7Qw2Qzdc7xN7Xj/0U8QaeGgSYOwrHDsBjOaWVqKpl+/Pvg9Ia6mCQbkVYs4O5yADVxV4Ri5xt6A==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/embed/-/embed-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-7ngb8BjQGtvVLo4jf8wQGyeUdLKeWnPs3jrf6gOXzApcqiEmZb5Hnn4AUb7u12PziHmVpZSdJXrvfOuDTyWrjQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/bases": "1.6.3",
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/resources": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3"
+        "@univerjs-pro/bases": "1.7.0-alpha.1",
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/resources": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1657,15 +1658,15 @@
       }
     },
     "node_modules/@univerjs-pro/engine-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-chart/-/engine-chart-1.6.3.tgz",
-      "integrity": "sha512-pfzZX9Asgk03oomzFe8HdMDb9bsxceeFQPSAemTIMBaCK8fu9vREJOXC9nLKaba83UL7NPrLhhgtHeF0XXWdhg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-chart/-/engine-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-iOynBC7E41tnO3PgnDiB90KIL+Y8UPQC1G06d+yGIfDsYyPyUg/bjvuVWLKNAFjGgQ3b4WMs4ffc0M2/sNkhkg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/resources": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-render": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/resources": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1676,15 +1677,12 @@
       }
     },
     "node_modules/@univerjs-pro/engine-formula": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula/-/engine-formula-1.6.3.tgz",
-      "integrity": "sha512-votTWGzsQw2zEvFw/A8vnFJyBfRH3MqB+Z7BTWhAeXl5S24KrY5hTo+da207R3rddArCQa8YNdDi6ZRSywR5QA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula/-/engine-formula-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-TMVAo72eHox8Ky5Y7ykWEeeCx3hZ7xakU560eve+Lagfs5ca/qhBo4D9JSRr6WTB82T3lSQEcapUgHfNrETjvw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/rpc": "1.6.3"
+        "@univerjs/engine-formula": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1692,39 +1690,40 @@
       }
     },
     "node_modules/@univerjs-pro/engine-formula-rust": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust/-/engine-formula-rust-1.6.3.tgz",
-      "integrity": "sha512-iLVv4zW9VBbnKJejbbWWY1mFdW22K6H3puFh+URIu8OqTQQnCtwNN5UD2BJSGa3mQc35n46eNxq5xX0tPZnFiw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust/-/engine-formula-rust-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-xo1LCx4JmaKHxPH2wpsoTXvJkj+s81zi0pkLyCgWgcsabK1QXTC50hr7ZmdaM+mc4iGPAwyVEn8zRplalfi44g==",
       "dependencies": {
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/engine-formula-rust-binding": "~1.3.1",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs-pro/engine-formula": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding": "~1.4.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-formula": "1.7.0-alpha.1"
       },
       "peerDependencies": {
         "rxjs": ">=7.0.0"
       }
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding/-/engine-formula-rust-binding-1.3.1.tgz",
-      "integrity": "sha512-azidl9DekXTWEuGakR+fSD9Qm5oluZ2YVLRawhCcb+90gOvHHxMJFj8EIRlluVzeWJPJrMT/e2hm0n2XfVr12g==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding/-/engine-formula-rust-binding-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-icGHkqrRgVnz2/jsZIOPCGri8or0bSYC4LKeL7+u3zOLhwXYaeIBH5iPf10fU5NN1LmGN3hA9NpBwqE9igWAuw==",
       "optionalDependencies": {
-        "@univerjs-pro/engine-formula-rust-binding-darwin-arm64": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-darwin-x64": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-linux-arm64-gnu": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-linux-arm64-musl": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-linux-x64-gnu": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-linux-x64-musl": "1.3.1",
-        "@univerjs-pro/engine-formula-rust-binding-win32-x64-msvc": "1.3.1"
+        "@univerjs-pro/engine-formula-rust-binding-darwin-arm64": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-darwin-x64": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-linux-arm64-gnu": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-linux-arm64-musl": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-linux-x64-gnu": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-linux-x64-musl": "1.4.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust-binding-win32-x64-msvc": "1.4.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-darwin-arm64": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-darwin-arm64/-/engine-formula-rust-binding-darwin-arm64-1.3.1.tgz",
-      "integrity": "sha512-VJIb6TOKW6A1QUjSbA3khB4+k3hw6/nt2RMfrgnwvBBiIKz6rm6DcLOaP0yD47/GFJB3nyLiKqO92Yp6X9B5wg==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-darwin-arm64/-/engine-formula-rust-binding-darwin-arm64-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-MWBVPnoojl3TZ3PWDnuhc9ukaaZxBE2FYFnVVX+gUH8v0oaEvG1uClXSlOmFFNFfvmL4ldSBbR9xwhYYGarWRw==",
       "cpu": [
         "arm64"
       ],
@@ -1734,9 +1733,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-darwin-x64": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-darwin-x64/-/engine-formula-rust-binding-darwin-x64-1.3.1.tgz",
-      "integrity": "sha512-wYGa0cHfCMVE0ikjObkHcQd1BEIsluG240H2ef/WNhC2kH7oBPL9cYW/Ch4sMeXBaZ5dioT6+tE83g6qehrw4w==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-darwin-x64/-/engine-formula-rust-binding-darwin-x64-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-IH55kUpjkHejngxk+AklQCUZGeMHwFcQei4KTjQaFbSl3isNTlC7jm3T6NkYyeNn28J7IqC1WvmQVmU3WQgx2Q==",
       "cpu": [
         "x64"
       ],
@@ -1746,9 +1745,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-linux-arm64-gnu": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-arm64-gnu/-/engine-formula-rust-binding-linux-arm64-gnu-1.3.1.tgz",
-      "integrity": "sha512-mGp0oamHve0iALUqpaTHJZkNl6I7g1Vj1s8TGtv+K/Gbk8NGy3Wa9Hn4LCcho31OA5Y7hC1R8rLEeCWQlIJoiw==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-arm64-gnu/-/engine-formula-rust-binding-linux-arm64-gnu-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-WbkuYtmqMC7uY/HAE3wWbhP4ECP0aPHvoSPlf/vtQpurex7xOsEewRYrwq3s1IFMROH/Mi+wo1F4JJUvyBCzPw==",
       "cpu": [
         "arm64"
       ],
@@ -1761,9 +1760,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-linux-arm64-musl": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-arm64-musl/-/engine-formula-rust-binding-linux-arm64-musl-1.3.1.tgz",
-      "integrity": "sha512-QYoNOp+Jw/hSiKUxHOpYu1bearTHbUYbijtVfnTrvScVbe/ci9uxpnnU6MksPPMZUhfFgGIMts37nbLeSdZmPw==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-arm64-musl/-/engine-formula-rust-binding-linux-arm64-musl-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-u93A766TcqBjG8ewe7ia5zXrXRrS5QqoL77TvKdUaOGixdhdw98WnhrOmtCzfFjjcRjoJ3vNsqlqMb3bqsdX9w==",
       "cpu": [
         "arm64"
       ],
@@ -1776,9 +1775,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-linux-x64-gnu": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-x64-gnu/-/engine-formula-rust-binding-linux-x64-gnu-1.3.1.tgz",
-      "integrity": "sha512-5zPvf6ZmJu/0vxjA7Ke2lQsn9aMkZemlpprw1aTxvTblc4nK0CWsptzw7VGPDJZK322a1pChSg0eD12R99cnlg==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-x64-gnu/-/engine-formula-rust-binding-linux-x64-gnu-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-3V/GZVNPdF0Z54oiCcpbfwGrjS2XzAaWTHw7nMja8/xKhUe4mlM9ow7opNKqnZwG2eASGcJFLrX9y3b5RONfbg==",
       "cpu": [
         "x64"
       ],
@@ -1791,9 +1790,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-linux-x64-musl": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-x64-musl/-/engine-formula-rust-binding-linux-x64-musl-1.3.1.tgz",
-      "integrity": "sha512-ZUuhUa1ryEz/lD1c/yZi76ELdsC17hO470hFZSESRRi0Qn/kIqrbxNY+U3LHTV2zGFViQ9x2c2iznak4PBfuHQ==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-linux-x64-musl/-/engine-formula-rust-binding-linux-x64-musl-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-vX7DgSbM4E6uVF7IfbY2W6YE3SWRQrktNOxHwCIU4TYCUk8jNKPsBAL3/D9Lv5J4YBrdnatrtKlMXaYLzDULvA==",
       "cpu": [
         "x64"
       ],
@@ -1806,9 +1805,9 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-formula-rust-binding-win32-x64-msvc": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-win32-x64-msvc/-/engine-formula-rust-binding-win32-x64-msvc-1.3.1.tgz",
-      "integrity": "sha512-yLpF4tOOYfcNTPliaO7RILfVqb708FZ92/l1wHUZF8KaAQ8cO1XYgsitt5gzp7X17cSi18lrXv7Fv8ihfiDCAA==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-formula-rust-binding-win32-x64-msvc/-/engine-formula-rust-binding-win32-x64-msvc-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-uwubNW+5C4QJhbxNAxR1vhzLep693dlFB7h+vSK9uXMHy9WHuJN+Bbx6EObUz/VwfjPOwvtnAttFNE2qDWa3FQ==",
       "cpu": [
         "x64"
       ],
@@ -1818,12 +1817,12 @@
       ]
     },
     "node_modules/@univerjs-pro/engine-pivot": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-pivot/-/engine-pivot-1.6.3.tgz",
-      "integrity": "sha512-jyOnCqoOWzqbTtT7ENEfPBRzqYzcEJFbHyn88WFj5DTLmOc1qghNadIVFK12DubiyxQtZIqMtu/G/X79SHgPQQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-pivot/-/engine-pivot-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-a8dPkC1wLEzCU1Q9g5+B9fAvhoDGL/p/KKF6RrBfLBs9ueFG2ipNWPeqz2d3i2mvKuH785CRlMjobw7Mh5ZAmw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1831,15 +1830,15 @@
       }
     },
     "node_modules/@univerjs-pro/engine-shape": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-shape/-/engine-shape-1.6.3.tgz",
-      "integrity": "sha512-z4FR5OvOYTbCvlQ/f97O2uwCoQDI5aKCiV92FbPdbTovRR7PhkicnprzksSjHtlCevUBrQn1D0C2+0zYXIgaGg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/engine-shape/-/engine-shape-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-lviu07lYXIGq4dWiLnK8is0INHcPDcPVQDVroiQnXXDuJDErY226/gNYfKjgtAZhnjlDOzUpwuC+yCiru+4d/w==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-render": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1847,17 +1846,17 @@
       }
     },
     "node_modules/@univerjs-pro/exchange-node": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node/-/exchange-node-1.6.3.tgz",
-      "integrity": "sha512-ZdkNpK+XE5dMhFY9D94s8Q4QHOzOigP8++tP0dQR3nYKMuI3g5JPFVkHsya+lWSH0a1OSuzm00IuIBulS4tUTQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node/-/exchange-node-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-R2Exd3I9A3nfp2LxZCfE4nY/KSrLAMQW64kgT8cDAKiRmGDnS21hXmhbnWH8v+9ekONRvT0V9rQLbs9LBdugyQ==",
       "dependencies": {
-        "@univerjs-pro/boards": "1.6.3",
-        "@univerjs-pro/collaboration": "1.6.3",
-        "@univerjs-pro/exchange-node-binding": "~1.3.1",
-        "@univerjs-pro/pdfs": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/protocol": "1.6.3"
+        "@univerjs-pro/boards": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration": "1.7.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding": "~1.4.0-alpha.1",
+        "@univerjs-pro/pdfs": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1"
       },
       "peerDependencies": {
         "@univerjs-pro/exchange-pdf-node-binding": "~1.2.0"
@@ -1869,23 +1868,23 @@
       }
     },
     "node_modules/@univerjs-pro/exchange-node-binding": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding/-/exchange-node-binding-1.3.1.tgz",
-      "integrity": "sha512-TJHovTKrfJwWmBBx6KsQnRzis1yd1ZCbDqvkZsj8LqdScNluDSNOhsPjIX1Vg4nz3scu/zMu7pXweORxrXObUg==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding/-/exchange-node-binding-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-Laa4Atfq6VB1tVhwYxJb62PH6bwePLFF+URqEhFKQEj4iYA7VOuanX78uB+QuyaSOKqEon4kL4uz4dpn8Tz5og==",
       "optionalDependencies": {
-        "@univerjs-pro/exchange-node-binding-darwin-arm64": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-darwin-x64": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-linux-arm64-gnu": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-linux-arm64-musl": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-linux-x64-gnu": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-linux-x64-musl": "1.3.1",
-        "@univerjs-pro/exchange-node-binding-win32-x64-msvc": "1.3.1"
+        "@univerjs-pro/exchange-node-binding-darwin-arm64": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-darwin-x64": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-linux-arm64-gnu": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-linux-arm64-musl": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-linux-x64-gnu": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-linux-x64-musl": "1.4.0-alpha.1",
+        "@univerjs-pro/exchange-node-binding-win32-x64-msvc": "1.4.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/exchange-node-binding-darwin-arm64": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-darwin-arm64/-/exchange-node-binding-darwin-arm64-1.3.1.tgz",
-      "integrity": "sha512-AbwleykQqcoZTIfP0KHPIQ/nl8KQVMpiLGr9bGhkQ61KvdzpEXZPgkHjqBh6571qqGBhPyLRYXcsQ0vSGWXNjw==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-darwin-arm64/-/exchange-node-binding-darwin-arm64-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-559nTXBh+lS+nQrBi38/UyJiDWpI4naN8o1LIUzVL35E93b5Aarz6YeMSvJ0lkOSjpQQRIX5O85HKlmaqJCQ9g==",
       "cpu": [
         "arm64"
       ],
@@ -1895,9 +1894,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-darwin-x64": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-darwin-x64/-/exchange-node-binding-darwin-x64-1.3.1.tgz",
-      "integrity": "sha512-bH8udlB+qSD73lduYEDhyz/SBB53CDloP/4z4LtE8yB4exS6dCNZWVg+ZXVRlx+w5CwmodCukR1NiqGptbTZ/Q==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-darwin-x64/-/exchange-node-binding-darwin-x64-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-ZKQNQNzcbJwIL32XBtFtc0AogrWgZRBsFjgr2Nz2cRfaPe+/YwnIl6ezgk86DVC7YJGU3bqXLdDOAO9RdmA2fQ==",
       "cpu": [
         "x64"
       ],
@@ -1907,9 +1906,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-linux-arm64-gnu": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-arm64-gnu/-/exchange-node-binding-linux-arm64-gnu-1.3.1.tgz",
-      "integrity": "sha512-q6tHIXhkFeiEih6pBF1uuTV7mTnr4Qf6hKCDQiqjbg+lz3SwQ3ed4RmPR9wWjHvAv8c0obOVZwTfwLI/+zo4mg==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-arm64-gnu/-/exchange-node-binding-linux-arm64-gnu-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-0tLGreW1WVtPFuOurIicz6HJujVuM324LTkNLMa7h1p6qTq3vwism19AtXxsC1y0R2RB0BSugGDq0no6pMowTg==",
       "cpu": [
         "arm64"
       ],
@@ -1922,9 +1921,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-linux-arm64-musl": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-arm64-musl/-/exchange-node-binding-linux-arm64-musl-1.3.1.tgz",
-      "integrity": "sha512-nGiwsxTXsIH3DJ3GWW6WFlkjluT4MAs6bdnAia/kOccnTBrzjIMgo4nrxB9L5vJa2fr5xl92JI9lDeAavRolZw==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-arm64-musl/-/exchange-node-binding-linux-arm64-musl-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-8OqpXBl8wCqB7IZWAJvRT//NhxxjNfXrIRk1wdRhFiDJOunJOz9upaEcMWMS49oHnuYJAA/bQKR/gKT8i0HYCw==",
       "cpu": [
         "arm64"
       ],
@@ -1937,9 +1936,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-linux-x64-gnu": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-x64-gnu/-/exchange-node-binding-linux-x64-gnu-1.3.1.tgz",
-      "integrity": "sha512-45kVS8ixySMDd14GEtBRkGPKtzsRAxPldNMlz4Z+0dxnIjdmUxxBXq5WxTNvhNKNnw6/n8nzaHBjEZvPcNsPRQ==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-x64-gnu/-/exchange-node-binding-linux-x64-gnu-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-osekSE3Qpobw/LR9Bv7xHkhe+ml27rgK82w1Qp+kaxidUhRXn2hCDZYl/vgpxGj3uNp1zpT8S8GXrfTlDTDZpQ==",
       "cpu": [
         "x64"
       ],
@@ -1952,9 +1951,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-linux-x64-musl": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-x64-musl/-/exchange-node-binding-linux-x64-musl-1.3.1.tgz",
-      "integrity": "sha512-QHHQbUfrAzJBbUyNO/1DF73oCuA0LQvRCQAfEf7Y66iiuKA8FvJR7VfRjBEaAE3CCiDz2s+FpWOM5H+fNcVuXg==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-linux-x64-musl/-/exchange-node-binding-linux-x64-musl-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-xedl4lBl83OnP7dBhH0q0y70OGN2fFIzJIYtsj5yy53gpptzzVx2EqHqB46ZbNnWq0liW65kCuxB/nL6cAHdaw==",
       "cpu": [
         "x64"
       ],
@@ -1967,9 +1966,9 @@
       ]
     },
     "node_modules/@univerjs-pro/exchange-node-binding-win32-x64-msvc": {
-      "version": "1.3.1",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-win32-x64-msvc/-/exchange-node-binding-win32-x64-msvc-1.3.1.tgz",
-      "integrity": "sha512-drNbUYTv5k5FSuA/vofQfENvlVKqsvMiAy7g+WSY9Ys0fDIU1JbsWk7pQfi4pAavxi8T0c+keBnSnwzWRkGGGw==",
+      "version": "1.4.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/exchange-node-binding-win32-x64-msvc/-/exchange-node-binding-win32-x64-msvc-1.4.0-alpha.1.tgz",
+      "integrity": "sha512-C3y/UxFrTnQjBuduYnEp3pDRptXRBzfY9i2VzRGpKviw7R0Fuwbm+Rr6gFFKIRmKE4EMQ1uMYN9BB99SJ3CUPQ==",
       "cpu": [
         "x64"
       ],
@@ -1979,14 +1978,14 @@
       ]
     },
     "node_modules/@univerjs-pro/ink": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/ink/-/ink-1.6.3.tgz",
-      "integrity": "sha512-ddgRySBUkKm+E5oU5SYjxq/huozL9LVcpY8oXRv+L6kpjGg8fEBO1iyy+VAlIidq+A1BEPhbnblb5wUAbXWqUg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/ink/-/ink-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-4KsVxhHsLUSCXww2FE0AppDUdSxs9xWdjHV8+9upBa+5gGyvIcHQLdcsqenWYwTr7ySxmzoBpwKAbXoOa84jaA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -1994,15 +1993,15 @@
       }
     },
     "node_modules/@univerjs-pro/license": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/license/-/license-1.6.3.tgz",
-      "integrity": "sha512-sEesHq4jgR3WwZGckLx56/zxGfQzojxeaje3zJJlQLoQjbvCJlaFK3OpePsFBth/VcL+6e6MpsOnAS+w3MbUWQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/license/-/license-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-/cgRcvTKmyUTgQcRvtSRBQ+i+nM8V2aUBZ9l23QWq1d0tK65i8SwvjMSbW8N2WU/WPViWv2NqAjUZWGu2XyIQQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
         "@noble/ed25519": "3.1.0",
         "@noble/hashes": "2.2.0",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-render": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2013,13 +2012,13 @@
       }
     },
     "node_modules/@univerjs-pro/pdfs": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/pdfs/-/pdfs-1.6.3.tgz",
-      "integrity": "sha512-9ZSkRmQwi+lxarRg7XOS2m4PHqXeRa89JiA9dC0iPWI0reYHZZCCI81qBT9Jlc9Sc5KGYO9eyV9M4GP3ymlF1A==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/pdfs/-/pdfs-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-FEWTQJgBkPI9kK5NBEHL6dyjNbqzzUhAYDBATlANuFh3m27bpH2o1hwzhHKqRKTf7hV4UC13YiKPQLSJP2QBAA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
         "rxjs": "7.8.2"
       },
       "funding": {
@@ -2028,12 +2027,12 @@
       }
     },
     "node_modules/@univerjs-pro/pivot-cache": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/pivot-cache/-/pivot-cache-1.6.3.tgz",
-      "integrity": "sha512-1H99uQpEa3ZS7kP7faMeN8nWRKPrh52IfxtQpybHOfZNp4HazrNH50AYPKdKr9sYNrpM0rsom54Xf51tn6HslA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/pivot-cache/-/pivot-cache-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-Lvn8wfEdZhtoayPO0mFBDLgZlLRGbj2OSfegSAC1i/noKxCnzLAoRlcyn/GRfTRAINMXufg3/nxdCLfO1ytNBw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
+        "@univerjs/core": "1.7.0-alpha.1",
         "rxjs": "7.8.2"
       },
       "funding": {
@@ -2041,19 +2040,19 @@
         "url": "https://opencollective.com/univer"
       },
       "peerDependencies": {
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/resources": "1.6.3"
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/resources": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/pivot-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/pivot-chart/-/pivot-chart-1.6.3.tgz",
-      "integrity": "sha512-TAYOvXAHD+hTzdtjFbCJKGTmpH/yk8XDakxqgbilDpJz31U3sAr5kO2NoHhehd7lgNdVwdycHISYqPF5allzPQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/pivot-chart/-/pivot-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-4VKZP4tkZayi3ZJJ3JB3fFivq/UqjysmHJ7UzEbmD/qGkmNIMqdwG//bdT4SOxm3/KNltqvOKHdSufISZ3Yydg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2064,12 +2063,12 @@
       }
     },
     "node_modules/@univerjs-pro/print": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/print/-/print-1.6.3.tgz",
-      "integrity": "sha512-AK69GjqbFJzIPXiSNLln1BQGARS6AF21vumFIB0ZeEikOE1PI7meUlUoPPrQxkjHhTMJArPEC7oej1yz2Az+ag==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/print/-/print-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-8qrEjaDdm+FLs9pMYfg7MumORxPHVeBvZiSsCSnn+rsg1KP/8DSxlZmLFjaJPn54ApvGcDoC7hAKnt9CMjtRug==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2077,16 +2076,15 @@
       }
     },
     "node_modules/@univerjs-pro/range-preprocess": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/range-preprocess/-/range-preprocess-1.6.3.tgz",
-      "integrity": "sha512-mHNtUh1L+mujSWe094ukkFN17VlVwjqQ/IbwdrymOFoBinfCaJLKcaRjHv8wtAgFy/tAxwuzVxPQHcVLefxlKQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/range-preprocess/-/range-preprocess-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-IBnro9k1QGMSLxHi6ZXmnH6hXqBW7dlrHbFvpOUZ1doxSrSasK0w6HCBlh4h2liJkcWgDgMBebmofXAD3oyxFw==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3",
-        "@univerjs/sheets-table": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2094,16 +2092,16 @@
       }
     },
     "node_modules/@univerjs-pro/resources": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/resources/-/resources-1.6.3.tgz",
-      "integrity": "sha512-rSi68moRlBpmVcdDA89MhgrS77sATxBK4l9lvfVMC8VHiFLWzaCsRHr8G+ygOa0wJbU/UcqXFzyFdWHca79xIg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/resources/-/resources-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-E8450I3vGx0ILCemXF0HmnCEQJVi4G820O6/FsPfI1wop345T9Ek36DR0r2OQ1aUs4IUmT6ScQNsGAltqZbJ7A==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/network": "1.6.3",
-        "@univerjs/protocol": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/network": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2114,35 +2112,34 @@
       }
     },
     "node_modules/@univerjs-pro/shape-editor": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/shape-editor/-/shape-editor-1.6.3.tgz",
-      "integrity": "sha512-Lw6lQQtYEc8DpEJaF+3wZgQs6rIJ9Xr/8Q+w0Ceee6vypLuHsj/Hwk6jMJzp2bmk6AaX4DvdyGT5rdBe1HROUw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/shape-editor/-/shape-editor-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-XeK9UxJG++uuoGBdBLV4odPRVuQgnNpbdCc/3mJfGQB8Fq8Cc9nrpdV8QaFE2dzff6PE1kx+ku2iKA/anbNitg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-formula": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1"
       },
       "peerDependencies": {
         "rxjs": ">=7.0.0"
       }
     },
     "node_modules/@univerjs-pro/sheets-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-chart/-/sheets-chart-1.6.3.tgz",
-      "integrity": "sha512-YjGkzNybjVJLxEgbq00VsJ0VsgQldFZ/b9fPwYaHUWI6UVkW5H9RO1ByYZO4mgQcqSXEuvJqVgmCM5t7psY9pw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-chart/-/sheets-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-LET7BpESPerka4VF6p9GnArmsLwJKwTQqyIXX8E8m64n4sgXgnwwI5WuqrKUZZMEihrkqQv7i3+xHL3Sa4J0ug==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3"
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2152,15 +2149,28 @@
         "rxjs": ">=7.0.0"
       }
     },
+    "node_modules/@univerjs-pro/sheets-filter-view": {
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-filter-view/-/sheets-filter-view-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-bXF2nYxRvRTS007tY2ojfHjAjLbj32mS0tBXTJCY+2vGdPx8hfwmjli149h3iIrxQSmXVVMDScdZVWbC/WW5UA==",
+      "dependencies": {
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1"
+      }
+    },
     "node_modules/@univerjs-pro/sheets-outline": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-outline/-/sheets-outline-1.6.3.tgz",
-      "integrity": "sha512-2C1QQ0OLjep84ji5OO6jVeuSjJwLC1ahAhIUZ2JfUf6L9VZfHmmdTAfpfFUnduJVtKqlas6cPQYpbSLPJlOckg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-outline/-/sheets-outline-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-HqKIiowPpp1zO28gnYIzMu1+wfFz4zI+Eu+yHXslNmQ5zYlj2P/WxZsN/cFF6Ir7XnibmNKNTUoMq3TUPtFWNA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2171,21 +2181,21 @@
       }
     },
     "node_modules/@univerjs-pro/sheets-pivot": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-pivot/-/sheets-pivot-1.6.3.tgz",
-      "integrity": "sha512-YUr43qGx/nMmRz3uEviiUTCm7rouG7Qju1LqcUPhkVmb7PQH8G1ANKm2SmyY5MkfsNvbe0ZOXhGEQ7LVBiNQRg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-pivot/-/sheets-pivot-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-gGMWS1c2j/u/dIYN0LrjRv+U3HJVFtQyzQ0P0yJGQqpy6xKrYH/taEspnCgKUD5oDGzYttHijGof+BcDA3Nj3g==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/pivot-cache": "1.6.3",
-        "@univerjs-pro/slicer": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-filter": "1.6.3"
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/pivot-cache": "1.7.0-alpha.1",
+        "@univerjs-pro/slicer": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-filter": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2196,23 +2206,23 @@
       }
     },
     "node_modules/@univerjs-pro/sheets-pivot-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-pivot-chart/-/sheets-pivot-chart-1.6.3.tgz",
-      "integrity": "sha512-9GRDEdcpH1rvg/Vwb3t5tQeuyZ7zVfbJpH0tMC0CrDotbAE1dZ/HRBifT5mo3d5UVgszoWsfD/ybibl7KRKNmA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-pivot-chart/-/sheets-pivot-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-YgP3uykffyuQp/l9dVZxXu5fO1+WPZQrmqCLpVnnRr77OcwfqGB54e5qjnG4VXxg/bK8jdGLZsqlJPymy9wq+w==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/pivot-cache": "1.6.3",
-        "@univerjs-pro/pivot-chart": "1.6.3",
-        "@univerjs-pro/sheets-chart": "1.6.3",
-        "@univerjs-pro/sheets-pivot": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3"
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/pivot-cache": "1.7.0-alpha.1",
+        "@univerjs-pro/pivot-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2223,17 +2233,17 @@
       }
     },
     "node_modules/@univerjs-pro/sheets-shape": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-shape/-/sheets-shape-1.6.3.tgz",
-      "integrity": "sha512-QDju60kAabwrZKArJDbXniZc1ovWhsb4UP+DagltZ3FgXykbR0EOQ3G7Q78fqHXgPe8D1jwFzaaG7usMbQ7tiw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-shape/-/sheets-shape-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-tD/+lf66vx5oggyvrJtdH/vAXJl88fzZ6dp1uQwKGoa3eEbwmcvtOqnxvybn7TPWSXR8ikdunYX42jTvDJiHYQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2241,23 +2251,23 @@
       }
     },
     "node_modules/@univerjs-pro/sheets-slicer": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-slicer/-/sheets-slicer-1.6.3.tgz",
-      "integrity": "sha512-16QLBJHr7DHYPJmmEVUJkjApY1QCwPEc210TuyiNuTQ8kNsGEpWU+0Eg/MI0W6ANDXmVwQKY+dfT3SsFkMXpJg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-slicer/-/sheets-slicer-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-MHJwLq1onEqaEehBCXiKlaukVG6qp9Z6KYwuPB8R31ckEtn+p73cqBSjSQpFDy4qKGJmaRhCsQmVM75PHMp9TQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-pivot": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/sheets-pivot": "1.6.3",
-        "@univerjs-pro/sheets-pivot-chart": "1.6.3",
-        "@univerjs-pro/slicer": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-conditional-formatting": "1.6.3",
-        "@univerjs/sheets-drawing": "1.6.3",
-        "@univerjs/sheets-table": "1.6.3"
+        "@univerjs-pro/engine-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot": "1.7.0-alpha.1",
+        "@univerjs-pro/sheets-pivot-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/slicer": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-conditional-formatting": "1.7.0-alpha.1",
+        "@univerjs/sheets-drawing": "1.7.0-alpha.1",
+        "@univerjs/sheets-table": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2268,14 +2278,14 @@
       }
     },
     "node_modules/@univerjs-pro/sheets-sparkline": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-sparkline/-/sheets-sparkline-1.6.3.tgz",
-      "integrity": "sha512-jvk4LGJ17hV1OF7enNz41e2hZLe1VNX5G+pXF3ikcr6004GgOVEBFs9FQ5TbwwQexJtXjsGf5158M4kIvCKkiw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/sheets-sparkline/-/sheets-sparkline-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-oF9KcVuFbP3+f4WFU2J8mmxN/2K+lFtvm5XGSndy3uf3I7UoDh5WBtKO/dBt/7baONFn41IfWTnGEDYzYuwo3A==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2286,15 +2296,15 @@
       }
     },
     "node_modules/@univerjs-pro/slicer": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/slicer/-/slicer-1.6.3.tgz",
-      "integrity": "sha512-4Zp21/WoPHvHF6tS8NdMiQFbb/LWFt5SVhc9O2br+1MoU2Cv5DSHUm6ClLHndSGChcHl524/WFWvl6DLDQQfGg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/slicer/-/slicer-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-vef55sFjRdyUH8nAuQDGVKVN+B1nDyqbeXTLFa1X5kzPjvidFt3BUOr843po/8lcZCKicV4GDyZArPkgLf4aNg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons-svg": "1.50.0"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons-svg": "1.52.0"
       },
       "funding": {
         "type": "opencollective",
@@ -2302,17 +2312,17 @@
       }
     },
     "node_modules/@univerjs-pro/slides": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides/-/slides-1.6.3.tgz",
-      "integrity": "sha512-pkWSydyMPEKqjkuSEU/2mkYirkvswKuCvLHBVgPJsE0IrvsyWLE8BYrNwDslLvy9dlvVlg3TQzTEV659apRg8g==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides/-/slides-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-OTkkd/pE3ZBMFPNT7CgYXNOE68D9QpEjDFTP8hzQFMxJRnumN3ruzOJ5oQ3KSVKzPE2DmOonEc0P8QFbt1ChYQ==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/protocol": "1.6.3"
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2323,16 +2333,16 @@
       }
     },
     "node_modules/@univerjs-pro/slides-chart": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-chart/-/slides-chart-1.6.3.tgz",
-      "integrity": "sha512-8xRnTTy4HDNrYxVX6SslcyTy9UbyvnQ1fmwA//CgDq1nJwAcyIESu3G2yA6bNidQ1H0Zj/Ze/3kJtbh2GpuuoQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-chart/-/slides-chart-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-Fs0kjgROtkVAbNtXrS8KCsMmvPF/vFm6NvsGxE8vRgK+r91weUOIxIXgfgt49JQc57M0bYWbN5eKTk2TWGVbWA==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/engine-chart": "1.6.3",
-        "@univerjs-pro/engine-shape": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3"
+        "@univerjs-pro/engine-chart": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-shape": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2343,14 +2353,14 @@
       }
     },
     "node_modules/@univerjs-pro/slides-table": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-table/-/slides-table-1.6.3.tgz",
-      "integrity": "sha512-FVyERD5o6B3NPgjTuqXeUHnutCOkDJ/NohDCwwntzUSNgy4GiAUY2IPcRZqI4kMURaVekxKB4UI7HTl0bUYojQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-table/-/slides-table-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-2vIF9ls3VrZR5LNgdxeQK2kfL8R8/be8+Guc0OD/geE/rB3SLXLAn6eGlnW9mNs0hTDIfm/RVxRbuwLmv/kB/Q==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
         "rxjs": "7.8.2"
       },
       "funding": {
@@ -2359,27 +2369,27 @@
       }
     },
     "node_modules/@univerjs-pro/slides-thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-thread-comment/-/slides-thread-comment-1.6.3.tgz",
-      "integrity": "sha512-69ALK/WCufg0BZDzkG6dxJplmdd1L0Iooyc/h4iz0plDGME5X+6SGfx42cH0XCcR8HLk1ayJbWZ7mhAuurRvlg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/slides-thread-comment/-/slides-thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-s8uR9jgIWzLrC1YubbF5w0bt9R1QBQtxVwTmmTJKwc6IvtYIRVS4hzqJFpK5hdU6QXgzwx3IzEfRfhCWRMrJ+Q==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs-pro/slides": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs-pro/slides": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       }
     },
     "node_modules/@univerjs-pro/thread-comment-resource": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs-pro/thread-comment-resource/-/thread-comment-resource-1.6.3.tgz",
-      "integrity": "sha512-1m7gaC0ZLccMHV2adn+eInEvovLNRr9PpDJqE7u8P7Hcs65CphR+vRdJP3vPfpK1+tTUtCfmXCkN1bJE1HM14Q==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs-pro/thread-comment-resource/-/thread-comment-resource-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-BtvhBtpd05stTHYucWTxSSpJlLf5y90+8O30JbtMXBxqvijg2w/EIr+cwpH2brKam/Lv3x2H/755AwZsq3lXtg==",
       "license": "Univer Office SDK Licensing",
       "dependencies": {
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2387,13 +2397,13 @@
       }
     },
     "node_modules/@univerjs/core": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/core/-/core-1.6.3.tgz",
-      "integrity": "sha512-N3R0yTji4U0P9lgsOKECGc54SwsKautVkWti3oNaMtKwpo4fHA4eIPWJyIAmoX6creVXZRldD9BN04LjYsluZw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/core/-/core-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-h7ZunT3XeBodDgCfQRFb2awJo2hoiRVWyhUop9D+Ok9L6UbeDS1K7Zncs0JsZLSvLoaDW0B4IxYEARCkoNQv3Q==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/themes": "1.6.3",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/themes": "1.7.0-alpha.1",
         "@wendellhu/redi": "1.1.3",
         "kdbush": "^4.1.0",
         "lodash-es": "^4.18.1",
@@ -2408,12 +2418,12 @@
       }
     },
     "node_modules/@univerjs/data-validation": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/data-validation/-/data-validation-1.6.3.tgz",
-      "integrity": "sha512-Xsq5x34m9YM7ACHFKJVwGjdm3ab4viCAFAEBlbBh2B/HsMsExhTb0f6lFqHPbut2RL6u/L9eKMFYimG+wiYKcQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/data-validation/-/data-validation-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-U70uKwMTuk/uq/lDCEmabUAigdXC4+Oh7+qX9n7wuTkU8qfH2QSss8hrnu1hM2WGT8vgwUvr5ojlLrnCzbDe+A==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2424,22 +2434,20 @@
       }
     },
     "node_modules/@univerjs/design": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/design/-/design-1.6.3.tgz",
-      "integrity": "sha512-TLXskds6lqtjtNxu9HLa3r2eywd3o7Pj9dTSPbgnn16pCBHRulm2+I1UUbJbejS2kyN43p3RDHys3FAJZISCcw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/design/-/design-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-pnOZ32GjAxypeTMup8LlLIAFpunMobT1wf4FSohpaE3rxx5cta8CuMGTsDXlCXzFhFCk2k19VA8Wrc9ZVVGNfw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@radix-ui/react-dialog": "^1.1.23",
-        "@radix-ui/react-direction": "^1.1.4",
-        "@radix-ui/react-dropdown-menu": "^2.1.24",
-        "@radix-ui/react-hover-card": "^1.1.23",
-        "@radix-ui/react-popover": "^1.1.23",
-        "@radix-ui/react-separator": "^1.1.15",
-        "@radix-ui/react-slot": "^1.3.3",
-        "@univerjs/icons": "1.50.0",
-        "class-variance-authority": "^0.7.1",
-        "cmdk": "1.1.1",
-        "sonner": "^2.0.8"
+        "@radix-ui/react-dialog": "^1.3.1",
+        "@radix-ui/react-direction": "^1.2.0",
+        "@radix-ui/react-dropdown-menu": "^2.2.1",
+        "@radix-ui/react-hover-card": "^1.2.1",
+        "@radix-ui/react-popover": "^1.3.1",
+        "@radix-ui/react-separator": "^1.2.0",
+        "@radix-ui/react-slot": "^1.5.0",
+        "@univerjs/icons": "1.52.0",
+        "class-variance-authority": "^0.7.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2451,15 +2459,15 @@
       }
     },
     "node_modules/@univerjs/docs": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/docs/-/docs-1.6.3.tgz",
-      "integrity": "sha512-BJ+goUeW7j9+CcrEI0DP8NoXaUbyKfLJ2Rdvgoamhtiv+6y7C/IUhwcHquXk9cQEy8qiwUdIwrYCv1kezSBBbg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/docs/-/docs-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-ly+EzfaASN/yH/Rac7OF9RLh1As5fWRXpSd/U8AJbC5oiuDZf9AdKnCu1LhJhPz6hNfmxoSP6P/BBusYFyKOrg==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/rpc": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2470,14 +2478,14 @@
       }
     },
     "node_modules/@univerjs/docs-drawing": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/docs-drawing/-/docs-drawing-1.6.3.tgz",
-      "integrity": "sha512-wtydLPgE0dXU7V+Ry/Y3j8C47g5Z8kuR/XHbKAedwfiyAgW8O1OIHgQJzLV5dj2fRYhhnPrF0su5lA7zWXq1sg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/docs-drawing/-/docs-drawing-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-Bq9FDSOPvrOL4HSJ0nTcHLSJ9SaJxvN7KbbfKliRMAl0RKtfNJDHluqlHFifeG19nAQKGHVZYGMS+ib3WiJn7g==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/drawing": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2485,12 +2493,12 @@
       }
     },
     "node_modules/@univerjs/docs-hyper-link": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/docs-hyper-link/-/docs-hyper-link-1.6.3.tgz",
-      "integrity": "sha512-2WaLgDu5nd84dCxMCDg4mmzGuTmQ5VK4Prio6W0Ko1uWWqTDvsnz70CZQ4WvkLUFDmgYp30Gx1QGfDCKsrOziQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/docs-hyper-link/-/docs-hyper-link-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-BNQht+HAsy2mAjz37mDCiMGC1ET+PHBMEzt1UH1HbmwDeHi4Ne1IrQRd4kmLWOCCcdQVsAlqWCCsoKNgx1zRlA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2498,14 +2506,14 @@
       }
     },
     "node_modules/@univerjs/docs-thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/docs-thread-comment/-/docs-thread-comment-1.6.3.tgz",
-      "integrity": "sha512-nsNd1dUAaJvOoC6SWQdiw+APm0Ef8pOI9N5i1cFmqd8SRfMaeS6YLvPiLJPSSgTIvzkEsmF/r2AT4a01SiyOUA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/docs-thread-comment/-/docs-thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-uMjq8oJsTJUGmVIwmMdCxE0CGqmOTPIHizkLVA1mvDunckQu5SEqmae6T074fEupvm0NSBNOBzW8o7JRC41/Hw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2513,19 +2521,19 @@
       }
     },
     "node_modules/@univerjs/docs-ui": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/docs-ui/-/docs-ui-1.6.3.tgz",
-      "integrity": "sha512-oCHblLdB2PlpIJdv1bSqwGXe+qL7dX6irvKP0qfMws/94Ba/CL0jgLTDf1/mLdWPEESZ8nSkLp3ubWf2e7mlfQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/docs-ui/-/docs-ui-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-E/ZKz53o6HbT8eOZsO98mTqErbJdG3CUO19wmToS3bVWYIWZnDgmlzOFelqYplht/j4JY8zs6S02T0aAlH9XYg==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/design": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons": "1.50.0",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/ui": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/design": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons": "1.52.0",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/ui": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2537,13 +2545,13 @@
       }
     },
     "node_modules/@univerjs/drawing": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/drawing/-/drawing-1.6.3.tgz",
-      "integrity": "sha512-10KgS7aLtcSUtB4PTBsIYHLMtRYzG27g2BsvPFclEE22ErbF3ttga6Ca35JZMkrWYTTdhyISqebp7tDAWXsqug==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/drawing/-/drawing-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-+Xm2YAdmF5x7EMWwiJ5wfgmDsZr4QyAF5KyluEv7uESMPWTRCd56qNI/dpQDBGbEDOcR8349FAbQxpsbC8VWyA==",
       "license": "Apache-2.0",
       "dependencies": {
         "@noble/hashes": "1.8.0",
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2566,14 +2574,14 @@
       }
     },
     "node_modules/@univerjs/engine-formula": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/engine-formula/-/engine-formula-1.6.3.tgz",
-      "integrity": "sha512-FT7LPnXi56CXK2ltPCmtxl7mvf7XmlBwp01kv9aMGLjM0vbJqkGVrCqVhdnzh7ePhiYByl1qJuXjnba3FppDig==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/engine-formula/-/engine-formula-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-A5T1e4veKV5iid7u9C2I1NEmKw/aDn7HW3al2NQuKL6yGes43VetwqbKeNWngOJsPLkY7R5UiMDZjUu9Y+lUWQ==",
       "license": "Apache-2.0",
       "dependencies": {
         "@flatten-js/interval-tree": "1.1.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
         "decimal.js": "^10.6.0"
       },
       "funding": {
@@ -2585,14 +2593,14 @@
       }
     },
     "node_modules/@univerjs/engine-render": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/engine-render/-/engine-render-1.6.3.tgz",
-      "integrity": "sha512-Gw4KCCiffX8Ku7a5fD38losbG7i97uh+/mJ1IZJVRtncRxWUxaxzt43uODvt9mC+Dv19LwtEVID7+02UYhX/uw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/engine-render/-/engine-render-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-l+d+G3rScAV6gzDpnrdzwKxLgey9uw7ZGeZuRG7oZjt7Cjfc7yvffz1UuVDw/gksQk0fbjr8TssXGxQQs8bdZg==",
       "license": "Apache-2.0",
       "dependencies": {
         "@floating-ui/dom": "^1.8.0",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/icons-svg": "1.50.0",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/icons-svg": "1.52.0",
         "franc-min": "^6.2.0"
       },
       "funding": {
@@ -2604,28 +2612,28 @@
       }
     },
     "node_modules/@univerjs/icons": {
-      "version": "1.50.0",
-      "resolved": "https://registry.npmjs.org/@univerjs/icons/-/icons-1.50.0.tgz",
-      "integrity": "sha512-U4tzO8UmqpXgsD0q/UwCT1IxPeT8LWNbPxAtD/mzm1XaLMhwfGrVwbGudk86hCiMHxR1B1BGo2RQojbI95Y2jg==",
+      "version": "1.52.0",
+      "resolved": "https://registry.npmjs.org/@univerjs/icons/-/icons-1.52.0.tgz",
+      "integrity": "sha512-BL/1eurIYGM7aV2QNGYncqKug2pD4nd8VVNdlcE/7ZGDuG8atuuTKcTZGgGrf9Ki8zP9bVSD5x6I5Re4iet6Bg==",
       "license": "MIT",
       "peerDependencies": {
-        "react": "*",
-        "react-dom": "*"
+        "react": "^16.9.0 || ^17 || ^18 || ^19",
+        "react-dom": "^16.9.0 || ^17 || ^18 || ^19"
       }
     },
     "node_modules/@univerjs/icons-svg": {
-      "version": "1.50.0",
-      "resolved": "https://registry.npmjs.org/@univerjs/icons-svg/-/icons-svg-1.50.0.tgz",
-      "integrity": "sha512-3PiGTVNOK82qYgJ+NvUUPJd+vZA7sdfDMyFdA3AckWwa8W18TYj3vg+NfSRCisu0lncABXDOHutWuUaKXETXHw==",
+      "version": "1.52.0",
+      "resolved": "https://registry.npmjs.org/@univerjs/icons-svg/-/icons-svg-1.52.0.tgz",
+      "integrity": "sha512-iOggAYyHXCcUaGKwIx6N9Z3TRRa6hF+gX+5faJOg/2JuNqYClU83Ip+m9XG8N29ViNHL/27WPZTuOoyBO6dHdA==",
       "license": "MIT"
     },
     "node_modules/@univerjs/network": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/network/-/network-1.6.3.tgz",
-      "integrity": "sha512-BE7ZjmkgjH00WguORbmHl+umMmu+Y6hdCx0QwAo0r6tnvG3KOlmjn/kX6TUF9/e1DlZZJPMj/p9kIRhdHXD9kA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/network/-/network-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-XZJ3qQLWsXpjeN8YUaq+edcodSW8B2xkO0vnPcFkdxqCdrrxSPcYQkbYf8Y7fIwypBCBV/XIkMBz7W4CdA7S2Q==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2636,9 +2644,9 @@
       }
     },
     "node_modules/@univerjs/protocol": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/protocol/-/protocol-1.6.3.tgz",
-      "integrity": "sha512-TbJiOy4Dy9bWy6SDyXdS7eTyxjRv6kDXfJJ4F5bnlJWsZXnUgpFxqYI3tPzxfcMcM2lDWPdL5qdLwWRXrTfasQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/protocol/-/protocol-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-/lDfBEYaDfPmjFcO2K8aaFt+LFD97nkEkzqgALlo6Q67IX9EKwGsA/CFDzQgX8kHwDOO/iYu+S4f9UlKgwg84g==",
       "license": "Apache-2.0",
       "dependencies": {
         "@grpc/grpc-js": "^1.14.4"
@@ -2649,12 +2657,12 @@
       }
     },
     "node_modules/@univerjs/rpc": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/rpc/-/rpc-1.6.3.tgz",
-      "integrity": "sha512-FcYJgGzb+Li0GTVJgFwLNsj62SpQBXsY4Qj4FcrXhTH/Tdvvpp2eZ7Q7wFhIHAdO/zQ1LFuv+ToxygRzlYE1Fw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/rpc/-/rpc-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-9QWVvSHkpENcZQKtqXG9jtCC1o0kUfb5BtEu5hnYW//O08pk8bPizDaRO1L8efg4WkPccqgPF7zHoK+PJs73wA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2665,16 +2673,16 @@
       }
     },
     "node_modules/@univerjs/sheets": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets/-/sheets-1.6.3.tgz",
-      "integrity": "sha512-HzmjXaU5sS3QpxClL4ioxhCNr3BJapgFJ9Zx4thEnK+DxiZNoNSVF90aC35gEN85mSAaZ9X1hTCmNBI07jVg8w==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets/-/sheets-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-TS9Q3SxUJ99Wh8KB3beEWwjJX33upFDESy5NYE5TpChxA5+xRWWQV4yn+wnnDbUJ7pJNyafjj/JekcINeapLzw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/rpc": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2685,16 +2693,16 @@
       }
     },
     "node_modules/@univerjs/sheets-conditional-formatting": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-conditional-formatting/-/sheets-conditional-formatting-1.6.3.tgz",
-      "integrity": "sha512-DaOjleF6J7u13F0OJWlLjKLr+VrlSRv4hsUFiTaDcO21oiIJIMvwGcMg9+kyHj71wHU4c12xz4OV0aFzY5OEYQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-conditional-formatting/-/sheets-conditional-formatting-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-VcJz+HHmteVhrxf5VqoYaLjZ/IOO4fG0YoGEQM7aO2S78nseB3zMr8J+e8bdhF0ImDggj8APg9V+i0Y39K/Gbw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons-svg": "1.50.0",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons-svg": "1.52.0",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2705,17 +2713,17 @@
       }
     },
     "node_modules/@univerjs/sheets-data-validation": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-data-validation/-/sheets-data-validation-1.6.3.tgz",
-      "integrity": "sha512-1N/Cd6gIDZbD/UdIpWnOJqMuPAFBqKSKBQD4zYh3JQ2SpGZCnWah5tVSBHRQvWCAuBNyW2v0ImTxGxExh3jFLQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-data-validation/-/sheets-data-validation-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-mA3S2qK+f7J951jnAxXLsc1HNNeaR9dqarTxhFi8JsOrjSCq68auZUQobPIt8t0ReaqwlF+dWNG+veHAGb4OYg==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/data-validation": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/sheets-formula": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/data-validation": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/sheets-formula": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2726,15 +2734,15 @@
       }
     },
     "node_modules/@univerjs/sheets-drawing": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-drawing/-/sheets-drawing-1.6.3.tgz",
-      "integrity": "sha512-xeSs9nWxA+1PPEVRJuxlRbqsS/E+DOR+ejcq/6Wpt0K2E0eQ9tDkLZJ+V/VHsV8nFSz9V4FbW97ez6TX0lJtTQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-drawing/-/sheets-drawing-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-a0i8x8wN8/kT3WBg/zrXIglXVFeHg3p6uQB7QmntSnE60cJOaQ35lQStIzn2Au8co5JOTM3aCsA05cPY6nqsYw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/drawing": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/drawing": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2742,16 +2750,16 @@
       }
     },
     "node_modules/@univerjs/sheets-filter": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-filter/-/sheets-filter-1.6.3.tgz",
-      "integrity": "sha512-FUpVFn/3BcXgMSGXCoNebh7SQ9tKfrgdDeYQGM0RLMlJu2hwzg2mCp7iAtPkpsQsyUXY3Y4A0lpHj0gbLkVudg==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-filter/-/sheets-filter-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-CV5cjaOv/r4RT5C8MjJbtXRRCu+ZzG5A5+fQF+8yiWyMalAFV+lc2T6VlzFwP0EkeTgPDnQXSee3JefZY5D+1w==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2762,16 +2770,16 @@
       }
     },
     "node_modules/@univerjs/sheets-formula": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-formula/-/sheets-formula-1.6.3.tgz",
-      "integrity": "sha512-HnZbHxI86RyH+N42Him7bfGVOuYMYOpQ4djtbqfp7AQJt075mwsYRpM8lWMfU/It/eocUIj3IvK+XLJ5uH+F6Q==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-formula/-/sheets-formula-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-Gtj8g0idTlPkZ9vmc7uCIZ6Dtjsv2ZO6UPbwAWoqj5N2ETVVR9M7WBIgVO2eZ60ImwO8/GQvewstXWy49xLPkA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/rpc": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/rpc": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2782,15 +2790,15 @@
       }
     },
     "node_modules/@univerjs/sheets-hyper-link": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-hyper-link/-/sheets-hyper-link-1.6.3.tgz",
-      "integrity": "sha512-H4Ct0bmOJU5lYDEUKXLB2jHEf0uGgJaFNQQSDAHM8XAb+aL/ojtb3Jzf7xXXpBXRvbMCdJ+70OUZxXFVSRmCEw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-hyper-link/-/sheets-hyper-link-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-EWx+1oQIwY5af8EkVvZJcBXaM1Evj/art+CNY+NGRa1cPvWIQJ9a1EgZ3wVF8ZrpAy/7censlKwGlGANw448Sg==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2801,13 +2809,13 @@
       }
     },
     "node_modules/@univerjs/sheets-note": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-note/-/sheets-note-1.6.3.tgz",
-      "integrity": "sha512-furr3NiIe0Gw94RHzZFSAP+n0mEQhhf9zYcyz68A/VICXSRFxHFyeWwqXpBjBioBTyt7xMnrPv/hq980itIiYA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-note/-/sheets-note-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-tWCqp+Ssf/cCTXO00mdcxMeB9Dmx+4DGr/oKs9/p7Mhvea8Jxj+QmcoE23huqW1m8CLcU63L1AtJT/wk3tfngw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2818,14 +2826,14 @@
       }
     },
     "node_modules/@univerjs/sheets-numfmt": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-numfmt/-/sheets-numfmt-1.6.3.tgz",
-      "integrity": "sha512-Onyx2Z+6DU1PByH6MlHCKrqXJ+iMyZjkMdhStlPmHIh7VDJBIskb5mNVKUDJUyK0ABsns6oBLH/obUPtFsBn/A==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-numfmt/-/sheets-numfmt-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-w8fXI4T9gHt9QHq3Qh3f2GHBdIawGlu+ekaGgom1y1eRfaqitNza4v7IVEvZ8aQ3Bo7OBXJLYlFg4N6qB0+vGA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2836,14 +2844,14 @@
       }
     },
     "node_modules/@univerjs/sheets-sort": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-sort/-/sheets-sort-1.6.3.tgz",
-      "integrity": "sha512-FQClmb2bNQji80NnZvwAs9fXwpZUlcVWCfJ/He+ipEh1BYfaDC2lk5U9uBre/fpMmSuKJvgbrO3CZLtrVecXgw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-sort/-/sheets-sort-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-uCvWlP6Xa6hT/G06ZWlHwJYLyG04ur4P3web0t6K8F8C7FVBQOOC/KdvfJAstMSHPBvF4Bh2fZj9BkKfIMnaFw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2851,14 +2859,14 @@
       }
     },
     "node_modules/@univerjs/sheets-table": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-table/-/sheets-table-1.6.3.tgz",
-      "integrity": "sha512-uoofSdbgWOFwoXyzB9P4PiquE3vcKdfnaA9Rlz1nhnwmxcUckxi9BPBOvj32nfyXj6ajaSBKbUCyY2kZgVhKxw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-table/-/sheets-table-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-IGtIlYbq0tlpenPe53qXn6tn9rKQ40S9dlMFA5fH+jASYHLaBCzPE0f91RZdqXn5R18WPsXLkT7Y0HR3+zTNOw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/sheets": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2869,15 +2877,15 @@
       }
     },
     "node_modules/@univerjs/sheets-thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-thread-comment/-/sheets-thread-comment-1.6.3.tgz",
-      "integrity": "sha512-idPgGMpu8kVajaZRVBSqMlpwAI3+Z8PcqlZ4d5rFSk0ONsnlS4DgXePt5ThA3pK9yiwEyoP19cGQ4vtVJ6yXvQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-thread-comment/-/sheets-thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-A67H3/3V8r9N/7LEW9yAYCyMpryx6DPCODZo7vCNar0sZGxa/z3kDgytVrDkJQVwDg3rtidst75OY+Ox0n+qWQ==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/thread-comment": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/thread-comment": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2888,22 +2896,22 @@
       }
     },
     "node_modules/@univerjs/sheets-ui": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/sheets-ui/-/sheets-ui-1.6.3.tgz",
-      "integrity": "sha512-KaZQ4e69I9ULQcajBppH1pASSDnvuGFkLxFQez1f9sDALYKtigaVCxUdK3vQ5MIZQ9b6tMiBU+bXFVXreKbezw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/sheets-ui/-/sheets-ui-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-hBwEvDbyAw2BamIG6HPmlkNBlavO7bNkgZhnQzFT+s7brQgscgaF7VwFfqDximUFc15zIhB2TYS2GXqz1ITdUA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/design": "1.6.3",
-        "@univerjs/docs": "1.6.3",
-        "@univerjs/docs-ui": "1.6.3",
-        "@univerjs/engine-formula": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons": "1.50.0",
-        "@univerjs/protocol": "1.6.3",
-        "@univerjs/sheets": "1.6.3",
-        "@univerjs/telemetry": "1.6.3",
-        "@univerjs/ui": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/design": "1.7.0-alpha.1",
+        "@univerjs/docs": "1.7.0-alpha.1",
+        "@univerjs/docs-ui": "1.7.0-alpha.1",
+        "@univerjs/engine-formula": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons": "1.52.0",
+        "@univerjs/protocol": "1.7.0-alpha.1",
+        "@univerjs/sheets": "1.7.0-alpha.1",
+        "@univerjs/telemetry": "1.7.0-alpha.1",
+        "@univerjs/ui": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2915,12 +2923,12 @@
       }
     },
     "node_modules/@univerjs/telemetry": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/telemetry/-/telemetry-1.6.3.tgz",
-      "integrity": "sha512-8GH7ychyX8VQUDwdA3ODbaotNAC07fVxblI5SFGpccqXgFtFnsum+irhEXtDmq/stEPpf12iOzM+DXNryj/UmA==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/telemetry/-/telemetry-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-GfjbPu38RX+c2V22NfWFgxj4WpTxAYt/cMU7vgzahU6xUuoITi7vqJCAwB6MDKQ5vxWCZPLCcLV6qvrdaw/hjA==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2928,9 +2936,9 @@
       }
     },
     "node_modules/@univerjs/themes": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/themes/-/themes-1.6.3.tgz",
-      "integrity": "sha512-SnULyubdQoZlXqwT8cJv58FJSlkXYoya2FZxiQT+BckM2Lv3xT25R00NF0iTkdXjwqx1ijZEhUimfDmtkAcTzw==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/themes/-/themes-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-oo+AIDVJpb82E/GHNSu/ONflQ8or6J1TdJNRp+MHdkHjuLdcXA59OSy+v1O9F6Ji0XYxTDsQDUNyipG8Y27KkQ==",
       "license": "Apache-2.0",
       "funding": {
         "type": "opencollective",
@@ -2938,12 +2946,12 @@
       }
     },
     "node_modules/@univerjs/thread-comment": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/thread-comment/-/thread-comment-1.6.3.tgz",
-      "integrity": "sha512-NAH/yIhvTkEkEUIkOuixBDTXTSMc5dIJ1c8v8MFvDM6p1lFMrTe7ksi5fD7ZqNUp5bb0bKR3RaDmj89defx7Ag==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/thread-comment/-/thread-comment-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-vASXXZvI23Ik5M55mWVMdXCK1374c1mtXQEjB6olopp5SihqrssrrMxgePqKkK76yWNQksWl7yK/HJC0rkO3IQ==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3"
+        "@univerjs/core": "1.7.0-alpha.1"
       },
       "funding": {
         "type": "opencollective",
@@ -2954,16 +2962,16 @@
       }
     },
     "node_modules/@univerjs/ui": {
-      "version": "1.6.3",
-      "resolved": "https://registry.npmjs.org/@univerjs/ui/-/ui-1.6.3.tgz",
-      "integrity": "sha512-BIwiXT566LnprgcnfN0kHIGbOCfh+aQnvjAneCmlgp14ORcwr5KpL1Zc0X00iQBrOw7QpmWKsZ1kD6+ChIuQCQ==",
+      "version": "1.7.0-alpha.1",
+      "resolved": "https://registry.npmjs.org/@univerjs/ui/-/ui-1.7.0-alpha.1.tgz",
+      "integrity": "sha512-8sboHsK4OLTDerHVjyCHKPMv72WDp6CbUuRYYrKNHVTuR8EqmwNqGYSq43oe1Pb9eH4zoHtajSGMK0l26Mnbkw==",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univerjs/core": "1.6.3",
-        "@univerjs/design": "1.6.3",
-        "@univerjs/engine-render": "1.6.3",
-        "@univerjs/icons": "1.50.0",
-        "@univerjs/protocol": "1.6.3",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/design": "1.7.0-alpha.1",
+        "@univerjs/engine-render": "1.7.0-alpha.1",
+        "@univerjs/icons": "1.52.0",
+        "@univerjs/protocol": "1.7.0-alpha.1",
         "@wendellhu/redi": "1.1.3"
       },
       "funding": {
@@ -3149,22 +3157,6 @@
       "license": "MIT",
       "engines": {
         "node": ">=6"
-      }
-    },
-    "node_modules/cmdk": {
-      "version": "1.1.1",
-      "resolved": "https://registry.npmjs.org/cmdk/-/cmdk-1.1.1.tgz",
-      "integrity": "sha512-Vsv7kFaXm+ptHDMZ7izaRsP70GgrW9NBNGswt9OZaVBLlE0SNpDq8eu/VGXyF9r7M0azK3Wy7OlYXsuyYLFzHg==",
-      "license": "MIT",
-      "dependencies": {
-        "@radix-ui/react-compose-refs": "^1.1.1",
-        "@radix-ui/react-dialog": "^1.1.6",
-        "@radix-ui/react-id": "^1.1.0",
-        "@radix-ui/react-primitive": "^2.0.2"
-      },
-      "peerDependencies": {
-        "react": "^18 || ^19 || ^19.0.0-rc",
-        "react-dom": "^18 || ^19 || ^19.0.0-rc"
       }
     },
     "node_modules/collapse-white-space": {
@@ -4561,9 +4553,9 @@
       }
     },
     "node_modules/react-remove-scroll-bar": {
-      "version": "2.3.8",
-      "resolved": "https://registry.npmjs.org/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.8.tgz",
-      "integrity": "sha512-9r+yi9+mgU33AKcj6IbT9oRCO78WriSj6t/cF8DWBZJ9aOGPOTEDvdUDz1FwKim7QXWwmHqtdHnRJfhAxEG46Q==",
+      "version": "2.3.9",
+      "resolved": "https://registry.npmjs.org/react-remove-scroll-bar/-/react-remove-scroll-bar-2.3.9.tgz",
+      "integrity": "sha512-U6bw41y+wEfQ0cIkoAsQOjJh1X73O4QA9HukDUY3wFeFyFWfKMHt4P7l44hfM6WesWeOH3gR3zHyInHNvKKcXg==",
       "license": "MIT",
       "dependencies": {
         "react-style-singleton": "^2.2.2",
@@ -4710,22 +4702,6 @@
       "license": "MIT",
       "dependencies": {
         "loose-envify": "^1.1.0"
-      }
-    },
-    "node_modules/sonner": {
-      "version": "2.0.8",
-      "resolved": "https://registry.npmjs.org/sonner/-/sonner-2.0.8.tgz",
-      "integrity": "sha512-UM/ByIoFra8yzV75n1o0Puu0bw5U/9UNnDacrJNspekBewIfsQ3D6ez1nvlWpt7aTsO6rujQtifBpycwIivqlg==",
-      "license": "MIT",
-      "peerDependencies": {
-        "@types/react": "^18.0.0 || ^19.0.0",
-        "react": "^18.0.0 || ^19.0.0 || ^19.0.0-rc",
-        "react-dom": "^18.0.0 || ^19.0.0 || ^19.0.0-rc"
-      },
-      "peerDependenciesMeta": {
-        "@types/react": {
-          "optional": true
-        }
       }
     },
     "node_modules/string-width": {
@@ -5026,9 +5002,9 @@
       }
     },
     "node_modules/ws": {
-      "version": "8.23.1",
-      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.1.tgz",
-      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
+      "version": "8.23.2",
+      "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.2.tgz",
+      "integrity": "sha512-k8Zc7HsqpROHbKpQHKLrwhmxCjtQjinQaM0+9KTmMvwl+kKvLKS3DZWvJYcBVcc1bRX0lo9T0zgVwmmclQ9V7g==",
       "license": "MIT",
       "engines": {
         "node": ">=10.0.0"
@@ -5071,9 +5047,9 @@
       }
     },
     "node_modules/yargs": {
-      "version": "18.2.0",
-      "resolved": "https://registry.npmjs.org/yargs/-/yargs-18.2.0.tgz",
-      "integrity": "sha512-9OpKOLeaoNFecEp7P6iYbzze/5CqWoH7N3SMs/6y1XF4nMvFMspEGZzJ6uFi9MmQwXhyzqYoSEKO3tvA3Z/o2w==",
+      "version": "18.2.1",
+      "resolved": "https://registry.npmjs.org/yargs/-/yargs-18.2.1.tgz",
+      "integrity": "sha512-0jkW1G4tKoGBS83KX29iv8yjnnfWi2mpl/llURSvX+ldzzowcb7yfhGNWtoInymcYjRSqh1n/ZfcuJZoc/fZfQ==",
       "license": "MIT",
       "dependencies": {
         "cliui": "^9.0.1",
@@ -5120,21 +5096,21 @@
       "version": "0.18.4-preview.1",
       "license": "Apache-2.0",
       "dependencies": {
-        "@univer-cli/doc-markdown-facade": "1.6.3",
-        "@univer-cli/headless-univer": "1.6.3",
-        "@univer-cli/unit-layout-lint": "1.6.3",
-        "@univer-cli/unit-screenshot": "1.6.3",
-        "@univer-cli/univer-render-runtime": "1.6.3",
-        "@univerjs-pro/collaboration": "1.6.3",
-        "@univerjs-pro/collaboration-client": "1.6.3",
-        "@univerjs-pro/collaboration-client-ui": "1.6.3",
-        "@univerjs-pro/collaboration-service": "1.6.3",
-        "@univerjs-pro/engine-formula-rust": "1.6.3",
-        "@univerjs-pro/exchange-node": "1.6.3",
-        "@univerjs-pro/license": "1.6.3",
-        "@univerjs/core": "1.6.3",
-        "@univerjs/network": "1.6.3",
-        "@univerjs/protocol": "1.6.3",
+        "@univer-cli/doc-markdown-facade": "1.7.0-alpha.1",
+        "@univer-cli/headless-univer": "1.7.0-alpha.1",
+        "@univer-cli/unit-layout-lint": "1.7.0-alpha.1",
+        "@univer-cli/unit-screenshot": "1.7.0-alpha.1",
+        "@univer-cli/univer-render-runtime": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration-client": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration-client-ui": "1.7.0-alpha.1",
+        "@univerjs-pro/collaboration-service": "1.7.0-alpha.1",
+        "@univerjs-pro/engine-formula-rust": "1.7.0-alpha.1",
+        "@univerjs-pro/exchange-node": "1.7.0-alpha.1",
+        "@univerjs-pro/license": "1.7.0-alpha.1",
+        "@univerjs/core": "1.7.0-alpha.1",
+        "@univerjs/network": "1.7.0-alpha.1",
+        "@univerjs/protocol": "1.7.0-alpha.1",
         "lucide-react": "0.468.0",
         "rxjs": "7.8.2"
       },
