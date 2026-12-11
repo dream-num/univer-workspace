@@ -53,14 +53,14 @@ jobs:
         run: npm install --global npm@11.21.0 --registry=https://registry.npmjs.org/ --ignore-scripts --userconfig=/dev/null
       - id: resolve
         name: Read expected digests from exact Insider metadata
-        uses: dream-num/release-actions/assemble-npm-batch@v1
+        uses: dream-num/release-actions/assemble-npm-batch@acd5bcf950da15e0611091142a7866c670d16043
         with:
           selection: >-
             ${{ format('{{"packages":[{{"name":{0},"version":{1},"tag":{2}}}]}}',
                         toJSON(inputs.package), toJSON(inputs.version),
                         toJSON(inputs.latest && 'latest' || 'promoted')) }}
       - name: Prepare and promote original Insider tarballs
-        uses: dream-num/release-actions/promote-npm@v1
+        uses: dream-num/release-actions/promote-npm@acd5bcf950da15e0611091142a7866c670d16043
         with:
           batch: ${{ steps.resolve.outputs.batch }}
           mode: ${{ inputs.dry_run && 'validate' || 'submit' }}
