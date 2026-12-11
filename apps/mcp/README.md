@@ -400,8 +400,8 @@ and the matching owner/slug candidates when available.
 | `screenshot` | Required `unit` and exactly one of `trunk: true` or `worktree`; optional `pages`, `contact_slide`, `tile`, `sheet`, `range`, `region`, `elements`, `padding`, `scale`, `idempotency_key` | `{ unitId, unitType, images: [{ name, width, height, size, page?, ... }] }`. Within the synchronous wait and at most 1 MiB in total, each PNG is also an MCP `image` content block after the text line and entries carry no link. Otherwise each entry carries a `download` link and there are no image blocks. A long render returns a job; `job_get` results always carry links. Options are the `uvw screenshot` flag values and are parsed with the CLI's own command, so rejections read like `uvw` (`workspace-argument-invalid`, or `workspace-render-input-invalid` from the renderer) |
 | `import` | Required `upload_id`, `worktree`, `space`, `idempotency_key`; optional `type` (`sheet`, `base`, `doc`, `slide`), `name`, `parent` | Bare CLI import result plus `url`; `sourcePath` is the staged file name |
 | `export` | Required `worktree`, `unit`, `format` (`xlsx`, `docx`, `pptx`) | `{ download, type }`; download expires in 15 minutes |
-| `api_find` | Required `terms` (searched independently); optional `unit` (`sheet`, `doc`, `slide`, `board`, `base`, `pdf`) | `{ results: [{ term, matches, totalMatches, fallback? }] }` from `@univer-cli/api-reference` |
-| `api_show` | Required `symbols`; optional `cursor` | `{ results: [...] }`, one `found` or `not-found` entry per symbol, from `@univer-cli/api-reference`. A long class is paged (below) |
+| `api_find` | Required `terms` (searched independently); optional `unit` (`sheet`, `doc`, `slide`, `board`, `base`, `pdf`), `kinds` (`class`, `interface`, `enum`, `type`, `const`, `method`, `property`, `getter`, `setter`, `enum-member`) | `{ text }` rendered by `@univer-cli/api-reference` with MCP tool hints; MCP text content carries the same text |
+| `api_show` | Required `symbols`; optional `cursor` | `{ text, truncated?, cursor? }` rendered by `@univer-cli/api-reference` with MCP tool hints; class declarations render compact member outlines and oversized batches page by characters (below) |
 | `skill_source_read` | `source`, optional `skill`, `path`, `cursor` | Resolves a pinned GitHub, skills.sh, ClawHub or Space zip/folder source; returns candidates, a Skill with scan findings, or a text page. Does not import or publish |
 | `skills_read` | Optional `repo`, `name`, `resource`, `full`, `cursor` | Without `name`: `{ skills, diagnostics, repository }`. Entries include `name`, `description`, `source`, invocation flags and optional `path`, `argumentHint` and `metadata`. With `name`: `{ name, source, content, resources?, binaryFiles?, files? }`. With `resource`: `{ name, source, path, content }`. Text resources include a `readCommand` |
 | `html_view_styles` | No arguments | `{ default, styles: [{ id, name: { en, zh }, mood: { en, zh } }] }` from the built-in Skill snapshot. Scope `read`, no executor |
@@ -531,9 +531,9 @@ change existing permissions or migrate the old default cache.
 
 ## Reference, Skills and server instructions
 
-`@univer-cli/api-reference` is the same offline Facade API index the CLI uses. The CLI's `api find` and
-`api show` print text and have no `--json`, so `api_find` and `api_show` return the library's own structured
-results, wrapped as `{ results }`.
+`@univer-cli/api-reference` is the same offline Facade API index and text presenter the CLI uses.
+`api_find` and `api_show` return its compact rendered text wrapped as `{ text }` (with MCP tool hints
+pointing to `api_find` and `api_show`), and put the same text directly in MCP `content`.
 
 The server declares the MCP Skills extension (SEP-2640), `io.modelcontextprotocol/skills`.
 `skills/list` returns twelve Skills with static SHA-256 digests and resource URIs under
@@ -587,10 +587,9 @@ WorkBuddy): find the file, open a pull request, write, read back to verify, then
 review link to the user, as the granted scopes decide.
 
 Result size: a tool result whose `structuredContent` would exceed 100,000 characters is never sent whole.
-`api_show` pages a long class member by member, and `skills_read` pages a long `resource` by characters. A page
+`api_show` and `skills_read` page oversized text (`api_show` batches and long Skill `resource` files) by characters. A page
 has `truncated: true` and an opaque `cursor`; calling the same tool with the same arguments and that cursor
-returns the next page, and the last page has neither field. Each `api_show` page repeats the class header
-(declaration, lineage, documentation) with its slice of `groups`. The cursor is stateless. It encodes the offset
+returns the next page, and the last page has neither field. The cursor is stateless. It encodes the offset
 and a digest of the other arguments, so reusing it with different arguments is `workspace-argument-invalid`.
 A committed `execute` keeps `committed`, `revision` and `status` when its value exceeds either
 this limit or the executor response byte limit. It omits `value`, sets `valueTruncated: true`,
