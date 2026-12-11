@@ -443,10 +443,12 @@ describe("API reference, Skills, resources and server instructions", () => {
     const client = await connect();
     const symbols = ["FRange"];
     const expected = json(createStandardApiReference().show(symbols))[0] as unknown as {
-      groups: { owner: string; relation: string; members: unknown[] }[];
+      declaration: { kind: string; name: string; members: unknown[] };
+      inherited?: { from: string; members: unknown[] }[];
     };
     expect(JSON.stringify({ results: [expected] }).length).toBeGreaterThan(LIMIT);
-    const members: unknown[] = [];
+    const ownMembers: unknown[] = [];
+    const inheritedMembers: unknown[] = [];
     let cursor: string | undefined;
     let pages = 0;
     do {
@@ -457,14 +459,25 @@ describe("API reference, Skills, resources and server instructions", () => {
       expect(page.isError).toBeUndefined();
       expect(JSON.stringify(page.structured).length).toBeLessThanOrEqual(LIMIT);
       expect(page.structured["results"]).toHaveLength(1);
-      expect(page.structured["results"][0]).toMatchObject({ kind: "class", name: "FRange" });
-      for (const group of page.structured["results"][0].groups) members.push(...group.members);
+      expect(page.structured["results"][0]).toMatchObject({
+        status: "found",
+        symbol: "FRange",
+        target: "declaration",
+        declaration: { kind: "class", name: "FRange" },
+      });
+      ownMembers.push(...page.structured["results"][0].declaration.members);
+      for (const group of page.structured["results"][0].inherited ?? []) {
+        inheritedMembers.push(...group.members);
+      }
       cursor = page.structured["cursor"];
       expect(page.structured["truncated"]).toBe(cursor === undefined ? undefined : true);
       pages += 1;
     } while (cursor !== undefined);
     expect(pages).toBeGreaterThan(1);
-    expect(members).toEqual(expected.groups.flatMap((group) => group.members));
+    expect(ownMembers).toEqual(expected.declaration.members);
+    expect(inheritedMembers).toEqual(
+      (expected.inherited ?? []).flatMap((group) => group.members),
+    );
 
     const first = await call(client, "api_show", { symbols });
     const continued = first.structured["cursor"] as string;

@@ -1,4 +1,9 @@
-import type { ApiReferenceShowResult } from "@univer-cli/api-reference";
+import type {
+  ApiClassDeclaration,
+  ApiInterfaceDeclaration,
+  ApiReferenceShowDeclarationResult,
+  ApiReferenceShowResult,
+} from "@univer-cli/api-reference";
 import { z } from "zod";
 import { decodeCursor, encodeCursor, fitsPage, resultTooLarge } from "../../paging.js";
 import { readOnlyAnnotations, type ToolDefinition } from "../definition.js";
@@ -19,43 +24,81 @@ const inputSchema = z.object({
     ),
 });
 
-// A class is paged member by member, every other result as a whole.
+// A class or interface declaration is paged member by member (own members, then inherited groups);
+// every other result is kept whole.
 interface Unit {
   readonly result: number;
-  readonly group: number;
+  // -1 = whole result, 0 = own declaration.members, >= 1 = inherited[section - 1].members
+  readonly section: number;
   readonly member: number;
+}
+
+type MemberDeclarationResult = ApiReferenceShowDeclarationResult & {
+  readonly declaration: ApiClassDeclaration | ApiInterfaceDeclaration;
+};
+
+function isMemberDeclaration(result: ApiReferenceShowResult): result is MemberDeclarationResult {
+  return (
+    result.status === "found" &&
+    result.target === "declaration" &&
+    (result.declaration.kind === "class" || result.declaration.kind === "interface")
+  );
 }
 
 function unitsOf(results: readonly ApiReferenceShowResult[]): Unit[] {
   return results.flatMap((result, index) => {
-    if (result.status !== "found" || result.kind !== "class") {
-      return [{ result: index, group: -1, member: -1 }];
+    if (!isMemberDeclaration(result)) {
+      return [{ result: index, section: -1, member: -1 }];
     }
-    const members = result.groups.flatMap((group, g) =>
-      group.members.map((_, m) => ({ result: index, group: g, member: m })),
+    const own = result.declaration.members.map((_, m) => ({
+      result: index,
+      section: 0,
+      member: m,
+    }));
+    const inherited = (result.inherited ?? []).flatMap((group, g) =>
+      group.members.map((_, m) => ({
+        result: index,
+        section: g + 1,
+        member: m,
+      })),
     );
-    return members.length === 0 ? [{ result: index, group: -1, member: -1 }] : members;
+    const members = [...own, ...inherited];
+    return members.length === 0 ? [{ result: index, section: -1, member: -1 }] : members;
   });
 }
 
-// Pages of one class repeat its header (declaration, lineage, documentation) and carry a slice of its groups.
+// Pages of one class or interface repeat its header (declaration metadata, lineage, documentation)
+// and carry a slice of its own and inherited members.
 function assemble(results: readonly ApiReferenceShowResult[], units: readonly Unit[]) {
   const picked = new Set(
-    units.map((u) => `${String(u.result)}:${String(u.group)}:${String(u.member)}`),
+    units.map((u) => `${String(u.result)}:${String(u.section)}:${String(u.member)}`),
   );
-  const whole = new Set(units.filter((u) => u.group === -1).map((u) => u.result));
+  const whole = new Set(units.filter((u) => u.section === -1).map((u) => u.result));
   return results.flatMap((result, index) => {
     if (whole.has(index)) return [result];
-    if (result.status !== "found" || result.kind !== "class") return [];
-    const groups = result.groups
-      .map((group, g) => ({
+    if (!isMemberDeclaration(result)) return [];
+    const ownMembers = result.declaration.members.filter((_, m) =>
+      picked.has(`${String(index)}:0:${String(m)}`),
+    );
+    const inherited = result.inherited
+      ?.map((group, g) => ({
         ...group,
         members: group.members.filter((_, m) =>
-          picked.has(`${String(index)}:${String(g)}:${String(m)}`),
+          picked.has(`${String(index)}:${String(g + 1)}:${String(m)}`),
         ),
       }))
       .filter((group) => group.members.length > 0);
-    return groups.length === 0 ? [] : [{ ...result, groups }];
+    if (ownMembers.length === 0 && (inherited === undefined || inherited.length === 0)) {
+      return [];
+    }
+    const { inherited: _ignoredInherited, ...rest } = result;
+    return [
+      {
+        ...rest,
+        declaration: { ...result.declaration, members: ownMembers },
+        ...(inherited && inherited.length > 0 ? { inherited } : {}),
+      },
+    ];
   });
 }
 
@@ -71,8 +114,8 @@ export const apiShowTool: ToolDefinition = {
     results: z.array(
       z.looseObject({
         status: z.enum(["found", "not-found"]),
-        kind: z.string(),
-        query: z.string(),
+        symbol: z.string(),
+        target: z.enum(["declaration", "member", "enum-member"]).optional(),
       }),
     ),
     truncated: z.boolean().optional(),

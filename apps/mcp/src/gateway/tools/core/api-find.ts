@@ -15,11 +15,11 @@ const inputSchema = z.object({
 });
 const matchSchema = z.object({
   kind: z.string(),
-  label: z.string(),
+  symbol: z.string(),
   signature: z.string(),
-  summary: z.string(),
-  packageName: z.string(),
-  score: z.number(),
+  summary: z.string().optional(),
+  unit: z.string().optional(),
+  overloadCount: z.number().optional(),
 });
 
 export const apiFindTool: ToolDefinition = {
@@ -32,7 +32,12 @@ export const apiFindTool: ToolDefinition = {
   inputSchema,
   outputSchema: z.object({
     results: z.array(
-      z.object({ term: z.string(), matches: z.array(matchSchema), totalMatches: z.number() }),
+      z.object({
+        term: z.string(),
+        matches: z.array(matchSchema),
+        totalMatches: z.number(),
+        fallback: z.literal("trigram").optional(),
+      }),
     ),
   }),
   annotations: readOnlyAnnotations,
