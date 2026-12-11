@@ -1,4 +1,4 @@
-name: Lint Release Workflows
+name: Lint Workflows
 
 on:
   pull_request:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: lint-release-workflows-${{ github.event.pull_request.number || github.ref }}
+  group: lint-workflows-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
   lint:
-    name: Lint release workflows
+    name: Lint workflows
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
