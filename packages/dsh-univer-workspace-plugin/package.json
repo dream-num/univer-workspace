@@ -42,7 +42,6 @@
     "@univerjs-pro/collaboration-embed": "1.7.0-alpha.1",
     "@univerjs-pro/docs-print": "1.7.0-alpha.1",
     "@univerjs-pro/engine-formula-rust": "1.7.0-alpha.1",
-    "@univerjs-pro/exchange-node": "1.7.0-alpha.1",
     "@univerjs-pro/sheets-print": "1.7.0-alpha.1",
     "@univerjs-pro/slides-print": "1.7.0-alpha.1",
     "@univerjs-pro/slides-thread-comment": "1.7.0-alpha.1",

@@ -140,13 +140,15 @@ require a click. This does not replace DSH chat or local-file rendering.
 - **Execution sources and path safety**: `univer_execute` accepts exactly one
   inline `code` or session-relative `codeFile`; both import/export paths use
   canonical realpath containment checks, including symlink escapes.
-- **Import/export**: `univer_import` and `univer_export` use the pinned
-  `@univerjs-pro/exchange-node` SDK locally. Import converts the session file
-  into JSON-safe UnitData and creates a Worktree-local Unit (so it can be
-  reviewed, discarded, or merged); export synchronizes a trunk or Worktree
-  Unit and writes `.xlsx`/`.csv`/`.tsv`/`.docx`/`.pptx` bytes back to the
-  session workspace. The product trunk exchange task is intentionally not
-  used because it would bypass Worktree review semantics.
+- **Import/export**: `univer_import` and `univer_export` delegate Office
+  conversion to Workspace Server's synchronous Worktree/Trunk exchange routes
+  (`/api/worktrees/:id/office-import`, `/api/worktrees/:id/units/:unitId/export`,
+  and `/api/units/:unitId/export`). Import uploads the session file so the
+  server creates the Worktree-local Unit with its authoritative `unitId` and
+  Worktree Assets (so it can be reviewed, discarded, or merged); export
+  downloads `.xlsx`/`.csv`/`.tsv`/`.docx`/`.pptx` bytes back to the session
+  workspace. The async trunk exchange task (`/universer-api/exchange/*`) is not
+  used because Worktree imports preserve draft review semantics.
 - **Structured inspection**: `univer_inspect` uses the pinned
   `@univer-cli/content-inspection` contract for workbook/document/
   presentation overviews and Sheet ranges; it never executes caller-provided
@@ -319,9 +321,7 @@ worker. The plugin depends on the wrapper packages that own them, so each
 binding arrives as a transitive production dependency:
 
 - `@univerjs-pro/engine-formula-rust` owns
-  `@univerjs-pro/engine-formula-rust-binding`, the headless formula engine;
-- `@univerjs-pro/exchange-node` owns `@univerjs-pro/exchange-node-binding` for
-  Office import/export.
+  `@univerjs-pro/engine-formula-rust-binding`, the headless formula engine.
 
 Depending on the wrappers keeps every binding at the version its owner
 publishes instead of pinning a second copy here that drifts from the SDK

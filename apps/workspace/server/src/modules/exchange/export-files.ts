@@ -14,7 +14,7 @@ import { UniverInstanceType } from "@univerjs/core";
 import { ApplicationError } from "../../middleware/errors.js";
 import type { UnitSnapshotStore } from "../../integrations/univer/unit-store.js";
 import type { AccessResolver, UnitType } from "../access/index.js";
-import type { UniverAssetsModule } from "../univer-assets/index.js";
+import type { UniverAssetsModule, UniverAssetScope } from "../univer-assets/index.js";
 
 /** Which version of converted Office attachments an export embeds; the client's `oleAttachmentSource`. */
 export type OleAttachmentSource = "original" | "online";
@@ -25,6 +25,7 @@ export interface ExportFilesContext {
   readonly access: AccessResolver;
   readonly snapshots: Pick<UnitSnapshotStore, "materialize">;
   readonly attachmentSource: OleAttachmentSource;
+  readonly scope?: UniverAssetScope;
 }
 
 const MAX_EXPORTED_FILE_BYTES = 20 * 1024 * 1024;
@@ -54,7 +55,12 @@ export async function exportWorkspaceSnapshot(
     // references it; an Asset the caller cannot read fails the export instead of exporting blank.
     let opened: Awaited<ReturnType<UniverAssetsModule["openContent"]>>;
     try {
-      opened = await context.assets.openContent(context.userId, { kind: "trunk" }, ref.source, undefined);
+      opened = await context.assets.openContent(
+        context.userId,
+        context.scope ?? { kind: "trunk" },
+        ref.source,
+        undefined,
+      );
     } catch {
       throw unexportable();
     }

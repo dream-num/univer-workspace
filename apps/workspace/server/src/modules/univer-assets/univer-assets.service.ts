@@ -68,6 +68,7 @@ export interface UniverAssetsModule {
   storeImported(input: {
     readonly actorUserId: string;
     readonly unitId: string;
+    readonly worktreeId?: string;
     readonly files: readonly ImportedUniverAsset[];
   }): Promise<void>;
 }
@@ -150,7 +151,7 @@ export function createUniverAssetsModule(options: {
         const upload = await options.repository.reserveUpload({
           actorUserId: input.actorUserId,
           unitId: input.unitId,
-          worktreeId: null,
+          worktreeId: input.worktreeId ?? null,
           originalFilename: (file.filename || "attachment").slice(0, 1024),
           declaredMediaType: (file.mediaType || "application/octet-stream").slice(0, 255),
           expectedSize: file.bytes.byteLength,

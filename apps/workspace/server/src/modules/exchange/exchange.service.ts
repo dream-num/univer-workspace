@@ -38,8 +38,11 @@ import {
 import { ApplicationError } from "../../middleware/errors.js";
 import { logger } from "../../logging/logger.js";
 import { assertCeiling, assertCreateFilesCeiling, type AccessResolver, type NodeAccess, type UnitType } from "../access/index.js";
-import type { ResourcesModule } from "../resources/index.js";
+import type { ForksModule } from "../forks/index.js";
+import type { WriteSource } from "../identity/index.js";
+import type { CreateResourceResult, ResourcesModule } from "../resources/index.js";
 import type { SpacesModule } from "../spaces/index.js";
+import type { WorktreesModule, WorktreeSummary, WorktreeUnit } from "../worktrees/index.js";
 import {
   MAX_UNIVER_ASSET_BYTES,
   type ImportedUniverAsset,
@@ -107,6 +110,26 @@ type ExchangeTaskCompletion = Extract<
   { readonly status: "done" }
 >;
 
+export type OfficeExchangeUnitType = "sheet" | "doc" | "slide" | "base";
+
+export interface DirectOfficeImportInput {
+  readonly bytes: Buffer;
+  readonly filename: string;
+  readonly mediaType: string;
+  readonly spaceId: unknown;
+  readonly parentNodeId?: unknown;
+  readonly name?: unknown;
+  readonly unitType?: unknown;
+}
+
+export interface DirectOfficeExportResult {
+  readonly bytes: Buffer;
+  readonly filename: string;
+  readonly mediaType: string;
+  readonly unitType: OfficeExchangeUnitType;
+  readonly format: ExchangeFormat;
+}
+
 export interface ExchangeModule {
   acceptsUpload(source: unknown): boolean;
   upload(
@@ -129,6 +152,38 @@ export interface ExchangeModule {
     type: unknown,
     input: unknown
   ): Promise<{ readonly error: typeof OK; readonly taskID: string }>;
+  importToWorktree(
+    userId: string,
+    worktreeId: string,
+    operationId: unknown,
+    input: DirectOfficeImportInput
+  ): Promise<{ readonly status: 200 | 201; readonly body: { readonly unit: WorktreeUnit } }>;
+  importToFork(
+    userId: string,
+    forkId: string,
+    operationId: unknown,
+    input: DirectOfficeImportInput,
+    createdVia: WriteSource | null
+  ): Promise<{
+    readonly status: 200 | 201;
+    readonly body: { readonly worktree: WorktreeSummary; readonly unit: WorktreeUnit };
+  }>;
+  importToTrunk(
+    userId: string,
+    operationId: unknown,
+    input: DirectOfficeImportInput
+  ): Promise<CreateResourceResult>;
+  exportDirect(
+    userId: string,
+    input: {
+      readonly unitId: string;
+      readonly worktreeId?: string;
+      readonly format: unknown;
+      readonly worksheetId?: unknown;
+      readonly tableId?: unknown;
+      readonly revision?: unknown;
+    }
+  ): Promise<DirectOfficeExportResult>;
   getTask(userId: string, taskId: string): Readonly<Record<string, unknown>>;
   signUrl(userId: string, fileId: string): Promise<{
     readonly error: typeof OK;
@@ -149,6 +204,8 @@ export function createExchangeModule(options: {
   readonly access: AccessResolver;
   readonly resources: ResourcesModule;
   readonly spaces: SpacesModule;
+  readonly worktrees?: WorktreesModule;
+  readonly forks?: ForksModule;
   readonly snapshots: UnitSnapshotStore;
   readonly store: BlobStore;
   readonly now?: () => number;
@@ -207,6 +264,16 @@ export function createExchangeModule(options: {
     return artifact;
   }
 
+  async function ensureConfigured(): Promise<void> {
+    // Exchange credentials are process-wide; set them once before the first
+    // conversion and retry on the next task if the SDK rejected them.
+    configured ??= configureExchange(license).catch((error: unknown) => {
+      configured = undefined;
+      throw error;
+    });
+    await configured;
+  }
+
   function startTask(
     ownerUserId: string,
     kind: "import" | "export",
@@ -220,13 +287,7 @@ export function createExchangeModule(options: {
       status: "pending",
       expiresAt: now() + ARTIFACT_TTL_MS,
     });
-    // Exchange credentials are process-wide; set them once before the first
-    // conversion and retry on the next task if the SDK rejected them.
-    configured ??= configureExchange(license).catch((error: unknown) => {
-      configured = undefined;
-      throw error;
-    });
-    const running = configured
+    const running = ensureConfigured()
       .then(execute)
       .then(
         (task) =>
@@ -536,6 +597,252 @@ export function createExchangeModule(options: {
         };
       });
       return { error: OK, taskID };
+    },
+
+    async importToWorktree(userId, worktreeId, operationId, input) {
+      if (!options.worktrees) {
+        throw new Error("Worktree exchange is unavailable.");
+      }
+      const parsed = validDirectOfficeImport(input, maxFileBytes);
+      const principal = await options.access.principalCategory(userId);
+      assertCeiling(principal, "storeFile", { byteSize: input.bytes.byteLength });
+      await options.worktrees.assertCanCreateUnit(
+        userId,
+        worktreeId,
+        parsed.spaceId,
+        parsed.parentNodeId
+      );
+      const existing = await options.worktrees.findCompletedLocalUnit(
+        userId,
+        worktreeId,
+        operationId,
+        {
+          targetSpaceId: parsed.spaceId,
+          targetParentNodeId: parsed.parentNodeId,
+          unitType: parsed.unitType,
+          ...(parsed.explicitName === undefined ? {} : { name: parsed.explicitName }),
+        }
+      );
+      if (existing) {
+        return { status: 200, body: { unit: existing } };
+      }
+      await assertCreateFilesCeiling(principal, {
+        held: () => options.access.countOwnedFiles(userId),
+        adding: 1,
+      });
+      await ensureConfigured();
+      const unitId = randomUUID();
+      const files: ImportedUniverAsset[] = [];
+      let data: Readonly<Record<string, unknown>>;
+      try {
+        data = await importUnitData(
+          input.bytes,
+          withImportedFiles(
+            directOfficeImportOptions(parsed.unitType, parsed.filename, unitId),
+            parsed.unitType,
+            (file) => {
+              if (file.size > MAX_UNIVER_ASSET_BYTES) return { mode: "inline" };
+              const assetId = randomUUID();
+              files.push({
+                assetId,
+                filename: file.name,
+                mediaType: file.mimeType,
+                bytes: file.bytes,
+              });
+              return { mode: "reference", source: assetId };
+            }
+          )
+        );
+      } catch (error) {
+        throw directExchangeError(error);
+      }
+      const name = parsed.explicitName ?? importedName(data, parsed.filename);
+      const initialData =
+        parsed.explicitName === undefined ? data : { ...data, name: parsed.explicitName };
+      const created = await options.worktrees.addUnit(
+        userId,
+        worktreeId,
+        operationId,
+        {
+          source: "worktree",
+          name,
+          unitType: parsed.unitType,
+          targetSpaceId: parsed.spaceId,
+          targetParentNodeId: parsed.parentNodeId,
+          initialData,
+        },
+        { unitId }
+      );
+      if (files.length > 0) {
+        await options.assets.storeImported({
+          actorUserId: userId,
+          unitId: created.body.unit.unitId,
+          worktreeId,
+          files,
+        });
+      }
+      return { status: created.status, body: created.body };
+    },
+
+    async importToFork(userId, forkId, operationId, input, createdVia) {
+      if (!options.forks || !options.worktrees) {
+        throw new Error("Fork exchange is unavailable.");
+      }
+      const opened = await options.forks.openWorktree(userId, forkId, operationId, createdVia);
+      const imported = await this.importToWorktree(
+        userId,
+        opened.body.worktree.id,
+        operationId,
+        input
+      );
+      const { worktree } = await options.worktrees.get(userId, opened.body.worktree.id);
+      const { units: _units, ...summary } = worktree;
+      return {
+        status: imported.status,
+        body: { worktree: summary, unit: imported.body.unit },
+      };
+    },
+
+    async importToTrunk(userId, operationId, input) {
+      const parsed = validDirectOfficeImport(input, maxFileBytes);
+      const principal = await options.access.principalCategory(userId);
+      assertCeiling(principal, "storeFile", { byteSize: input.bytes.byteLength });
+      await options.access.assertChangesTrunk(userId, parsed.spaceId);
+      const existing = await options.resources.findCompletedImport(userId, operationId, {
+        spaceId: parsed.spaceId,
+        parentNodeId: parsed.parentNodeId,
+        unitType: parsed.unitType,
+        ...(parsed.explicitName === undefined ? {} : { name: parsed.explicitName }),
+      });
+      if (existing) return existing;
+      await assertCreateFilesCeiling(principal, {
+        held: () => options.access.countOwnedFiles(userId),
+        adding: 1,
+      });
+      await ensureConfigured();
+      const unitId = randomUUID();
+      const files: ImportedUniverAsset[] = [];
+      let data: Readonly<Record<string, unknown>>;
+      try {
+        data = await importUnitData(
+          input.bytes,
+          withImportedFiles(
+            directOfficeImportOptions(parsed.unitType, parsed.filename, unitId),
+            parsed.unitType,
+            (file) => {
+              if (file.size > MAX_UNIVER_ASSET_BYTES) return { mode: "inline" };
+              const assetId = randomUUID();
+              files.push({
+                assetId,
+                filename: file.name,
+                mediaType: file.mimeType,
+                bytes: file.bytes,
+              });
+              return { mode: "reference", source: assetId };
+            }
+          )
+        );
+      } catch (error) {
+        throw directExchangeError(error);
+      }
+      const name = parsed.explicitName ?? importedName(data, parsed.filename);
+      const initialData =
+        parsed.explicitName === undefined ? data : { ...data, name: parsed.explicitName };
+      const created = await options.resources.create(
+        userId,
+        operationId,
+        {
+          kind: "univer",
+          spaceId: parsed.spaceId,
+          parentNodeId: parsed.parentNodeId,
+          name,
+          unitType: parsed.unitType,
+          initialData,
+        },
+        { unitId }
+      );
+      if (created.status !== 202 && files.length > 0) {
+        await options.assets.storeImported({ actorUserId: userId, unitId, files });
+      }
+      return created;
+    },
+
+    async exportDirect(userId, input) {
+      const revision = optionalRevision(input.revision);
+      let unitType: OfficeExchangeUnitType;
+      let name = "univer-export";
+      let aggregate: ISnapshotWithBlocks;
+      let scope: { readonly kind: "trunk" } | { readonly kind: "worktree"; readonly worktreeId: string };
+      if (input.worktreeId !== undefined) {
+        if (!options.worktrees) {
+          throw new Error("Worktree exchange is unavailable.");
+        }
+        const { worktree } = await options.worktrees.get(userId, input.worktreeId);
+        const unit = worktree.units.find((candidate) => candidate.unitId === input.unitId);
+        if (!unit) throw notFound();
+        unitType = requireDirectOfficeUnitType(unit.unitType);
+        name = unit.name;
+        const materialized = await materializeForDirectExport(revision, () =>
+          options.snapshots.materializeWorktree({
+            userId,
+            worktreeId: input.worktreeId!,
+            unitId: input.unitId,
+            unitType,
+            ...(revision === undefined ? {} : { revision }),
+          })
+        );
+        aggregate = {
+          snapshot: materialized.snapshot,
+          sheetBlocks: [...(materialized.sheetBlocks ?? [])],
+        };
+        scope = { kind: "worktree", worktreeId: input.worktreeId };
+      } else {
+        const access = await options.access.resolveUnit(userId, input.unitId);
+        if (!access || access.kind !== "univer" || !access.capabilities.openContent) {
+          throw notFound();
+        }
+        unitType = requireDirectOfficeUnitType(access.unitType);
+        name = access.node.name;
+        const materialized = await materializeForDirectExport(revision, () =>
+          options.snapshots.materialize({
+            userId,
+            unitId: access.unitId,
+            unitType,
+            ...(revision === undefined ? {} : { revision }),
+          })
+        );
+        aggregate = {
+          snapshot: materialized.snapshot,
+          sheetBlocks: [...(materialized.sheetBlocks ?? [])],
+        };
+        scope = { kind: "trunk" };
+      }
+      const format = validExportFormat(input.format, unitType);
+      const exportOptions = directOfficeExportOptions(unitType, format, aggregate, {
+        worksheetId: optionalId(input.worksheetId, "worksheetId"),
+        tableId: optionalId(input.tableId, "tableId"),
+      });
+      await ensureConfigured();
+      let bytes: Buffer;
+      try {
+        bytes = await exportWorkspaceSnapshot(aggregate, exportOptions, {
+          userId,
+          assets: options.assets,
+          access: options.access,
+          snapshots: options.snapshots,
+          attachmentSource: "original",
+          scope,
+        });
+      } catch (error) {
+        throw directExchangeError(error);
+      }
+      return {
+        bytes,
+        filename: `${safeFilename(name)}.${format}`,
+        mediaType: mediaType(format),
+        unitType,
+        format,
+      };
     },
 
     getTask(userId, taskId) {
@@ -1264,4 +1571,229 @@ function payloadTooLarge(maxBytes: number): ApplicationError {
 
 function notFound(): ApplicationError {
   return new ApplicationError("NOT_FOUND", 404, "The resource was not found.");
+}
+
+function validDirectOfficeImport(
+  input: DirectOfficeImportInput,
+  maxBytes: number
+): {
+  readonly filename: string;
+  readonly spaceId: string;
+  readonly parentNodeId: string | null;
+  readonly explicitName?: string;
+  readonly unitType: OfficeExchangeUnitType;
+} {
+  if (!input.filename || input.filename.length > 1024) {
+    throw invalidInput("The uploaded filename is invalid.", "file");
+  }
+  if (input.bytes.byteLength > maxBytes) {
+    throw payloadTooLarge(maxBytes);
+  }
+  const spaceId = optionalId(input.spaceId, "spaceId");
+  if (!spaceId) {
+    throw invalidInput("spaceId is required.", "spaceId");
+  }
+  const parentNodeId = optionalId(input.parentNodeId, "parentNodeId");
+  let explicitName: string | undefined;
+  if (input.name !== undefined && input.name !== null && input.name !== "") {
+    if (typeof input.name !== "string") {
+      throw invalidInput("name must be a string.", "name");
+    }
+    const trimmed = input.name.trim();
+    if (!trimmed || trimmed.length > 255) {
+      throw invalidInput("name must contain between 1 and 255 characters.", "name");
+    }
+    explicitName = trimmed;
+  }
+  const explicitType = optionalOfficeUnitType(input.unitType);
+  const unitType = resolveOfficeImportUnitType(input.filename, explicitType);
+  return {
+    filename: input.filename,
+    spaceId,
+    parentNodeId,
+    ...(explicitName === undefined ? {} : { explicitName }),
+    unitType,
+  };
+}
+
+function optionalOfficeUnitType(value: unknown): OfficeExchangeUnitType | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (value === "sheet" || value === "doc" || value === "slide" || value === "base") {
+    return value;
+  }
+  throw invalidInput("unitType must be sheet, base, doc, or slide.", "unitType");
+}
+
+function resolveOfficeImportUnitType(
+  filename: string,
+  explicit?: OfficeExchangeUnitType
+): OfficeExchangeUnitType {
+  const extension = extname(filename).toLowerCase();
+  const inferred: OfficeExchangeUnitType | undefined =
+    extension === ".xls" ||
+    extension === ".xlsx" ||
+    extension === ".xlsm" ||
+    extension === ".csv" ||
+    extension === ".tsv"
+      ? "sheet"
+      : extension === ".doc" || extension === ".docx"
+        ? "doc"
+        : [".ppt", ".pptx", ".pptm", ".ppsx", ".ppsm", ".potx"].includes(extension)
+          ? "slide"
+          : undefined;
+  if (
+    inferred === undefined ||
+    (explicit !== undefined &&
+      explicit !== inferred &&
+      !(inferred === "sheet" && explicit === "base"))
+  ) {
+    throw invalidInput(
+      `Cannot import ${basename(filename)} as ${explicit ?? "an inferred Unit type"}.`,
+      "file"
+    );
+  }
+  return explicit ?? inferred;
+}
+
+function directOfficeImportOptions(
+  unitType: OfficeExchangeUnitType,
+  filename: string,
+  unitId: string
+): BufferImportOptions {
+  const extension = extname(filename).toLowerCase();
+  const format =
+    extension === ".xlsm"
+      ? ExchangeFormat.XLSX
+      : [".pptm", ".ppsx", ".ppsm", ".potx"].includes(extension)
+        ? ExchangeFormat.PPTX
+        : undefined;
+  const base = exchangeImportOptions(unitType, filename, undefined);
+  return {
+    ...base,
+    unitId,
+    ...(format === undefined ? {} : { format }),
+    ...(unitType === "sheet" && extension === ".xlsm"
+      ? { formulaCalculation: FormulaCalculationMode.FORCED }
+      : {}),
+  } as BufferImportOptions;
+}
+
+function requireDirectOfficeUnitType(unitType: UnitType): OfficeExchangeUnitType {
+  if (
+    unitType === "sheet" ||
+    unitType === "doc" ||
+    unitType === "slide" ||
+    unitType === "base"
+  ) {
+    return unitType;
+  }
+  throw invalidInput(`Workspace Office export does not support ${unitType} Units.`, "type");
+}
+
+function optionalRevision(value: unknown): number | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  const parsed = Number(value);
+  if (!Number.isSafeInteger(parsed) || parsed < 0) {
+    throw invalidInput("revision must be a non-negative integer.", "revision");
+  }
+  return parsed;
+}
+
+function directOfficeExportOptions(
+  unitType: OfficeExchangeUnitType,
+  format: ExchangeFormat,
+  aggregate: ISnapshotWithBlocks,
+  selectors: { readonly worksheetId: string | null; readonly tableId: string | null }
+): ExportOptions {
+  if (unitType === "sheet") {
+    if (format === ExchangeFormat.CSV || format === ExchangeFormat.TSV) {
+      const worksheetId =
+        selectors.worksheetId ??
+        aggregate.snapshot.workbook?.sheetOrder?.[0] ??
+        Object.keys(aggregate.snapshot.workbook?.sheets ?? {})[0];
+      if (!worksheetId) {
+        throw invalidInput("CSV/TSV export requires at least one worksheet.", "worksheetId");
+      }
+      return {
+        type: UniverInstanceType.UNIVER_SHEET,
+        format,
+        formulaCalculation: FormulaCalculationMode.NO,
+        csv: { worksheetId },
+      } as ExportOptions;
+    }
+    return {
+      type: UniverInstanceType.UNIVER_SHEET,
+      format,
+      formulaCalculation: FormulaCalculationMode.NO,
+    } as ExportOptions;
+  }
+  if (unitType === "base") {
+    if (format === ExchangeFormat.CSV || format === ExchangeFormat.TSV) {
+      const tableId =
+        selectors.tableId ??
+        aggregate.snapshot.workbook?.sheetOrder?.[0] ??
+        Object.keys(aggregate.snapshot.workbook?.sheets ?? {})[0];
+      if (!tableId) {
+        throw invalidInput("CSV/TSV export requires at least one table.", "tableId");
+      }
+      return {
+        type: UniverInstanceType.UNIVER_BASE,
+        format,
+        csv: { tableId },
+      } as ExportOptions;
+    }
+    return {
+      type: UniverInstanceType.UNIVER_BASE,
+      format,
+    } as ExportOptions;
+  }
+  if (unitType === "doc") {
+    return { type: UniverInstanceType.UNIVER_DOC, format: ExchangeFormat.DOCX };
+  }
+  return { type: UniverInstanceType.UNIVER_SLIDE, format: ExchangeFormat.PPTX };
+}
+
+async function materializeForDirectExport<T extends { readonly revision: number }>(
+  revision: number | undefined,
+  load: () => Promise<T>
+): Promise<T> {
+  let materialized: T;
+  try {
+    materialized = await load();
+  } catch (error) {
+    if (
+      revision !== undefined &&
+      error instanceof Error &&
+      /revision/i.test(error.message)
+    ) {
+      throw new ApplicationError(
+        "CONFLICT",
+        409,
+        "The requested historical revision is unavailable."
+      );
+    }
+    throw error;
+  }
+  if (revision !== undefined && materialized.revision !== revision) {
+    throw new ApplicationError(
+      "CONFLICT",
+      409,
+      "The requested historical revision is unavailable."
+    );
+  }
+  return materialized;
+}
+
+function directExchangeError(error: unknown): ApplicationError {
+  if (error instanceof ApplicationError) return error;
+  if (error instanceof ExchangeError) {
+    const status =
+      error.code === "INVALID_ARGUMENT" || error.code === "UNSUPPORTED_FORMAT" ? 400 : 422;
+    return new ApplicationError("INVALID_INPUT", status, error.message);
+  }
+  return new ApplicationError(
+    "INVALID_INPUT",
+    422,
+    error instanceof Error ? error.message : "The file conversion failed."
+  );
 }

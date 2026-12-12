@@ -1,37 +1,23 @@
 /**
- * Local Office <-> Univer UnitData conversion.
+ * Office <-> Workspace HTTP exchange helpers.
  *
- * `dsh-univer-office` performs conversion before it touches a Worktree.  The
- * Workspace plugin follows the same rule: the exchange SDK runs in the
- * harness process, while the resulting plain UnitData is sent through the
- * product's Worktree-local Unit contract.  No product trunk exchange task is
- * involved, so an import can be reviewed, discarded, or merged like any
- * other agent change.
+ * Office files are uploaded directly to Workspace Server's synchronous
+ * Worktree or Trunk exchange routes, and exports download raw Office bytes
+ * directly from the server. No client-side exchange-node conversion or
+ * client-chosen unitId is involved, so imported Units always own their
+ * authoritative server-generated unitId and embedded Worktree/Trunk Assets.
  *
  * @module dsh-univer-workspace-plugin/provider/local-exchange
  */
 
-import { Buffer } from "node:buffer";
-import { randomUUID } from "node:crypto";
-import { extname } from "node:path";
-import { v5 } from "uuid";
-import {
-  ExchangeFormat,
-  FormulaCalculationMode,
-  configureExchange,
-  exportToBuffer,
-  importBuffer,
-  type ExportOptions,
-  type IExchangeConfig,
-  type ImportOptions,
-} from "@univerjs-pro/exchange-node";
-import { UniverInstanceType } from "@univerjs/core";
+import { basename, extname } from "node:path";
+import type { WorkspaceHttpClient } from "./workspace-client.js";
+import { WorkspaceApiError, readJson } from "./api-errors.js";
+import { newIdempotencyKey, openResource, type CreatedDocument } from "./resources-api.js";
+import { narrowWorktreeUnit, type WorktreeUnitDescriptor } from "./worktree-api.js";
 
 export type LocalExchangeUnitType = "sheet" | "doc" | "slide" | "base";
 export type LocalExchangeFormat = "xlsx" | "csv" | "tsv" | "docx" | "pptx";
-
-/** Keep the product's 1 MiB JSON route limit from becoming a vague 413. */
-export const MAX_INITIAL_DATA_BYTES = 900 * 1024;
 
 export class LocalExchangeError extends Error {
   constructor(
@@ -40,8 +26,7 @@ export class LocalExchangeError extends Error {
       | "UNSUPPORTED_IMPORT_FORMAT"
       | "UNSUPPORTED_EXPORT_FORMAT"
       | "EXPORT_TYPE_MISMATCH"
-      | "INVALID_UNIT_DATA"
-      | "INITIAL_DATA_TOO_LARGE",
+      | "INVALID_UNIT_DATA",
     options?: ErrorOptions,
   ) {
     super(message, options);
@@ -56,11 +41,20 @@ export function inferImportUnitType(
 ): LocalExchangeUnitType {
   const extension = extname(fileName).toLowerCase();
   const inferred: LocalExchangeUnitType | undefined =
-    extension === ".xls" || extension === ".xlsx" || extension === ".csv" || extension === ".tsv"
+    extension === ".xls" ||
+    extension === ".xlsx" ||
+    extension === ".xlsm" ||
+    extension === ".csv" ||
+    extension === ".tsv"
       ? "sheet"
       : extension === ".doc" || extension === ".docx"
         ? "doc"
-        : extension === ".ppt" || extension === ".pptx"
+        : extension === ".ppt" ||
+            extension === ".pptx" ||
+            extension === ".pptm" ||
+            extension === ".ppsx" ||
+            extension === ".ppsm" ||
+            extension === ".potx"
           ? "slide"
           : undefined;
   if (
@@ -113,200 +107,195 @@ export function assertCompatibleExport(
   }
 }
 
-let configured: Promise<void> | undefined;
-
-/**
- * Exchange verifies the license with its key and otherwise runs on the free
- * tier. Credentials belong to the JS context, so they are set once before the
- * first conversion; a rejected configuration is retried by the next call.
- */
-export async function configureLocalExchange(credentials: Required<IExchangeConfig>): Promise<void> {
-  configured ??= configureExchange(credentials).catch((error: unknown) => {
-    configured = undefined;
-    throw error;
-  });
-  await configured;
+export interface ImportWorktreeOfficeFileInput {
+  readonly worktreeId: string;
+  readonly spaceId: string;
+  readonly parentNodeId: string | null;
+  readonly name: string;
+  readonly fileName: string;
+  readonly bytes: Uint8Array;
+  readonly unitType?: LocalExchangeUnitType;
+  readonly idempotencyKey?: string;
 }
 
-/** Convert an Office byte buffer to JSON-safe UnitData for a Worktree create. */
-export async function importUnitData(
-  bytes: Uint8Array,
-  fileName: string,
-  explicitType?: LocalExchangeUnitType,
-  idempotencyKey: string = randomUUID(),
-): Promise<{
-  readonly idempotencyKey: string;
+export interface ImportTrunkOfficeFileInput {
+  readonly spaceId: string;
+  readonly parentNodeId: string | null;
+  readonly name: string;
+  readonly fileName: string;
+  readonly bytes: Uint8Array;
+  readonly unitType?: LocalExchangeUnitType;
+  readonly idempotencyKey?: string;
+}
+
+export interface ImportedTrunkOfficeDocument extends CreatedDocument {
   readonly unitType: LocalExchangeUnitType;
-  readonly data: Readonly<Record<string, unknown>>;
-}> {
-  const unitType = inferImportUnitType(fileName, explicitType);
-  const format = importFormat(fileName);
-  const unitId = v5(`urn:univer:workspace:office:${idempotencyKey}`, v5.URL);
-  const options = { ...importOptions(unitType, format, fileName), unitId };
-  let data: unknown;
-  try {
-    // The SDK exposes one overload per Unit type; this function has already
-    // narrowed the runtime pair, so the union-to-overload cast is deliberate.
-    data = await importBuffer(Buffer.from(bytes), options as never);
-  } catch (error) {
-    throw new LocalExchangeError(
-      `Could not import ${fileName}: ${error instanceof Error ? error.message : String(error)}`,
-      "INVALID_UNIT_DATA",
-      { cause: error },
+}
+
+export interface ExportOfficeFileInput {
+  readonly worktreeId?: string;
+  readonly unitId: string;
+  readonly unitType: LocalExchangeUnitType;
+  readonly outputPath: string;
+  readonly revision?: number;
+}
+
+export interface ExportedOfficeFile {
+  readonly bytes: Uint8Array;
+  readonly format: LocalExchangeFormat;
+}
+
+/** Upload an Office file and create a new Unit inside a draft Worktree on the server. */
+export async function importWorktreeOfficeFile(
+  client: Pick<WorkspaceHttpClient, "request">,
+  input: ImportWorktreeOfficeFileInput,
+): Promise<WorktreeUnitDescriptor> {
+  const resolvedType = inferImportUnitType(input.fileName, input.unitType);
+  const query = buildImportQuery({
+    spaceId: input.spaceId,
+    parentNodeId: input.parentNodeId,
+    name: input.name,
+    unitType: resolvedType,
+  });
+  const form = buildUploadForm(input.bytes, input.fileName);
+  const response = await client.request(
+    `/api/worktrees/${encodeURIComponent(input.worktreeId)}/office-import?${query}`,
+    {
+      method: "POST",
+      headers: {
+        "Idempotency-Key": input.idempotencyKey ?? newIdempotencyKey(),
+      },
+      body: form,
+    },
+  );
+  const raw = await readJson(response, "worktree office import");
+  return narrowWorktreeUnit((raw as Record<string, unknown>).unit);
+}
+
+const TRUNK_IMPORT_ATTEMPT_LIMIT = 20;
+const TRUNK_IMPORT_RETRY_DELAY_MS = 250;
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function narrowCreatedOfficeNode(raw: unknown): {
+  readonly resourceId: string;
+  readonly nodeId: string;
+} {
+  const record = (raw ?? {}) as { node?: unknown };
+  const node = (record.node ?? null) as Record<string, unknown> | null;
+  const resource = (node?.resource ?? null) as Record<string, unknown> | null;
+  const nodeId = typeof node?.id === "string" ? node.id : undefined;
+  const resourceId = typeof resource?.id === "string" ? resource.id : undefined;
+  if (nodeId === undefined || resourceId === undefined || resource?.kind !== "univer") {
+    throw new WorkspaceApiError(
+      "workspace office import returned a malformed node",
+      502,
+      "MALFORMED_CREATE",
     );
   }
-  if (data === null || typeof data !== "object" || Array.isArray(data)) {
-    throw new LocalExchangeError("Exchange SDK returned invalid UnitData.", "INVALID_UNIT_DATA");
-  }
-  const json = toJsonObject(data as Record<string, unknown>);
-  const size = Buffer.byteLength(JSON.stringify(json), "utf8");
-  if (size > MAX_INITIAL_DATA_BYTES) {
-    throw new LocalExchangeError(
-      `Imported UnitData is ${String(size)} bytes; the Worktree create contract accepts at most ${String(MAX_INITIAL_DATA_BYTES)} bytes.`,
-      "INITIAL_DATA_TOO_LARGE",
-    );
-  }
-  return { unitType, data: json, idempotencyKey };
+  return { resourceId, nodeId };
 }
 
-/** Convert runtime UnitData to an Office byte buffer. */
-export async function exportUnitData(
-  data: Readonly<Record<string, unknown>>,
-  unitType: LocalExchangeUnitType,
-  outputPath: string,
-): Promise<Uint8Array> {
-  const format = inferExportFormat(outputPath);
-  assertCompatibleExport(unitType, format);
-  const json = toJsonObject(data);
-  const options = exportOptions(unitType, format, json);
-  try {
-    // As above, `unitType` and `format` are checked together immediately
-    // before this call, while the SDK models the valid pairs as overloads.
-    const output = await exportToBuffer(json as never, options as never);
-    return new Uint8Array(output);
-  } catch (error) {
-    throw new LocalExchangeError(
-      `Could not export ${unitType} Unit to ${outputPath}: ${error instanceof Error ? error.message : String(error)}`,
-      "INVALID_UNIT_DATA",
-      { cause: error },
-    );
+/** Upload an Office file and create a published Trunk Unit directly on the server. */
+export async function importTrunkOfficeFile(
+  client: Pick<WorkspaceHttpClient, "request">,
+  input: ImportTrunkOfficeFileInput,
+): Promise<ImportedTrunkOfficeDocument> {
+  const resolvedType = inferImportUnitType(input.fileName, input.unitType);
+  const query = buildImportQuery({
+    spaceId: input.spaceId,
+    parentNodeId: input.parentNodeId,
+    name: input.name,
+    unitType: resolvedType,
+  });
+  const idempotencyKey = input.idempotencyKey ?? newIdempotencyKey();
+  let created: { readonly resourceId: string; readonly nodeId: string } | undefined;
+  for (let attempt = 1; ; attempt++) {
+    const response = await client.request(`/api/resources/office-import?${query}`, {
+      method: "POST",
+      headers: { "Idempotency-Key": idempotencyKey },
+      body: buildUploadForm(input.bytes, input.fileName),
+    });
+    if (response.status === 202) {
+      if (attempt >= TRUNK_IMPORT_ATTEMPT_LIMIT) {
+        throw new WorkspaceApiError(
+          "workspace office import is still pending",
+          504,
+          "CREATE_PENDING",
+        );
+      }
+      await delay(TRUNK_IMPORT_RETRY_DELAY_MS);
+      continue;
+    }
+    created = narrowCreatedOfficeNode(await readJson(response, "resource office import"));
+    break;
   }
-}
-
-function importFormat(fileName: string): ExchangeFormat {
-  switch (extname(fileName).toLowerCase()) {
-    case ".xls":
-      return ExchangeFormat.XLS;
-    case ".xlsx":
-      return ExchangeFormat.XLSX;
-    case ".csv":
-      return ExchangeFormat.CSV;
-    case ".tsv":
-      return ExchangeFormat.TSV;
-    case ".doc":
-      return ExchangeFormat.DOC;
-    case ".docx":
-      return ExchangeFormat.DOCX;
-    case ".ppt":
-      return ExchangeFormat.PPT;
-    case ".pptx":
-      return ExchangeFormat.PPTX;
-    default:
-      throw new LocalExchangeError(
-        `Cannot infer import format from ${fileName}.`,
-        "UNSUPPORTED_IMPORT_FORMAT",
-      );
-  }
-}
-
-function instanceType(unitType: LocalExchangeUnitType): UniverInstanceType {
-  switch (unitType) {
-    case "sheet":
-      return UniverInstanceType.UNIVER_SHEET;
-    case "doc":
-      return UniverInstanceType.UNIVER_DOC;
-    case "slide":
-      return UniverInstanceType.UNIVER_SLIDE;
-    case "base":
-      return UniverInstanceType.UNIVER_BASE;
-  }
-}
-
-function importOptions(
-  unitType: LocalExchangeUnitType,
-  format: ExchangeFormat,
-  fileName: string,
-): ImportOptions & { readonly fileName: string } {
-  const base = { type: instanceType(unitType), format, fileName };
-  if (format === ExchangeFormat.XLSX && unitType === "sheet") {
-    return { ...base, formulaCalculation: FormulaCalculationMode.FORCED } as ImportOptions & {
-      readonly fileName: string;
-    };
-  }
-  // CSV/TSV accept an optional parser config. Supplying an empty object keeps
-  // the option shape stable across the beta.2 SDK overloads.
-  if (format === ExchangeFormat.CSV || format === ExchangeFormat.TSV) {
-    return { ...base, csv: {} } as ImportOptions & { readonly fileName: string };
-  }
-  return base as ImportOptions & { readonly fileName: string };
-}
-
-function exportOptions(
-  unitType: LocalExchangeUnitType,
-  format: LocalExchangeFormat,
-  data: Readonly<Record<string, unknown>>,
-): ExportOptions {
-  const type = instanceType(unitType);
-  const base = {
-    type,
-    format: format as ExchangeFormat,
-    ...(unitType === "sheet" ? { formulaCalculation: FormulaCalculationMode.NO } : {}),
+  const opened = await openResource(client, created.resourceId);
+  return {
+    resourceId: created.resourceId,
+    nodeId: created.nodeId,
+    unitId: opened.unitId,
+    unitType: resolvedType,
   };
-  if (format === "csv" || format === "tsv") {
-    const sheet = firstSheet(data);
-    if (sheet === undefined) {
-      throw new LocalExchangeError(
-        "CSV/TSV export requires at least one worksheet.",
-        "INVALID_UNIT_DATA",
-      );
-    }
-    return {
-      ...base,
-      csv: { worksheetId: sheet.id },
-    } as ExportOptions;
+}
+
+/** Export a Worktree or Trunk Unit to Office file bytes via the Workspace Server. */
+export async function exportOfficeFile(
+  client: Pick<WorkspaceHttpClient, "request">,
+  input: ExportOfficeFileInput,
+): Promise<ExportedOfficeFile> {
+  const format = inferExportFormat(input.outputPath);
+  assertCompatibleExport(input.unitType, format);
+  const params = new URLSearchParams({ format });
+  if (input.revision !== undefined) {
+    params.set("revision", String(input.revision));
   }
-  return base as ExportOptions;
-}
-
-function firstSheet(data: Readonly<Record<string, unknown>>): { readonly id: string } | undefined {
-  const order = data.sheetOrder;
-  const sheets = data.sheets;
-  if (
-    !Array.isArray(order) ||
-    sheets === null ||
-    typeof sheets !== "object" ||
-    Array.isArray(sheets)
-  )
-    return undefined;
-  const id = order.find((entry): entry is string => typeof entry === "string");
-  return id === undefined ? undefined : { id };
-}
-
-/** Round-trip through JSON so the product request cannot contain exotic values. */
-function toJsonObject(value: Record<string, unknown>): Readonly<Record<string, unknown>> {
-  try {
-    const encoded = JSON.stringify(value);
-    if (encoded === undefined) throw new Error("value is not JSON serializable");
-    const decoded = JSON.parse(encoded) as unknown;
-    if (decoded === null || typeof decoded !== "object" || Array.isArray(decoded)) {
-      throw new Error("value is not a JSON object");
-    }
-    return decoded as Readonly<Record<string, unknown>>;
-  } catch (error) {
-    throw new LocalExchangeError(
-      `UnitData is not JSON serializable: ${error instanceof Error ? error.message : String(error)}`,
-      "INVALID_UNIT_DATA",
-      { cause: error },
+  const path =
+    input.worktreeId === undefined
+      ? `/api/units/${encodeURIComponent(input.unitId)}/export?${params}`
+      : `/api/worktrees/${encodeURIComponent(input.worktreeId)}/units/${encodeURIComponent(input.unitId)}/export?${params}`;
+  const response = await client.request(path, { method: "GET" });
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as {
+      error?: { code?: string; message?: string };
+    };
+    throw new WorkspaceApiError(
+      `workspace office export failed: ${body.error?.message ?? response.statusText}`,
+      response.status,
+      body.error?.code ?? "WORKSPACE_ERROR",
     );
   }
+  return {
+    bytes: new Uint8Array(await response.arrayBuffer()),
+    format,
+  };
+}
+
+function buildImportQuery(input: {
+  readonly spaceId: string;
+  readonly parentNodeId: string | null;
+  readonly name: string;
+  readonly unitType: LocalExchangeUnitType;
+}): URLSearchParams {
+  const params = new URLSearchParams({
+    spaceId: input.spaceId,
+    name: input.name,
+    unitType: input.unitType,
+  });
+  if (input.parentNodeId !== null && input.parentNodeId !== "") {
+    params.set("parentNodeId", input.parentNodeId);
+  }
+  return params;
+}
+
+function buildUploadForm(bytes: Uint8Array, fileName: string): FormData {
+  const form = new FormData();
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  form.append("file", new Blob([copy]), basename(fileName) || "upload");
+  return form;
 }

@@ -30,6 +30,11 @@ import type {
   ListIssuesQuery,
 } from "../provider/issues-api.ts";
 import type {
+  ExportOfficeFileInput,
+  ExportedOfficeFile,
+  ImportWorktreeOfficeFileInput,
+} from "../provider/local-exchange.ts";
+import type {
   CreatedDocument,
   CreateWorktreeLocalUnitInput,
   OpenedWorktreeUnit,
@@ -245,7 +250,7 @@ export abstract class UniverWorkspaceService extends Service {
   /** Inspect stable structured Unit content with the SDK inspection contract. */
   abstract inspectUnit(userId: string, input: InspectUnitInput): Promise<ContentInspectionResult>;
 
-  /** Export synchronized UnitData for local Office conversion. */
+  /** Export synchronized UnitData for inspection, markdown, HTML view, and render tools. */
   abstract exportUnitData(
     userId: string,
     input: {
@@ -255,6 +260,18 @@ export abstract class UniverWorkspaceService extends Service {
       readonly revision?: number;
     },
   ): Promise<CollaborationUnitData>;
+
+  /** Upload an Office file and create a new Unit inside a draft Worktree on the server. */
+  abstract importWorktreeOfficeFile(
+    userId: string,
+    input: ImportWorktreeOfficeFileInput,
+  ): Promise<WorktreeUnitDescriptor>;
+
+  /** Export a Worktree or Trunk Unit to Office bytes on the server. */
+  abstract exportOfficeFile(
+    userId: string,
+    input: ExportOfficeFileInput,
+  ): Promise<ExportedOfficeFile>;
 
   /** Execute a write in Worktree scope and commit the resulting changeset. */
   abstract editUnit(

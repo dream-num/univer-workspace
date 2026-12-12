@@ -38,7 +38,7 @@ export function apply(ctx: Context, config: Config): void {
     const disposeIssue = registerIssueTool(ctx);
     const disposeWorktree = registerWorktreeTools(ctx);
     const disposeEdit = registerEditTool(ctx);
-    const disposeExchange = registerExchangeTools(ctx, config);
+    const disposeExchange = registerExchangeTools(ctx);
     const disposeMarkdown = registerMarkdownTool(ctx, config);
     const disposeMarkdownExport = registerMarkdownExportTool(ctx);
     const disposeUnit = registerUnitTool(ctx);

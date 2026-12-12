@@ -73,7 +73,7 @@ for (const entry of pluginManifest.files) {
 // binding version pnpm installed beside the wrapper so the desktop install is
 // reproducible.
 const nativeDependencies = {};
-for (const wrapper of ["engine-formula-rust", "exchange-node"]) {
+for (const wrapper of ["engine-formula-rust"]) {
   const wrapperRoot = await realpath(join(pluginSource, "node_modules/@univerjs-pro", wrapper));
   const manifest = JSON.parse(await readFile(join(wrapperRoot, "package.json"), "utf8"));
   const name = `@univerjs-pro/${wrapper}-binding`;

@@ -91,7 +91,6 @@ function setup(unitType: string, output: object, payload?: Uint8Array, pages = 2
       executeAndCommit: vi.fn(),
       exportUnitData: vi.fn(async () => JSON.parse(JSON.stringify(unitData))),
     },
-    exchange: { license: "", licenseKey: "" },
     renderer: createRendererClient({
       url: "http://renderer:3000",
       rendererToken: token,

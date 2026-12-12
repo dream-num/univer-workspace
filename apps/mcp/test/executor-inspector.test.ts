@@ -38,12 +38,12 @@ describe("executor processes and the Node inspector", () => {
 
   it("keeps the inspector closed in a conversion job that receives SIGUSR1", async () => {
     const result = await runConversionJob(
-      { kind: "import", bytes: new Uint8Array([0]), options: { fileName: "x.xlsx", type: 2 } },
+      { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
       { license: "license", licenseKey: "key" },
       AbortSignal.timeout(10_000),
       new URL("./fixtures/job-inspector.mjs", import.meta.url),
     );
-    expect(result).toEqual({ inspector: "closed" });
+    expect(result).toMatchObject({ value: { inspector: "closed" } });
   });
 
   it("refuses Node inspector flags on the production executor", () => {

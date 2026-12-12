@@ -57,11 +57,9 @@
     "@univerkit/html-view": "1.0.0-rc.3",
     "@univerjs-pro/collaboration": "1.7.0-alpha.1",
     "@univerjs-pro/embed": "1.7.0-alpha.1",
-    "@univerjs-pro/exchange-node": "1.7.0-alpha.1",
     "@univerjs-pro/resources": "1.7.0-alpha.1",
     "@univerjs/core": "1.7.0-alpha.1",
-    "@univerjs/protocol": "1.7.0-alpha.1",
-    "uuid": "^14.0.0"
+    "@univerjs/protocol": "1.7.0-alpha.1"
   },
   "devDependencies": {
     "@univerjs-pro/boards": "1.7.0-alpha.1",

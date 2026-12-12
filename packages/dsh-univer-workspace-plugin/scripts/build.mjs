@@ -18,7 +18,6 @@ const external = [
   // them out of both host and worker bundles so Node resolves the platform
   // package from the plugin's production dependency boundary.
   "@univerjs-pro/engine-formula-rust-binding",
-  "@univerjs-pro/exchange-node-binding",
 ];
 
 // @univerjs-pro/exchange-node's ESM entry only re-exports its CJS build, so the
@@ -111,7 +110,6 @@ await build({
   external: [
     "node:*",
     "@univerjs-pro/engine-formula-rust-binding",
-    "@univerjs-pro/exchange-node-binding",
   ],
   sourcemap: false,
   minifyWhitespace: process.env.UWA_DESKTOP_BUILD === "1",

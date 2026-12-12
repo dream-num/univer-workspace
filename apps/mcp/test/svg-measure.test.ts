@@ -38,7 +38,6 @@ function setup(configured = true) {
     signal: new AbortController().signal,
     usage: { executor: "none", cost: { ...zeroCost } },
     runtime: { executeRead: vi.fn(), executeAndCommit: vi.fn(), exportUnitData: vi.fn() },
-    exchange: { license: "", licenseKey: "" },
     renderer: createRendererClient({
       url: configured ? "http://renderer:3000" : undefined,
       operations: new Set(configured ? ["measureText"] : []),

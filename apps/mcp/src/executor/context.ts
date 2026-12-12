@@ -1,7 +1,6 @@
 import type {
   WorkspaceContentRuntimeOperations,
   WorkspaceContentSource,
-  WorkspaceUnitExchangeDependencies,
   WorkspaceTypstMaterializer,
   WorkspaceSourceFiles,
   WorkspaceCompileTypstResult,
@@ -27,10 +26,6 @@ export interface OpContext {
   readonly runtime: BoundRuntime;
   compileTypst?(bundle: WorkspaceSourceFiles): Promise<WorkspaceCompileTypstResult>;
   readonly materializer?: WorkspaceTypstMaterializer;
-  readonly exchange: Pick<
-    WorkspaceUnitExchangeDependencies,
-    "license" | "licenseKey" | "importBuffer" | "exportToBuffer"
-  >;
   readonly renderer?: RendererClient;
   onCreateUnit?(): void;
   http(): WorkspaceHttp;

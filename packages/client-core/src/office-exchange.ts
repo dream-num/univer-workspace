@@ -1,89 +1,19 @@
-import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
-import { extname } from "node:path";
-import { v5 } from "uuid";
-import {
-  ExchangeFormat,
-  FormulaCalculationMode,
-  configureExchange,
-  exportToBuffer,
-  exportToFile,
-  importBuffer,
-  importFile,
-  type BufferImportOptions,
-  type ExportOptions,
-  type IExchangeConfig,
-  type ImportOptions,
-} from "@univerjs-pro/exchange-node";
-import { UniverInstanceType } from "@univerjs/core";
+import { readFile, writeFile } from "node:fs/promises";
+import { basename, extname } from "node:path";
 import { workspaceError } from "./errors.js";
-import { isForkAddress } from "./fork.js";
-import type { WorkspaceContentRuntimeOperations } from "./content-runtime.js";
-import type { WorkspaceRuntimeTarget } from "./runtime-target.js";
+import { isForkAddress, WorkspaceForkFeature } from "./fork.js";
+import { isWorkspaceRecord, type AuthenticatedWorkspaceHttp } from "./http.js";
 import type { WorkspaceUnitType } from "./space-model.js";
-import type { WorkspaceUnit } from "./worktree-model.js";
-import type { WorkspaceContentSource } from "./runtime-source.js";
-import { resolveWorkspaceExportImages } from "./export-images.js";
+import { parseUnit, type WorkspaceUnit } from "./worktree-model.js";
 
-type WorkspaceExchangeUnitType =
-  | UniverInstanceType.UNIVER_SHEET
-  | UniverInstanceType.UNIVER_BASE
-  | UniverInstanceType.UNIVER_DOC
-  | UniverInstanceType.UNIVER_SLIDE;
-type ImportOfficeFile = (
-  path: string,
-  options: ImportOptions,
-) => Promise<Readonly<Record<string, unknown>>>;
-type ExportOfficeFile = (
-  data: Readonly<Record<string, unknown>>,
-  path: string,
-  options: ExportOptions,
-) => Promise<void>;
-
-type ImportOfficeBuffer = (
-  input: Buffer,
-  options: BufferImportOptions,
-) => Promise<Readonly<Record<string, unknown>>>;
-type ExportOfficeBuffer = (
-  data: Readonly<Record<string, unknown>>,
-  options: ExportOptions,
-) => Promise<Buffer>;
-
-const importOfficeFile = importFile as unknown as ImportOfficeFile;
-const exportOfficeFile = exportToFile as unknown as ExportOfficeFile;
-const importOfficeBuffer = importBuffer as unknown as ImportOfficeBuffer;
-const exportOfficeBuffer = exportToBuffer as unknown as ExportOfficeBuffer;
+export type WorkspaceExchangeUnitType = Exclude<WorkspaceUnitType, "board" | "pdf">;
+export type WorkspaceExchangeExportFormat = "xlsx" | "csv" | "tsv" | "docx" | "pptx";
 
 export interface WorkspaceUnitExchangeDependencies {
-  /** Exchange verifies the license with its key; without both it runs on the free tier. */
-  readonly license: string;
-  readonly licenseKey: string;
-  readonly configureExchange?: (config: IExchangeConfig) => Promise<void>;
-  readonly resolveImageAsset: WorkspaceContentSource["resolveImageAsset"];
-  readonly runtime: Pick<WorkspaceContentRuntimeOperations, "exportUnitData">;
-  readonly exportToFile?: ExportOfficeFile;
-  readonly importFile?: ImportOfficeFile;
-  readonly exportToBuffer?: ExportOfficeBuffer;
-  readonly importBuffer?: ImportOfficeBuffer;
-  /**
-   * "process" (default) configures the credentials once per process.
-   * "per-operation" never touches the process configuration and passes the
-   * credentials with each export, so one process can serve many licenses.
-   */
-  readonly licenseMode?: "process" | "per-operation";
-  readonly createUnit: (input: {
-    readonly idempotencyKey?: string;
-    readonly initialData: Readonly<Record<string, unknown>>;
-    readonly name: string;
-    readonly parentNodeId?: string;
-    readonly spaceId: string;
-    readonly type: WorkspaceUnitType;
-    readonly worktreeId: string;
-  }) => Promise<WorkspaceUnit>;
-  readonly resolveRuntimeTarget: (input: {
-    readonly unitId: string;
-    readonly worktreeId: string;
-  }) => Promise<WorkspaceRuntimeTarget>;
+  readonly authenticatedHttp: AuthenticatedWorkspaceHttp;
+  readonly onCreateUnit?: () => void;
+  readonly signal?: AbortSignal;
 }
 
 export interface WorkspaceImportFileInput {
@@ -92,7 +22,7 @@ export interface WorkspaceImportFileInput {
   readonly parentNodeId?: string;
   readonly sourcePath: string;
   readonly spaceId: string;
-  readonly type?: Exclude<WorkspaceUnitType, "board" | "pdf">;
+  readonly type?: WorkspaceExchangeUnitType;
   readonly worktreeId: string;
 }
 
@@ -102,7 +32,7 @@ export interface WorkspaceImportFileResult {
   readonly nodeId: string;
   readonly resourceId: string;
   readonly sourcePath: string;
-  readonly type: Exclude<WorkspaceUnitType, "board" | "pdf">;
+  readonly type: WorkspaceExchangeUnitType;
   readonly unitId: string;
   readonly worktreeId: string;
 }
@@ -115,7 +45,7 @@ export interface WorkspaceExportFileInput {
 
 export interface WorkspaceExportFileResult {
   readonly outputPath: string;
-  readonly type: Exclude<WorkspaceUnitType, "board" | "pdf">;
+  readonly type: WorkspaceExchangeUnitType;
   readonly unitId: string;
   readonly worktreeId: string;
 }
@@ -131,119 +61,105 @@ export interface WorkspaceImportBufferResult extends Omit<WorkspaceImportFileRes
 }
 
 export interface WorkspaceExportBufferInput {
-  readonly format: "xlsx" | "docx" | "pptx";
+  readonly format: WorkspaceExchangeExportFormat;
   readonly unitId: string;
   readonly worktreeId: string;
 }
 
 export interface WorkspaceExportBufferResult {
   readonly bytes: Uint8Array;
-  readonly format: "xlsx" | "docx" | "pptx";
-  readonly type: Exclude<WorkspaceUnitType, "board" | "pdf">;
+  readonly format: WorkspaceExchangeExportFormat;
+  readonly type: WorkspaceExchangeUnitType;
   readonly unitId: string;
   readonly worktreeId: string;
 }
 
-type ImportedUnitFields = Omit<WorkspaceImportFileResult, "sourcePath">;
-
 export class WorkspaceUnitExchangeFeature {
-  private configured: Promise<void> | undefined;
+  private readonly dependencies: WorkspaceUnitExchangeDependencies;
 
-  public constructor(private readonly dependencies: WorkspaceUnitExchangeDependencies) {
-    if (
-      dependencies.licenseMode === "per-operation" &&
-      (nonEmpty(dependencies.license) === undefined) !==
-        (nonEmpty(dependencies.licenseKey) === undefined)
-    ) {
-      throw workspaceError(
-        "workspace-exchange-license-incomplete",
-        "Per-operation exchange needs both license and licenseKey, or neither for the free tier.",
-      );
-    }
+  public constructor(
+    dependencies: AuthenticatedWorkspaceHttp | WorkspaceUnitExchangeDependencies,
+  ) {
+    this.dependencies =
+      typeof dependencies === "function" ? { authenticatedHttp: dependencies } : dependencies;
   }
 
   public async importFile(input: WorkspaceImportFileInput): Promise<WorkspaceImportFileResult> {
-    const imported = await this.importUnit(input, input.sourcePath, (options) =>
-      (this.dependencies.importFile ?? importOfficeFile)(input.sourcePath, options),
-    );
+    const bytes = new Uint8Array(await readFile(input.sourcePath));
+    const { fileName: _fileName, ...imported } = await this.importBuffer({
+      ...input,
+      bytes,
+      fileName: basename(input.sourcePath),
+    });
     return { ...imported, sourcePath: input.sourcePath };
   }
 
-  public async importBuffer(input: WorkspaceImportBufferInput): Promise<WorkspaceImportBufferResult> {
-    const imported = await this.importUnit(input, input.fileName, (options) =>
-      (this.dependencies.importBuffer ?? importOfficeBuffer)(
-        Buffer.from(input.bytes.buffer, input.bytes.byteOffset, input.bytes.byteLength),
-        { ...options, fileName: input.fileName } as BufferImportOptions,
-      ),
-    );
-    return { ...imported, fileName: input.fileName };
-  }
-
-  public async exportFile(input: WorkspaceExportFileInput): Promise<WorkspaceExportFileResult> {
-    const prepared = await this.prepareExport(input, () => inferExportFormat(input.outputPath));
-    await (this.dependencies.exportToFile ?? exportOfficeFile)(
-      prepared.data,
-      input.outputPath,
-      this.exportOptions(prepared.type, prepared.format),
-    );
-    return {
-      outputPath: input.outputPath,
-      type: prepared.type,
-      unitId: prepared.unitId,
-      worktreeId: input.worktreeId,
-    };
-  }
-
-  public async exportBuffer(input: WorkspaceExportBufferInput): Promise<WorkspaceExportBufferResult> {
-    const prepared = await this.prepareExport(input, () => bufferExportFormat(input.format));
-    const output = await (this.dependencies.exportToBuffer ?? exportOfficeBuffer)(
-      prepared.data,
-      this.exportOptions(prepared.type, prepared.format),
-    );
-    return {
-      bytes: new Uint8Array(output),
-      format: input.format,
-      type: prepared.type,
-      unitId: prepared.unitId,
-      worktreeId: input.worktreeId,
-    };
-  }
-
-  private async importUnit(
-    input: Omit<WorkspaceImportFileInput, "sourcePath">,
-    fileName: string,
-    convert: (options: ImportOptions) => Promise<Readonly<Record<string, unknown>>>,
-  ): Promise<ImportedUnitFields> {
-    const type = inferImportType(fileName, input.type);
-    const unitType = toInstanceType(type);
-    await this.configureExchange();
-    // Workspace reserves the same ID for this operation, including retries and fork writes.
-    const idempotencyKey = input.idempotencyKey ?? randomUUID();
-    const unitId = v5(`urn:univer:workspace:office:${idempotencyKey}`, v5.URL);
-    const imported = await convert({ ...importOptions(fileName, unitType), unitId });
+  public async importBuffer(
+    input: WorkspaceImportBufferInput,
+  ): Promise<WorkspaceImportBufferResult> {
+    const type = inferImportType(input.fileName, input.type);
     const explicitName = nonEmpty(input.name);
-    const name =
-      explicitName ??
-      nonEmpty(imported["name"]) ??
-      nonEmpty(imported["title"]) ??
-      `Imported ${type}`;
-    const initialData = {
-      ...imported,
-      ...(explicitName === undefined ? {} : { name: explicitName }),
-    } as Readonly<Record<string, unknown>>;
-    const created = await this.dependencies.createUnit({
-      initialData,
-      name,
+    const idempotencyKey = input.idempotencyKey ?? randomUUID();
+    const http = await this.dependencies.authenticatedHttp();
+    const query = new URLSearchParams({
       spaceId: input.spaceId,
-      type,
-      worktreeId: input.worktreeId,
       ...(input.parentNodeId === undefined ? {} : { parentNodeId: input.parentNodeId }),
-      idempotencyKey,
+      ...(explicitName === undefined ? {} : { name: explicitName }),
+      ...(input.type === undefined ? {} : { unitType: input.type }),
+    }).toString();
+    const formBody = new FormData();
+    formBody.append(
+      "file",
+      new Blob([new Uint8Array(input.bytes)], { type: "application/octet-stream" }),
+      basename(input.fileName) || "import",
+    );
+    this.dependencies.signal?.throwIfAborted();
+    this.dependencies.onCreateUnit?.();
+
+    let created: WorkspaceUnit;
+    if (isForkAddress(input.worktreeId)) {
+      const fork = await new WorkspaceForkFeature(this.dependencies.authenticatedHttp).get(
+        input.worktreeId,
+      );
+      const body = await http.json(`/api/forks/${encodeURIComponent(fork.id)}/office-import?${query}`, {
+        formBody,
+        idempotencyKey,
+        method: "POST",
+        ...(this.dependencies.signal === undefined ? {} : { signal: this.dependencies.signal }),
+      });
+      const worktreeId =
+        isWorkspaceRecord(body["worktree"]) && typeof body["worktree"]["id"] === "string"
+          ? body["worktree"]["id"]
+          : "";
+      if (worktreeId === "") {
+        throw workspaceError(
+          "workspace-result-mismatch",
+          "Workspace import response did not include the fork Worktree ID.",
+        );
+      }
+      created = parseUnit(body["unit"], worktreeId);
+    } else {
+      const body = await http.json(
+        `/api/worktrees/${encodeURIComponent(input.worktreeId)}/office-import?${query}`,
+        {
+          formBody,
+          idempotencyKey,
+          method: "POST",
+          ...(this.dependencies.signal === undefined ? {} : { signal: this.dependencies.signal }),
+        },
+      );
+      created = parseUnit(body["unit"], input.worktreeId);
+    }
+
+    requireCreatedUnit(created, {
+      ...input,
+      ...(explicitName === undefined ? {} : { name: explicitName }),
+      type,
     });
-    requireCreatedUnit(created, { ...input, name, type });
     return {
       committed: true,
-      name,
+      fileName: input.fileName,
+      name: created.name,
       nodeId: created.nodeId,
       resourceId: created.resourceId,
       type,
@@ -252,91 +168,72 @@ export class WorkspaceUnitExchangeFeature {
     };
   }
 
-  private async prepareExport(
-    input: { readonly unitId: string; readonly worktreeId: string },
-    formatOf: () => ExchangeFormat,
-  ): Promise<{
-    readonly data: Readonly<Record<string, unknown>>;
-    readonly format: ExchangeFormat;
-    readonly type: Exclude<WorkspaceUnitType, "board" | "pdf">;
-    readonly unitId: string;
-  }> {
-    const target = await this.dependencies.resolveRuntimeTarget({
+  public async exportFile(input: WorkspaceExportFileInput): Promise<WorkspaceExportFileResult> {
+    const format = inferExportFormat(input.outputPath);
+    const exported = await this.exportBuffer({
+      format,
       unitId: input.unitId,
       worktreeId: input.worktreeId,
     });
-    if (target.unitType === "board") {
-      throw workspaceError(
-        "workspace-unit-type-unsupported",
-        "Workspace file exchange does not support Board Units.",
-        { unitId: input.unitId },
-      );
-    }
-    const type = target.unitType;
-    const format = formatOf();
-    requireCompatibleExport(type, format);
-    await this.configureExchange();
-    const result: unknown = await this.dependencies.runtime.exportUnitData({ target });
-    if (!isRecord(result) || result["id"] !== target.unitId) {
-      throw workspaceError(
-        "workspace-exchange-unit-data-invalid",
-        `Workspace runtime exported invalid UnitData for ${target.unitId}.`,
-      );
-    }
+    await writeFile(input.outputPath, exported.bytes);
     return {
-      data: await resolveWorkspaceExportImages(
-        result,
-        input.worktreeId,
-        this.dependencies.resolveImageAsset,
-      ),
-      format,
-      type,
-      unitId: target.unitId,
+      outputPath: input.outputPath,
+      type: exported.type,
+      unitId: exported.unitId,
+      worktreeId: input.worktreeId,
     };
   }
 
-  private exportOptions(
-    type: Exclude<WorkspaceUnitType, "board" | "pdf">,
-    format: ExchangeFormat,
-  ): ExportOptions {
-    const unitType = toInstanceType(type);
-    const license = nonEmpty(this.dependencies.license)?.trim();
-    const licenseKey = nonEmpty(this.dependencies.licenseKey)?.trim();
+  public async exportBuffer(
+    input: WorkspaceExportBufferInput,
+  ): Promise<WorkspaceExportBufferResult> {
+    const format = requireExportFormat(input.format);
+    const http = await this.dependencies.authenticatedHttp();
+    let resolvedWorktreeId = input.worktreeId;
+    if (isForkAddress(input.worktreeId)) {
+      const fork = await new WorkspaceForkFeature(this.dependencies.authenticatedHttp).get(
+        input.worktreeId,
+      );
+      if (fork.worktree === null) {
+        throw workspaceError("NOT_FOUND", "The fork has no open Worktree to export from.", {
+          status: 404,
+        });
+      }
+      resolvedWorktreeId = fork.worktree.id;
+    }
+    const query = new URLSearchParams({ format }).toString();
+    const response = await http.request(
+      `/api/worktrees/${encodeURIComponent(resolvedWorktreeId)}/units/${encodeURIComponent(input.unitId)}/export?${query}`,
+      {
+        acceptEncoding: "identity",
+        method: "GET",
+        ...(this.dependencies.signal === undefined ? {} : { signal: this.dependencies.signal }),
+      },
+    );
+    const type = parseExportUnitType(response.headers.get("x-univer-unit-type"));
+    const bytes = new Uint8Array(await response.arrayBuffer());
     return {
+      bytes,
       format,
-      type: unitType,
-      ...(unitType === UniverInstanceType.UNIVER_SHEET
-        ? { formulaCalculation: FormulaCalculationMode.NO }
-        : {}),
-      ...(this.dependencies.licenseMode === "per-operation" &&
-      license !== undefined &&
-      licenseKey !== undefined
-        ? { license, licenseKey }
-        : {}),
-    } as ExportOptions;
-  }
-
-  // Exchange credentials belong to the JS context, so set them once before the
-  // first conversion; a rejected configuration is retried by the next call.
-  private async configureExchange(): Promise<void> {
-    if (this.dependencies.licenseMode === "per-operation") return;
-    this.configured ??= (this.dependencies.configureExchange ?? configureExchange)({
-      license: this.dependencies.license,
-      licenseKey: this.dependencies.licenseKey,
-    }).catch((error: unknown) => {
-      this.configured = undefined;
-      throw error;
-    });
-    await this.configured;
+      type,
+      unitId: input.unitId,
+      worktreeId: input.worktreeId,
+    };
   }
 }
 
 function inferImportType(
   sourcePath: string,
-  explicit?: Exclude<WorkspaceUnitType, "board" | "pdf">,
-): Exclude<WorkspaceUnitType, "board" | "pdf"> {
+  explicit?: WorkspaceExchangeUnitType,
+): WorkspaceExchangeUnitType {
   const extension = extname(sourcePath).toLowerCase();
-  if (extension === ".xls" || extension === ".xlsx") {
+  if (
+    extension === ".xls" ||
+    extension === ".xlsx" ||
+    extension === ".xlsm" ||
+    extension === ".csv" ||
+    extension === ".tsv"
+  ) {
     if (explicit === undefined || explicit === "sheet" || explicit === "base") {
       return explicit ?? "sheet";
     }
@@ -351,86 +248,57 @@ function inferImportType(
   );
 }
 
-function inferExportFormat(outputPath: string): ExchangeFormat {
+function inferExportFormat(outputPath: string): WorkspaceExchangeExportFormat {
   switch (extname(outputPath).toLowerCase()) {
     case ".xlsx":
-      return ExchangeFormat.XLSX;
+      return "xlsx";
+    case ".csv":
+      return "csv";
+    case ".tsv":
+      return "tsv";
     case ".docx":
-      return ExchangeFormat.DOCX;
+      return "docx";
     case ".pptx":
-      return ExchangeFormat.PPTX;
+      return "pptx";
     default:
       throw workspaceError(
         "workspace-exchange-export-format-unsupported",
-        "Export output must end in .xlsx, .docx, or .pptx.",
+        "Export output must end in .xlsx, .csv, .tsv, .docx, or .pptx.",
       );
   }
 }
 
-function requireCompatibleExport(
-  type: Exclude<WorkspaceUnitType, "board" | "pdf">,
-  format: ExchangeFormat,
-): void {
-  const compatible =
-    ((type === "sheet" || type === "base") && format === ExchangeFormat.XLSX) ||
-    (type === "doc" && format === ExchangeFormat.DOCX) ||
-    (type === "slide" && format === ExchangeFormat.PPTX);
-  if (!compatible) {
-    throw workspaceError(
-      "workspace-exchange-export-format-mismatch",
-      `Cannot export a ${type} Unit as ${format}.`,
-    );
+function requireExportFormat(format: string): WorkspaceExchangeExportFormat {
+  if (
+    format === "xlsx" ||
+    format === "csv" ||
+    format === "tsv" ||
+    format === "docx" ||
+    format === "pptx"
+  ) {
+    return format;
   }
+  throw workspaceError(
+    "workspace-exchange-export-format-unsupported",
+    "Export format must be xlsx, csv, tsv, docx, or pptx.",
+  );
 }
 
-function toInstanceType(type: Exclude<WorkspaceUnitType, "board" | "pdf">): WorkspaceExchangeUnitType {
-  switch (type) {
-    case "sheet":
-      return UniverInstanceType.UNIVER_SHEET;
-    case "base":
-      return UniverInstanceType.UNIVER_BASE;
-    case "doc":
-      return UniverInstanceType.UNIVER_DOC;
-    case "slide":
-      return UniverInstanceType.UNIVER_SLIDE;
+function parseExportUnitType(value: string | null): WorkspaceExchangeUnitType {
+  if (value === "sheet" || value === "base" || value === "doc" || value === "slide") {
+    return value;
   }
-}
-
-function bufferExportFormat(format: WorkspaceExportBufferInput["format"]): ExchangeFormat {
-  switch (format) {
-    case "xlsx":
-      return ExchangeFormat.XLSX;
-    case "docx":
-      return ExchangeFormat.DOCX;
-    case "pptx":
-      return ExchangeFormat.PPTX;
-    default:
-      throw workspaceError(
-        "workspace-exchange-export-format-unsupported",
-        "Export format must be xlsx, docx, or pptx.",
-      );
-  }
-}
-
-function importOptions(sourcePath: string, type: WorkspaceExchangeUnitType): ImportOptions {
-  const extension = extname(sourcePath).toLowerCase();
-  const format = [".pptm", ".ppsx", ".ppsm", ".potx"].includes(extension)
-    ? ExchangeFormat.PPTX
-    : undefined;
-  return {
-    type,
-    ...(format === undefined ? {} : { format }),
-    ...(type === UniverInstanceType.UNIVER_SHEET && extension === ".xlsx"
-      ? { formulaCalculation: FormulaCalculationMode.FORCED }
-      : {}),
-  } as ImportOptions;
+  throw workspaceError(
+    "workspace-result-mismatch",
+    "Workspace export response did not identify a valid Unit type.",
+  );
 }
 
 function requireCreatedUnit(
   unit: WorkspaceUnit,
   input: Omit<WorkspaceImportFileInput, "sourcePath"> & {
-    readonly name: string;
-    readonly type: Exclude<WorkspaceUnitType, "board" | "pdf">;
+    readonly name?: string;
+    readonly type: WorkspaceExchangeUnitType;
   },
 ): asserts unit is WorkspaceUnit & { readonly nodeId: string } {
   if (
@@ -439,7 +307,7 @@ function requireCreatedUnit(
     unit.source !== "worktree" ||
     unit.nodeId === null ||
     unit.type !== input.type ||
-    unit.name !== input.name ||
+    (input.name !== undefined && unit.name !== input.name) ||
     unit.target?.spaceId !== input.spaceId ||
     unit.target.parentNodeId !== (input.parentNodeId ?? null)
   ) {
@@ -451,9 +319,5 @@ function requireCreatedUnit(
 }
 
 function nonEmpty(value: unknown): string | undefined {
-  return typeof value === "string" && value.trim() !== "" ? value : undefined;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }

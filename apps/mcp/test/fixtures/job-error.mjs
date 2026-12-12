@@ -3,7 +3,7 @@ process.once("message", (message) => {
     {
       ok: false,
       error: {
-        code: message.options.fileName,
+        code: message.targetUnitId,
         message: "failed at /private/secret/input.xlsx",
         detail: {
           diagnostics: [{

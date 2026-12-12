@@ -226,26 +226,53 @@ describe("Workspace forks", () => {
   });
 
   it("imports through a fork into the Worktree that the fork's write opened", async () => {
-    const feature = new WorkspaceUnitExchangeFeature({
-      configureExchange: async () => undefined,
-      createUnit: async (input) => ({
-        activationState: "notApplicable", change: "added", draftHeadRevision: 0, fileState: null, freshness: null, mergeResult: "pending",
-        name: input.name, nodeId: "n7", resourceId: "r7", source: "worktree",
-        target: { parentNodeId: null, spaceId: input.spaceId }, type: input.type, unitId: "u7", worktreeId: "w1",
+    const unit = {
+      activationState: "notApplicable",
+      change: "added",
+      draftHeadRevision: 0,
+      fileState: null,
+      freshness: null,
+      mergeResult: "pending",
+      name: "Imported",
+      nodeId: "n7",
+      resourceId: "r7",
+      source: "worktree",
+      target: { parentNodeId: null, spaceId: "s1" },
+      unitId: "u7",
+      unitType: "sheet",
+    };
+    const fetcher: typeof fetch = async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/forks/lookup") return Response.json(fork());
+      if (url.pathname === "/api/forks/f1/office-import") {
+        return Response.json({ worktree: worktree([]), unit }, { status: 201 });
+      }
+      if (url.pathname === "/api/worktrees/w2/office-import") {
+        return Response.json({ unit: { ...unit, target: { parentNodeId: null, spaceId: "other" } } }, { status: 201 });
+      }
+      return Response.json({ error: { code: "NOT_FOUND", message: "Not found." } }, { status: 404 });
+    };
+    const http = new WorkspaceHttp({ cookie: "workspace_session=test", fetcher, origin: "https://workspace.test", role: "client" });
+    const feature = new WorkspaceUnitExchangeFeature(async () => http);
+    await expect(
+      feature.importBuffer({
+        bytes: new Uint8Array([1, 2, 3]),
+        fileName: "report.xlsx",
+        spaceId: "s1",
+        worktreeId: "agent/fix",
       }),
-      exportToFile: async () => undefined,
-      importFile: async () => ({ id: "converted", name: "Imported" }),
-      license: "test-license",
-      licenseKey: "test-license-key",
-      resolveImageAsset: async () => { throw new Error("Unexpected Asset request"); },
-      resolveRuntimeTarget: async () => { throw new Error("Unexpected read"); },
-      runtime: { exportUnitData: async () => ({}) as never },
-    });
-    await expect(feature.importFile({ sourcePath: "report.xlsx", spaceId: "s1", worktreeId: "agent/fix" })).resolves.toMatchObject({
+    ).resolves.toMatchObject({
       unitId: "u7",
       worktreeId: "w1",
     });
-    await expect(feature.importFile({ sourcePath: "report.xlsx", spaceId: "s1", worktreeId: "w2" })).rejects.toMatchObject({
+    await expect(
+      feature.importBuffer({
+        bytes: new Uint8Array([1, 2, 3]),
+        fileName: "report.xlsx",
+        spaceId: "s1",
+        worktreeId: "w2",
+      }),
+    ).rejects.toMatchObject({
       code: "workspace-result-mismatch",
     });
   });

@@ -369,8 +369,26 @@ export interface WorktreesModule {
     userId: string,
     worktreeId: string,
     operationId: unknown,
-    input: unknown
+    input: unknown,
+    /**
+     * Server-internal: a Unit ID the caller already bound dependent records to
+     * (an Office import stages its Assets under the Unit it is about to create).
+     * HTTP clients never choose Unit IDs; the router does not pass this.
+     */
+    reserved?: { readonly unitId: string }
   ): Promise<{ readonly status: 201; readonly body: { readonly unit: WorktreeUnit } }>;
+  /** Returns the Unit created by a completed Worktree-local creation Operation, or null if absent. */
+  findCompletedLocalUnit(
+    userId: string,
+    worktreeId: string,
+    operationId: unknown,
+    expected: {
+      readonly targetSpaceId: string;
+      readonly targetParentNodeId: string | null;
+      readonly unitType: UnitType;
+      readonly name?: string;
+    }
+  ): Promise<WorktreeUnit | null>;
   /** Throws unless the User may create a file in this pull request that lands at the target. */
   assertCanCreateUnit(
     userId: string,

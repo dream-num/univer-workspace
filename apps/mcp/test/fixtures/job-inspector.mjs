@@ -7,7 +7,7 @@ process.once("message", async () => {
   while (inspector.url() === undefined && Date.now() - started < 1000)
     await new Promise((resolve) => setTimeout(resolve, 20));
   process.send(
-    { ok: true, value: { inspector: inspector.url() === undefined ? "closed" : "open" } },
+    { ok: true, value: { initialData: {}, value: { inspector: inspector.url() === undefined ? "closed" : "open" } } },
     () => process.disconnect(),
   );
 });
