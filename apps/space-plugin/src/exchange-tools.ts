@@ -39,11 +39,11 @@ export function registerExchangeTools(ctx: Context, workspace: WorkspaceConnecti
       const source = await authorizedSessionPath(exec.agent?.session.header.cwd, args.source, true);
       await configureLocalExchange({ license: workspace.license, licenseKey: readRuntimeLicenseKey() });
       signal.throwIfAborted();
-      const imported = await importUnitData(new Uint8Array(await readFile(source.path)), basename(source.path), (args.unitType ?? (args.type === 'auto' ? undefined : args.type)) as LocalExchangeUnitType | undefined);
+      const key = args.idempotencyKey ?? createHash('sha256').update(`${sessionId}\0${exec.callId}`).digest('hex');
+      const imported = await importUnitData(new Uint8Array(await readFile(source.path)), basename(source.path), (args.unitType ?? (args.type === 'auto' ? undefined : args.type)) as LocalExchangeUnitType | undefined, key);
       signal.throwIfAborted();
       const parent = args.parentNodeId ?? (args.spaceId === undefined || args.spaceId === bindings.currentSpace(sessionId) ? bindings.currentParent(sessionId) : '');
       const client = { request: (path: string, init: RequestInit = {}) => workspace.request(path, { ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal }) };
-      const key = args.idempotencyKey ?? createHash('sha256').update(`${sessionId}\0${exec.callId}`).digest('hex');
       if (args.worktreeId) {
         const status = await workspace.status();
         if (status.state !== 'connected' || !status.user?.id) throw new SpaceError(401, 'Sign in to Workspace first.');

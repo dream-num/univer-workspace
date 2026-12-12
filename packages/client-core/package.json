@@ -60,7 +60,8 @@
     "@univerjs-pro/exchange-node": "1.7.0-alpha.1",
     "@univerjs-pro/resources": "1.7.0-alpha.1",
     "@univerjs/core": "1.7.0-alpha.1",
-    "@univerjs/protocol": "1.7.0-alpha.1"
+    "@univerjs/protocol": "1.7.0-alpha.1",
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@univerjs-pro/boards": "1.7.0-alpha.1",

@@ -47,7 +47,7 @@ describe("Workspace Office exchange with the native binding", () => {
       const feature = featureFor(type, {
         createUnit: async (input) => (created.push(input), createdUnit(input)),
       });
-      const base = { spaceId: "space-1", worktreeId: "wt-1" };
+      const base = { spaceId: "space-1", worktreeId: "wt-1", idempotencyKey: "workspace-import-test-01" };
 
       const fromFile = await feature.importFile({ ...base, sourcePath });
       const fromBuffer = await feature.importBuffer({
@@ -57,7 +57,8 @@ describe("Workspace Office exchange with the native binding", () => {
       });
 
       expect(created).toHaveLength(2);
-      expect(stable(created[1]!)).toEqual(stable(created[0]!));
+      expect(created[0]!.initialData.id).toBe("d0b6bbe2-e8a5-5468-8d46-11f3d4bad910");
+      expect(created[1]).toEqual(created[0]);
       expect(created[0]!.type).toBe(type);
       expect(fromBuffer).toEqual({ ...withoutSourcePath(fromFile), fileName: `input.${format}` });
     },
@@ -75,10 +76,10 @@ describe("Workspace Office exchange with the native binding", () => {
     const importer = featureFor(type, {
       createUnit: async (input) => (created.push(input), createdUnit(input)),
     });
-    const base = { spaceId: "space-1", worktreeId: "wt-1" };
+    const base = { spaceId: "space-1", worktreeId: "wt-1", idempotencyKey: "workspace-import-test-01" };
     await importer.importFile({ ...base, sourcePath: outputPath });
     await importer.importBuffer({ ...base, bytes: exported.bytes, fileName: `output.${format}` });
-    expect(stable(created[1]!)).toEqual(stable(created[0]!));
+    expect(created[1]).toEqual(created[0]);
   });
 
   it("uses the per-operation license without touching the process configuration", async () => {
@@ -170,30 +171,6 @@ describe("Workspace Office exchange with the native binding", () => {
     ).rejects.toMatchObject({ code: "workspace-unit-type-unsupported" });
   });
 });
-
-// The converter mints random ids on every import: the Unit id and the key of the
-// per-sheet sparkline resource. Drop both before comparing.
-function stable(input: CreateInput): unknown {
-  const {
-    id: _id,
-    resources,
-    ...initialData
-  } = input.initialData as {
-    readonly id?: string;
-    readonly resources?: readonly { readonly data: string; readonly name: string }[];
-  };
-  return {
-    ...input,
-    initialData: {
-      ...initialData,
-      resources: resources?.map((resource) =>
-        resource.name === "SHEET_SPARKLINE_PLUGIN"
-          ? { ...resource, data: Object.values(JSON.parse(resource.data)) }
-          : resource,
-      ),
-    },
-  };
-}
 
 function withoutSourcePath<T extends { readonly sourcePath: string }>(value: T) {
   const { sourcePath: _sourcePath, ...rest } = value;

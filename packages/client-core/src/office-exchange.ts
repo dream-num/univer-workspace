@@ -1,5 +1,7 @@
 import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
+import { v5 } from "uuid";
 import {
   ExchangeFormat,
   FormulaCalculationMode,
@@ -215,7 +217,10 @@ export class WorkspaceUnitExchangeFeature {
     const type = inferImportType(fileName, input.type);
     const unitType = toInstanceType(type);
     await this.configureExchange();
-    const imported = await convert(importOptions(fileName, unitType));
+    // Workspace reserves the same ID for this operation, including retries and fork writes.
+    const idempotencyKey = input.idempotencyKey ?? randomUUID();
+    const unitId = v5(`urn:univer:workspace:office:${idempotencyKey}`, v5.URL);
+    const imported = await convert({ ...importOptions(fileName, unitType), unitId });
     const explicitName = nonEmpty(input.name);
     const name =
       explicitName ??
@@ -233,7 +238,7 @@ export class WorkspaceUnitExchangeFeature {
       type,
       worktreeId: input.worktreeId,
       ...(input.parentNodeId === undefined ? {} : { parentNodeId: input.parentNodeId }),
-      ...(input.idempotencyKey === undefined ? {} : { idempotencyKey: input.idempotencyKey }),
+      idempotencyKey,
     });
     requireCreatedUnit(created, { ...input, name, type });
     return {
@@ -301,7 +306,7 @@ export class WorkspaceUnitExchangeFeature {
       format,
       type: unitType,
       ...(unitType === UniverInstanceType.UNIVER_SHEET
-        ? { formulaCalculation: FormulaCalculationMode.FORCED }
+        ? { formulaCalculation: FormulaCalculationMode.NO }
         : {}),
       ...(this.dependencies.licenseMode === "per-operation" &&
       license !== undefined &&

@@ -54,7 +54,9 @@ describe("local Office exchange", () => {
       resources: [],
     };
     const xlsx = await exportUnitData(source, "sheet", "source.xlsx");
-    const imported = await importUnitData(xlsx, "source.xlsx");
+    const imported = await importUnitData(xlsx, "source.xlsx", undefined, "workspace-import-test-01");
+    expect(imported.idempotencyKey).toBe("workspace-import-test-01");
+    expect(imported.data.id).toBe("d0b6bbe2-e8a5-5468-8d46-11f3d4bad910");
     expect(imported.unitType).toBe("sheet");
     expect(imported.data).toMatchObject({ name: "source" });
     expect(imported.data).toHaveProperty("sheets");

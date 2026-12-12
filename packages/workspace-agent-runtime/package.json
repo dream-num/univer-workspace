@@ -147,7 +147,8 @@
     "@univer-cli/unit-layout-lint": "1.7.0-alpha.1",
     "@univer-cli/unit-screenshot": "1.7.0-alpha.1",
     "@univer-cli/univer-render-runtime": "1.7.0-alpha.1",
-    "@univer-cli/doc-markdown-facade": "1.7.0-alpha.1"
+    "@univer-cli/doc-markdown-facade": "1.7.0-alpha.1",
+    "uuid": "^14.0.0"
   },
   "devDependencies": {
     "@univer-cli/api-reference": "1.7.0-alpha.1",

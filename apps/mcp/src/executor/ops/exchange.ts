@@ -9,17 +9,11 @@ import type { OpContext } from "../context.js";
 
 const MAX_IMPORT_UNIT_BYTES = 900 * 1024;
 
-export function exchangeFeature(ctx: OpContext, unitId?: string) {
+export function exchangeFeature(ctx: OpContext) {
   const source = ctx.source();
   return new WorkspaceUnitExchangeFeature({
     ...ctx.exchange,
     licenseMode: "per-operation",
-    ...(unitId === undefined
-      ? {}
-      : {
-          importBuffer: (bytes, options) =>
-            ctx.exchange.importBuffer!(bytes, { ...options, unitId }),
-        }),
     runtime: ctx.runtime,
     resolveRuntimeTarget: (input) => source.resolveRuntimeTarget(input),
     resolveImageAsset: (input) => source.resolveImageAsset(input),

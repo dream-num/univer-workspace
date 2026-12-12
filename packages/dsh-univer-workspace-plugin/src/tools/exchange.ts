@@ -143,6 +143,7 @@ export function registerExchangeTools(
           new Uint8Array(await readFile(source.path)),
           basename(source.path),
           explicitType,
+          idempotencyKey,
         );
         const unit = await ctx.get("univerWorkspace")!.createWorktreeLocalUnit(resolved.userId, {
           worktreeId,
@@ -151,7 +152,7 @@ export function registerExchangeTools(
           targetSpaceId,
           targetParentNodeId: args.parentNodeId ?? null,
           initialData: imported.data,
-          ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
+          idempotencyKey: imported.idempotencyKey,
         });
         return {
           ok: true,

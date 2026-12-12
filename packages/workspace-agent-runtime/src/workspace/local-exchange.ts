@@ -12,7 +12,9 @@
  */
 
 import { Buffer } from "node:buffer";
+import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
+import { v5 } from "uuid";
 import {
   ExchangeFormat,
   FormulaCalculationMode,
@@ -131,13 +133,16 @@ export async function importUnitData(
   bytes: Uint8Array,
   fileName: string,
   explicitType?: LocalExchangeUnitType,
+  idempotencyKey: string = randomUUID(),
 ): Promise<{
+  readonly idempotencyKey: string;
   readonly unitType: LocalExchangeUnitType;
   readonly data: Readonly<Record<string, unknown>>;
 }> {
   const unitType = inferImportUnitType(fileName, explicitType);
   const format = importFormat(fileName);
-  const options = importOptions(unitType, format, fileName);
+  const unitId = v5(`urn:univer:workspace:office:${idempotencyKey}`, v5.URL);
+  const options = { ...importOptions(unitType, format, fileName), unitId };
   let data: unknown;
   try {
     // The SDK exposes one overload per Unit type; this function has already
@@ -161,7 +166,7 @@ export async function importUnitData(
       "INITIAL_DATA_TOO_LARGE",
     );
   }
-  return { unitType, data: json };
+  return { unitType, data: json, idempotencyKey };
 }
 
 /** Convert runtime UnitData to an Office byte buffer. */
@@ -252,7 +257,11 @@ function exportOptions(
   data: Readonly<Record<string, unknown>>,
 ): ExportOptions {
   const type = instanceType(unitType);
-  const exchangeFormat = format as ExchangeFormat;
+  const base = {
+    type,
+    format: format as ExchangeFormat,
+    ...(unitType === "sheet" ? { formulaCalculation: FormulaCalculationMode.NO } : {}),
+  };
   if (format === "csv" || format === "tsv") {
     const sheet = firstSheet(data);
     if (sheet === undefined) {
@@ -262,16 +271,11 @@ function exportOptions(
       );
     }
     return {
-      type,
-      format: exchangeFormat,
+      ...base,
       csv: { worksheetId: sheet.id },
     } as ExportOptions;
   }
-  return {
-    type,
-    format: exchangeFormat,
-    ...(unitType === "sheet" ? { formulaCalculation: FormulaCalculationMode.FORCED } : {}),
-  } as ExportOptions;
+  return base as ExportOptions;
 }
 
 function firstSheet(data: Readonly<Record<string, unknown>>): { readonly id: string } | undefined {

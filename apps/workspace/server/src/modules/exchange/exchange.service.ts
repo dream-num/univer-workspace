@@ -854,13 +854,10 @@ function exchangeExportOptions(
     return {
       type: UniverInstanceType.UNIVER_SHEET,
       format,
+      formulaCalculation: FormulaCalculationMode.NO,
       ...(format === ExchangeFormat.XLSX
-        ? { formulaCalculation: FormulaCalculationMode.WHEN_EMPTY }
-        : {
-            csv: {
-              worksheetId: requiredSelector(csv?.sheetId, "sheetId"),
-            },
-          }),
+        ? {}
+        : { csv: { worksheetId: requiredSelector(csv?.sheetId, "sheetId") } }),
     } as ExportOptions;
   }
   if (unitType === "base") {

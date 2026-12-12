@@ -1291,6 +1291,9 @@ importers:
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.3
+      uuid:
+        specifier: ^14.0.0
+        version: 14.0.2
       zod:
         specifier: 4.4.3
         version: 4.4.3
@@ -1403,6 +1406,9 @@ importers:
       '@univerkit/html-view':
         specifier: 1.0.0-rc.3
         version: 1.0.0-rc.3
+      uuid:
+        specifier: ^14.0.0
+        version: 14.0.2
     devDependencies:
       '@univerjs-pro/boards':
         specifier: 1.7.0-alpha.1
@@ -2197,6 +2203,9 @@ importers:
       '@univerkit/html-view':
         specifier: 1.0.0-rc.3
         version: 1.0.0-rc.3
+      uuid:
+        specifier: ^14.0.0
+        version: 14.0.2
     devDependencies:
       '@univer-cli/api-reference':
         specifier: 1.7.0-alpha.1

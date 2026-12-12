@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { unitIdForCreate } from "../exchange/import-unit-id.js";
 import { isUserlessReader } from "../identity/index.js";
 import {
   UnitStoreError,
@@ -167,7 +168,7 @@ export function createResourcesModule(options: {
           ...intent,
           nodeId: randomUUID(),
           resourceId: randomUUID(),
-          unitId: reserved?.unitId ?? randomUUID(),
+          unitId: reserved?.unitId ?? unitIdForCreate(operationId, intent.initialData),
         },
         createdAt: now(),
       });

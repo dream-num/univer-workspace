@@ -53,6 +53,52 @@ afterEach(async () => {
 });
 
 describe("Universer Exchange protocol", () => {
+  it("keeps local Office drawing references on the reserved Worktree Unit (univer-cli#96)", async () => {
+    const { application, origin } = await startApplication();
+    const { userId, cookie } = await register(application, "local-import-owner");
+    const space = (await application.spaces.list(userId)).spaces.find(space => space.type === "personal")!;
+    const worktree = await application.worktrees.create(userId, randomUUID(), {
+      kind: "user", name: "Import", summary: null,
+    });
+    // Shared test vector with Client Core and the Agent. The server must verify it independently.
+    const key = "workspace-import-test-01";
+    const unitId = "d0b6bbe2-e8a5-5468-8d46-11f3d4bad910";
+    const initialData = await importBuffer(await readFile(new URL("../fixtures/office/charts.xlsx", import.meta.url)), {
+      type: UniverInstanceType.UNIVER_SHEET, fileName: "charts.xlsx", unitId,
+    });
+    const create = () => application.worktrees.addUnit(userId, worktree.body.id, key, {
+      source: "worktree", name: "Charts", unitType: "sheet", targetSpaceId: space.id,
+      targetParentNodeId: null, initialData,
+    });
+    expect((await create()).body.unit.unitId).toBe(unitId);
+    expect((await create()).body.unit.unitId).toBe(unitId);
+    const response = await fetch(
+      `${origin}/universer-api/worktrees/${worktree.body.id}/units/${unitId}/comparison`,
+      { headers: { cookie } },
+    );
+    expect(response.status).toBe(200);
+    const workbook: IWorkbookData = (await response.json()).right.unitData;
+    const drawings = JSON.parse(workbook.resources!.find(r => r.name === "SHEET_DRAWING_PLUGIN")!.data);
+    const sheet = drawings[workbook.sheetOrder[0]!];
+    expect(Object.values(sheet.data)).toContainEqual(expect.objectContaining({ unitId: workbook.id }));
+    expect(workbook.id).toBe(unitId);
+  });
+
+  it("only accepts the local import ID derived from the current Resource operation", async () => {
+    const { application } = await startApplication();
+    const { userId } = await register(application, "local-resource-owner");
+    const space = (await application.spaces.list(userId)).spaces.find(space => space.type === "personal")!;
+    const unitId = "d0b6bbe2-e8a5-5468-8d46-11f3d4bad910";
+    const resource = {
+      kind: "univer", name: "Import", unitType: "sheet", spaceId: space.id, parentNodeId: null,
+      initialData: blankUnitData({ unitType: "sheet", unitId, name: "Import" }).data,
+    };
+    const trunk = await application.resources.create(userId, "workspace-import-test-01", resource);
+    expect(trunk.body.node.resource).toMatchObject({ unitId });
+    const unrelated = await application.resources.create(userId, randomUUID(), { ...resource, name: "Other" });
+    expect(unrelated.body.node.resource).toMatchObject({ unitId: expect.not.stringMatching(unitId) });
+  });
+
   it.each(["/universer-api/exchange/import", `/universer-api/exchange/${UniverType.UNIVER_SHEET}/import`])(
     "keeps imported chart references on the reserved Unit through %s",
     async (path) => {
