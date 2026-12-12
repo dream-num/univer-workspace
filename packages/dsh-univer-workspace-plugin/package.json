@@ -86,7 +86,6 @@
     "@types/react-dom": "18.3.7",
     "@types/ws": "8.18.1",
     "@univer-cli/api-reference": "1.7.0-alpha.1",
-    "@univer-cli/api-reference-command": "1.7.0-alpha.1",
     "@univer-cli/config": "1.7.0-alpha.1",
     "@univer-cli/config-command": "1.7.0-alpha.1",
     "@univer-cli/content-inspection-command": "1.7.0-alpha.1",
