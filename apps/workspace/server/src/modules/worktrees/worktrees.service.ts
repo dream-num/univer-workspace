@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { unitIdForCreate } from "../exchange/import-unit-id.js";
 import { UniverType, type IChangeset } from "@univerjs/protocol";
 import { logger } from "../../logging/logger.js";
 import type { PublishedPage } from "../html-view-drafts/drafts.types.js";
@@ -840,7 +841,7 @@ export function createWorktreesModule(options: {
       const payload = {
         ...input,
         worktreeId,
-        unitId: randomUUID(),
+        unitId: unitIdForCreate(operationId, input.initialData),
         resourceId: randomUUID(),
         nodeId: randomUUID(),
       };

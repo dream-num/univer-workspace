@@ -63,7 +63,11 @@ describe("Workspace Office exchange policy", () => {
           }),
         ).resolves.toMatchObject({ sourcePath: `exact path/report.${variant}`, type });
         expect(importFile).toHaveBeenCalledOnce();
-        expect(importFile).toHaveBeenCalledWith(`exact path/report.${variant}`, options);
+        expect(importFile).toHaveBeenCalledWith(`exact path/report.${variant}`, {
+          ...options,
+          unitId: expect.any(String),
+        });
+        expect(createUnit.mock.calls[0]![0].idempotencyKey).toEqual(expect.any(String));
         expect(createUnit).toHaveBeenCalledOnce();
       }
     },
@@ -81,14 +85,13 @@ describe("Workspace Office exchange policy", () => {
       });
       expect(importFile).toHaveBeenCalledWith(
         `input.${suffix}`,
-        type === "base"
-          ? { type: UniverInstanceType.UNIVER_BASE }
-          : suffix === "xlsx"
-            ? {
-                formulaCalculation: FormulaCalculationMode.FORCED,
-                type: UniverInstanceType.UNIVER_SHEET,
-              }
-            : { type: UniverInstanceType.UNIVER_SHEET },
+        {
+          unitId: expect.any(String),
+          type: type === "base" ? UniverInstanceType.UNIVER_BASE : UniverInstanceType.UNIVER_SHEET,
+          ...(type === "sheet" && suffix === "xlsx"
+            ? { formulaCalculation: FormulaCalculationMode.FORCED }
+            : {}),
+        },
       );
     }
   });
@@ -265,7 +268,7 @@ describe("Workspace Office export workflow", () => {
       "planning.XLSX",
       {
         format: ExchangeFormat.XLSX,
-        formulaCalculation: FormulaCalculationMode.FORCED,
+        formulaCalculation: FormulaCalculationMode.NO,
         type: UniverInstanceType.UNIVER_SHEET,
       },
     ],
