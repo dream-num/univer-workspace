@@ -36,7 +36,7 @@ import {
 } from "@univerjs/univer-workspace-client-core";
 import { isForkAddress, resolveUnitReference } from "@univerjs/univer-workspace-client-core/product";
 import type { Command } from "commander";
-import { resolveUniverLicense, resolveUniverLicenseKey } from "./config.js";
+import { resolveUniverLicense } from "./config.js";
 import { createAssetCommand } from "./features/asset/command.js";
 import { createBlobCommand } from "./features/blob/command.js";
 import { createContentExecuteCommand } from "./features/content/command.js";
@@ -163,21 +163,9 @@ export function createProgram(options: WorkspaceCliProgramOptions): Command {
       ),
     runtime: runtimeOperations,
   });
-  const exchange = new WorkspaceUnitExchangeFeature({
-    license,
-    licenseKey: resolveUniverLicenseKey(options.env),
-    runtime: runtimeOperations,
-    resolveImageAsset: async (input) =>
-      await new WorkspaceContentSource(await auth.authenticatedHttp("client")).resolveImageAsset(
-        input,
-      ),
-    createUnit: async (input) =>
-      isForkAddress(input.worktreeId) ? await forks.createUnit(input.worktreeId, input) : await units.create(input),
-    resolveRuntimeTarget: async (input) =>
-      await new WorkspaceContentSource(await auth.authenticatedHttp("client")).resolveRuntimeTarget(
-        input,
-      ),
-  });
+  const exchange = new WorkspaceUnitExchangeFeature(
+    async () => await auth.authenticatedHttp("client"),
+  );
   const renderUnitLoader = new WorkspaceRenderUnitLoader({
     runtime: runtimeOperations,
     openSource: async () => new WorkspaceContentSource(await auth.authenticatedHttp("client")),

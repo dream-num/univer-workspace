@@ -53,51 +53,227 @@ afterEach(async () => {
 });
 
 describe("Universer Exchange protocol", () => {
-  it("keeps local Office drawing references on the reserved Worktree Unit (univer-cli#96)", async () => {
+  it("imports Office files directly into a Worktree with server-owned unitId, idempotency, and direct export (univer-cli#96)", async () => {
     const { application, origin } = await startApplication();
-    const { userId, cookie } = await register(application, "local-import-owner");
-    const space = (await application.spaces.list(userId)).spaces.find(space => space.type === "personal")!;
+    const { userId, cookie } = await register(application, "direct-worktree-import-owner");
+    const space = (await application.spaces.list(userId)).spaces.find(
+      (candidate) => candidate.type === "personal"
+    )!;
     const worktree = await application.worktrees.create(userId, randomUUID(), {
-      kind: "user", name: "Import", summary: null,
+      kind: "user",
+      name: "Import",
+      summary: null,
     });
-    // Shared test vector with Client Core and the Agent. The server must verify it independently.
+    const bytes = await readFile(new URL("../fixtures/office/charts.xlsx", import.meta.url));
     const key = "workspace-import-test-01";
-    const unitId = "d0b6bbe2-e8a5-5468-8d46-11f3d4bad910";
-    const initialData = await importBuffer(await readFile(new URL("../fixtures/office/charts.xlsx", import.meta.url)), {
-      type: UniverInstanceType.UNIVER_SHEET, fileName: "charts.xlsx", unitId,
-    });
-    const create = () => application.worktrees.addUnit(userId, worktree.body.id, key, {
-      source: "worktree", name: "Charts", unitType: "sheet", targetSpaceId: space.id,
-      targetParentNodeId: null, initialData,
-    });
-    expect((await create()).body.unit.unitId).toBe(unitId);
-    expect((await create()).body.unit.unitId).toBe(unitId);
-    const response = await fetch(
-      `${origin}/universer-api/worktrees/${worktree.body.id}/units/${unitId}/comparison`,
-      { headers: { cookie } },
-    );
-    expect(response.status).toBe(200);
-    const workbook: IWorkbookData = (await response.json()).right.unitData;
-    const drawings = JSON.parse(workbook.resources!.find(r => r.name === "SHEET_DRAWING_PLUGIN")!.data);
-    const sheet = drawings[workbook.sheetOrder[0]!];
-    expect(Object.values(sheet.data)).toContainEqual(expect.objectContaining({ unitId: workbook.id }));
-    expect(workbook.id).toBe(unitId);
-  });
-
-  it("only accepts the local import ID derived from the current Resource operation", async () => {
-    const { application } = await startApplication();
-    const { userId } = await register(application, "local-resource-owner");
-    const space = (await application.spaces.list(userId)).spaces.find(space => space.type === "personal")!;
-    const unitId = "d0b6bbe2-e8a5-5468-8d46-11f3d4bad910";
-    const resource = {
-      kind: "univer", name: "Import", unitType: "sheet", spaceId: space.id, parentNodeId: null,
-      initialData: blankUnitData({ unitType: "sheet", unitId, name: "Import" }).data,
+    const postImport = (name: string) => {
+      const form = new FormData();
+      form.append("file", new File([bytes], "charts.xlsx"));
+      const params = new URLSearchParams({ spaceId: space.id, name, unitType: "sheet" });
+      return fetch(
+        `${origin}/api/worktrees/${encodeURIComponent(worktree.body.id)}/office-import?${params}`,
+        {
+          method: "POST",
+          headers: { cookie, "Idempotency-Key": key },
+          body: form,
+        }
+      );
     };
-    const trunk = await application.resources.create(userId, "workspace-import-test-01", resource);
-    expect(trunk.body.node.resource).toMatchObject({ unitId });
-    const unrelated = await application.resources.create(userId, randomUUID(), { ...resource, name: "Other" });
-    expect(unrelated.body.node.resource).toMatchObject({ unitId: expect.not.stringMatching(unitId) });
-  });
+
+    const first = await postImport("Charts");
+    expect(first.status).toBe(201);
+    const firstBody = (await first.json()) as {
+      readonly unit: { readonly unitId: string; readonly unitType: string; readonly source: string };
+    };
+    const unitId = firstBody.unit.unitId;
+    expect(firstBody.unit).toMatchObject({ unitId, unitType: "sheet", source: "worktree" });
+
+    // Idempotent replay returns the exact same Unit without creating a duplicate.
+    const replay = await postImport("Charts");
+    expect(replay.status).toBe(200);
+    expect(((await replay.json()) as { readonly unit: { readonly unitId: string } }).unit.unitId).toBe(
+      unitId
+    );
+
+    // Reusing the Idempotency-Key with a different intent fails with 409.
+    const conflict = await postImport("Different Name");
+    expect(conflict.status).toBe(409);
+
+    // Verify workbook id, drawing unitId, and chart references all match the server-assigned unitId.
+    const comparison = await fetch(
+      `${origin}/universer-api/worktrees/${worktree.body.id}/units/${unitId}/comparison`,
+      { headers: { cookie } }
+    );
+    expect(comparison.status).toBe(200);
+    const workbook: IWorkbookData = (await comparison.json()).right.unitData;
+    expect(workbook.id).toBe(unitId);
+    const drawings = JSON.parse(
+      workbook.resources!.find((resource) => resource.name === "SHEET_DRAWING_PLUGIN")!.data
+    );
+    const charts = JSON.parse(
+      workbook.resources!.find((resource) => resource.name === "SHEET_CHART_PLUGIN")!.data
+    );
+    const [dataSheet, chartSheet] = workbook.sheetOrder;
+    for (const sheetId of [dataSheet!, chartSheet!]) {
+      expect(drawings[sheetId].data[charts[sheetId][0].id]).toMatchObject({
+        unitId,
+        subUnitId: sheetId,
+      });
+      expect(charts[sheetId][0].rangeInfo).toMatchObject({
+        rangeInfo: { unitId, subUnitId: dataSheet },
+      });
+    }
+
+    // Export directly from the Worktree as XLSX and CSV, and verify revision mismatch returns 409.
+    const xlsxExport = await fetch(
+      `${origin}/api/worktrees/${worktree.body.id}/units/${unitId}/export?format=xlsx`,
+      { headers: { cookie } }
+    );
+    expect(xlsxExport.status).toBe(200);
+    expect(xlsxExport.headers.get("x-univer-unit-type")).toBe("sheet");
+    const xlsxBytes = Buffer.from(await xlsxExport.arrayBuffer());
+    expect(xlsxBytes.subarray(0, 2).toString()).toBe("PK");
+
+    const csvExport = await fetch(
+      `${origin}/api/worktrees/${worktree.body.id}/units/${unitId}/export?format=csv`,
+      { headers: { cookie } }
+    );
+    expect(csvExport.status).toBe(200);
+    expect(csvExport.headers.get("x-univer-unit-type")).toBe("sheet");
+    expect((await csvExport.text()).length).toBeGreaterThan(0);
+
+    const wrongRevision = await fetch(
+      `${origin}/api/worktrees/${worktree.body.id}/units/${unitId}/export?format=xlsx&revision=999`,
+      { headers: { cookie } }
+    );
+    expect(wrongRevision.status).toBe(409);
+  }, 30_000);
+
+  it("stores embedded Worktree Office import assets under Worktree scope and exports them back", async () => {
+    const { application, origin } = await startApplication();
+    const { userId, cookie } = await register(application, "worktree-asset-import-owner");
+    const space = (await application.spaces.list(userId)).spaces.find(
+      (candidate) => candidate.type === "personal"
+    )!;
+    const worktree = await application.worktrees.create(userId, randomUUID(), {
+      kind: "user",
+      name: "Deck Import",
+      summary: null,
+    });
+    const form = new FormData();
+    form.append("file", await oleFixture());
+    const params = new URLSearchParams({ spaceId: space.id, name: "Deck With Assets" });
+    const imported = await fetch(
+      `${origin}/api/worktrees/${encodeURIComponent(worktree.body.id)}/office-import?${params}`,
+      {
+        method: "POST",
+        headers: { cookie, "Idempotency-Key": randomUUID() },
+        body: form,
+      }
+    );
+    expect(imported.status).toBe(201);
+    const { unit } = (await imported.json()) as {
+      readonly unit: { readonly unitId: string; readonly unitType: string };
+    };
+    expect(unit.unitType).toBe("slide");
+
+    const assets = listAssets(application);
+    expect(assets.length).toBeGreaterThan(0);
+    expect(
+      assets.every((asset) => asset.unit_id === unit.unitId && asset.worktree_id === worktree.body.id)
+    ).toBe(true);
+
+    const exported = await fetch(
+      `${origin}/api/worktrees/${encodeURIComponent(worktree.body.id)}/units/${encodeURIComponent(unit.unitId)}/export?format=pptx`,
+      { headers: { cookie } }
+    );
+    expect(exported.status).toBe(200);
+    expect(exported.headers.get("x-univer-unit-type")).toBe("slide");
+    const bytes = Buffer.from(await exported.arrayBuffer());
+    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+  }, 60_000);
+
+  it("imports Office files directly into a Fork and into Trunk with matching unitId", async () => {
+    const { application, origin } = await startApplication();
+    const { cookie } = await register(application, "direct-fork-trunk-owner");
+    const teamResponse = await fetch(`${origin}/api/team-spaces`, {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ name: "Finance" }),
+    });
+    expect(teamResponse.status).toBe(201);
+    const teamSpaceId = ((await teamResponse.json()) as { readonly id: string }).id;
+    const forkResponse = await fetch(`${origin}/api/forks`, {
+      method: "POST",
+      headers: { cookie, "content-type": "application/json" },
+      body: JSON.stringify({ upstreamSpaceId: teamSpaceId, name: "office-import-fork" }),
+    });
+    expect(forkResponse.status).toBe(201);
+    const forkId = ((await forkResponse.json()) as { readonly id: string }).id;
+
+    const bytes = await readFile(new URL("../fixtures/office/charts.xlsx", import.meta.url));
+    const forkForm = new FormData();
+    forkForm.append("file", new File([bytes], "charts.xlsx"));
+    const forkParams = new URLSearchParams({ spaceId: teamSpaceId, name: "Fork Charts" });
+    const forkImported = await fetch(
+      `${origin}/api/forks/${encodeURIComponent(forkId)}/office-import?${forkParams}`,
+      {
+        method: "POST",
+        headers: { cookie, "Idempotency-Key": randomUUID() },
+        body: forkForm,
+      }
+    );
+    expect(forkImported.status).toBe(201);
+    const forkBody = (await forkImported.json()) as {
+      readonly worktree: { readonly id: string };
+      readonly unit: { readonly unitId: string; readonly unitType: string };
+    };
+    expect(forkBody.unit.unitType).toBe("sheet");
+    const forkComparison = await fetch(
+      `${origin}/universer-api/worktrees/${forkBody.worktree.id}/units/${forkBody.unit.unitId}/comparison`,
+      { headers: { cookie } }
+    );
+    expect(forkComparison.status).toBe(200);
+    const forkWorkbook: IWorkbookData = (await forkComparison.json()).right.unitData;
+    expect(forkWorkbook.id).toBe(forkBody.unit.unitId);
+
+    const trunkKey = randomUUID();
+    const postTrunk = () => {
+      const form = new FormData();
+      form.append("file", new File([bytes], "charts.xlsx"));
+      const params = new URLSearchParams({ spaceId: teamSpaceId, name: "Trunk Charts" });
+      return fetch(`${origin}/api/resources/office-import?${params}`, {
+        method: "POST",
+        headers: { cookie, "Idempotency-Key": trunkKey },
+        body: form,
+      });
+    };
+    const trunkFirst = await postTrunk();
+    expect(trunkFirst.status).toBe(201);
+    const trunkBody = (await trunkFirst.json()) as {
+      readonly node: { readonly resource: { readonly unitId: string; readonly unitType: string } };
+    };
+    const trunkUnitId = trunkBody.node.resource.unitId;
+    expect(trunkBody.node.resource.unitType).toBe("sheet");
+
+    const trunkReplay = await postTrunk();
+    expect(trunkReplay.status).toBe(200);
+    expect(
+      (
+        (await trunkReplay.json()) as {
+          readonly node: { readonly resource: { readonly unitId: string } };
+        }
+      ).node.resource.unitId
+    ).toBe(trunkUnitId);
+
+    const trunkExport = await fetch(
+      `${origin}/api/units/${encodeURIComponent(trunkUnitId)}/export?format=xlsx`,
+      { headers: { cookie } }
+    );
+    expect(trunkExport.status).toBe(200);
+    expect(trunkExport.headers.get("x-univer-unit-type")).toBe("sheet");
+    expect(Buffer.from(await trunkExport.arrayBuffer()).subarray(0, 2).toString()).toBe("PK");
+  }, 30_000);
 
   it.each(["/universer-api/exchange/import", `/universer-api/exchange/${UniverType.UNIVER_SHEET}/import`])(
     "keeps imported chart references on the reserved Unit through %s",

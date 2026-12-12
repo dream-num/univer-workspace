@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { unitIdForCreate } from "../exchange/import-unit-id.js";
 import { isUserlessReader } from "../identity/index.js";
 import {
   UnitStoreError,
@@ -46,6 +45,16 @@ export interface ResourcesModule {
      */
     reserved?: { readonly unitId: string }
   ): Promise<CreateResourceResult>;
+  findCompletedImport(
+    userId: string,
+    operationId: unknown,
+    expected: {
+      readonly spaceId: string;
+      readonly parentNodeId: string | null;
+      readonly unitType: UnitType;
+      readonly name?: string;
+    }
+  ): Promise<CreateResourceResult | null>;
   get(userId: string, resourceId: string): Promise<ResourceResponse>;
   getByUnit(userId: string, unitId: string): Promise<ResourceResponse>;
   open(userId: string, resourceId: string): Promise<ResourceOpenView>;
@@ -168,7 +177,7 @@ export function createResourcesModule(options: {
           ...intent,
           nodeId: randomUUID(),
           resourceId: randomUUID(),
-          unitId: reserved?.unitId ?? unitIdForCreate(operationId, intent.initialData),
+          unitId: reserved?.unitId ?? randomUUID(),
         },
         createdAt: now(),
       });
@@ -180,6 +189,29 @@ export function createResourcesModule(options: {
         };
       }
       return execute(reservation);
+    },
+
+    async findCompletedImport(userId, operationIdValue, expected) {
+      const operationId = validOperationId(operationIdValue);
+      const existing = await options.repository.getOperation(operationId, userId);
+      if (!existing) return null;
+      const payload = JSON.parse(existing.payload_json) as CreateResourcePayload;
+      if (
+        existing.kind !== "create_resource" ||
+        payload.spaceId !== expected.spaceId ||
+        payload.parentNodeId !== expected.parentNodeId ||
+        payload.unitType !== expected.unitType ||
+        (expected.name !== undefined && payload.name !== expected.name)
+      ) {
+        throw new ApplicationError(
+          "CONFLICT",
+          409,
+          "Idempotency-Key was already used for a different request.",
+          "Idempotency-Key"
+        );
+      }
+      if (existing.state !== "completed") return null;
+      return completedResult(200, existing, payload);
     },
 
     async get(userId, resourceId) {

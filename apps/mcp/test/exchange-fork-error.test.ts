@@ -19,14 +19,14 @@ it("settles an EMFILE fork failure and removes the job directory", async () => {
   });
   await expect(
     runConversionJob(
-      { kind: "import", bytes: new Uint8Array(), options: { fileName: "x.xlsx", type: 2 } },
+      { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
       { license: "", licenseKey: "" },
       AbortSignal.timeout(1000),
     ),
   ).rejects.toMatchObject({
     code: "workspace-job-crashed",
     cause: {
-      jobKind: "import",
+      jobKind: "markdown.materialize",
       startupErrorCode: "EMFILE",
       exitCode: null,
       signal: null,
@@ -47,7 +47,7 @@ it("settles an asynchronous spawn error even if close never follows", async () =
   });
   await expect(
     runConversionJob(
-      { kind: "import", bytes: new Uint8Array(), options: { fileName: "x.xlsx", type: 2 } },
+      { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
       { license: "", licenseKey: "" },
       AbortSignal.timeout(1000),
     ),

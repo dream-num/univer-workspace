@@ -3,18 +3,21 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname } from 'node:path';
 import type { Context } from '@deepseek-ai/cordis';
 import type { ToolRunContext } from '@deepseek-ai/dsh-tools';
-import { configureLocalExchange, importUnitData, exportUnitData, inferExportFormat, type LocalExchangeUnitType } from '@univerjs/univer-workspace-agent-runtime/workspace-exchange';
-import { readRuntimeLicenseKey } from './runtime-license.js';
+import {
+  exportOfficeFile,
+  importTrunkOfficeFile,
+  importWorktreeOfficeFile,
+  inferExportFormat,
+  type LocalExchangeUnitType,
+} from '@univerjs/univer-workspace-agent-runtime/workspace-exchange';
 import { authorizedSessionPath } from '@univerjs/univer-workspace-agent-runtime/workspace-session-path';
-import { createDocument } from '@univerjs/univer-workspace-agent-runtime/workspace-resources';
-import { createWorktreeLocalUnit } from '@univerjs/univer-workspace-agent-runtime/workspace-worktree-api';
 import { importParameters, exportParameters } from './workspace-exchange-contract.js';
 import { resolveToolSpace, type ToolBindings } from './tools.js';
 import { SpaceError, type WorkspaceConnection } from './workspace.js';
 import type { AgentEditing } from './editing.js';
-import { referenceText, type FileReference } from './model.js';
+import { referenceText } from './model.js';
 
-/** Reuse the Workspace Agent's SDK conversion and Session path contract. */
+/** Reuse the Workspace Server's synchronous Office exchange endpoints and Session path contract. */
 export function registerExchangeTools(ctx: Context, workspace: WorkspaceConnection, bindings: ToolBindings, editing: AgentEditing) {
   const output = { schema: {}, render: (_args: unknown, value: unknown) => [{ type: 'text' as const, text: JSON.stringify(value) }] };
   const session = (exec: ToolRunContext) => {
@@ -24,7 +27,7 @@ export function registerExchangeTools(ctx: Context, workspace: WorkspaceConnecti
   const unitTypes = ['sheet', 'doc', 'slide', 'base'];
   const disposeImport = ctx.tools.register({
     name: 'univer_import', parameters: { ...importParameters }, output,
-    description: 'Import an xls/xlsx/csv/tsv/doc/docx/ppt/pptx file from the native Session workspace using the original Univer Exchange SDK. Omit worktreeId to publish to trunk, or supply one to create a draft Unit.',
+    description: 'Import an xls/xlsx/xlsm/csv/tsv/doc/docx/ppt/pptx/pptm/ppsx/ppsm/potx file from the native Session workspace via Workspace Server. Omit worktreeId to publish to trunk, or supply one to create a draft Unit.',
     async execute(args: any, exec: ToolRunContext) {
       const sessionId = session(exec);
       if (!args || typeof args.source !== 'string' || !args.source.trim() || typeof args.name !== 'string' || !args.name.trim()) throw new SpaceError(400, 'Provide a source file and document name.');
@@ -37,24 +40,61 @@ export function registerExchangeTools(ctx: Context, workspace: WorkspaceConnecti
       const signal = AbortSignal.any([exec.signal, identity]);
       const spaceId = await resolveToolSpace(workspace, bindings, sessionId, args.spaceId, signal);
       const source = await authorizedSessionPath(exec.agent?.session.header.cwd, args.source, true);
-      await configureLocalExchange({ license: workspace.license, licenseKey: readRuntimeLicenseKey() });
       signal.throwIfAborted();
       const key = args.idempotencyKey ?? createHash('sha256').update(`${sessionId}\0${exec.callId}`).digest('hex');
-      const imported = await importUnitData(new Uint8Array(await readFile(source.path)), basename(source.path), (args.unitType ?? (args.type === 'auto' ? undefined : args.type)) as LocalExchangeUnitType | undefined, key);
+      const bytes = new Uint8Array(await readFile(source.path));
+      const explicitType = (args.unitType ?? (args.type === 'auto' ? undefined : args.type)) as LocalExchangeUnitType | undefined;
       signal.throwIfAborted();
       const parent = args.parentNodeId ?? (args.spaceId === undefined || args.spaceId === bindings.currentSpace(sessionId) ? bindings.currentParent(sessionId) : '');
-      const client = { request: (path: string, init: RequestInit = {}) => workspace.request(path, { ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal }) };
+      const rawClient = {
+        request: (path: string, init: RequestInit = {}) =>
+          workspace.rawRequest(path, { ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal }),
+      };
       if (args.worktreeId) {
         const status = await workspace.status();
         if (status.state !== 'connected' || !status.user?.id) throw new SpaceError(401, 'Sign in to Workspace first.');
-        const draftClient = { origin: status.endpoint, sessionToken: '', request: (path: string, init: RequestInit = {}) => workspace.rawRequest(path, { ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal }) };
-        const unit = await createWorktreeLocalUnit(draftClient, { worktreeId: args.worktreeId, name: args.name.trim(), unitType: imported.unitType, targetSpaceId: spaceId, targetParentNodeId: parent || null, initialData: imported.data as any, idempotencyKey: key });
+        const unit = await importWorktreeOfficeFile(rawClient, {
+          worktreeId: args.worktreeId,
+          spaceId,
+          parentNodeId: parent || null,
+          name: args.name.trim(),
+          fileName: basename(source.path),
+          bytes,
+          ...(explicitType === undefined ? {} : { unitType: explicitType }),
+          idempotencyKey: key,
+        });
         signal.throwIfAborted();
         return { ok: true, operation: 'import', status: 'done', sourcePath: args.source, ...unit, worktreeId: args.worktreeId, committedToSharedDocument: false };
       }
-      const unit = await createDocument(client, { spaceId, parentNodeId: parent || null, name: args.name.trim(), unitType: imported.unitType, initialData: imported.data as any, idempotencyKey: key });
+      const unit = await importTrunkOfficeFile(rawClient, {
+        spaceId,
+        parentNodeId: parent || null,
+        name: args.name.trim(),
+        fileName: basename(source.path),
+        bytes,
+        ...(explicitType === undefined ? {} : { unitType: explicitType }),
+        idempotencyKey: key,
+      });
       workspace.noteContentChanged();
-      return { ok: true, operation: 'import', status: 'done', sourcePath: args.source, ...unit, unitType: imported.unitType, name: args.name.trim(), reference: referenceText({ endpoint: workspace.endpoint, ...unit, name: args.name.trim(), type: imported.unitType }) };
+      return {
+        ok: true,
+        operation: 'import',
+        status: 'done',
+        sourcePath: args.source,
+        resourceId: unit.resourceId,
+        nodeId: unit.nodeId,
+        unitId: unit.unitId,
+        unitType: unit.unitType,
+        name: args.name.trim(),
+        reference: referenceText({
+          endpoint: workspace.endpoint,
+          resourceId: unit.resourceId,
+          nodeId: unit.nodeId,
+          unitId: unit.unitId,
+          name: args.name.trim(),
+          type: unit.unitType,
+        }),
+      };
     },
     presentCall: () => ({ card: 'generic', title: 'Import Workspace document', kind: 'execute' }),
   });
@@ -74,17 +114,22 @@ export function registerExchangeTools(ctx: Context, workspace: WorkspaceConnecti
       const format = inferExportFormat(destination.path);
       if (args.format && args.format !== format) throw new SpaceError(400, 'The format does not match the output extension.');
       const identity = workspace.identitySignal;
-      const data = args.worktreeId
-        ? await editing.exportDraft(sessionId, { ...args, nodeId: file.nodeId }, exec.signal)
-        : await workspace.exportUnitData(file as FileReference & { type: 'doc' | 'sheet' | 'slide' | 'base' }, undefined, args.revision);
-      exec.signal.throwIfAborted(); identity.throwIfAborted();
-      await configureLocalExchange({ license: workspace.license, licenseKey: readRuntimeLicenseKey() });
-      exec.signal.throwIfAborted(); identity.throwIfAborted();
-      const bytes = await exportUnitData(data as unknown as Readonly<Record<string, unknown>>, file.type as LocalExchangeUnitType, destination.path);
-      exec.signal.throwIfAborted(); identity.throwIfAborted();
+      const signal = AbortSignal.any([exec.signal, identity]);
+      const rawClient = {
+        request: (path: string, init: RequestInit = {}) =>
+          workspace.rawRequest(path, { ...init, signal: init.signal ? AbortSignal.any([signal, init.signal]) : signal }),
+      };
+      const exported = await exportOfficeFile(rawClient, {
+        ...(args.worktreeId ? { worktreeId: args.worktreeId } : {}),
+        unitId: file.unitId,
+        unitType: file.type as LocalExchangeUnitType,
+        outputPath: destination.path,
+        ...(args.revision === undefined ? {} : { revision: args.revision }),
+      });
+      signal.throwIfAborted();
       await mkdir(dirname(destination.path), { recursive: true });
-      await writeFile(destination.path, bytes);
-      return { ok: true, operation: 'export', status: 'done', file: outputPath, output: outputPath, unitId: file.unitId, unitID: file.unitId, unitType: file.type, format, ...(args.worktreeId ? { worktreeId: args.worktreeId } : {}) };
+      await writeFile(destination.path, exported.bytes);
+      return { ok: true, operation: 'export', status: 'done', file: outputPath, output: outputPath, unitId: file.unitId, unitID: file.unitId, unitType: file.type, format: exported.format, ...(args.worktreeId ? { worktreeId: args.worktreeId } : {}) };
     },
     presentCall: () => ({ card: 'generic', title: 'Export Workspace document', kind: 'execute' }),
   });

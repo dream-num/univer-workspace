@@ -100,7 +100,6 @@ function setup(page = html, publicRead = false, privateUnits: readonly string[] 
     signal: new AbortController().signal,
     usage: { executor: "none", cost: { ...zeroCost } },
     runtime: { executeRead: vi.fn(), executeAndCommit: vi.fn(), exportUnitData },
-    exchange: { license: "", licenseKey: "" },
   };
   return { ctx, fetcher, resolve, exportUnitData, draftPosts };
 }

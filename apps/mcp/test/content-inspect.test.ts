@@ -18,7 +18,6 @@ function context(): OpContext {
     http: vi.fn(),
     source: vi.fn(),
     runtime: { executeRead: vi.fn(), executeAndCommit: vi.fn(), exportUnitData: vi.fn() },
-    exchange: { license: "", licenseKey: "" },
   };
 }
 

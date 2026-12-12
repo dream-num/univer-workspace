@@ -8,7 +8,6 @@ export const EXTERNAL_RUNTIME_DEPENDENCIES = [
   "@univerjs-pro/cli-assets",
   "@univerjs-pro/doc-typst-native-binding",
   "@univerjs-pro/engine-formula-rust-binding",
-  "@univerjs-pro/exchange-node-binding",
   "puppeteer-core",
 ];
 
@@ -112,7 +111,6 @@ export function resolveExternalRuntimeDependencies(appRoot, source) {
     "@univer-cli/univer-render-runtime",
   );
   const typst = readPackageManifest(clientCoreRequire, "@univer-cli/doc-typst-facade");
-  const exchangeNode = readPackageManifest(clientCoreRequire, "@univerjs-pro/exchange-node");
   const headless = readPackageManifest(appRequire, "@univer-cli/headless-univer");
   const headlessRequire = createRequire(headless.path);
   const formula = readPackageManifest(headlessRequire, "@univerjs-pro/engine-formula-rust");
@@ -127,10 +125,6 @@ export function resolveExternalRuntimeDependencies(appRoot, source) {
     "@univerjs-pro/engine-formula-rust-binding": resolveFormulaBindingVersion(
       headless.manifest,
       formula.manifest,
-    ),
-    "@univerjs-pro/exchange-node-binding": resolveExchangeNodeBindingVersion(
-      clientCore.manifest,
-      exchangeNode.manifest,
     ),
   };
 }
@@ -154,15 +148,6 @@ export function resolveFormulaBindingVersion(headless, formula) {
     formula,
     "@univerjs-pro/engine-formula-rust",
     "@univerjs-pro/engine-formula-rust-binding",
-  );
-}
-
-export function resolveExchangeNodeBindingVersion(clientCore, exchangeNode) {
-  return resolveOwnedBindingVersion(
-    clientCore,
-    exchangeNode,
-    "@univerjs-pro/exchange-node",
-    "@univerjs-pro/exchange-node-binding",
   );
 }
 

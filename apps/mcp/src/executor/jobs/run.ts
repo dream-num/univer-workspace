@@ -52,32 +52,13 @@ export function runConversionJob(
   entry?: URL,
   heapMb?: number,
 ): Promise<WorkspaceMaterializedDocument>;
-export function runConversionJob(
-  job: Extract<ConversionJob, { kind: "import" }>,
-  credentials: JobCredentials,
-  signal: AbortSignal,
-  entry?: URL,
-  heapMb?: number,
-): Promise<Readonly<Record<string, unknown>>>;
-export function runConversionJob(
-  job: Extract<ConversionJob, { kind: "export" }>,
-  credentials: JobCredentials,
-  signal: AbortSignal,
-  entry?: URL,
-  heapMb?: number,
-): Promise<Uint8Array>;
 export async function runConversionJob(
   job: ConversionJob,
   credentials: JobCredentials,
   signal: AbortSignal,
   entry = new URL("./entry.js", import.meta.url),
   heapMb = 256,
-): Promise<
-  | Uint8Array
-  | Readonly<Record<string, unknown>>
-  | WorkspaceMaterializedDocument
-  | WorkspaceCompileTypstResult
-> {
+): Promise<WorkspaceMaterializedDocument | WorkspaceCompileTypstResult> {
   signal.throwIfAborted();
   const directory = await mkdtemp(join(tmpdir(), `univer-mcp-job-${process.pid}-`));
   const diagnostics: Error & {
@@ -152,9 +133,9 @@ export async function runConversionJob(
             const error = conversionError(sanitized.error.code, sanitized.error.message);
             reject(workspaceError(error.code, error.message, sanitized.error.detail));
           }
-        } else if ((job.kind === "export") !== reply.value instanceof Uint8Array)
+        } else if (reply.value instanceof Uint8Array)
           reject(crashed("The conversion job returned an invalid result."));
-        else if (job.kind === "typst.compile" && !(reply.value instanceof Uint8Array)) {
+        else if (job.kind === "typst.compile") {
           const compiled = z
             .object({
               committed: z.literal(false),
@@ -175,7 +156,7 @@ export async function runConversionJob(
             });
           if (compiled.success) resolve(compiled.data as WorkspaceCompileTypstResult);
           else reject(crashed("Invalid Typst compilation result."));
-        } else if (job.kind === "markdown.materialize") {
+        } else {
           const materialized = z
             .object({
               initialData: z.record(z.string(), z.unknown()),
@@ -183,11 +164,11 @@ export async function runConversionJob(
               value: z.unknown().optional(),
             })
             .safeParse(reply.value);
-          if (materialized.success) resolve(materialized.data);
+          if (materialized.success) resolve(materialized.data as WorkspaceMaterializedDocument);
           else reject(crashed("Invalid materialized document."));
-        } else resolve(reply.value);
+        }
       });
-      child.send(job.kind === "import" ? job : { ...job, ...credentials }, (error) => {
+      child.send({ ...job, ...credentials }, (error) => {
         if (error) {
           failure = crashed("The conversion job could not start or communicate.", error);
           child.kill("SIGKILL");

@@ -91,7 +91,6 @@ function setup() {
     signal: new AbortController().signal,
     usage: { executor: "none", cost: { ...zeroCost } },
     runtime: { executeRead: vi.fn(), executeAndCommit: vi.fn(), exportUnitData },
-    exchange: { license: "", licenseKey: "" },
     renderer: createRendererClient({
       url: "http://renderer:3000",
       rendererToken: token,

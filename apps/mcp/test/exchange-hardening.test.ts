@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pino } from "pino";
 import { expect, it, vi } from "vitest";
-import { ExchangeFormat } from "@univerjs-pro/exchange-node";
 import { WorkspaceContentSource } from "@univerjs/univer-workspace-client-core";
 import { WorkspaceHttp } from "@univerjs/univer-workspace-client-core/product";
 import { exchangeImport } from "../src/executor/ops/exchange-import.js";
@@ -28,7 +27,6 @@ const configInput = {
 };
 const config = parseExecutorConfig(configInput);
 const credentials = { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY };
-const entry = new URL("./fixtures/job-entry.mjs", import.meta.url);
 const runtime = {
   executeRead: vi.fn(),
   executeAndCommit: vi.fn(),
@@ -89,29 +87,27 @@ it("requires a complete configured license pair and validates retry keys before 
   });
 });
 
-it("replays identical native conversion after the units POST times out without creating another Unit", async () => {
-  const bytes = await runConversionJob(
-    { kind: "export", data: book, options: { type: 2, format: ExchangeFormat.XLSX } },
-    credentials,
-    AbortSignal.timeout(30_000),
-    entry,
-  );
-  const bodies: string[] = [];
+it("replays identical server office-import after the POST times out without creating another Unit", async () => {
+  const bytes = new Uint8Array([80, 75, 3, 4]);
+  const calls: { url: string; key: string | null; size: number }[] = [];
   let confirmed = false;
-  const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (url, options) => {
-    if (String(url).endsWith("/api/session"))
+  const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+    const request = new Request(input, init);
+    if (request.url.endsWith("/api/session"))
       return Response.json({ authenticated: true, user: { id: "alice", displayName: "Alice" } });
-    expect(String(url)).toContain("/api/worktrees/wt/units");
-    expect(new Headers(options?.headers).get("idempotency-key")).toBe("retry-identical-12345");
-    bodies.push(String(options?.body));
-    // Workspace has committed the Unit; all responses to the first call are lost.
+    expect(request.url).toContain("/api/worktrees/wt/office-import");
+    const key = request.headers.get("idempotency-key");
+    expect(key).toBe("retry-identical-12345");
+    const form = await request.formData();
+    const file = form.get("file") as File;
+    calls.push({ url: request.url, key, size: file.size });
     if (!confirmed) throw new TypeError("fetch failed after POST");
     return Response.json({
       unit: {
         unitId: "created-once",
         resourceId: "resource",
         nodeId: "node",
-        name: JSON.parse(String(options?.body)).name,
+        name: "small",
         source: "worktree",
         unitType: "sheet",
         draftHeadRevision: 1,
@@ -130,7 +126,7 @@ it("replays identical native conversion after the units POST times out without c
     });
     const signal = AbortSignal.timeout(30_000);
     const ctx: OpContext = {
-      requestId: "native-retry",
+      requestId: "server-retry",
       userId: "alice",
       signal,
       transportOrigin: config.WORKSPACE_TRANSPORT_URL,
@@ -138,17 +134,12 @@ it("replays identical native conversion after the units POST times out without c
       source: () => new WorkspaceContentSource(http),
       runtime,
       usage: { executor: "none", cost: { ...zeroCost } },
-      exchange: {
-        ...credentials,
-        importBuffer: (bytes, options) =>
-          runConversionJob({ kind: "import", bytes, options }, credentials, signal, entry),
-      },
     };
     const input = opSpecs["exchange.import"].input.parse(header.input);
     await expect(exchangeImport(ctx, input, bytes)).rejects.toMatchObject({
       code: "workspace-result-unknown",
     });
-    expect(bodies).toHaveLength(3);
+    expect(calls).toHaveLength(1);
     confirmed = true;
     const second = await exchangeImport(
       { ...ctx, requestId: "retry-with-new-request-id" },
@@ -156,11 +147,11 @@ it("replays identical native conversion after the units POST times out without c
       bytes,
     );
     expect(second).toMatchObject({ output: { unitId: "created-once" } });
-    expect(new Set(bodies).size).toBe(1);
+    expect(calls[1]).toEqual(calls[0]);
   } finally {
     fetcher.mockRestore();
   }
-}, 60_000);
+}, 30_000);
 
 it.each([false, true])(
   "distinguishes deadlines before and after createUnit starts (%s)",
@@ -270,7 +261,7 @@ it("exits its conversion child when the executor IPC channel disconnects", async
 it("reports a child killed by the configured heap cap as a conversion crash", async () => {
   await expect(
     runConversionJob(
-      { kind: "import", bytes: new Uint8Array(), options: { fileName: "x.xlsx", type: 2 } },
+      { kind: "markdown.materialize", javascript: "", targetUnitId: "heap" },
       credentials,
       new AbortController().signal,
       new URL("./fixtures/job-heap.mjs", import.meta.url),
@@ -287,36 +278,6 @@ it("reports a child killed by the configured heap cap as a conversion crash", as
   });
 }, 20_000);
 
-it("refuses oversized UnitData in the real child before sending a success payload", async () => {
-  const cellData = Object.fromEntries(
-    Array.from({ length: 5000 }, (_, index) => [
-      index,
-      { 0: { v: `row-${index}-${"x".repeat(200)}` } },
-    ]),
-  );
-  const bytes = await runConversionJob(
-    {
-      kind: "export",
-      data: { ...book, sheets: { s1: { ...book.sheets.s1, rowCount: 5000, cellData } } },
-      options: { type: 2, format: ExchangeFormat.XLSX },
-    },
-    credentials,
-    AbortSignal.timeout(15_000),
-    entry,
-  );
-  await expect(
-    runConversionJob(
-      { kind: "import", bytes, options: { fileName: "oversized.xlsx", type: 2 } },
-      credentials,
-      AbortSignal.timeout(15_000),
-      entry,
-    ),
-  ).rejects.toMatchObject({
-    code: "workspace-import-too-large",
-    detail: { maxBytes: 921600, size: expect.any(Number) },
-  });
-}, 20_000);
-
 it.each([
   "workspace-authentication-required",
   "workspace-result-unknown",
@@ -326,7 +287,7 @@ it.each([
 ])("filters child-provided %s errors at the parent IPC boundary", async (code) => {
   await expect(
     runConversionJob(
-      { kind: "import", bytes: new Uint8Array(), options: { fileName: code, type: 2 } },
+      { kind: "markdown.materialize", javascript: "", targetUnitId: code },
       credentials,
       AbortSignal.timeout(5000),
       new URL("./fixtures/job-error.mjs", import.meta.url),

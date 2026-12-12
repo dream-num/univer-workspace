@@ -61,7 +61,7 @@ try {
   const binding = spawnSync(node, ["-e", `
     const { createRequire } = require('node:module');
     const requireHost = createRequire(${JSON.stringify(join(runtime, 'host.asar/profile/package.json'))});
-    requireHost('@univerjs-pro/exchange-node-binding');
+    requireHost('@univerjs-pro/engine-formula-rust-binding');
     const { dirname, join } = require('node:path');
     const { pathToFileURL } = require('node:url');
     const worker = join(dirname(requireHost.resolve('dsh-univer-workspace-plugin')), 'worker.js');

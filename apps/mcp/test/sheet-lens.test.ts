@@ -89,7 +89,6 @@ function setup(unitData = data) {
     http: () => http,
     source: () => source,
     runtime: { exportUnitData, executeRead: vi.fn(), executeAndCommit: vi.fn() },
-    exchange: { license: "", licenseKey: "" },
   };
   const toolContext: ToolContext = {
     http,

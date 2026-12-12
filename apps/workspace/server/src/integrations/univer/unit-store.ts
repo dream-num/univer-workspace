@@ -119,6 +119,14 @@ export interface UnitSnapshotStore {
     readonly userId: string;
     readonly revision?: number;
   }): Promise<CollaborationServiceModule.ISnapshotWithBlocks & { readonly revision: number }>;
+  /** Worktree draft content at `revision`, or at the draft head when omitted. Reports the revision read. */
+  materializeWorktree(input: {
+    readonly worktreeId: string;
+    readonly unitId: string;
+    readonly unitType: UnitType;
+    readonly userId: string;
+    readonly revision?: number;
+  }): Promise<CollaborationServiceModule.ISnapshotWithBlocks & { readonly revision: number }>;
 }
 
 export interface CollaborationRuntime {
@@ -244,6 +252,48 @@ export function createCollaborationRuntime(
       );
       return {
         ...(await snapshotMaterializer.materializeSnapshot(loadData)),
+        revision: loadData.targetRevision,
+      };
+    },
+    async materializeWorktree(input) {
+      const type = univerType(input.unitType);
+      const context = {
+        userID: input.userId,
+        customData: { source: "workspace-exchange" },
+      };
+      const loadData = await worktreeService.getUnitLoadData(
+        {
+          worktreeID: input.worktreeId,
+          unitID: input.unitId,
+          type,
+          revision: input.revision ?? 0,
+        },
+        context
+      );
+      const blockIds = Object.values(loadData.snapshot.workbook?.blockMeta ?? {}).flatMap(
+        (meta) => meta.blocks
+      );
+      const sheetBlocks =
+        blockIds.length === 0
+          ? []
+          : (
+              await Promise.all(
+                blockIds.map(async (blockID) => {
+                  const result = await worktreeService.getSheetBlock(
+                    {
+                      worktreeID: input.worktreeId,
+                      unitID: input.unitId,
+                      type,
+                      blockID,
+                    },
+                    context
+                  );
+                  return result.block;
+                })
+              )
+            ).filter((block): block is ProtocolModule.ISheetBlock => block !== undefined);
+      return {
+        ...(await snapshotMaterializer.materializeSnapshot({ ...loadData, sheetBlocks })),
         revision: loadData.targetRevision,
       };
     },

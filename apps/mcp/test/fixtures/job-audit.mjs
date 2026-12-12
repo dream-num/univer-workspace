@@ -12,14 +12,16 @@ net.Socket.prototype.connect = function (...args) {
 };
 const send = process.send.bind(process);
 process.send = (reply, ...args) => {
-  if (reply.ok && !(reply.value instanceof Uint8Array))
-    reply.value._audit = {
+  if (reply.ok && !(reply.value instanceof Uint8Array)) {
+    const audit = {
       env: process.env,
       connections,
       cwd: process.cwd(),
       credentialKeys,
       execArgv: process.execArgv,
     };
+    reply.value.value = { original: reply.value.value, _audit: audit };
+  }
   return send(reply, ...args);
 };
 await tsImport("../../src/executor/jobs/entry.ts", import.meta.url);

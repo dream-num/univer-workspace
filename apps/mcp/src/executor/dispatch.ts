@@ -183,47 +183,6 @@ export function createDispatcher(
             }
           },
         },
-        exchange: {
-          ...credentials,
-          importBuffer: async (bytes, options) => {
-            usage.executor = "cold_start";
-            const types: Readonly<Record<number, string>> = {
-              1: "doc",
-              2: "sheet",
-              3: "slide",
-              5: "base",
-            };
-            usage.unitType = types[options.type] ?? null;
-            const release = await jobs.acquire(controller.signal);
-            try {
-              return await runConversionJob(
-                { kind: "import", bytes, options },
-                credentials,
-                controller.signal,
-                undefined,
-                config.EXECUTOR_JOB_HEAP_MB,
-              );
-            } finally {
-              release();
-            }
-          },
-          exportToBuffer: async (data, options) => {
-            usage.executor = "cold_start";
-            const release = await jobs.acquire(controller.signal);
-            try {
-              const bytes = await runConversionJob(
-                { kind: "export", data, options },
-                credentials,
-                controller.signal,
-                undefined,
-                config.EXECUTOR_JOB_HEAP_MB,
-              );
-              return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-            } finally {
-              release();
-            }
-          },
-        },
       };
       const deadline = new Promise<never>((_resolve, reject) => {
         timer = setTimeout(

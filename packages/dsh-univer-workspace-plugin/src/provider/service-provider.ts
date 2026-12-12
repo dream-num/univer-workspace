@@ -76,6 +76,12 @@ import {
   type IssueChange,
   type ListIssuesQuery,
 } from "./workspace-api.ts";
+import {
+  exportOfficeFile as apiExportOfficeFile,
+  importWorktreeOfficeFile as apiImportWorktreeOfficeFile,
+  type ExportOfficeFileInput,
+  type ImportWorktreeOfficeFileInput,
+} from "./local-exchange.ts";
 import { inspectionQuery } from "./inspection.ts";
 
 export interface ServiceProviderConfig {
@@ -402,6 +408,16 @@ class UniverWorkspaceServiceImpl extends UniverWorkspaceService {
       license: this.config.license,
     };
     return await this.runtimeManager.exportUnitData(target);
+  }
+
+  async importWorktreeOfficeFile(userId: string, input: ImportWorktreeOfficeFileInput) {
+    const client = this.requireClient(userId);
+    return await apiImportWorktreeOfficeFile(client, input);
+  }
+
+  async exportOfficeFile(userId: string, input: ExportOfficeFileInput) {
+    const client = this.requireClient(userId);
+    return await apiExportOfficeFile(client, input);
   }
 
   async editUnit(

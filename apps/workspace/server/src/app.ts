@@ -139,6 +139,7 @@ import {
 import {
   createExchangeModule,
   createExchangeRouter,
+  createOfficeExchangeRouter,
   type ExchangeModule,
 } from "./modules/exchange/index.js";
 
@@ -398,6 +399,8 @@ export function createWorkspaceApplication(
     access,
     resources,
     spaces,
+    worktrees,
+    forks,
     snapshots: unitSnapshotStore,
     store: blobStore,
     ...(config.univerLicense ? { license: config.univerLicense } : {}),
@@ -554,6 +557,10 @@ export function createWorkspaceApplication(
     createWorktreesRouter({ identity, worktrees })
   );
   app.use(
+    "/api",
+    createOfficeExchangeRouter({ identity, exchange })
+  );
+  app.use(
     "/universer-api",
     createExchangeRouter({ identity, exchange })
   );
@@ -638,6 +645,11 @@ function unavailableUnitSnapshotStore(): UnitSnapshotStore {
     async materialize() {
       throw new Error(
         "A Collaboration snapshot store is required for Unit export."
+      );
+    },
+    async materializeWorktree() {
+      throw new Error(
+        "A Collaboration snapshot store is required for Worktree Unit export."
       );
     },
   };

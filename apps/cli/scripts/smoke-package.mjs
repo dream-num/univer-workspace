@@ -630,15 +630,6 @@ try {
   }
   await run(executable, ["daemon", "start", "--json"], installRoot, smokeEnv);
   await run(executable, ["daemon", "status", "--json"], installRoot, smokeEnv);
-  const binding = createRequire(join(installRoot, "package.json"))(
-    "@univerjs-pro/exchange-node-binding",
-  );
-  if (
-    typeof binding.exchangeImportToSnapshot !== "function" ||
-    typeof binding.exchangeExportSnapshot !== "function"
-  ) {
-    throw new Error("Installed package did not load the Exchange Node native binding");
-  }
   await run(executable, ["daemon", "stop", "--json"], installRoot, smokeEnv);
   console.log("[package-smoke] installed tarball commands passed");
 } finally {

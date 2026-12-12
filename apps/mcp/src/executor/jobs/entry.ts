@@ -1,4 +1,3 @@
-import type { WorkspaceUnitExchangeDependencies } from "@univerjs/univer-workspace-client-core";
 import type { JobRequest } from "./protocol.js";
 
 process.once("disconnect", () => process.exit(0));
@@ -34,35 +33,15 @@ process.once("message", (message: JobRequest) => {
               throw error;
             }),
           );
-      } else if (message.kind === "markdown.materialize") {
+      } else {
         const { materializeWorkspaceDocument } =
           await import("@univerjs/univer-workspace-client-core/document-materialize");
         value = await materializeWorkspaceDocument(message, {
           format: message.format ?? "Markdown",
           license: message.license,
         });
-      } else {
-        const { importBuffer, exportToBuffer } = await import("@univerjs-pro/exchange-node");
-        const exportOfficeBuffer = exportToBuffer as unknown as NonNullable<
-          WorkspaceUnitExchangeDependencies["exportToBuffer"]
-        >;
-        value =
-          message.kind === "import"
-            ? await importBuffer(
-                Buffer.from(
-                  message.bytes.buffer,
-                  message.bytes.byteOffset,
-                  message.bytes.byteLength,
-                ),
-                message.options,
-              )
-            : await exportOfficeBuffer(message.data, {
-                ...message.options,
-                license: message.license,
-                licenseKey: message.licenseKey,
-              });
       }
-      if (message.kind === "import" || message.kind === "markdown.materialize") {
+      if (message.kind === "markdown.materialize") {
         const size = Buffer.byteLength(JSON.stringify(value));
         if (size > 900 * 1024) {
           process.send?.(
@@ -89,7 +68,7 @@ process.once("message", (message: JobRequest) => {
               error instanceof Error && "code" in error && typeof error.code === "string"
                 ? error.code
                 : "workspace-exchange-conversion-failed",
-            message: error instanceof Error ? error.message : "Office conversion failed.",
+            message: error instanceof Error ? error.message : "Conversion job failed.",
             ...(error instanceof Error && "detail" in error ? { detail: error.detail } : {}),
           },
         },

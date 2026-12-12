@@ -1,5 +1,4 @@
 import { createHash, randomUUID } from "node:crypto";
-import { unitIdForCreate } from "../exchange/import-unit-id.js";
 import { UniverType, type IChangeset } from "@univerjs/protocol";
 import { logger } from "../../logging/logger.js";
 import type { PublishedPage } from "../html-view-drafts/drafts.types.js";
@@ -754,7 +753,8 @@ export function createWorktreesModule(options: {
       userId,
       worktreeId,
       operationIdValue,
-      inputValue
+      inputValue,
+      reservedIdentity
     ) {
       const operationId = validOperationId(operationIdValue);
       const input = validAddUnit(inputValue);
@@ -841,7 +841,7 @@ export function createWorktreesModule(options: {
       const payload = {
         ...input,
         worktreeId,
-        unitId: unitIdForCreate(operationId, input.initialData),
+        unitId: reservedIdentity?.unitId ?? randomUUID(),
         resourceId: randomUUID(),
         nodeId: randomUUID(),
       };
@@ -921,6 +921,34 @@ export function createWorktreesModule(options: {
       } as const;
       await notifyChanged("unitAdded", worktreeId);
       return result;
+    },
+
+    async findCompletedLocalUnit(userId, worktreeId, operationIdValue, expected) {
+      const operationId = validOperationId(operationIdValue);
+      const existing = await options.repository.getOperation(operationId);
+      if (!existing) return null;
+      if (existing.actor_user_id !== userId || existing.kind !== "create_worktree_unit") {
+        throw idempotencyConflict();
+      }
+      const stable = operationPayload<{
+        readonly worktreeId: string;
+        readonly unitId: string;
+        readonly targetSpaceId: string;
+        readonly targetParentNodeId: string | null;
+        readonly unitType: UnitType;
+        readonly name: string;
+      }>(existing, "create_worktree_unit", userId);
+      if (
+        stable.worktreeId !== worktreeId ||
+        stable.targetSpaceId !== expected.targetSpaceId ||
+        stable.targetParentNodeId !== expected.targetParentNodeId ||
+        stable.unitType !== expected.unitType ||
+        (expected.name !== undefined && stable.name !== expected.name)
+      ) {
+        throw idempotencyConflict();
+      }
+      if (existing.state !== "completed") return null;
+      return requireMappedUnit(await context(userId, worktreeId), stable.unitId);
     },
 
     async assertCanCreateUnit(userId, worktreeId, targetSpaceId, targetParentNodeId) {

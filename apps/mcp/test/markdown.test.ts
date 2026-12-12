@@ -52,7 +52,6 @@ function context(fetcher = vi.fn<typeof fetch>()): OpContext {
     source: () => source,
     usage: { executor: "none", cost: { ...zeroCost } },
     runtime: { executeRead: vi.fn(), executeAndCommit: vi.fn(), exportUnitData: vi.fn() },
-    exchange: { license: "", licenseKey: "" },
     materializer: {
       materialize: (input) =>
         runConversionJob(

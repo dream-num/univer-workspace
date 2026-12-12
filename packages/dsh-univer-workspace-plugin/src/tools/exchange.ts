@@ -18,7 +18,10 @@ import type { ToolRunContext } from "@deepseek-ai/dsh-tools";
 import type { Context } from "@deepseek-ai/cordis";
 import type { ContentBlock } from "@deepseek-ai/dsh-llm";
 import type { JsonValue } from "../json-value.ts";
-import type { LocalExchangeUnitType } from "../provider/local-exchange.ts";
+import {
+  inferExportFormat,
+  type LocalExchangeUnitType,
+} from "../provider/local-exchange.ts";
 import {
   assertWorktreeAccessible,
   assertWorktreeWritable,
@@ -66,17 +69,14 @@ interface ExportArguments {
   readonly revision?: number;
 }
 
-/** Register local Office conversion tools. */
-export function registerExchangeTools(
-  ctx: Context,
-  credentials: { readonly license: string; readonly licenseKey: string },
-): () => void {
+/** Register Office exchange tools backed by Workspace Server endpoints. */
+export function registerExchangeTools(ctx: Context): () => void {
   const disposeImport = registerUniverTool(
     ctx,
     defineTool({
       name: "univer_import",
       description:
-        "Import an xls/xlsx/csv/tsv/doc/docx/ppt/pptx file as a new Unit inside an explicit draft Worktree. The conversion runs locally with the pinned Univer exchange SDK; it never publishes directly to trunk.",
+        "Import an xls/xlsx/xlsm/csv/tsv/doc/docx/ppt/pptx/pptm/ppsx/ppsm/potx file as a new Unit inside an explicit draft Worktree. The Workspace server performs conversion and Asset storage inside the Worktree without publishing to trunk.",
       parameters: {
         source: {
           type: "string",
@@ -137,22 +137,15 @@ export function registerExchangeTools(
         const targetSpaceId = resolveTargetSpace(resolved, args.spaceId);
         const source = await existingSessionPath(exec, args.source);
         const explicitType = explicitImportType(args.unitType, args.type);
-        const { configureLocalExchange, importUnitData } = await import('../provider/local-exchange.ts');
-        await configureLocalExchange(credentials);
-        const imported = await importUnitData(
-          new Uint8Array(await readFile(source.path)),
-          basename(source.path),
-          explicitType,
-          idempotencyKey,
-        );
-        const unit = await ctx.get("univerWorkspace")!.createWorktreeLocalUnit(resolved.userId, {
+        const unit = await ctx.get("univerWorkspace")!.importWorktreeOfficeFile(resolved.userId, {
           worktreeId,
+          spaceId: targetSpaceId,
+          parentNodeId: args.parentNodeId ?? null,
           name,
-          unitType: imported.unitType,
-          targetSpaceId,
-          targetParentNodeId: args.parentNodeId ?? null,
-          initialData: imported.data,
-          idempotencyKey: imported.idempotencyKey,
+          fileName: basename(source.path),
+          bytes: new Uint8Array(await readFile(source.path)),
+          ...(explicitType === undefined ? {} : { unitType: explicitType }),
+          ...(idempotencyKey === undefined ? {} : { idempotencyKey }),
         });
         return {
           ok: true,
@@ -237,8 +230,6 @@ export function registerExchangeTools(
           );
         }
         const output = await newSessionPath(exec, outputArg);
-        const { configureLocalExchange, inferExportFormat, exportUnitData } = await import('../provider/local-exchange.ts');
-        await configureLocalExchange(credentials);
         const inferredFormat = inferExportFormat(output.path);
         if (args.format !== undefined && args.format !== inferredFormat) {
           throw new UniverError(
@@ -246,19 +237,15 @@ export function registerExchangeTools(
             "EXPORT_FORMAT_MISMATCH",
           );
         }
-        const data = await ctx.get("univerWorkspace")!.exportUnitData(resolved.userId, {
-          scope: worktreeId === undefined ? { kind: "trunk" } : { kind: "worktree", worktreeId },
+        const exported = await ctx.get("univerWorkspace")!.exportOfficeFile(resolved.userId, {
+          ...(worktreeId === undefined ? {} : { worktreeId }),
           unitId,
           unitType: target.unitType,
+          outputPath: output.path,
           ...(args.revision === undefined ? {} : { revision: args.revision }),
         });
-        const bytes = await exportUnitData(
-          data as unknown as Readonly<Record<string, unknown>>,
-          target.unitType,
-          output.path,
-        );
         await mkdir(dirname(output.path), { recursive: true });
-        await writeFile(output.path, bytes);
+        await writeFile(output.path, exported.bytes);
         return {
           ok: true,
           operation: "export",
