@@ -43,6 +43,60 @@ describe("univer_api tool", () => {
       expect(missingText).toContain("Not found: NoSuchSymbolAnywhere");
       expect(missingText).toContain('univer_api(action: "find"');
 
+      // Type-alias member lookups should point to full docs only when the alias has docs/references.
+      const typeMemberWithDocs = {
+        ok: true,
+        operation: "api",
+        result: [
+          {
+            status: "not-found",
+            symbol: "ICellData.v",
+            owner: "ICellData",
+            reason: "type-member-unsupported",
+            ownerTypeAlias: {
+              kind: "type",
+              name: "ICellData",
+              definition: "{ v?: string | number }",
+              doc: { summary: "Cell value payload." },
+            },
+          },
+        ],
+      };
+      const withDocsText = renderText(
+        tool!.output.render,
+        { action: "show", queries: ["ICellData.v"] },
+        typeMemberWithDocs,
+      );
+      expect(withDocsText).toContain("Not found: ICellData.v");
+      expect(withDocsText).toContain('Full docs: call univer_api(action: "show", queries: ["ICellData"])');
+      expect(withDocsText).not.toContain("List all:");
+
+      const typeMemberWithoutDocs = {
+        ok: true,
+        operation: "api",
+        result: [
+          {
+            status: "not-found",
+            symbol: "PlainAlias.foo",
+            owner: "PlainAlias",
+            reason: "type-member-unsupported",
+            ownerTypeAlias: {
+              kind: "type",
+              name: "PlainAlias",
+              definition: "string | number",
+            },
+          },
+        ],
+      };
+      const withoutDocsText = renderText(
+        tool!.output.render,
+        { action: "show", queries: ["PlainAlias.foo"] },
+        typeMemberWithoutDocs,
+      );
+      expect(withoutDocsText).toContain("Not found: PlainAlias.foo");
+      expect(withoutDocsText).not.toContain("Full docs:");
+      expect(withoutDocsText).not.toContain("List all:");
+
       // Legacy replayed envelopes without v2 fields fall back cleanly to JSON.
       const legacy = {
         ok: true,

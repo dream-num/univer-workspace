@@ -40,10 +40,19 @@ export const formatWorkspaceApiHint: ApiReferenceHintFormatter = (context) => {
       return 'Narrow with a longer substring, unit, or kinds in univer_api, or call univer_api(action: "show", queries: ["<symbol>"]) for details.';
     case 'show-class-footer':
       return `// full member docs: call univer_api(action: "show", queries: ["${context.name}.<member>"])`;
-    case 'show-not-found':
-      return context.result.owner
-        ? `List all: call univer_api(action: "show", queries: ["${context.result.owner}"])`
+    case 'show-not-found': {
+      const { result } = context;
+      if (result.reason === 'type-member-unsupported') {
+        const alias = result.ownerTypeAlias;
+        return alias !== undefined &&
+          (alias.doc !== undefined || (alias.references?.length ?? 0) > 0)
+          ? `Full docs: call univer_api(action: "show", queries: ["${alias.name}"])`
+          : '';
+      }
+      return result.owner
+        ? `List all: call univer_api(action: "show", queries: ["${result.owner}"])`
         : 'Call univer_api(action: "find", queries: ["<keyword>"]) to search indexed symbols, or univer_api(action: "show", queries: ["<Class>"]) to browse a class outline.';
+    }
   }
 };
 

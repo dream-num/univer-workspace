@@ -1582,9 +1582,6 @@ importers:
       '@univer-cli/api-reference':
         specifier: 1.7.0-alpha.1
         version: 1.7.0-alpha.1
-      '@univer-cli/api-reference-command':
-        specifier: 1.7.0-alpha.1
-        version: 1.7.0-alpha.1(commander@15.0.0)
       '@univer-cli/config':
         specifier: 1.7.0-alpha.1
         version: 1.7.0-alpha.1
