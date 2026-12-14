@@ -125,7 +125,7 @@ jobs:
         run: node apps/agent/desktop/scripts/smoke.mjs --packaged
       - name: Upload runtime size report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-size-${{ matrix.target }}
           path: apps/agent/desktop/.build/runtime-size.json
@@ -227,7 +227,7 @@ jobs:
           }
       - name: Upload startup diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-startup-${{ matrix.target }}
           path: |
@@ -238,7 +238,7 @@ jobs:
         if: ${{ always() && steps.nsis_recovery.outcome == 'failure' }}
         run: node -e "throw new Error('Native directory recovery regression failed; see its phase log')"
       - name: Upload standalone installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: agent-desktop-${{ matrix.target }}
@@ -246,7 +246,7 @@ jobs:
           retention-days: 14
           path: apps/agent/desktop/artifacts/Univer-Workspace-Agent-*-${{ matrix.installer }}
       - name: Upload auto-update files separately
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         if: always()
         with:
           name: agent-desktop-updates-${{ matrix.target }}

@@ -1,22 +1,25 @@
 name: Build and release CLI (manual)
-run-name: Release CLI to insider-npm ${{ inputs.version }}${{ inputs.dry_run && ' (build only)' || '' }}
+run-name: Release CLI to insider-npm (${{ inputs.channel }}) ${{ inputs.version }}
 
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: Release channel (candidate: main or release/* | insiders: main | dev: feature branch)
+        required: true
+        type: choice
+        default: candidate
+        options:
+          - candidate
+          - insiders
+          - dev
       version:
-        description: Exact version (X.Y.Z for latest; X.Y.Z-insider.<suffix> for insiders)
+        description: Exact SemVer version (e.g. 0.5.0, 0.5.0-rc.1, 0.5.1-insiders.20260901-abc1234, or 0.5.1-dev.feat-abc1234)
         required: true
         type: string
-      dry_run:
-        description: Build and verify without publishing
-        required: true
-        type: boolean
-        default: true
 
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: univer-workspace-cli-release
@@ -28,23 +31,23 @@ jobs:
     timeout-minutes: 90
     outputs:
       artifact_name: ${{ steps.release.outputs.artifact_name }}
-      publish: ${{ steps.release.outputs.publish }}
+      channel: ${{ steps.release.outputs.channel }}
       version: ${{ steps.release.outputs.version }}
     env:
       BASE_BRANCH: ${{ github.event.repository.default_branch }}
 
     steps:
       - name: Checkout release source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -56,47 +59,28 @@ jobs:
         id: release
         shell: bash
         env:
+          DISPATCH_CHANNEL: ${{ inputs.channel }}
           DISPATCH_VERSION: ${{ inputs.version }}
-          DISPATCH_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
+          CHANNEL="$DISPATCH_CHANNEL"
           VERSION="$DISPATCH_VERSION"
-          if [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-            CHANNEL="latest"
-          elif [[ "$VERSION" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-insider\.[0-9A-Za-z.-]+$ ]]; then
-            CHANNEL="insiders"
-          else
-            echo "Expected X.Y.Z or X.Y.Z-insider.<suffix>." >&2
-            exit 1
-          fi
-          DRY_RUN="$DISPATCH_DRY_RUN"
-          if [[ "$CHANNEL" == "latest" ]]; then
-            if [[ "$GITHUB_REF_TYPE" != "tag" || "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
-              echo "Select the matching v$VERSION tag as the workflow ref for latest." >&2
-              exit 1
-            fi
-          elif [[ "$CHANNEL" != "insiders" || "$GITHUB_REF_TYPE" != "branch" || "$GITHUB_REF_NAME" != "$BASE_BRANCH" ]]; then
-            echo "insiders releases must be dispatched from $BASE_BRANCH." >&2
-            exit 1
-          fi
+          node --input-type=module -e '
+            import("./scripts/release/policy.mjs").then((policy) => {
+              policy.assertReleaseContext(process.argv[1], process.argv[2], process.env);
+            });
+          ' "$CHANNEL" "$VERSION"
           {
-            echo "version=$VERSION"
             echo "channel=$CHANNEL"
-            echo "dry_run=$DRY_RUN"
+            echo "version=$VERSION"
             echo "artifact_name=univer-workspace-cli-$VERSION"
-            if [[ "$DRY_RUN" == "true" ]]; then
-              echo "publish=false"
-            else
-              echo "publish=true"
-            fi
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Release CLI to insider-npm $VERSION"
             echo
             echo "- trigger: \`$GITHUB_EVENT_NAME\`"
             echo "- channel: \`$CHANNEL\`"
-            echo "- npm dist-tag: \`$CHANNEL\`"
-            echo "- dry_run: \`$DRY_RUN\`"
+            echo "- ref: \`$GITHUB_REF\`"
             echo "- source: \`$GITHUB_SHA\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -105,20 +89,15 @@ jobs:
         env:
           RELEASE_CHANNEL: ${{ steps.release.outputs.channel }}
           RELEASE_VERSION: ${{ steps.release.outputs.version }}
-          DRY_RUN: ${{ steps.release.outputs.dry_run }}
         run: |
           set -euo pipefail
-          MODE="--prepare-only"
-          if [[ "$DRY_RUN" == "true" ]]; then
-            MODE="--dry-run"
-          fi
           pnpm release:cli -- \
             --channel="$RELEASE_CHANNEL" \
             --version="$RELEASE_VERSION" \
-            "$MODE"
+            --prepare-only
 
       - name: Upload reviewed release artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.release.outputs.artifact_name }}
           include-hidden-files: true
@@ -129,62 +108,38 @@ jobs:
             .release/*.tgz
 
   publish:
-    if: ${{ needs.prepare.outputs.publish == 'true' }}
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
     env:
       BASE_BRANCH: ${{ github.event.repository.default_branch }}
 
     steps:
       - name: Checkout publisher
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
 
       - name: Download reviewed release artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ needs.prepare.outputs.artifact_name }}
           path: .release
 
-      - name: Publish reviewed tarball
-        env:
-          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/univer-workspace-cli.npmrc
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          set -euo pipefail
-          npm config set "//insider-npm-registry.univer.work/:_authToken" "$NODE_AUTH_TOKEN"
-          for attempt in 1 2; do
-            if node scripts/release/publish-cli.mjs \
-              --manifest=.release/release-manifest.json \
-              --publish; then
-              exit 0
-            fi
-            # A stalled upload can still land server-side; the publisher's own
-            # readback contract is satisfied once the version is resolvable.
-            if node --input-type=module -e "
-              const { readFileSync } = await import('node:fs');
-              const { spawnSync } = await import('node:child_process');
-              const manifest = JSON.parse(readFileSync('.release/release-manifest.json', 'utf8'));
-              const probe = spawnSync('npm', ['view', \`\${manifest.package}@\${manifest.version}\`, 'version', '--registry', manifest.registry], { encoding: 'utf8' });
-              process.exit(probe.status === 0 ? 0 : 1);
-            "; then
-              echo "Publish attempt $attempt reported failure but the version is on the registry; keeping the release." >&2
-              exit 0
-            fi
-            if [ "$attempt" = 2 ]; then
-              echo "Publish failed twice" >&2
-              exit 1
-            fi
-            echo "Publish attempt $attempt failed; retrying in 60 s" >&2
-            sleep 60
-          done
+      - name: Publish reviewed tarball to Insider NPM
+        uses: dream-num/release-actions/publish-npm-insider@v1
+        with:
+          tarballs-dir: .release
+          channel: ${{ needs.prepare.outputs.channel }}
+          version: ${{ needs.prepare.outputs.version }}
 
       - name: Notify Insider NPM release channel
         if: always()
@@ -195,3 +150,5 @@ jobs:
           status: ${{ job.status }}
           product: univer-workspace-cli
           version: ${{ needs.prepare.outputs.version }}
+          channel: ${{ needs.prepare.outputs.channel }}
+          package-count: "1"

@@ -40,7 +40,7 @@ test("rejects a tarball changed after review before contacting the registry", as
 test("rejects a reviewed CI artifact from a different workflow source", async () => {
   const root = await mkdtemp(join(tmpdir(), "workspace-cli-publisher-"));
   try {
-    const tarball = "univer-workspace-cli-0.4.0-insider.test.tgz";
+    const tarball = "univer-workspace-cli-0.4.0-insiders.test.tgz";
     const manifestPath = join(root, "release-manifest.json");
     const tarballContents = "reviewed tarball";
     await writeFile(join(root, tarball), tarballContents, "utf8");
@@ -56,7 +56,7 @@ test("rejects a reviewed CI artifact from a different workflow source", async ()
         sdkVersion: "1.0.0-insiders.sdk",
         sourceSha: "a".repeat(40),
         tarball,
-        version: "0.4.0-insider.test",
+        version: "0.4.0-insiders.test",
       }),
       "utf8",
     );
