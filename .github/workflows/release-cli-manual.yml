@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: Release channel (candidate: main or release/* | insiders: main | dev: feature branch)
+        description: "Release channel (candidate: main or release/* | insiders: main | dev: feature branch)"
         required: true
         type: choice
         default: candidate
