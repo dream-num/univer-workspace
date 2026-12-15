@@ -512,12 +512,12 @@ export const messages = {
     onboardingLoading: "正在加载文档任务…",
     onboardingEyebrow: "从一个文档任务开始",
     onboardingTitle: "AI 在独立的工作空间中修改文档，由你审核并选择合入或丢弃。",
-    onboardingMcpBadge: "远程接入 · 无需安装",
+    onboardingMcpBadge: "远程服务接入",
     onboardingMcpDescription:
-      "通过一个 URL 接入 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手。无需在本地安装软件，登录你的 Workspace 账号即可协作编辑文档。",
+      "通过一个 URL 接入 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手，由具备 MCP 权限的服务端直接执行。",
     onboardingMcpEndpoint: "MCP 服务器地址",
     onboardingCopyMcpUrl: "复制 MCP 地址",
-    onboardingMcpClients: "支持任意远程 MCP 客户端",
+    onboardingMcpClients: "适用于开启 MCP 权限的服务端",
     onboardingMcpLink: "连接 MCP 服务器",
     onboardingExistingAgent: "推荐 · 本地运行",
     onboardingCliDescription:
@@ -1613,12 +1613,12 @@ export const messages = {
     onboardingEyebrow: "Start with a document task",
     onboardingTitle:
       "AI edits documents in an isolated worktree for you to review and choose to merge or discard.",
-    onboardingMcpBadge: "Remote · Nothing to install",
+    onboardingMcpBadge: "Remote server",
     onboardingMcpDescription:
-      "Connect Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants with one URL. Nothing to install—sign in with your Workspace account to edit documents.",
+      "Connect Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants with one URL on deployments with MCP access enabled.",
     onboardingMcpEndpoint: "MCP server URL",
     onboardingCopyMcpUrl: "Copy MCP URL",
-    onboardingMcpClients: "Works with any remote MCP client",
+    onboardingMcpClients: "For deployments with MCP enabled",
     onboardingMcpLink: "Connect MCP server",
     onboardingExistingAgent: "Recommended · Runs locally",
     onboardingCliDescription:
