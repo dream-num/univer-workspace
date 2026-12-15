@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-> **阶段性遗留（已停止维护）：** Univer Space 插件为早期探索遗留产物，目前仅保留源码、不再常规维护，未在 Workspace Web UI 中提供入口。日常使用请优先选择 [Workspace CLI](../cli/README.md)（推荐）或 [Workspace MCP](../../README.zh-CN.md#连接-ai-助手mcp)。
+> **阶段性遗留（源码归档）：** Univer Space 插件为早期探索产物，目前仅保留源码供参考。日常使用请优先选择 [Workspace CLI](../cli/README.md)（推荐）或 [Workspace MCP](../../README.zh-CN.md#连接-ai-助手mcp)。
 
 Space 是面向 Univer Workspace 构建的遗留插件。它运行在官方 DeepSeek Harness（DSH）内部，
 连接一个 Workspace 服务，让你浏览文件、编辑 Univer Docs 与 Sheets，并在打开的文档旁边与 AI

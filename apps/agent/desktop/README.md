@@ -1,6 +1,6 @@
 # Workspace Agent desktop
 
-> **Legacy (unmaintained):** Workspace Agent desktop is a legacy exploration artifact kept in source only. It is no longer actively maintained and has been removed from the Workspace Web UI. For active agent workflows, use [Workspace CLI](../../cli/README.md) (recommended) or [Workspace MCP](../../../README.md#connect-an-ai-assistant-mcp).
+> **Legacy (source archive):** Workspace Agent desktop is a legacy exploration artifact retained in source for reference only. Use [Workspace CLI](../../cli/README.md) (recommended) or [Workspace MCP](../../../README.md#connect-an-ai-assistant-mcp) for active workflows.
 
 Legacy desktop delivery of the existing Workspace Agent application. This
 is an application-owned Electron shell around the published DSH CLI and the three
