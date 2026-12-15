@@ -174,7 +174,6 @@ SECURE_COOKIES=true
 | --- | --- | --- |
 | `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | Bundled development pair | Set both on the running server to license collaboration and Office import/export. |
 | `VITE_UNIVER_LICENSE` | Bundled browser development license | Set at **build time** for a deployment domain outside the bundled license. The Docker build accepts this name as a build argument. An unlicensed browser host receives HTTP 403 (code 9018) from collaboration. |
-| `VITE_UNIVER_WORKSPACE_HARNESS_ORIGIN` | Unset on deployed hosts | Set the Agent application URL at Vite build time. On `localhost` or `127.0.0.1` with port 4020 or the protocol's default port, the browser defaults to the same host on port 3081. |
 | `WORKSPACE_DEV_API_PORT`, `WORKSPACE_DEV_MCP_PORT` | `3020`, `3000` | Set in the Vite process environment when the local API or MCP gateway uses another port. |
 
 For example, to move the local API to port 4020, run these commands in separate terminals from the repository root.

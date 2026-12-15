@@ -1,20 +1,19 @@
 import {
-  Bot,
   Check,
   Copy,
-  Download,
   ExternalLink,
-  FileSpreadsheet,
+  Plug,
   Sparkles,
   Terminal,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useI18n } from "../../shared/i18n";
-import { Button, buttonVariants } from "../../shared/ui/button";
+import { Button } from "../../shared/ui/button";
 import { toast } from "../../shared/ui/toaster";
 import { cn } from "../../shared/utils/cn";
 
-export const AGENT_DOWNLOAD_URL = "https://github.com/dream-num/univer-workspace/releases/latest";
+export const MCP_GUIDE_URL =
+  "https://github.com/dream-num/univer-workspace#connect-an-ai-assistant-mcp";
 export const CLI_GUIDE_URL =
   "https://github.com/dream-num/univer-workspace/blob/main/apps/cli/README.md#install";
 const INSTALL_COMMANDS = [
@@ -30,6 +29,7 @@ export function WorktreeOnboarding({
   readonly compact?: boolean;
 }) {
   const { t } = useI18n();
+  const mcpUrl = `${origin.replace(/\/+$/u, "")}/mcp`;
 
   if (compact) {
     return (
@@ -37,11 +37,11 @@ export function WorktreeOnboarding({
         <span className="text-muted-foreground">{t("onboardingTeamHint")}</span>
         <a
           className="text-primary hover:underline"
-          href={AGENT_DOWNLOAD_URL}
+          href={MCP_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
         >
-          {t("onboardingDownload")} <ExternalLink aria-hidden="true" className="inline size-3" />
+          {t("onboardingMcpLink")} <ExternalLink aria-hidden="true" className="inline size-3" />
         </a>
         <a
           className="text-primary hover:underline"
@@ -78,48 +78,38 @@ export function WorktreeOnboarding({
           <article className="flex min-w-0 flex-col rounded-2xl border border-brand-200 bg-linear-to-br from-brand-25 to-background p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-primary">
-                <Bot aria-hidden="true" className="size-6" />
+                <Plug aria-hidden="true" className="size-6" />
               </span>
               <span className="rounded bg-brand-100 px-2 py-1 text-xs text-brand-700">
-                {t("onboardingDesktop")}
+                {t("onboardingMcpBadge")}
               </span>
             </div>
-            <h3 className="text-xl font-semibold text-foreground">Workspace Agent</h3>
+            <h3 className="text-xl font-semibold text-foreground">Workspace MCP</h3>
             <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
-              {t("onboardingAgentDescription")}
+              {t("onboardingMcpDescription")}
             </p>
             <div className="my-5 rounded-xl border border-border bg-background p-4">
-              <p className="text-xs text-muted-foreground">{t("onboardingExample")}</p>
-              <span className="mt-3 inline-block rounded bg-brand-50 px-2 py-1 text-xs text-brand-700">
-                @ {t("onboardingExampleFile")}
-              </span>
-              <p className="mt-2 text-[13px] text-secondary-foreground">
-                {t("onboardingExamplePrompt")}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3 text-xs">
-                <FileSpreadsheet aria-hidden="true" className="size-4 text-success" />
-                <span className="text-secondary-foreground">{t("onboardingExampleResult")}</span>
-                <span className="ml-auto rounded bg-success-soft px-2 py-1 text-success-soft-foreground">
-                  {t("onboardingExampleReady")}
-                </span>
-              </div>
+              <p className="mb-3 text-xs text-muted-foreground">{t("onboardingMcpEndpoint")}</p>
+              <pre className="text-xs leading-6 whitespace-pre-wrap text-secondary-foreground">
+                <code className="[overflow-wrap:anywhere]">{mcpUrl}</code>
+              </pre>
             </div>
             <div className="mt-auto grid gap-3 text-center">
-              <a
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "h-auto min-h-11 whitespace-normal text-sm",
-                )}
-                href={AGENT_DOWNLOAD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Download aria-hidden="true" />
-                {t("onboardingDownload")}
-                <ExternalLink aria-hidden="true" />
-              </a>
+              <OnboardingCopyButton
+                value={mcpUrl}
+                label={t("onboardingCopyMcpUrl")}
+                variant="primary"
+              />
               <p className="text-xs text-muted-foreground">
-                Windows · macOS · Linux · GitHub Releases
+                {t("onboardingMcpClients")} ·{" "}
+                <a
+                  className="underline underline-offset-4"
+                  href={MCP_GUIDE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("repositoryHomeSetupGuide")} ↗
+                </a>
               </p>
             </div>
           </article>
@@ -191,10 +181,12 @@ function OnboardingCopyButton({
   value,
   label,
   compact = false,
+  variant = "secondary",
 }: {
   readonly value: string;
   readonly label: string;
   readonly compact?: boolean;
+  readonly variant?: "primary" | "secondary";
 }) {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
@@ -216,11 +208,11 @@ function OnboardingCopyButton({
 
   return (
     <Button
-      variant={compact ? "link" : "secondary"}
+      variant={compact ? "link" : variant}
       size={compact ? "sm" : "lg"}
       className={cn(
         compact ? "min-w-28" : "h-auto min-h-11 whitespace-normal text-sm",
-        copied && "text-success",
+        copied && variant !== "primary" && "text-success",
       )}
       onClick={() => void copy()}
       aria-live="polite"

@@ -75,7 +75,7 @@ details, sidebar counts, and Worktree-driven Node/Resource lists refresh without
 a page reload. The connection uses a one-time session ticket and carries no
 Worktree metadata or content.
 
-The smart workbench offers Workspace Agent downloads and CLI/Skill installation guidance
+The smart workbench offers MCP server connection and CLI/Skill installation guidance
 when the signed-in user has never created a Worktree and has no visible tasks. Users with
 visible team tasks see a compact introduction alongside their task list.
 
