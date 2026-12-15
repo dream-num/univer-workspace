@@ -51,8 +51,6 @@ Agent 在隔离的 Worktree 中工作、验证修改，再把结果交给人类�
 
 **Workspace CLI** 是主推的 AI Agent 接入方案，完全在本地执行；
 **Workspace MCP** 通过一个 URL 即可远程接入，适合已获服务端 MCP 授权的场景。
-**Workspace Agent（含桌面版）** 与面向 DSH Desktop 的 **Univer Space Plugin** 为早期探索产物，
-目前仅保留源码供参考。
 
 ## 连接 AI 助手（MCP）
 
@@ -225,35 +223,22 @@ Grok 从 xAI 的云端发起连接，自己部署的 Workspace 需要能从公�
 `opencode mcp logout univer-workspace`，或 Gemini CLI 中的 `/mcp auth`），再重新登录。缺少预期的工具时，检查 URL 中的
 `?toolsets=`。
 
-## Space 插件（阶段性遗留，源码归档）
-
-> **阶段性遗留（源码归档）：** Univer Space 插件为早期探索产物，目前仅保留源码供参考。日常使用请优先选择 [Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
-
-Space 是面向官方 DeepSeek Harness（DSH）构建的遗留插件，
-连接 Workspace 服务，用于浏览文件、编辑 Univer Docs 与 Sheets，并在打开的文档旁边与 AI 对话。
-
-![Space 在 DeepSeek Harness 中的预览：文件导航、Univer 文档与对话输入框](apps/space-plugin/docs/images/space-preview.png)
-
-安装包、安装步骤与已知限制见 [Space 插件指南](apps/space-plugin/README.zh-CN.md)。
-Space 是可选的，不替代 Workspace Agent。评估此预览版期间请使用非关键文档。
-
 ## 工作原理
 
 ```mermaid
 flowchart LR
     Human([人类]) --> Browser[Workspace Browser]
     Agent([AI Agent]) --> CLI[Workspace CLI]
-    Human --> AgentApp[Workspace Agent：本地对话与审查]
-    AgentApp --> Server
+    Agent --> MCP[Workspace MCP]
     Browser --> Server[Workspace Server]
     CLI --> Server
+    MCP --> Server
     Server --> Product[(产品数据)]
     Server --> Collaboration[(协同数据)]
     Server --> Blobs[(Blob 与 Asset 字节)]
 ```
 
-Browser 提供直接编辑和协同界面；Workspace Agent 将对话、文档预览和 Worktree 审查放在一起；
-CLI 为 Agent 提供加载、理解、修改、验证和渲染同一份内容的结构化入口。
+Browser 提供直接编辑和协同界面；CLI 与 MCP 服务为 Agent 提供加载、理解、修改、验证和渲染同一份内容的结构化入口。
 Server 解析权威身份与权限、拥有 Workspace 产品 workflow，并组合 Univer Collaboration SDK。
 
 Worktree 将 Agent 编辑转化为边界清晰的审阅流程：
@@ -262,7 +247,7 @@ Worktree 将 Agent 编辑转化为边界清晰的审阅流程：
 创建 Worktree
 → Agent 编辑并验证隔离草稿
 → Ready
-→ 人类在 Browser 或 Workspace Agent 中审阅
+→ 人类在 Browser 中审阅
 → Merge 或 Reopen
 → trunk
 ```
@@ -311,17 +296,6 @@ pnpm workspace:dev:web
 ## 一键部署
 
 [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/Univer%20Workspace/)
-
-## 使用 Workspace Agent（阶段性遗留，源码归档）
-
-> **阶段性遗留（源码归档）：** Workspace Agent（含 Electron 桌面版）为早期探索产物，目前仅保留源码供参考。日常使用请优先选择 [Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
-
-Workspace Agent 是基于 DSH 构建的本地/桌面应用，支持通过 `@` 引用 Workspace 文件，在对话中创建和编辑文档，审核改动并决定合入或丢弃。
-
-[Agent 指南](apps/agent/README.zh-CN.md#安装与首次使用)提供可以直接交给编程 Agent 的安装提示词，
-尚未克隆仓库也能使用，同时包含手动安装与使用说明。
-指南会引导你选择或启动自己的 Workspace 服务、注册 OAuth 回调、配置模型凭据，
-并打开本地启动器打印的完整 token URL。
 
 ## 使用 Workspace CLI
 
@@ -457,11 +431,17 @@ CLI package 与 Workspace 部署基于同一份源码，各自独立交付。
 | [Workspace 应用指南](apps/workspace/README.zh-CN.md)                | 运行 Workspace、Docker 部署与升级                           |
 | [Workspace 配置指南](apps/workspace/docs/configuration.zh-CN.md)    | 环境变量、默认值与部署示例                                  |
 | [Workspace CLI 指南](apps/cli/README.md)                            | 安装、登录、Agent workflow 与 package 合同                  |
-| [Workspace Agent 指南（阶段性遗留，源码归档）](apps/agent/README.zh-CN.md) | 早期探索的本地/桌面 DSH 应用，仅保留源码供参考 |
 | [Client Core package](packages/client-core/README.md)               | 私有 Node-hosted client 能力边界                            |
 | [技术架构](apps/workspace/docs/architecture.md)                     | Browser、Server、存储、OpenAPI 与模块边界                   |
 | [HTTP contract](apps/workspace/contracts/http/README.md)            | 产品 API 源文件与生成流程                                   |
 | [Reference-provider package](packages/reference-provider/README.md) | Browser 私有 referenced-Unit policy                         |
+
+### 源码归档
+
+为了聚焦核心产品演进，当前主要投入集中在 **Workspace Browser**、**Workspace CLI** 与 **Workspace MCP**。以下早期探索实践以源码归档形式保留，供参考：
+
+- [Workspace Agent & Desktop](apps/agent/README.zh-CN.md) — 基于 DSH 的本地与 Electron 桌面端探索实践（[桌面端打包说明](apps/agent/desktop/README.md)）。
+- [Univer Space Plugin](apps/space-plugin/README.zh-CN.md) — 面向官方 DSH Desktop 的内容工作区插件探索实践。
 
 ## 参与贡献
 

@@ -54,8 +54,7 @@ review. Humans can continue editing and stay in control of what gets merged.
 
 **Workspace CLI** is the recommended way to connect AI agents to Workspace, running execution
 locally on your own machine. **Workspace MCP** provides remote access with a single URL when your
-deployment grants MCP permissions. Workspace Agent (including its desktop app) and the Univer Space
-Plugin for DSH Desktop are legacy artifacts retained in source for reference only.
+deployment grants MCP permissions.
 
 ## Connect an AI assistant (MCP)
 
@@ -239,37 +238,22 @@ If a client keeps asking you to sign in, sign out of the server in that client (
 `claude mcp logout univer-workspace`, `opencode mcp logout univer-workspace`, or `/mcp auth` in Gemini CLI) and
 sign in again. If a tool you expect is missing, check the `?toolsets=` part of the URL.
 
-## Space Plugin (Legacy, source archive)
-
-> **Legacy (source archive):** The Univer Space Plugin is a legacy exploration artifact retained in source for reference only. Use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp) for active workflows.
-
-Space is a legacy plugin for Univer Workspace built for official
-DeepSeek Harness (DSH). It connects to a Workspace service to browse files,
-edit Univer Docs and Sheets, and chat with an AI alongside an open document.
-
-![Space Preview in DeepSeek Harness: file navigation, a Univer document, and the chat composer](apps/space-plugin/docs/images/space-preview.png)
-
-See the [Space plugin guide](apps/space-plugin/README.md) for the package, installation
-steps, and known limitations. Space is optional and does not replace Workspace Agent.
-Use non-critical documents while evaluating this preview.
-
 ## How it works
 
 ```mermaid
 flowchart LR
     Human([Human]) --> Browser[Workspace Browser]
     Agent([AI agent]) --> CLI[Workspace CLI]
-    Human --> AgentApp[Workspace Agent: local conversation and review]
-    AgentApp --> Server
+    Agent --> MCP[Workspace MCP]
     Browser --> Server[Workspace Server]
     CLI --> Server
+    MCP --> Server
     Server --> Product[(Product data)]
     Server --> Collaboration[(Collaboration data)]
     Server --> Blobs[(Blob and asset bytes)]
 ```
 
-The Browser is the direct editing and collaboration surface. Workspace Agent
-combines a conversation with document previews and Worktree review. The CLI gives
+The Browser is the direct editing and collaboration surface. The CLI and MCP server give
 agents a structured way to load, understand, edit, validate, and render the same
 content. The Server resolves authoritative identity and permissions, owns
 Workspace product workflows, and composes the Univer Collaboration SDK.
@@ -280,7 +264,7 @@ Worktree turns agent editing into an explicit review workflow:
 create Worktree
 → agent edits and verifies an isolated draft
 → Ready
-→ human reviews in the Browser or Workspace Agent
+→ human reviews in the Browser
 → Merge or Reopen
 → trunk
 ```
@@ -330,22 +314,6 @@ For database, file storage and sign-in settings, see the [Workspace configuratio
 ## One-Click Deploy
 
 [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/Univer%20Workspace/)
-
-## Use Workspace Agent (Legacy, source archive)
-
-> **Legacy (source archive):** Workspace Agent (including its Electron desktop app) is a legacy exploration artifact retained in source for reference only. Use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp) for active workflows.
-
-Workspace Agent is a DSH-based local/desktop app for Univer Workspace. Reference Workspace files with `@`, create and edit documents through conversation, then review changes and choose whether to merge or discard them.
-
-The [Agent guide](apps/agent/README.md#installation-and-first-use)
-includes a prompt you can give a coding agent before cloning the repository, as
-well as manual setup and usage instructions. It walks through choosing or starting
-your own Workspace service, registering the OAuth callback, configuring model
-credentials, and opening the complete token URL printed by the local launcher.
-
-Desktop Agent packaging and manual CI are described in the
-[desktop guide](apps/agent/desktop/README.md). Downloads use GitHub Releases;
-Agent release tags never trigger automatic publication.
 
 ## Use the Workspace CLI
 
@@ -502,11 +470,17 @@ in the [maintainer release guide](docs/releases/cli.md).
 | [Workspace application guide](apps/workspace/README.md)             | Running Workspace, Docker deployment and upgrades                              |
 | [Workspace configuration](apps/workspace/docs/configuration.md)      | Environment variables, defaults and deployment examples                        |
 | [Workspace CLI guide](apps/cli/README.md)                           | Installation, login, agent workflows, and package contract                      |
-| [Workspace Agent guide (Legacy, source archive)](apps/agent/README.md) | Legacy local/desktop DSH app retained in source for reference only              |
 | [Client Core package](packages/client-core/README.md)               | Private Node-hosted client capability boundary                                  |
 | [Technical architecture](apps/workspace/docs/architecture.md)       | Browser, Server, storage, OpenAPI, and module boundaries                        |
 | [HTTP contract](apps/workspace/contracts/http/README.md)            | Product API source and generation workflow                                      |
 | [Reference-provider package](packages/reference-provider/README.md) | Private Browser referenced-Unit policy                                          |
+
+### Source archive
+
+To keep development focused on **Workspace Browser**, **Workspace CLI**, and **Workspace MCP**, the following earlier explorations are retained in source for reference:
+
+- [Workspace Agent & Desktop](apps/agent/README.md) — DSH-based local and Electron desktop app exploration ([desktop packaging notes](apps/agent/desktop/README.md)).
+- [Univer Space Plugin](apps/space-plugin/README.md) — content workspace plugin exploration for official DSH Desktop.
 
 ## Contributing
 
@@ -531,5 +505,3 @@ For the Docker build argument and container environment settings, see the [Docke
 ## License
 
 Univer Workspace is licensed under [Apache-2.0](LICENSE).
-
-Space 和原 Workspace Agent 共用 `packages/workspace-agent-runtime` 的既有 Headless Facade / Worktree changeset 实现。它只负责内容 worker，不提供另一个 DSH Runtime。先运行 `pnpm --filter @univerjs/univer-workspace-agent-runtime build`，再构建相应消费者；Space 将该公开入口与 worker 内联/复制到自己的安装包，不把 file: 开发依赖带入 Host。
