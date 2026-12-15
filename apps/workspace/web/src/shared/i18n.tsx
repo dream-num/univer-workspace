@@ -512,14 +512,14 @@ export const messages = {
     onboardingLoading: "正在加载文档任务…",
     onboardingEyebrow: "从一个文档任务开始",
     onboardingTitle: "AI 在独立的工作空间中修改文档，由你审核并选择合入或丢弃。",
-    onboardingMcpBadge: "推荐 · 无需安装",
+    onboardingMcpBadge: "远程接入 · 无需安装",
     onboardingMcpDescription:
-      "通过一个 URL 接入 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手。无需在本地安装软件，登录你的 Workspace 账号即可协作编辑文档。",
+      "通过一个 URL 接入 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手。由服务端执行，公开部署上可能需要相应访问权限。",
     onboardingMcpEndpoint: "MCP 服务器地址",
     onboardingCopyMcpUrl: "复制 MCP 地址",
-    onboardingMcpClients: "支持任意远程 MCP 客户端",
+    onboardingMcpClients: "需服务端开启 MCP 权限",
     onboardingMcpLink: "连接 MCP 服务器",
-    onboardingExistingAgent: "接入终端 Agent",
+    onboardingExistingAgent: "推荐 · 本地运行",
     onboardingCliDescription:
       "配合 Claude、Codex、Kimi Work 等现有 Agent 软件使用。在 Agent 的运行环境中安装 CLI 和 Skill，即可操作 Workspace 文档。",
     onboardingInstall: "安装 CLI 和 Skill",
@@ -1613,14 +1613,14 @@ export const messages = {
     onboardingEyebrow: "Start with a document task",
     onboardingTitle:
       "AI edits documents in an isolated worktree for you to review and choose to merge or discard.",
-    onboardingMcpBadge: "Recommended · Nothing to install",
+    onboardingMcpBadge: "Remote · Nothing to install",
     onboardingMcpDescription:
-      "Connect Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants with one URL. Nothing to install—sign in with your Workspace account to edit documents.",
+      "Connect Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants with one URL. Runs on the server and may require MCP access on public deployments.",
     onboardingMcpEndpoint: "MCP server URL",
     onboardingCopyMcpUrl: "Copy MCP URL",
-    onboardingMcpClients: "Works with any remote MCP client",
+    onboardingMcpClients: "Requires server MCP access",
     onboardingMcpLink: "Connect MCP server",
-    onboardingExistingAgent: "Connect your terminal agent",
+    onboardingExistingAgent: "Recommended · Runs locally",
     onboardingCliDescription:
       "Use Workspace with an existing agent such as Claude, Codex, or Kimi Work. Install the CLI and Skill where your agent runs to work on Workspace documents.",
     onboardingInstall: "Install the CLI and Skill",

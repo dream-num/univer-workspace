@@ -4,7 +4,7 @@
 
 **一个让人类与 AI Agent 共同创作、协作和审阅的开源 Office 工作空间。**
 
-[Univer 文档](https://docs.univer.ai/) · [Server SDK 文档](https://docs.univer.ai/zh-CN/server) · [MCP 指南](#连接-ai-助手mcp) · [CLI 指南](apps/cli/README.md) · [Issues](https://github.com/dream-num/univer-workspace/issues)
+[Univer 文档](https://docs.univer.ai/) · [Server SDK 文档](https://docs.univer.ai/zh-CN/server) · [CLI 指南](apps/cli/README.md) · [MCP 指南](#连接-ai-助手mcp) · [Issues](https://github.com/dream-num/univer-workspace/issues)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)](package.json)
@@ -15,8 +15,8 @@
 </div>
 
 Univer Workspace 是一个基于 [Univer Office SDK](https://github.com/dream-num/univer) 构建、可独立部署的知识管理与
-团队协作产品。你可以使用 Workspace Browser 直接编辑，通过 Workspace MCP 一键接入 AI 助手，
-也可以使用 Workspace CLI 自动化处理任务。三个入口连接同一个负责文档存储和权限的 Workspace Server，
+团队协作产品。你可以使用 Workspace Browser 直接编辑，通过 Workspace CLI（推荐）在本地运行 Agent 任务，
+也可以通过 Workspace MCP 一键接入 AI 助手。三个入口连接同一个负责文档存储和权限的 Workspace Server，
 让人类与 AI Agent 共同处理 Sheet、Doc、Slide、Base 与 Board。
 
 Agent 在隔离的 Worktree 中工作、验证修改，再把结果交给人类审阅；只有经过确认的内容才会合入
@@ -43,13 +43,14 @@ Agent 在隔离的 Worktree 中工作、验证修改，再把结果交给人类�
 
 ## 选择操作入口
 
-| 入口                  | 适用场景                                                                      | 开始使用                               |
-| --------------------- | ----------------------------------------------------------------------------- | -------------------------------------- |
-| **Workspace Browser** | 直接编辑文档、协同、组织 Space 和审阅变更                                     | [启动 Workspace](#快速开始)            |
-| **Workspace MCP**     | 用一个 URL 让 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手操作 Workspace | [连接 AI 助手](#连接-ai-助手mcp)       |
-| **Workspace CLI**     | 从终端、脚本或已有 Agent 环境自动化处理文档                                   | [CLI 安装与使用](apps/cli/README.md)   |
+| 入口                  | 适用场景                                                                      | 开始使用                             |
+| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| **Workspace Browser** | 直接编辑文档、协同、组织 Space 和审阅变更                                     | [启动 Workspace](#快速开始)          |
+| **Workspace CLI**     | **推荐用于 Agent。** 在本地终端、脚本或编程 Agent 中运行，不占用服务端算力    | [CLI 安装与使用](apps/cli/README.md) |
+| **Workspace MCP**     | 用一个 URL 远程接入 Claude、ChatGPT、Cursor、VS Code、Codex 等（依赖服务端权限） | [连接 AI 助手](#连接-ai-助手mcp)     |
 
-**Workspace MCP** 与 **Workspace CLI** 是目前主推的 AI Agent 接入方案。
+**Workspace CLI** 是目前主推的 AI Agent 接入方案（本地执行、不占用服务端算力）；
+**Workspace MCP** 接入便捷，但需消耗服务端算力，公开部署上不一定对所有用户开放权限。
 **Workspace Agent（含桌面版）** 与面向 DSH Desktop 的 **Univer Space Plugin** 为阶段性探索遗留产物，
 目前仅保留源码、不再常规维护，并已从 Workspace Web UI 中移除入口。
 
@@ -226,7 +227,7 @@ Grok 从 xAI 的云端发起连接，自己部署的 Workspace 需要能从公�
 
 ## Space 插件（阶段性遗留，已停止维护）
 
-> **阶段性遗留（已停止维护）：** Univer Space 插件为早期探索遗留产物，目前仅保留源码、不再常规维护，并已从 Workspace Web UI 中移除入口。日常使用请优先选择 [Workspace MCP](#连接-ai-助手mcp) 或 [Workspace CLI](#使用-workspace-cli)。
+> **阶段性遗留（已停止维护）：** Univer Space 插件为早期探索遗留产物，目前仅保留源码、不再常规维护，并已从 Workspace Web UI 中移除入口。日常使用请优先选择 [Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
 
 Space 是面向官方 DeepSeek Harness（DSH）构建的遗留插件，
 连接 Workspace 服务，用于浏览文件、编辑 Univer Docs 与 Sheets，并在打开的文档旁边与 AI 对话。
@@ -272,7 +273,7 @@ Worktree 将 Agent 编辑转化为边界清晰的审阅流程：
 ## 快速开始
 
 以下命令启动 Workspace 服务与 Browser。如需接入 AI 助手，请使用
-[Workspace MCP](#连接-ai-助手mcp) 或 [Workspace CLI](#使用-workspace-cli)。
+[Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
 
 ### 环境要求
 
@@ -313,7 +314,7 @@ pnpm workspace:dev:web
 
 ## 使用 Workspace Agent（阶段性遗留，已停止维护）
 
-> **阶段性遗留（已停止维护）：** Workspace Agent（含 Electron 桌面版）为早期探索遗留产物，目前仅保留源码、不再常规维护，并已从 Workspace Web UI 中移除入口。日常使用请优先选择 [Workspace MCP](#连接-ai-助手mcp) 或 [Workspace CLI](#使用-workspace-cli)。
+> **阶段性遗留（已停止维护）：** Workspace Agent（含 Electron 桌面版）为早期探索遗留产物，目前仅保留源码、不再常规维护，并已从 Workspace Web UI 中移除入口。日常使用请优先选择 [Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
 
 Workspace Agent 是基于 DSH 构建的本地/桌面应用，支持通过 `@` 引用 Workspace 文件，在对话中创建和编辑文档，审核改动并决定合入或丢弃。
 

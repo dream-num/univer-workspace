@@ -21,6 +21,12 @@ export function HomeTools() {
   return <section className="rd-home-tools" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t("repositoryHomeTools")}</h2>
     <div className="rd-tool">
+      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>Workspace CLI</h3>
+      <p>{t("repositoryHomeCliDescription")}</p>
+      <CopyCode value={CLI_INSTALL} />
+      <a className="rd-tool-link" href={CLI_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("onboardingCliLink")}<ExternalLink aria-hidden="true" /></a>
+    </div>
+    <div className="rd-tool">
       <h3><span className="rd-repo-ic"><Plug aria-hidden="true" /></span>{t("repositoryHomeMcp")}</h3>
       <p>{t("repositoryHomeMcpDescription")}</p>
       <div className="rd-mcp-tabs" role="tablist" aria-label={t("repositoryHomeMcp")}>
@@ -40,12 +46,6 @@ export function HomeTools() {
         <a className="rd-tool-link" href={MCP_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("repositoryHomeSetupGuide")}<ExternalLink aria-hidden="true" /></a>
         <button className="rd-tool-link" type="button" onClick={() => setTokens(true)}>{t("accessTokens")}</button>
       </div>
-    </div>
-    <div className="rd-tool">
-      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>Workspace CLI</h3>
-      <p>{t("repositoryHomeCliDescription")}</p>
-      <CopyCode value={CLI_INSTALL} />
-      <a className="rd-tool-link" href={CLI_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("onboardingCliLink")}<ExternalLink aria-hidden="true" /></a>
     </div>
     <AccessTokensDialog open={tokens} onOpenChange={setTokens} />
   </section>;

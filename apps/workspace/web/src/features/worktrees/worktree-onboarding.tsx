@@ -37,19 +37,19 @@ export function WorktreeOnboarding({
         <span className="text-muted-foreground">{t("onboardingTeamHint")}</span>
         <a
           className="text-primary hover:underline"
-          href={MCP_GUIDE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t("onboardingMcpLink")} <ExternalLink aria-hidden="true" className="inline size-3" />
-        </a>
-        <a
-          className="text-primary hover:underline"
           href={CLI_GUIDE_URL}
           target="_blank"
           rel="noopener noreferrer"
         >
           {t("onboardingCliLink")} <ExternalLink aria-hidden="true" className="inline size-3" />
+        </a>
+        <a
+          className="text-primary hover:underline"
+          href={MCP_GUIDE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("onboardingMcpLink")} <ExternalLink aria-hidden="true" className="inline size-3" />
         </a>
       </aside>
     );
@@ -78,61 +78,28 @@ export function WorktreeOnboarding({
           <article className="flex min-w-0 flex-col rounded-2xl border border-brand-200 bg-linear-to-br from-brand-25 to-background p-6">
             <div className="mb-5 flex items-center justify-between gap-3">
               <span className="grid size-11 place-items-center rounded-xl bg-brand-50 text-primary">
-                <Plug aria-hidden="true" className="size-6" />
-              </span>
-              <span className="rounded bg-brand-100 px-2 py-1 text-xs text-brand-700">
-                {t("onboardingMcpBadge")}
-              </span>
-            </div>
-            <h3 className="text-xl font-semibold text-foreground">Workspace MCP</h3>
-            <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
-              {t("onboardingMcpDescription")}
-            </p>
-            <div className="my-5 rounded-xl border border-border bg-background p-4">
-              <p className="mb-3 text-xs text-muted-foreground">{t("onboardingMcpEndpoint")}</p>
-              <pre className="text-xs leading-6 whitespace-pre-wrap text-secondary-foreground">
-                <code className="[overflow-wrap:anywhere]">{mcpUrl}</code>
-              </pre>
-            </div>
-            <div className="mt-auto grid gap-3 text-center">
-              <OnboardingCopyButton
-                value={mcpUrl}
-                label={t("onboardingCopyMcpUrl")}
-                variant="primary"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("onboardingMcpClients")} ·{" "}
-                <a
-                  className="underline underline-offset-4"
-                  href={MCP_GUIDE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {t("repositoryHomeSetupGuide")} ↗
-                </a>
-              </p>
-            </div>
-          </article>
-
-          <article className="flex min-w-0 flex-col rounded-2xl border border-border bg-background p-6">
-            <div className="mb-5 flex items-center justify-between gap-3">
-              <span className="grid size-11 place-items-center rounded-xl bg-muted text-secondary-foreground">
                 <Terminal aria-hidden="true" className="size-6" />
               </span>
-              <span className="text-xs text-muted-foreground">{t("onboardingExistingAgent")}</span>
+              <span className="rounded bg-brand-100 px-2 py-1 text-xs text-brand-700">
+                {t("onboardingExistingAgent")}
+              </span>
             </div>
             <h3 className="text-xl font-semibold text-foreground">Workspace CLI</h3>
             <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
               {t("onboardingCliDescription")}
             </p>
-            <div className="my-5 rounded-xl border border-border bg-surface p-4">
+            <div className="my-5 rounded-xl border border-border bg-background p-4">
               <p className="mb-3 text-xs text-muted-foreground">{t("onboardingInstall")}</p>
               <pre className="text-xs leading-6 whitespace-pre-wrap text-secondary-foreground">
                 <code className="[overflow-wrap:anywhere]">{INSTALL_COMMANDS}</code>
               </pre>
             </div>
             <div className="mt-auto grid gap-3 text-center">
-              <OnboardingCopyButton value={INSTALL_COMMANDS} label={t("onboardingCopyInstall")} />
+              <OnboardingCopyButton
+                value={INSTALL_COMMANDS}
+                label={t("onboardingCopyInstall")}
+                variant="primary"
+              />
               <p className="text-xs text-muted-foreground">
                 {t("onboardingNodeRequired")} ·{" "}
                 <a
@@ -142,6 +109,39 @@ export function WorktreeOnboarding({
                   rel="noopener noreferrer"
                 >
                   {t("onboardingInstallGuide")} ↗
+                </a>
+              </p>
+            </div>
+          </article>
+
+          <article className="flex min-w-0 flex-col rounded-2xl border border-border bg-background p-6">
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <span className="grid size-11 place-items-center rounded-xl bg-muted text-secondary-foreground">
+                <Plug aria-hidden="true" className="size-6" />
+              </span>
+              <span className="text-xs text-muted-foreground">{t("onboardingMcpBadge")}</span>
+            </div>
+            <h3 className="text-xl font-semibold text-foreground">Workspace MCP</h3>
+            <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
+              {t("onboardingMcpDescription")}
+            </p>
+            <div className="my-5 rounded-xl border border-border bg-surface p-4">
+              <p className="mb-3 text-xs text-muted-foreground">{t("onboardingMcpEndpoint")}</p>
+              <pre className="text-xs leading-6 whitespace-pre-wrap text-secondary-foreground">
+                <code className="[overflow-wrap:anywhere]">{mcpUrl}</code>
+              </pre>
+            </div>
+            <div className="mt-auto grid gap-3 text-center">
+              <OnboardingCopyButton value={mcpUrl} label={t("onboardingCopyMcpUrl")} />
+              <p className="text-xs text-muted-foreground">
+                {t("onboardingMcpClients")} ·{" "}
+                <a
+                  className="underline underline-offset-4"
+                  href={MCP_GUIDE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t("repositoryHomeSetupGuide")} ↗
                 </a>
               </p>
             </div>

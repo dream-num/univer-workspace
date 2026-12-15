@@ -272,7 +272,7 @@ A neutral ink-on-white (or ink-on-black) field with a single accent and a small,
 
 ## Layout
 
-The app is a fixed-height column: a 56px top bar, then a scrolling viewport. Global and repository frames centre at max 1312px with 32px side gutters (16px under 760px). Home is a two-column grid: 272px repository rail and a fluid main column (36px 44px padding). The rail holds repositories followed by Connect your tools, with stacked MCP and Workspace CLI entries. At 1240px the rail narrows to 248px; at 760px everything stacks with the rail after the main column. A repository's Code tab is a two-column grid (fluid main, 300px sticky About aside, 36px gap) that stacks at 1080px. Issues and Settings use a 216px sticky side nav beside the content (36px gap).
+The app is a fixed-height column: a 56px top bar, then a scrolling viewport. Global and repository frames centre at max 1312px with 32px side gutters (16px under 760px). Home is a two-column grid: 272px repository rail and a fluid main column (36px 44px padding). The rail holds repositories followed by Connect your tools, with stacked Workspace CLI and MCP entries. At 1240px the rail narrows to 248px; at 760px everything stacks with the rail after the main column. A repository's Code tab is a two-column grid (fluid main, 300px sticky About aside, 36px gap) that stacks at 1080px. Issues and Settings use a 216px sticky side nav beside the content (36px gap).
 
 The top bar carries brand, breadcrumbs, a 340px search with a Cmd-K hint, horizontal nav pushed right, and tools. Breadcrumbs hide at 1240px; at 1080px the nav wraps to a second, horizontally scrolling row with a fade mask. Horizontal scrollers (tabs, side navs on mobile) fade out their last 44 to 48px instead of showing scrollbars.
 

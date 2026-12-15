@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-> **Legacy (unmaintained):** Workspace Agent and its desktop app (`apps/agent/desktop`) are legacy exploration artifacts kept in source only. They are no longer actively maintained and have been removed from the Workspace Web UI. For active agent workflows, use [Workspace MCP](../../README.md#connect-an-ai-assistant-mcp) or [Workspace CLI](../cli/README.md).
+> **Legacy (unmaintained):** Workspace Agent and its desktop app (`apps/agent/desktop`) are legacy exploration artifacts kept in source only. They are no longer actively maintained and have been removed from the Workspace Web UI. For active agent workflows, use [Workspace CLI](../cli/README.md) (recommended) or [Workspace MCP](../../README.md#connect-an-ai-assistant-mcp).
 
 Univer Workspace Agent is a local web application for discussing documents with
 an AI agent and reviewing its changes in Worktrees. It connects to one local or

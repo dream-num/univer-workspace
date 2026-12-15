@@ -4,7 +4,7 @@
 
 **An open-source Office workspace where people and AI agents create, collaborate, and review together.**
 
-[Univer Docs](https://docs.univer.ai/) · [Server SDK](https://docs.univer.ai/server) · [MCP guide](#connect-an-ai-assistant-mcp) · [CLI guide](apps/cli/README.md) · [Issues](https://github.com/dream-num/univer-workspace/issues)
+[Univer Docs](https://docs.univer.ai/) · [Server SDK](https://docs.univer.ai/server) · [CLI guide](apps/cli/README.md) · [MCP guide](#connect-an-ai-assistant-mcp) · [Issues](https://github.com/dream-num/univer-workspace/issues)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)](package.json)
@@ -19,8 +19,8 @@ Univer Workspace is a deployable knowledge and collaboration workspace built on 
 relational tables, canvases, and more into one shared runtime, with data and
 references staying connected across artifacts as the workspace changes.
 
-Choose the Workspace Browser for direct editing, Workspace MCP to connect AI
-assistants with one URL, or Workspace CLI for terminal and script automation. All
+Choose the Workspace Browser for direct editing, Workspace CLI (recommended) to run
+agent workflows locally, or Workspace MCP to connect AI assistants with one URL. All
 three connect to the Workspace Server, which owns document storage and permissions. Agents work in
 isolated Worktrees, verify their changes, and hand the result to a person for
 review. Humans can continue editing and stay in control of what gets merged.
@@ -49,13 +49,14 @@ review. Humans can continue editing and stay in control of what gets merged.
 | Entry point           | Use it for                                                                                          | Get started                                             |
 | --------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | **Workspace Browser** | Edit documents directly, collaborate, organize Spaces, and review changes                           | [Start Workspace](#quick-start)                         |
-| **Workspace MCP**     | Let Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants work in Workspace with one URL | [Connect an AI assistant](#connect-an-ai-assistant-mcp) |
-| **Workspace CLI**     | Automate document tasks from a terminal, scripts, or an existing agent environment                  | [CLI installation and usage](apps/cli/README.md)        |
+| **Workspace CLI**     | **Recommended for agents.** Run document tasks locally from a terminal, scripts, or coding agents   | [CLI installation and usage](apps/cli/README.md)        |
+| **Workspace MCP**     | Connect Claude, ChatGPT, Cursor, VS Code, Codex, etc. with one URL (server-hosted; access may vary) | [Connect an AI assistant](#connect-an-ai-assistant-mcp) |
 
-Workspace MCP and Workspace CLI are the primary ways to connect AI agents to Workspace.
-Workspace Agent (including its desktop app) and the Univer Space Plugin for DSH Desktop are
-legacy artifacts kept in source only; they are no longer actively maintained and have been
-removed from the Workspace Web UI.
+**Workspace CLI** is the recommended way to connect AI agents to Workspace because execution runs
+locally without consuming server compute. **Workspace MCP** provides zero-install remote access,
+though public deployments may restrict MCP access. Workspace Agent (including its desktop app) and
+the Univer Space Plugin for DSH Desktop are legacy artifacts kept in source only; they are no longer
+actively maintained and have been removed from the Workspace Web UI.
 
 ## Connect an AI assistant (MCP)
 
@@ -241,7 +242,7 @@ sign in again. If a tool you expect is missing, check the `?toolsets=` part of t
 
 ## Space Plugin (Legacy, unmaintained)
 
-> **Legacy (unmaintained):** The Univer Space Plugin is a legacy exploration artifact kept in source only and is no longer actively maintained. Use [Workspace MCP](#connect-an-ai-assistant-mcp) or [Workspace CLI](#use-the-workspace-cli) instead.
+> **Legacy (unmaintained):** The Univer Space Plugin is a legacy exploration artifact kept in source only and is no longer actively maintained. Use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp) instead.
 
 Space is a legacy plugin for Univer Workspace built for official
 DeepSeek Harness (DSH). It connects to a Workspace service to browse files,
@@ -291,7 +292,7 @@ them. See the [CLI guide](apps/cli/README.md) for the complete product workflow.
 ## Quick start
 
 These commands start the Workspace service and Browser. To connect an AI assistant,
-use [Workspace MCP](#connect-an-ai-assistant-mcp) or [Workspace CLI](#use-the-workspace-cli).
+use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp).
 
 ### Requirements
 
@@ -333,7 +334,7 @@ For database, file storage and sign-in settings, see the [Workspace configuratio
 
 ## Use Workspace Agent (Legacy, unmaintained)
 
-> **Legacy (unmaintained):** Workspace Agent (including its Electron desktop app) is a legacy exploration artifact kept in source only, is no longer actively maintained, and has been removed from the Workspace Web UI. For active agent workflows, use [Workspace MCP](#connect-an-ai-assistant-mcp) or [Workspace CLI](#use-the-workspace-cli).
+> **Legacy (unmaintained):** Workspace Agent (including its Electron desktop app) is a legacy exploration artifact kept in source only, is no longer actively maintained, and has been removed from the Workspace Web UI. For active agent workflows, use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp).
 
 Workspace Agent is a DSH-based local/desktop app for Univer Workspace. Reference Workspace files with `@`, create and edit documents through conversation, then review changes and choose whether to merge or discard them.
 
