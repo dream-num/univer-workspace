@@ -4,11 +4,12 @@ export const SOURCE_PACKAGE_VERSION = "0.0.0";
 
 const EXACT_SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
-const CHANNEL_TO_TAG = new Map([
-  ["latest", "latest"],
-  ["insiders", "insiders"],
-  ["dev", "dev"],
-]);
+const STABLE_SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u;
+const CANDIDATE_PRERELEASE_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-(alpha|beta|rc)\.[0-9A-Za-z.-]+$/u;
+const INSIDERS_SEMVER_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-insiders\.[0-9A-Za-z.-]+$/u;
+const DEV_SEMVER_PATTERN = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-dev\.[0-9A-Za-z.-]+$/u;
 
 export function assertExactSemver(version, label = "Version") {
   if (typeof version !== "string" || !EXACT_SEMVER_PATTERN.test(version)) {
@@ -19,20 +20,29 @@ export function assertExactSemver(version, label = "Version") {
 
 export function npmTagForRelease(channel, version) {
   assertExactSemver(version, "Release version");
-  const npmTag = CHANNEL_TO_TAG.get(channel);
-  if (npmTag === undefined) {
-    throw new Error(`Unsupported release channel: ${String(channel)}`);
+  if (channel === "candidate") {
+    if (STABLE_SEMVER_PATTERN.test(version)) {
+      return "latest";
+    }
+    const prerelease = CANDIDATE_PRERELEASE_PATTERN.exec(version);
+    if (prerelease !== null) {
+      return prerelease[4];
+    }
+    throw new Error(`candidate requires X.Y.Z or X.Y.Z-(alpha|beta|rc).<suffix>, got ${version}`);
   }
-  if (channel === "latest" && version.includes("-")) {
-    throw new Error(`latest requires a stable version, got ${version}`);
+  if (channel === "insiders") {
+    if (!INSIDERS_SEMVER_PATTERN.test(version)) {
+      throw new Error(`insiders requires X.Y.Z-insiders.<suffix>, got ${version}`);
+    }
+    return "insiders";
   }
-  if (channel === "insiders" && !/^\d+\.\d+\.\d+-insider\..+$/u.test(version)) {
-    throw new Error(`insiders requires X.Y.Z-insider.<suffix>, got ${version}`);
+  if (channel === "dev") {
+    if (!DEV_SEMVER_PATTERN.test(version)) {
+      throw new Error(`dev requires X.Y.Z-dev.<suffix>, got ${version}`);
+    }
+    return "dev";
   }
-  if (channel === "dev" && !/^\d+\.\d+\.\d+-dev\..+$/u.test(version)) {
-    throw new Error(`dev requires X.Y.Z-dev.<suffix>, got ${version}`);
-  }
-  return npmTag;
+  throw new Error(`Unsupported release channel: ${String(channel)}`);
 }
 
 export function assertReleaseContext(channel, version, env) {
@@ -40,8 +50,19 @@ export function assertReleaseContext(channel, version, env) {
   const inGitHubActions = env.GITHUB_ACTIONS === "true";
   const inCi = env.CI === "true";
   if (channel === "dev") {
-    if (inGitHubActions || inCi) {
-      throw new Error("dev releases are local-only and reject CI environments.");
+    if (!inGitHubActions && !inCi) {
+      return;
+    }
+    const baseBranch = env.BASE_BRANCH;
+    if (typeof baseBranch !== "string" || baseBranch.length === 0) {
+      throw new Error("CI release requires BASE_BRANCH.");
+    }
+    if (
+      env.GITHUB_EVENT_NAME !== "workflow_dispatch" ||
+      env.GITHUB_REF_TYPE !== "branch" ||
+      env.GITHUB_REF_NAME === baseBranch
+    ) {
+      throw new Error(`dev must be manually dispatched from a non-${baseBranch} branch in CI.`);
     }
     return;
   }
@@ -52,13 +73,15 @@ export function assertReleaseContext(channel, version, env) {
   if (typeof baseBranch !== "string" || baseBranch.length === 0) {
     throw new Error("CI release requires BASE_BRANCH.");
   }
-  if (channel === "latest") {
-    if (
-      env.GITHUB_EVENT_NAME !== "workflow_dispatch" ||
-      env.GITHUB_REF_TYPE !== "tag" ||
-      env.GITHUB_REF_NAME !== `v${version}`
-    ) {
-      throw new Error(`latest must be manually dispatched from git tag v${version}.`);
+  if (channel === "candidate") {
+    const isAllowedBranch =
+      env.GITHUB_REF_TYPE === "branch" &&
+      (env.GITHUB_REF_NAME === baseBranch ||
+        (typeof env.GITHUB_REF_NAME === "string" && env.GITHUB_REF_NAME.startsWith("release/")));
+    if (env.GITHUB_EVENT_NAME !== "workflow_dispatch" || !isAllowedBranch) {
+      throw new Error(
+        `candidate must be manually dispatched from ${baseBranch} or a release/* branch.`,
+      );
     }
     return;
   }

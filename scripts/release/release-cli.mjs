@@ -40,24 +40,13 @@ if (options.channel !== "dev") {
 
 await rm(releaseRoot, { force: true, recursive: true });
 await mkdir(releaseRoot, { recursive: true });
-run(
-  "pnpm",
-  ["package:workspace-cli", "--", `--version=${options.version}`],
-  repoRoot,
-);
+run("pnpm", ["package:workspace-cli", "--", `--version=${options.version}`], repoRoot);
 run("pnpm", ["--filter", RELEASE_PACKAGE_NAME, "package:smoke"], repoRoot);
 
 const packed = JSON.parse(
   capture(
     "npm",
-    [
-      "pack",
-      packageRoot,
-      "--ignore-scripts",
-      "--json",
-      "--pack-destination",
-      releaseRoot,
-    ],
+    ["pack", packageRoot, "--ignore-scripts", "--json", "--pack-destination", releaseRoot],
     repoRoot,
     { ...process.env, npm_config_cache: join(releaseRoot, "npm-cache") },
   ),
@@ -127,21 +116,18 @@ async function assertSourceManifest() {
 }
 
 function assertStrictReleaseSource(baseBranch) {
-  const status = capture(
-    "git",
-    ["status", "--porcelain", "--untracked-files=all"],
-    repoRoot,
-  );
+  const status = capture("git", ["status", "--porcelain", "--untracked-files=all"], repoRoot);
   if (status.length > 0) {
-    throw new Error("latest and insiders releases require a clean Git worktree.");
+    throw new Error("candidate and insiders releases require a clean Git worktree.");
   }
-  const baseRef = `refs/remotes/origin/${baseBranch}`;
-  const result = spawnSync("git", ["merge-base", "--is-ancestor", "HEAD", baseRef], {
+  const refName = process.env.GITHUB_REF_NAME || baseBranch;
+  const targetRef = `refs/remotes/origin/${refName}`;
+  const result = spawnSync("git", ["merge-base", "--is-ancestor", "HEAD", targetRef], {
     cwd: repoRoot,
     encoding: "utf8",
   });
   if (result.status !== 0) {
-    throw new Error(`Release commit must be contained in origin/${baseBranch}.`);
+    throw new Error(`Release commit must be contained in origin/${refName}.`);
   }
 }
 

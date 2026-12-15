@@ -17,7 +17,6 @@
     "package:workspace-cli": "pnpm --filter univer-workspace-cli package",
     "release:cli": "node scripts/release/release-cli.mjs",
     "release:cli:dev": "node scripts/release/release-cli.mjs --channel=dev --publish",
-    "release:cli:publish": "node scripts/release/publish-cli.mjs",
     "update:univer-sdk": "node scripts/update-sdk-dependencies.mjs",
     "update:univer-license": "node scripts/update-univer-license.mjs",
     "link:workspace-cli": "pnpm --filter univer-workspace-cli build && pnpm link --global ./apps/cli",
