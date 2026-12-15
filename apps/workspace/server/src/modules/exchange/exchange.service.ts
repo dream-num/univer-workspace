@@ -1161,7 +1161,9 @@ function exchangeExportOptions(
     return {
       type: UniverInstanceType.UNIVER_SHEET,
       format,
-      formulaCalculation: FormulaCalculationMode.NO,
+      // Recalculate formulas on export so dynamic array spill metadata/values and uncached
+      // formulas are written completely, and stay aligned with upstream collaboration snapshots.
+      formulaCalculation: FormulaCalculationMode.FORCED,
       ...(format === ExchangeFormat.XLSX
         ? {}
         : { csv: { worksheetId: requiredSelector(csv?.sheetId, "sheetId") } }),
@@ -1717,14 +1719,14 @@ function directOfficeExportOptions(
       return {
         type: UniverInstanceType.UNIVER_SHEET,
         format,
-        formulaCalculation: FormulaCalculationMode.NO,
+        formulaCalculation: FormulaCalculationMode.FORCED,
         csv: { worksheetId },
       } as ExportOptions;
     }
     return {
       type: UniverInstanceType.UNIVER_SHEET,
       format,
-      formulaCalculation: FormulaCalculationMode.NO,
+      formulaCalculation: FormulaCalculationMode.FORCED,
     } as ExportOptions;
   }
   if (unitType === "base") {

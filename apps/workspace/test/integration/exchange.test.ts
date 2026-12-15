@@ -25,6 +25,8 @@ import {
   exportToBuffer,
   importBuffer,
 } from "@univerjs-pro/exchange-node";
+import { XMLParser } from "fast-xml-parser";
+import { strFromU8, unzipSync } from "fflate";
 import {
   type IWorkbookData,
   ImageSourceType,
@@ -475,6 +477,177 @@ describe("Universer Exchange protocol", () => {
     const worksheet = workbook.sheets[workbook.sheetOrder[0]!];
     expect(worksheet?.cellData?.[0]?.[0]?.v).toBe("Revenue");
   }, 20_000);
+
+  it("recalculates Sheet formulas and dynamic array spills on task and direct exports", async () => {
+    const { application, origin } = await startApplication();
+    const owner = await register(application, "array-export-owner");
+    const personalSpace = (await application.spaces.list(owner.userId)).spaces.find(
+      (space) => space.type === "personal"
+    );
+    expect(personalSpace).toBeDefined();
+    const created = await application.resources.create(owner.userId, randomUUID(), {
+      kind: "univer",
+      spaceId: personalSpace!.id,
+      parentNodeId: null,
+      name: "Array Export",
+      unitType: "sheet",
+    });
+    if (created.status === 202) throw new Error("Sheet Unit creation is pending.");
+    const unitId = created.body.node.resource!.unitId;
+    const resourceId = created.body.node.resource!.id;
+    const worktree = (
+      await application.worktrees.create(owner.userId, randomUUID(), {
+        kind: "user",
+        name: "Formula Export",
+        summary: null,
+      })
+    ).body;
+    await application.worktrees.addUnit(owner.userId, worktree.id, randomUUID(), {
+      source: "trunk",
+      resourceId,
+    });
+    const comparison = await fetch(
+      `${origin}/universer-api/worktrees/${encodeURIComponent(worktree.id)}/units/${encodeURIComponent(unitId)}/comparison`,
+      { headers: { cookie: owner.cookie } }
+    );
+    expect(comparison.status).toBe(200);
+    const workbook: IWorkbookData = (await comparison.json()).right.unitData;
+    const sheetId = workbook.sheetOrder[0]!;
+    const draftUnit = (await application.worktrees.get(owner.userId, worktree.id)).worktree.units.find(
+      (candidate) => candidate.unitId === unitId
+    )!;
+    const submitted = await application.worktrees.submitChangeset(owner.userId, worktree.id, unitId, {
+      changeset: {
+        unitID: unitId,
+        type: UniverType.UNIVER_SHEET,
+        baseRev: draftUnit.draftHeadRevision,
+        revision: draftUnit.draftHeadRevision + 1,
+        sid: randomUUID(),
+        reqId: 1,
+        userID: "",
+        memberID: "",
+        createTime: 1,
+        mutations: [
+          {
+            id: "sheet.mutation.set-range-values",
+            data: JSON.stringify({
+              unitId,
+              subUnitId: sheetId,
+              cellValue: {
+                0: {
+                  0: { f: "=1+1", v: 99 },
+                  1: { v: 3 },
+                  2: { f: "=SEQUENCE(B1)" },
+                },
+              },
+            }),
+          },
+        ],
+      },
+    });
+    expect(submitted.status).toBe("committed");
+
+    const ooxmlArrayTags = new Set(["row", "c", "metadataType", "bk", "rc"]);
+    const ooxmlParser = new XMLParser({
+      ignoreAttributes: false,
+      parseTagValue: false,
+      removeNSPrefix: true,
+      alwaysCreateTextNode: true,
+      isArray: (name) => ooxmlArrayTags.has(name),
+    });
+    interface SheetCellXml {
+      "@_r": string;
+      "@_cm"?: string;
+      f?: { "@_t"?: string; "@_ref"?: string; "#text"?: string };
+      v?: { "#text"?: string };
+    }
+    const assertXlsxExport = (bytes: Buffer) => {
+      const entries = unzipSync(bytes);
+      const sheetBytes = entries["xl/worksheets/sheet1.xml"];
+      expect(sheetBytes).toBeDefined();
+      const sheet = ooxmlParser.parse(strFromU8(sheetBytes!)) as {
+        worksheet?: { sheetData?: { row?: Array<{ c?: SheetCellXml[] }> } };
+      };
+      const cells = new Map(
+        (sheet.worksheet?.sheetData?.row ?? [])
+          .flatMap((row) => row.c ?? [])
+          .map((cell) => [cell["@_r"], cell])
+      );
+      expect(cells.get("A1")?.f?.["#text"]).toBe("1+1");
+      expect(Number(cells.get("A1")?.v?.["#text"])).toBe(2);
+      expect(Number(cells.get("B1")?.v?.["#text"])).toBe(3);
+      expect(cells.get("C1")).toMatchObject({
+        "@_r": "C1",
+        f: {
+          "@_t": "array",
+          "@_ref": "C1:C3",
+          "#text": expect.stringContaining("SEQUENCE(B1)"),
+        },
+      });
+      expect(Number(cells.get("C1")?.v?.["#text"])).toBe(1);
+      expect(Number(cells.get("C2")?.v?.["#text"])).toBe(2);
+      expect(Number(cells.get("C3")?.v?.["#text"])).toBe(3);
+
+      const cmIndex = Number(cells.get("C1")?.["@_cm"]);
+      expect(cmIndex).toBeGreaterThan(0);
+      const metadataBytes = entries["xl/metadata.xml"];
+      expect(metadataBytes).toBeDefined();
+      const metadata = (
+        ooxmlParser.parse(strFromU8(metadataBytes!)) as {
+          metadata?: {
+            metadataTypes?: { metadataType?: Array<{ "@_name"?: string }> };
+            cellMetadata?: { bk?: Array<{ rc?: Array<{ "@_t"?: string }> }> };
+          };
+        }
+      ).metadata;
+      const typeIndex = Number(metadata?.cellMetadata?.bk?.[cmIndex - 1]?.rc?.[0]?.["@_t"]);
+      expect(metadata?.metadataTypes?.metadataType?.[typeIndex - 1]?.["@_name"]).toBe("XLDAPR");
+    };
+
+    const worktreeDirectXlsx = await fetch(
+      `${origin}/api/worktrees/${encodeURIComponent(worktree.id)}/units/${encodeURIComponent(unitId)}/export?format=xlsx`,
+      { headers: { cookie: owner.cookie } }
+    );
+    expect(worktreeDirectXlsx.status).toBe(200);
+    assertXlsxExport(Buffer.from(await worktreeDirectXlsx.arrayBuffer()));
+
+    await application.worktrees.markReady(owner.userId, worktree.id);
+    const merged = await application.worktrees.merge(owner.userId, worktree.id, randomUUID());
+    expect(merged.worktree.state).toBe("merged");
+
+    const taskId = await startTask(
+      origin,
+      owner.cookie,
+      `/universer-api/exchange/${UniverType.UNIVER_SHEET}/export`,
+      { unitID: unitId, type: UniverInstanceType.UNIVER_SHEET, format: ExchangeFormat.XLSX }
+    );
+    const task = await waitForTask(origin, owner.cookie, taskId);
+    expect(task).toMatchObject({ error: { code: ErrorCode.OK }, status: "done" });
+    assertXlsxExport(await downloadArtifact(origin, owner.cookie, task.export!.fileID));
+
+    const directXlsx = await fetch(
+      `${origin}/api/units/${encodeURIComponent(unitId)}/export?format=xlsx`,
+      { headers: { cookie: owner.cookie } }
+    );
+    expect(directXlsx.status).toBe(200);
+    assertXlsxExport(Buffer.from(await directXlsx.arrayBuffer()));
+
+    const directCsv = await fetch(
+      `${origin}/api/units/${encodeURIComponent(unitId)}/export?format=csv`,
+      { headers: { cookie: owner.cookie } }
+    );
+    expect(directCsv.status).toBe(200);
+    const csvRows = (await directCsv.text())
+      .trim()
+      .split(/\r?\n/u)
+      .map((line) => line.split(",").map((cell) => (cell === "" ? "" : Number(cell))))
+      .filter((row) => row.some((cell) => cell !== ""));
+    expect(csvRows).toEqual([
+      [2, 3, 1],
+      ["", "", 2],
+      ["", "", 3],
+    ]);
+  }, 30_000);
 
   it("exports a PDF Unit as a PDF file and imports a PDF file as a PDF Unit", async () => {
     const { application, origin } = await startApplication();
