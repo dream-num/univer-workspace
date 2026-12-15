@@ -4,7 +4,7 @@
 
 **An open-source Office workspace where people and AI agents create, collaborate, and review together.**
 
-[Univer Docs](https://docs.univer.ai/) · [Server SDK](https://docs.univer.ai/server) · [CLI guide](apps/cli/README.md) · [Workspace Agent](apps/agent/README.md) · [Issues](https://github.com/dream-num/univer-workspace/issues)
+[Univer Docs](https://docs.univer.ai/) · [Server SDK](https://docs.univer.ai/server) · [CLI guide](apps/cli/README.md) · [MCP guide](#connect-an-ai-assistant-mcp) · [Issues](https://github.com/dream-num/univer-workspace/issues)
 
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)](package.json)
@@ -19,9 +19,9 @@ Univer Workspace is a deployable knowledge and collaboration workspace built on 
 relational tables, canvases, and more into one shared runtime, with data and
 references staying connected across artifacts as the workspace changes.
 
-Choose the Workspace Browser for direct editing, Workspace Agent for document
-conversations and change review, or the CLI for automation. All three connect to
-the Workspace Server, which owns document storage and permissions. Agents work in
+Choose the Workspace Browser for direct editing, Workspace CLI (recommended) to run
+agent workflows locally, or Workspace MCP to connect AI assistants with one URL. All
+three connect to the Workspace Server, which owns document storage and permissions. Agents work in
 isolated Worktrees, verify their changes, and hand the result to a person for
 review. Humans can continue editing and stay in control of what gets merged.
 
@@ -46,17 +46,15 @@ review. Humans can continue editing and stay in control of what gets merged.
 
 ## Choose your entry point
 
-| Entry point           | Use it for                                                                                                         | Get started                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| **Workspace Browser** | Edit documents directly, collaborate, organize Spaces, and review changes                                          | [Start Workspace](#quick-start)                                          |
-| **Workspace Agent**   | Chat with an agent beside your documents, reference local or remote files and folders, and review Worktree changes | [Install and use Agent](apps/agent/README.md#installation-and-first-use) |
-| **Workspace CLI**     | Automate document tasks from a terminal, scripts, or an existing agent environment                                 | [CLI installation and usage](apps/cli/README.md)                         |
-| **Workspace MCP**     | Let Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants work in Workspace with one URL                 | [Connect an AI assistant](#connect-an-ai-assistant-mcp)                  |
+| Entry point           | Use it for                                                                                         | Get started                                             |
+| --------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| **Workspace Browser** | Edit documents directly, collaborate, organize Spaces, and review changes                          | [Start Workspace](#quick-start)                         |
+| **Workspace CLI**     | **Recommended for agents.** Runs locally on your machine from a terminal, scripts, or coding agents | [CLI installation and usage](apps/cli/README.md)        |
+| **Workspace MCP**     | Let Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants work in Workspace with one URL | [Connect an AI assistant](#connect-an-ai-assistant-mcp) |
 
-Workspace Agent is a local web application built on DSH (DeepSeek Harness). Its
-local file references point to the machine running Agent; Workspace documents
-remain on the connected service. Both Agent and CLI can connect to your existing
-Workspace deployment or one you start locally.
+**Workspace CLI** is the recommended way to connect AI agents to Workspace, running execution
+locally on your own machine. **Workspace MCP** provides remote access with a single URL when your
+deployment grants MCP permissions.
 
 ## Connect an AI assistant (MCP)
 
@@ -240,35 +238,22 @@ If a client keeps asking you to sign in, sign out of the server in that client (
 `claude mcp logout univer-workspace`, `opencode mcp logout univer-workspace`, or `/mcp auth` in Gemini CLI) and
 sign in again. If a tool you expect is missing, check the `?toolsets=` part of the URL.
 
-## Space Preview
-
-Space is a proof-of-concept plugin for Univer Workspace that you install in official
-DeepSeek Harness (DSH). It connects to your Workspace service so you can browse files,
-edit Univer Docs and Sheets, and chat with an AI alongside an open document.
-
-![Space Preview in DeepSeek Harness: file navigation, a Univer document, and the chat composer](apps/space-plugin/docs/images/space-preview.png)
-
-See the [Space plugin guide](apps/space-plugin/README.md) for the package, installation
-steps, and known limitations. Space is optional and does not replace Workspace Agent.
-Use non-critical documents while evaluating this preview.
-
 ## How it works
 
 ```mermaid
 flowchart LR
     Human([Human]) --> Browser[Workspace Browser]
     Agent([AI agent]) --> CLI[Workspace CLI]
-    Human --> AgentApp[Workspace Agent: local conversation and review]
-    AgentApp --> Server
+    Agent --> MCP[Workspace MCP]
     Browser --> Server[Workspace Server]
     CLI --> Server
+    MCP --> Server
     Server --> Product[(Product data)]
     Server --> Collaboration[(Collaboration data)]
     Server --> Blobs[(Blob and asset bytes)]
 ```
 
-The Browser is the direct editing and collaboration surface. Workspace Agent
-combines a conversation with document previews and Worktree review. The CLI gives
+The Browser is the direct editing and collaboration surface. The CLI and MCP server give
 agents a structured way to load, understand, edit, validate, and render the same
 content. The Server resolves authoritative identity and permissions, owns
 Workspace product workflows, and composes the Univer Collaboration SDK.
@@ -279,7 +264,7 @@ Worktree turns agent editing into an explicit review workflow:
 create Worktree
 → agent edits and verifies an isolated draft
 → Ready
-→ human reviews in the Browser or Workspace Agent
+→ human reviews in the Browser
 → Merge or Reopen
 → trunk
 ```
@@ -289,8 +274,8 @@ them. See the [CLI guide](apps/cli/README.md) for the complete product workflow.
 
 ## Quick start
 
-These commands start the Workspace service and Browser. To add the conversation
-interface, follow the [Workspace Agent guide](apps/agent/README.md#installation-and-first-use).
+These commands start the Workspace service and Browser. To connect an AI assistant,
+use [Workspace CLI](#use-the-workspace-cli) (recommended) or [Workspace MCP](#connect-an-ai-assistant-mcp).
 
 ### Requirements
 
@@ -330,20 +315,6 @@ For database, file storage and sign-in settings, see the [Workspace configuratio
 
 [![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/Univer%20Workspace/)
 
-## Use Workspace Agent
-
-Workspace Agent is a desktop app built on DSH for Univer Workspace. Reference Workspace files with `@`, create and edit documents through conversation, then review changes and choose whether to merge or discard them.
-
-The [Agent guide](apps/agent/README.md#installation-and-first-use)
-includes a prompt you can give a coding agent before cloning the repository, as
-well as manual setup and usage instructions. It walks through choosing or starting
-your own Workspace service, registering the OAuth callback, configuring model
-credentials, and opening the complete token URL printed by the local launcher.
-
-Desktop Agent packaging and manual CI are described in the
-[desktop guide](apps/agent/desktop/README.md). Downloads use GitHub Releases;
-Agent release tags never trigger automatic publication.
-
 ## Use the Workspace CLI
 
 To use Workspace with an existing agent such as Claude, Codex, or Kimi Work, install the CLI and [Workspace CLI Skill](skills/univer-workspace-cli/SKILL.md) in the environment where the agent runs:
@@ -378,8 +349,8 @@ contract.
 apps/workspace                 Workspace Browser, Server, HTTP contract, and deployment app
 apps/cli                       Agent-ready remote Workspace automation application
 apps/mcp                       Private remote MCP gateway, executor, and renderer
-apps/agent                     Workspace Agent application for document conversations and review
-apps/space-plugin              Space content workspace plugin for DSH Desktop (separate npm graph)
+apps/agent                     Legacy (source archive) Workspace Agent / desktop application
+apps/space-plugin              Legacy (source archive) Space content workspace plugin for DSH Desktop (separate npm graph)
 packages/client-core           Private Node-hosted Workspace Agent Client capabilities
 packages/reference-provider   Private Browser-only referenced-Unit policy
 packages/workspace-agent-runtime   Private content execution layer shared by Agent hosts
@@ -499,11 +470,17 @@ in the [maintainer release guide](docs/releases/cli.md).
 | [Workspace application guide](apps/workspace/README.md)             | Running Workspace, Docker deployment and upgrades                              |
 | [Workspace configuration](apps/workspace/docs/configuration.md)      | Environment variables, defaults and deployment examples                        |
 | [Workspace CLI guide](apps/cli/README.md)                           | Installation, login, agent workflows, and package contract                      |
-| [Workspace Agent guide](apps/agent/README.md)                       | Local profile, browser OAuth, sessions, files, Worktree, and identity switching |
 | [Client Core package](packages/client-core/README.md)               | Private Node-hosted client capability boundary                                  |
 | [Technical architecture](apps/workspace/docs/architecture.md)       | Browser, Server, storage, OpenAPI, and module boundaries                        |
 | [HTTP contract](apps/workspace/contracts/http/README.md)            | Product API source and generation workflow                                      |
 | [Reference-provider package](packages/reference-provider/README.md) | Private Browser referenced-Unit policy                                          |
+
+### Source archive
+
+To keep development focused on **Workspace Browser**, **Workspace CLI**, and **Workspace MCP**, the following earlier explorations are retained in source for reference:
+
+- [Workspace Agent & Desktop](apps/agent/README.md) — DSH-based local and Electron desktop app exploration ([desktop packaging notes](apps/agent/desktop/README.md)).
+- [Univer Space Plugin](apps/space-plugin/README.md) — content workspace plugin exploration for official DSH Desktop.
 
 ## Contributing
 
@@ -528,5 +505,3 @@ For the Docker build argument and container environment settings, see the [Docke
 ## License
 
 Univer Workspace is licensed under [Apache-2.0](LICENSE).
-
-Space 和原 Workspace Agent 共用 `packages/workspace-agent-runtime` 的既有 Headless Facade / Worktree changeset 实现。它只负责内容 worker，不提供另一个 DSH Runtime。先运行 `pnpm --filter @univerjs/univer-workspace-agent-runtime build`，再构建相应消费者；Space 将该公开入口与 worker 内联/复制到自己的安装包，不把 file: 开发依赖带入 Host。

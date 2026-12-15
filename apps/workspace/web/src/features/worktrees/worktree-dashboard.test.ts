@@ -67,8 +67,9 @@ describe("Worktree dashboard onboarding", () => {
   it("shows the guide only after both lists confirm no creation history or visible tasks", () => {
     const html = renderToStaticMarkup(createElement(WorktreeDashboard));
     expect(html).toContain("onboardingTitle");
-    expect(html).toContain("https://workspace.example.test");
-    expect(html).toContain('https://github.com/dream-num/univer-workspace/releases/latest"');
+    expect(html).toContain("https://workspace.example.test/mcp");
+    expect(html).toContain('https://github.com/dream-num/univer-workspace#connect-an-ai-assistant-mcp"');
+    expect(html).not.toContain("releases/latest");
     expect(html).toContain("npx skills add dream-num/univer-workspace");
     expect(html).not.toContain("taskList");
   });

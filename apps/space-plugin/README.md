@@ -2,7 +2,9 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Space is a proof-of-concept plugin for Univer Workspace. It runs inside official DeepSeek
+> **Legacy (source archive):** The Univer Space Plugin is a legacy exploration artifact retained in source for reference only. Use [Workspace CLI](../cli/README.md) (recommended) or [Workspace MCP](../../README.md#connect-an-ai-assistant-mcp) for active workflows.
+
+Space is a legacy plugin for Univer Workspace. It runs inside official DeepSeek
 Harness (DSH), connects to a Workspace service, and lets you browse your files, edit
 Univer Docs and Sheets, and chat with an AI alongside an open document.
 

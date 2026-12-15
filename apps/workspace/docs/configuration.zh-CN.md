@@ -171,7 +171,6 @@ SECURE_COOKIES=true
 | --- | --- | --- |
 | `UNIVER_LICENSE`、`UNIVER_LICENSE_KEY` | 内置开发凭据 | 在服务运行时成对设置，用于协同服务和 Office 导入导出。 |
 | `VITE_UNIVER_LICENSE` | 内置浏览器开发许可证 | 部署域名超出内置许可范围时，在**构建时**设置。Docker 构建支持同名构建参数。未经许可的浏览器域名访问协同接口会收到 HTTP 403（错误码 9018）。 |
-| `VITE_UNIVER_WORKSPACE_HARNESS_ORIGIN` | 部署域名下未设置 | 在 Vite 构建时指定 Agent 应用地址。通过 `localhost` 或 `127.0.0.1` 的 4020 端口或协议默认端口访问时，浏览器默认使用同一主机的 3081 端口。 |
 | `WORKSPACE_DEV_API_PORT`、`WORKSPACE_DEV_MCP_PORT` | `3020`、`3000` | 本地 API 或 MCP 网关使用其他端口时，在 Vite 进程环境中设置。 |
 
 例如，本地 API 改用 4020 端口时，从仓库根目录启动两个进程，分别在两个终端运行以下命令。

@@ -1,7 +1,7 @@
-import { Bot, Copy, Download, ExternalLink, Plug, Terminal } from "lucide-react";
+import { Copy, ExternalLink, Plug, Terminal } from "lucide-react";
 import { useId, useState } from "react";
 import { AccessTokensDialog } from "../../../features/account";
-import { AGENT_DOWNLOAD_URL, CLI_GUIDE_URL } from "../../../features/worktrees/worktree-onboarding";
+import { CLI_GUIDE_URL, MCP_GUIDE_URL } from "../../../features/worktrees/worktree-onboarding";
 import { useI18n } from "../../../shared/i18n";
 import { toast } from "../../../shared/ui";
 
@@ -20,11 +20,6 @@ export function HomeTools() {
   ];
   return <section className="rd-home-tools" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t("repositoryHomeTools")}</h2>
-    <div className="rd-tool">
-      <h3><span className="rd-repo-ic"><Bot aria-hidden="true" /></span>Workspace Agent</h3>
-      <p>{t("repositoryHomeAgentDescription")}</p>
-      <a className="repository-secondary-link" href={AGENT_DOWNLOAD_URL} target="_blank" rel="noopener noreferrer"><Download aria-hidden="true" />{t("onboardingDownload")}</a>
-    </div>
     <div className="rd-tool">
       <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>Workspace CLI</h3>
       <p>{t("repositoryHomeCliDescription")}</p>
@@ -48,7 +43,7 @@ export function HomeTools() {
       </div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`} tabIndex={0}><CopyCode value={tabs[tab]?.command ?? url} /></div>
       <div className="rd-tool-links">
-        <a className="rd-tool-link" href="https://github.com/dream-num/univer-workspace#connect-an-ai-assistant-mcp" target="_blank" rel="noopener noreferrer">{t("repositoryHomeSetupGuide")}<ExternalLink aria-hidden="true" /></a>
+        <a className="rd-tool-link" href={MCP_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("repositoryHomeSetupGuide")}<ExternalLink aria-hidden="true" /></a>
         <button className="rd-tool-link" type="button" onClick={() => setTokens(true)}>{t("accessTokens")}</button>
       </div>
     </div>

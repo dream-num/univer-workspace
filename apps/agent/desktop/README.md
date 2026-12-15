@@ -1,6 +1,8 @@
 # Workspace Agent desktop
 
-Experimental desktop delivery of the existing Workspace Agent application. This
+> **Legacy (source archive):** Workspace Agent desktop is a legacy exploration artifact retained in source for reference only. Use [Workspace CLI](../../cli/README.md) (recommended) or [Workspace MCP](../../../README.md#connect-an-ai-assistant-mcp) for active workflows.
+
+Legacy desktop delivery of the existing Workspace Agent application. This
 is an application-owned Electron shell around the published DSH CLI and the three
 Workspace bundles, not a fork of DSH or a public SDK. Electron packaging tools belong to the root pnpm workspace and share its single
 `pnpm-lock.yaml`. The generated DSH runtime remains isolated from that workspace

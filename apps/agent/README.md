@@ -2,6 +2,8 @@
 
 English | [简体中文](README.zh-CN.md)
 
+> **Legacy (source archive):** Workspace Agent and its desktop app (`apps/agent/desktop`) are legacy exploration artifacts retained in source for reference only. Use [Workspace CLI](../cli/README.md) (recommended) or [Workspace MCP](../../README.md#connect-an-ai-assistant-mcp) for active workflows.
+
 Univer Workspace Agent is a local web application for discussing documents with
 an AI agent and reviewing its changes in Worktrees. It connects to one local or
 remote Univer Workspace service. The application uses DSH (DeepSeek Harness),

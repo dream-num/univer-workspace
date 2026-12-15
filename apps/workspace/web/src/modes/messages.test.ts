@@ -70,7 +70,7 @@ it("provides both locales for Repository actor, figure and tool messages", () =>
   const keys = [
     "repositoryActorPeople", "repositoryActorAgents", "repositoryActorAgent", "repositoryActorUnknown",
     "repositoryHomePullsFigure", "repositoryHomeAgentsFigure", "repositoryHomeOfPulls",
-    "repositoryHomeIssuesFigure", "repositoryHomeTools", "repositoryHomeAgentDescription",
+    "repositoryHomeIssuesFigure", "repositoryHomeTools",
     "repositoryHomeCliDescription", "repositoryHomeMcpDescription", "repositoryHomeSetupGuide",
     "repositoryRecentHint", "repositoryAgentSessions",
   ] as const;

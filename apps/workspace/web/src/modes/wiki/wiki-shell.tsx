@@ -4,7 +4,6 @@ import {
   Bot,
   House,
   Menu,
-  MessageCircle,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
@@ -22,7 +21,6 @@ import { isOpenWorktree } from "../../features/worktrees/worktree.rules";
 import { useWorktreeChangeFeed } from "../../features/worktrees/worktree-change-feed";
 import { worktreeListQueryOptions } from "../../features/worktrees/worktrees.queries";
 import { api } from "../../shared/api/client";
-import { workspaceHarnessOrigin } from "../../shared/app-links";
 import { apiError } from "../../shared/api/errors";
 import { useI18n, type MessageKey } from "../../shared/i18n";
 import { ModeSettings } from "../mode-settings";
@@ -314,21 +312,6 @@ export function WikiShell({
               <WorkspaceHeaderContentSlot />
               {headerActions}
               <WorkspaceHeaderActionsSlot />
-              {workspaceHarnessOrigin() ? (
-                <Tooltip content={t("openChat")}>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={t("openChat")}
-                    onClick={() => {
-                      const origin = workspaceHarnessOrigin();
-                      if (origin !== undefined) window.open(origin, "_blank", "noopener,noreferrer");
-                    }}
-                  >
-                    <MessageCircle />
-                  </Button>
-                </Tooltip>
-              ) : null}
               <AccountMenu
                 currentSession={currentSession}
                 onProfile={() => setProfileDialogOpen(true)}

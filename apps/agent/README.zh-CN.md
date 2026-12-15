@@ -2,6 +2,8 @@
 
 [English](README.md) | 简体中文
 
+> **阶段性遗留（源码归档）：** Workspace Agent 及其桌面端（`apps/agent/desktop`）为早期探索产物，目前仅保留源码供参考。日常使用请优先选择 [Workspace CLI](../cli/README.md)（推荐）或 [Workspace MCP](../../README.zh-CN.md#连接-ai-助手mcp)。
+
 Univer Workspace Agent 是一个本地 Web 应用，用于与 AI Agent 讨论文档，并在 Worktree 中审查修改。
 它连接一个本地或远程 Univer Workspace 服务。应用基于 DSH（DeepSeek Harness），
 使用已发布的 `@deepseek-ai/*` 包组装为三个 bundle：
