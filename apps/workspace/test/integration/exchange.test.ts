@@ -22,10 +22,11 @@ import {
 } from "@univerjs-pro/pdfs";
 import {
   ExchangeFormat,
-  FormulaCalculationMode,
   exportToBuffer,
   importBuffer,
 } from "@univerjs-pro/exchange-node";
+import { XMLParser } from "fast-xml-parser";
+import { strFromU8, unzipSync } from "fflate";
 import {
   type IWorkbookData,
   ImageSourceType,
@@ -546,20 +547,61 @@ describe("Universer Exchange protocol", () => {
     });
     expect(submitted.status).toBe("committed");
 
-    const assertXlsxExport = async (bytes: Buffer) => {
-      const reimported = await importBuffer(bytes, {
-        type: UniverInstanceType.UNIVER_SHEET,
-        fileName: "array-export.xlsx",
-        formulaCalculation: FormulaCalculationMode.NO,
+    const ooxmlArrayTags = new Set(["row", "c", "metadataType", "bk", "rc"]);
+    const ooxmlParser = new XMLParser({
+      ignoreAttributes: false,
+      parseTagValue: false,
+      removeNSPrefix: true,
+      alwaysCreateTextNode: true,
+      isArray: (name) => ooxmlArrayTags.has(name),
+    });
+    interface SheetCellXml {
+      "@_r": string;
+      "@_cm"?: string;
+      f?: { "@_t"?: string; "@_ref"?: string; "#text"?: string };
+      v?: { "#text"?: string };
+    }
+    const assertXlsxExport = (bytes: Buffer) => {
+      const entries = unzipSync(bytes);
+      const sheetBytes = entries["xl/worksheets/sheet1.xml"];
+      expect(sheetBytes).toBeDefined();
+      const sheet = ooxmlParser.parse(strFromU8(sheetBytes!)) as {
+        worksheet?: { sheetData?: { row?: Array<{ c?: SheetCellXml[] }> } };
+      };
+      const cells = new Map(
+        (sheet.worksheet?.sheetData?.row ?? [])
+          .flatMap((row) => row.c ?? [])
+          .map((cell) => [cell["@_r"], cell])
+      );
+      expect(cells.get("A1")?.f?.["#text"]).toBe("1+1");
+      expect(Number(cells.get("A1")?.v?.["#text"])).toBe(2);
+      expect(Number(cells.get("B1")?.v?.["#text"])).toBe(3);
+      expect(cells.get("C1")).toMatchObject({
+        "@_r": "C1",
+        f: {
+          "@_t": "array",
+          "@_ref": "C1:C3",
+          "#text": expect.stringContaining("SEQUENCE(B1)"),
+        },
       });
-      const sheet = reimported.sheets[reimported.sheetOrder[0]!]!;
-      expect(Number(sheet.cellData?.[0]?.[0]?.v)).toBe(2);
-      const anchor = sheet.cellData?.[0]?.[2] as { f?: string; ref?: string; v?: unknown } | undefined;
-      expect(anchor?.f).toContain("SEQUENCE(B1)");
-      expect(anchor?.ref).toBe("C1:C3");
-      expect(Number(anchor?.v)).toBe(1);
-      expect(Number(sheet.cellData?.[1]?.[2]?.v)).toBe(2);
-      expect(Number(sheet.cellData?.[2]?.[2]?.v)).toBe(3);
+      expect(Number(cells.get("C1")?.v?.["#text"])).toBe(1);
+      expect(Number(cells.get("C2")?.v?.["#text"])).toBe(2);
+      expect(Number(cells.get("C3")?.v?.["#text"])).toBe(3);
+
+      const cmIndex = Number(cells.get("C1")?.["@_cm"]);
+      expect(cmIndex).toBeGreaterThan(0);
+      const metadataBytes = entries["xl/metadata.xml"];
+      expect(metadataBytes).toBeDefined();
+      const metadata = (
+        ooxmlParser.parse(strFromU8(metadataBytes!)) as {
+          metadata?: {
+            metadataTypes?: { metadataType?: Array<{ "@_name"?: string }> };
+            cellMetadata?: { bk?: Array<{ rc?: Array<{ "@_t"?: string }> }> };
+          };
+        }
+      ).metadata;
+      const typeIndex = Number(metadata?.cellMetadata?.bk?.[cmIndex - 1]?.rc?.[0]?.["@_t"]);
+      expect(metadata?.metadataTypes?.metadataType?.[typeIndex - 1]?.["@_name"]).toBe("XLDAPR");
     };
 
     const worktreeDirectXlsx = await fetch(
@@ -567,7 +609,7 @@ describe("Universer Exchange protocol", () => {
       { headers: { cookie: owner.cookie } }
     );
     expect(worktreeDirectXlsx.status).toBe(200);
-    await assertXlsxExport(Buffer.from(await worktreeDirectXlsx.arrayBuffer()));
+    assertXlsxExport(Buffer.from(await worktreeDirectXlsx.arrayBuffer()));
 
     await application.worktrees.markReady(owner.userId, worktree.id);
     const merged = await application.worktrees.merge(owner.userId, worktree.id, randomUUID());
@@ -581,14 +623,14 @@ describe("Universer Exchange protocol", () => {
     );
     const task = await waitForTask(origin, owner.cookie, taskId);
     expect(task).toMatchObject({ error: { code: ErrorCode.OK }, status: "done" });
-    await assertXlsxExport(await downloadArtifact(origin, owner.cookie, task.export!.fileID));
+    assertXlsxExport(await downloadArtifact(origin, owner.cookie, task.export!.fileID));
 
     const directXlsx = await fetch(
       `${origin}/api/units/${encodeURIComponent(unitId)}/export?format=xlsx`,
       { headers: { cookie: owner.cookie } }
     );
     expect(directXlsx.status).toBe(200);
-    await assertXlsxExport(Buffer.from(await directXlsx.arrayBuffer()));
+    assertXlsxExport(Buffer.from(await directXlsx.arrayBuffer()));
 
     const directCsv = await fetch(
       `${origin}/api/units/${encodeURIComponent(unitId)}/export?format=csv`,
