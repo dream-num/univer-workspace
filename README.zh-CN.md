@@ -47,7 +47,7 @@ Agent 在隔离的 Worktree 中工作、验证修改，再把结果交给人类�
 | --------------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
 | **Workspace Browser** | 直接编辑文档、协同、组织 Space 和审阅变更                                       | [启动 Workspace](#快速开始)          |
 | **Workspace CLI**     | **推荐用于 Agent。** 在本地终端、脚本或编程 Agent 中运行，直接使用本地算力      | [CLI 安装与使用](apps/cli/README.md) |
-| **Workspace MCP**     | 用一个 URL 远程接入 Claude、ChatGPT、Cursor、VS Code、Codex 等（需服务端 MCP 授权） | [连接 AI 助手](#连接-ai-助手mcp)     |
+| **Workspace MCP**     | 用一个 URL 让 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手操作 Workspace | [连接 AI 助手](#连接-ai-助手mcp)     |
 
 **Workspace CLI** 是主推的 AI Agent 接入方案，完全在本地执行；
 **Workspace MCP** 通过一个 URL 即可远程接入，适合已获服务端 MCP 授权的场景。

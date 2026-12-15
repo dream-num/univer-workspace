@@ -50,7 +50,7 @@ review. Humans can continue editing and stay in control of what gets merged.
 | --------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | **Workspace Browser** | Edit documents directly, collaborate, organize Spaces, and review changes                          | [Start Workspace](#quick-start)                         |
 | **Workspace CLI**     | **Recommended for agents.** Runs locally on your machine from a terminal, scripts, or coding agents | [CLI installation and usage](apps/cli/README.md)        |
-| **Workspace MCP**     | Connect Claude, ChatGPT, Cursor, VS Code, Codex, etc. with one URL on MCP-enabled deployments      | [Connect an AI assistant](#connect-an-ai-assistant-mcp) |
+| **Workspace MCP**     | Let Claude, ChatGPT, Cursor, VS Code, Codex, and other AI assistants work in Workspace with one URL | [Connect an AI assistant](#connect-an-ai-assistant-mcp) |
 
 **Workspace CLI** is the recommended way to connect AI agents to Workspace, running execution
 locally on your own machine. **Workspace MCP** provides remote access with a single URL when your
