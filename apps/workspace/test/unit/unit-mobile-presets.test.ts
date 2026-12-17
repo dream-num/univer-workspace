@@ -189,14 +189,25 @@ describe("Workspace mobile unit presets", () => {
   }, 30_000);
 
   it("builds the Base editor from Mobile UI variants", async () => {
-    const [ui, docsUI, basesUI, threadCommentUI, { createBaseMobilePresets }] =
-      await Promise.all([
-        import("@univerjs/ui"),
-        import("@univerjs/docs-ui"),
-        import("@univerjs-pro/bases-ui"),
-        import("@univerjs/thread-comment-ui"),
-        import("../../web/src/features/editor/units/base/base-mobile-presets.js"),
-      ]);
+    const [
+      ui,
+      docsUI,
+      basesUI,
+      basesDashboard,
+      basesDashboardUI,
+      chartUI,
+      threadCommentUI,
+      { createBaseMobilePresets },
+    ] = await Promise.all([
+      import("@univerjs/ui"),
+      import("@univerjs/docs-ui"),
+      import("@univerjs-pro/bases-ui"),
+      import("@univerjs-pro/bases-dashboard"),
+      import("@univerjs-pro/bases-dashboard-ui"),
+      import("@univerjs-pro/chart-ui"),
+      import("@univerjs/thread-comment-ui"),
+      import("../../web/src/features/editor/units/base/base-mobile-presets.js"),
+    ]);
 
     const presets = createBaseMobilePresets(container);
     const constructors = presetPluginConstructors(presets);
@@ -206,6 +217,9 @@ describe("Workspace mobile unit presets", () => {
         ui.UniverMobileUIPlugin,
         docsUI.UniverDocsMobileUIPlugin,
         basesUI.UniverBasesMobileUIPlugin,
+        basesDashboard.UniverBaseDashboardPlugin,
+        chartUI.UniverChartMobileUIPlugin,
+        basesDashboardUI.UniverBaseDashboardMobileUIPlugin,
         // Satisfies bases-thread-comment-ui's dependency with the touch UI.
         threadCommentUI.UniverThreadCommentMobileUIPlugin,
       ])
@@ -214,11 +228,18 @@ describe("Workspace mobile unit presets", () => {
       ui.UniverUIPlugin,
       docsUI.UniverDocsUIPlugin,
       basesUI.UniverBasesUIPlugin,
+      chartUI.UniverChartUIPlugin,
+      basesDashboardUI.UniverBaseDashboardUIPlugin,
       threadCommentUI.UniverThreadCommentUIPlugin,
     ]);
     expect(pluginOptions(presets, "BASES_UI_PLUGIN")).toMatchObject({
       override: [[expect.anything(), null]],
       workbench: { collaborationStatus: false, footer: false },
+    });
+    expect(
+      pluginOptions(presets, basesDashboard.UniverBaseDashboardPlugin.pluginName)
+    ).toMatchObject({
+      notExecuteCalculation: true,
     });
     expectExchangeLeftToFactory(presets);
   }, 30_000);

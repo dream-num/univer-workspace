@@ -1,5 +1,8 @@
 import { UniverBasesPlugin } from "@univerjs-pro/bases";
+import { UniverBaseDashboardPlugin } from "@univerjs-pro/bases-dashboard";
+import { UniverBaseDashboardMobileUIPlugin } from "@univerjs-pro/bases-dashboard-ui";
 import { UniverBasesMobileUIPlugin } from "@univerjs-pro/bases-ui";
+import { UniverChartMobileUIPlugin } from "@univerjs-pro/chart-ui";
 import { IAttachmentIoService } from "@univerjs-pro/resources";
 import { UniverProFormulaEnginePlugin } from "@univerjs-pro/engine-formula";
 import { IImageIoService } from "@univerjs/core";
@@ -61,6 +64,12 @@ export function createBaseMobilePresets(container: HTMLElement): IPreset[] {
         UniverThreadCommentMobileUIPlugin,
         UniverBasesPlugin,
         [
+          UniverBaseDashboardPlugin,
+          {
+            notExecuteCalculation: true,
+          },
+        ],
+        [
           UniverBasesMobileUIPlugin,
           {
             override: [[IAttachmentIoService, null]],
@@ -70,6 +79,8 @@ export function createBaseMobilePresets(container: HTMLElement): IPreset[] {
             },
           },
         ],
+        UniverChartMobileUIPlugin,
+        UniverBaseDashboardMobileUIPlugin,
       ],
     },
   ];
