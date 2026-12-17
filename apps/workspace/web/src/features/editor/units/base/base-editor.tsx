@@ -31,13 +31,18 @@ import ThreadCommentUIZhCN from "@univerjs/thread-comment-ui/locale/zh-CN";
 import { yellowTheme } from "@univerjs/themes";
 
 import "@univerjs-pro/bases/facade";
+import "@univerjs-pro/bases-dashboard/facade";
 import "@univerjs-pro/bases-exchange-client/facade";
 import "@univerjs-pro/bases-ui/facade";
 import "@univerjs-pro/bases-history-ui/lib/index.css";
 import "@univerjs-pro/bases-thread-comment-ui/lib/index.css";
 import "@univerjs/design/lib/index.css";
 import "@univerjs/ui/lib/index.css";
+import "@univerjs/docs-ui/lib/index.css";
+import "@univerjs-pro/chart-ui/lib/index.css";
 import "@univerjs-pro/bases-ui/lib/index.css";
+// Workaround for @univerjs-pro/bases-dashboard-ui@1.7.0-alpha.1 missing lib/index.css.
+import "../../workarounds/bases-dashboard-ui-styles.css";
 import "@univerjs/thread-comment-ui/lib/index.css";
 
 import {

@@ -14,6 +14,7 @@ describe("embedded product preset integration", () => {
     const { createBaseComparisonPresets } =
       await import("../../web/src/features/editor/units/base/base-editor");
     const { UniverRPCMainThreadPlugin } = await import("@univerjs/rpc");
+    const { UniverBaseDashboardPlugin } = await import("@univerjs-pro/bases-dashboard");
     const onWorker = vi.fn();
     const presets = createBaseComparisonPresets({} as HTMLElement, {
       collaboration: true,
@@ -27,9 +28,22 @@ describe("embedded product preset integration", () => {
         .flatMap((p) => p.plugins)
         .some((p) => (Array.isArray(p) ? p[0] : p) === UniverRPCMainThreadPlugin),
     ).toBe(false);
-    createBaseComparisonPresets({} as HTMLElement, { collaboration: true, onWorker });
+    expect(
+      presets
+        .flatMap((p) => p.plugins)
+        .find((p) => Array.isArray(p) && p[0] === UniverBaseDashboardPlugin),
+    ).toEqual([UniverBaseDashboardPlugin, { notExecuteCalculation: undefined }]);
+    const workerPresets = createBaseComparisonPresets({} as HTMLElement, {
+      collaboration: true,
+      onWorker,
+    });
     expect(WorkerMock).toHaveBeenCalledOnce();
     expect(onWorker).toHaveBeenCalledOnce();
+    expect(
+      workerPresets
+        .flatMap((p) => p.plugins)
+        .find((p) => Array.isArray(p) && p[0] === UniverBaseDashboardPlugin),
+    ).toEqual([UniverBaseDashboardPlugin, { notExecuteCalculation: true }]);
   }, 20_000);
 
   it("keeps the host's remote image and attachment service registrations", async () => {

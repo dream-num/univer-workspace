@@ -56,7 +56,10 @@ describe("editor integration assets", () => {
     expectImportsInOrder(editorSources.base, [
       "@univerjs/design/lib/index.css",
       "@univerjs/ui/lib/index.css",
+      "@univerjs/docs-ui/lib/index.css",
+      "@univerjs-pro/chart-ui/lib/index.css",
       "@univerjs-pro/bases-ui/lib/index.css",
+      "../../workarounds/bases-dashboard-ui-styles.css",
     ]);
     expectImportsInOrder(editorSources.slide, [
       "@univerjs/design/lib/index.css",
@@ -123,6 +126,8 @@ describe("editor integration assets", () => {
       "@univerjs/preset-sheets-sort/lib/index.css",
       "@univerjs/preset-sheets-table/lib/index.css",
       "@univerjs/preset-sheets-advanced/lib/index.css",
+      "@univerjs-pro/bases-ui/lib/index.css",
+      "./workarounds/bases-dashboard-ui-styles.css",
     ]);
     expect(embedProductRuntimeSource).toContain(
       'export { createEmbedProductRuntime } from "@univerjs/univer-workspace-editor-presets/embed-product-runtime";'
@@ -214,6 +219,7 @@ describe("editor integration assets", () => {
     ]);
     expectImports(editorSources.base, [
       "@univerjs-pro/bases/facade",
+      "@univerjs-pro/bases-dashboard/facade",
       "@univerjs-pro/bases-exchange-client/facade",
       "@univerjs-pro/bases-ui/facade",
     ]);
@@ -230,9 +236,15 @@ describe("editor integration assets", () => {
 
   it("keeps Base chrome out without clipping product content", () => {
     expect(editorSources.base).toContain("hideCollaborationStatus: true");
-    expect(readSharedPreset("bases")).toContain("toolbar: false");
-    expect(readSharedPreset("bases")).toContain("collaborationStatus: false");
-    expect(readSharedPreset("bases")).toContain("footer: false");
+    const basesPreset = readSharedPreset("bases");
+    expect(basesPreset).toContain("toolbar: false");
+    expect(basesPreset).toContain("collaborationStatus: false");
+    expect(basesPreset).toContain("footer: false");
+    expect(basesPreset).toContain("UniverBaseDashboardPlugin");
+    expect(basesPreset).toContain("UniverBaseDashboardUIPlugin");
+    expect(readSharedPreset("base-worker-runtime")).toContain(
+      "UniverRemoteBaseDashboardPlugin"
+    );
     expect(globalStyles).not.toContain('[id^="univer-base-"]');
     expect(globalStyles).not.toContain("margin-bottom: -36px");
   });

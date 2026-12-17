@@ -46,6 +46,8 @@
     "@tanstack/react-query": "^5.101.4",
     "@tanstack/react-router": "^1.170.18",
     "@univerjs-pro/bases": "1.7.0-alpha.1",
+    "@univerjs-pro/bases-dashboard": "1.7.0-alpha.1",
+    "@univerjs-pro/bases-dashboard-ui": "1.7.0-alpha.1",
     "@univerjs-pro/bases-exchange-client": "1.7.0-alpha.1",
     "@univerjs-pro/bases-history": "1.7.0-alpha.1",
     "@univerjs-pro/bases-history-ui": "1.7.0-alpha.1",
