@@ -8,6 +8,17 @@
  * @module dsh-univer-workspace-plugin/provider/service-provider
  */
 
+import {
+  isWorkspaceRecord,
+  listPullRequests,
+  pullRequestSpace,
+  pullUrl,
+  type PullRequestState,
+  WorkspaceHttp,
+  WorkspaceSpaceFeature,
+  WorkspaceWorktreeFeature,
+} from "@univerjs/univer-workspace-client-core/product";
+import { readJson } from "./api-errors.ts";
 import type { WorktreeListQuery } from "../shared/state.ts";
 import { mkdir } from "node:fs/promises";
 import {
@@ -234,6 +245,10 @@ class UniverWorkspaceServiceImpl extends UniverWorkspaceService {
   async createWorktree(userId: string, input: { name: string; summary: string | null }) {
     const client = this.requireClient(userId);
     return await apiCreateWorktree(client, input);
+  }
+
+  async listPullRequests(userId: string, spaceId: string, state: PullRequestState) {
+    return listRepositoryPullRequests(this.requireClient(userId), userId, spaceId, state);
   }
 
   async listIssues(userId: string, query: ListIssuesQuery) {
@@ -585,4 +600,48 @@ export const inject = ["storageDomain", "workspaceRegistry", "sessionPersistence
 /** Mount the Univer Workspace capability service. */
 export function apply(ctx: Context, config: ServiceProviderConfig): void {
   new UniverWorkspaceServiceImpl(ctx, config);
+}
+
+class PullRequestHttp extends WorkspaceHttp {
+  constructor(private readonly client: WorkspaceHttpClient) {
+    super({ origin: client.origin, role: "client" });
+  }
+
+  override async json(path: string) {
+    const body = await readJson(await this.client.request(path), "pull requests list");
+    if (!isWorkspaceRecord(body)) throw new Error("Invalid Workspace response.");
+    return body;
+  }
+}
+
+/** Keep Space lookup and every Worktree page on the same authenticated desktop client. */
+export async function listRepositoryPullRequests(
+  client: WorkspaceHttpClient,
+  userId: string,
+  spaceId: string,
+  state: PullRequestState,
+) {
+  const http = new PullRequestHttp(client);
+  const authenticatedHttp = async () => http;
+  const currentUser = async () => userId;
+  const space = await pullRequestSpace(
+    new WorkspaceSpaceFeature(authenticatedHttp),
+    currentUser,
+    spaceId,
+    "list",
+  );
+  const worktrees = await listPullRequests(
+    { userId: currentUser, worktrees: new WorkspaceWorktreeFeature(authenticatedHttp) },
+    // An omitted total limit would stop at the first server page.
+    { space, state, limit: Number.MAX_SAFE_INTEGER },
+  );
+  return worktrees.map((worktree) => ({
+    number: worktree.number ?? null,
+    worktreeId: worktree.id,
+    name: worktree.name,
+    state: worktree.state,
+    creator: worktree.creator ?? null,
+    visibility: worktree.visibility ?? null,
+    url: pullUrl(client.origin, worktree, undefined, space.id),
+  }));
 }
