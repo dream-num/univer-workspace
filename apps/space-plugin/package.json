@@ -69,6 +69,8 @@
     "@types/react": "18.3.18",
     "@types/react-dom": "18.3.7",
     "@univerjs-pro/bases": "1.7.0-alpha.1",
+    "@univerjs-pro/bases-dashboard": "1.7.0-alpha.1",
+    "@univerjs-pro/bases-dashboard-ui": "1.7.0-alpha.1",
     "@univerjs-pro/bases-exchange-client": "1.7.0-alpha.1",
     "@univerjs-pro/bases-history-ui": "1.7.0-alpha.1",
     "@univerjs-pro/bases-thread-comment-ui": "1.7.0-alpha.1",

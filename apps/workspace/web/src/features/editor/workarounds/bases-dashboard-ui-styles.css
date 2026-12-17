@@ -18,8 +18,8 @@
  *   dark-mode utilities).
  *
  * Removal condition:
- *   Delete this file and replace its import in
- *   `units/base/base-editor.tsx` with
+ *   Delete this file and replace its imports in
+ *   `units/base/base-editor.tsx` and `embed-product-runtime.ts` with
  *   `import "@univerjs-pro/bases-dashboard-ui/lib/index.css";` once Workspace
  *   upgrades to an SDK release that publishes that stylesheet.
  */

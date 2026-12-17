@@ -126,6 +126,8 @@ describe("editor integration assets", () => {
       "@univerjs/preset-sheets-sort/lib/index.css",
       "@univerjs/preset-sheets-table/lib/index.css",
       "@univerjs/preset-sheets-advanced/lib/index.css",
+      "@univerjs-pro/bases-ui/lib/index.css",
+      "./workarounds/bases-dashboard-ui-styles.css",
     ]);
     expect(embedProductRuntimeSource).toContain(
       'export { createEmbedProductRuntime } from "@univerjs/univer-workspace-editor-presets/embed-product-runtime";'
