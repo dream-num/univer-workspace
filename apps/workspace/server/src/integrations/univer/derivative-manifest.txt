@@ -1,3 +1,3 @@
 # Signed Univer derivative product manifest for this Workspace build.
 # Replace this placeholder with the compact JWS manifest issued by the release
-# pipeline before enabling UNIVER_DERIVATIVE_LICENSE_ENABLED.
+# pipeline before deploying Workspace.

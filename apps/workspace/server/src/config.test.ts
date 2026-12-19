@@ -202,12 +202,8 @@ describe("Univer license configuration", () => {
     );
   });
 
-  it("keeps derivative enrollment disabled by default and can enable it", () => {
-    expect(loadConfig({}).univerDerivativeLicense).toBeNull();
-    expect(
-      loadConfig({ UNIVER_DERIVATIVE_LICENSE_ENABLED: "true" })
-        .univerDerivativeLicense
-    ).toEqual({
+  it("enables derivative enrollment by default and can disable it", () => {
+    expect(loadConfig({}).univerDerivativeLicense).toEqual({
       baseUrl: "https://univer.ai",
       stateFile: resolve(".data/univer-license-install.json"),
     });
@@ -233,7 +229,6 @@ describe("Univer license configuration", () => {
   it("configures the derivative service, manifest, state file, and feature id", () => {
     expect(
       loadConfig({
-        UNIVER_DERIVATIVE_LICENSE_ENABLED: "true",
         UNIVER_DERIVATIVE_LICENSE_URL: "http://127.0.0.1:8000/",
         UNIVER_DERIVATIVE_MANIFEST_FILE: "config/manifest.txt",
         UNIVER_DERIVATIVE_LICENSE_STATE_FILE: "state/license.json",

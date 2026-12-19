@@ -170,7 +170,7 @@ SECURE_COOKIES=true
 | 环境变量 | 默认值 | 设置位置与用途 |
 | --- | --- | --- |
 | `UNIVER_LICENSE`、`UNIVER_LICENSE_KEY` | 内置开发凭据 | 在服务运行时成对设置，用于协同服务和 Office 导入导出。显式配置凭据对时会关闭衍生品许可证自动登记。 |
-| `UNIVER_DERIVATIVE_LICENSE_ENABLED` | `false` | 未显式配置 `UNIVER_LICENSE` 凭据对，且内置文件已替换为已签名产品声明时，设为 `true` 可启用衍生品许可证自动登记。 |
+| `UNIVER_DERIVATIVE_LICENSE_ENABLED` | `true` | 设为 `false` 时关闭衍生品许可证自动登记。显式配置 `UNIVER_LICENSE` 凭据对时也会关闭。 |
 | `UNIVER_DERIVATIVE_LICENSE_URL` | `https://univer.ai` | 提供 `enroll` 和 `refresh` 的 License Derivatives 服务基础地址。 |
 | `UNIVER_DERIVATIVE_MANIFEST_FILE` | 内置 `server/src/integrations/univer/derivative-manifest.txt` | 用发布流水线签发的产品声明或本地测试 manifest 覆盖内置文件。内置文件是占位内容，并会复制到服务端构建产物。 |
 | `UNIVER_DERIVATIVE_LICENSE_STATE_FILE` | `.data/univer-license-install.json` | 安装私钥、安装令牌和缓存的 License。请限制文件权限（`0600`）；文件缺失时会重新登记。 |
@@ -180,7 +180,7 @@ SECURE_COOKIES=true
 
 例如，本地 API 改用 4020 端口时，从仓库根目录启动两个进程，分别在两个终端运行以下命令。
 
-设置 `UNIVER_DERIVATIVE_LICENSE_ENABLED=true`、未配置 `UNIVER_LICENSE` 凭据对且产品声明已签名时，服务端会向 License Derivatives 服务登记当前安装，将安装凭据保存在 `.data` 下，并在 `refreshAfter` 前自动续签共享 License。License 变化后，服务端会更新 Collaboration 和 Exchange，浏览器则在创建编辑器前从 `GET /api/univer-license` 获取当前 License。产品声明为空或服务不可达时，继续使用内置 License 作为兜底。衍生品 License 覆盖 `*.localhost` 和 `127.0.0.1`；部署在其他域名时仍需单独配置许可证。
+未配置 `UNIVER_LICENSE` 凭据对且产品声明已签名时，服务端会向 License Derivatives 服务登记当前安装，将安装凭据保存在 `.data` 下，并在 `refreshAfter` 前自动续签共享 License。License 变化后，服务端会更新 Collaboration 和 Exchange，浏览器则在创建编辑器前从 `GET /api/univer-license` 获取当前 License。产品声明为空或服务不可达时，继续使用内置 License 作为兜底。衍生品 License 覆盖 `*.localhost` 和 `127.0.0.1`；部署在其他域名时仍需单独配置许可证。
 
 ```bash
 PORT=4020 pnpm workspace:dev:server
