@@ -257,6 +257,7 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@ooxml-inspector/opc": "^0.3.0",
     "@redocly/cli": "^2.41.0",
     "@tanstack/router-cli": "^1.167.21",
     "@tanstack/router-plugin": "^1.168.23",

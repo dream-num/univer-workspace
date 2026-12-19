@@ -1298,6 +1298,9 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
+      '@ooxml-inspector/opc':
+        specifier: ^0.3.0
+        version: 0.3.0
       '@redocly/cli':
         specifier: ^2.41.0
         version: 2.46.2
