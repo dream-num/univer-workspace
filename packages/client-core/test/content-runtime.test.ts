@@ -210,7 +210,7 @@ describe("Workspace content runtime owner", () => {
 
     expect(resolveCredential.mock.calls[0]).toEqual([target, caller]);
     expect(resolveCredential).toHaveBeenCalledOnce();
-    expect(resolveLicense).toHaveBeenCalledWith(caller);
+    expect(resolveLicense).toHaveBeenCalledWith(target, caller);
     expect(resolveLicense).toHaveBeenCalledOnce();
     expect(workspaceRuntimeKey(target, caller)).toBe(
       workspaceRuntimeKey(target, { userId: "alice" }),
@@ -392,7 +392,10 @@ describe("Workspace content runtime owner", () => {
       [target, alice],
       [target, bob],
     ]);
-    expect(resolveLicense.mock.calls).toEqual([[alice], [bob]]);
+    expect(resolveLicense.mock.calls).toEqual([
+      [target, alice],
+      [target, bob],
+    ]);
     const inputs = acquire.mock.calls.map(([input]) => input);
     expect(inputs[0]!.key).not.toBe(inputs[1]!.key);
     expect(inputs[2]).toEqual(inputs[0]);

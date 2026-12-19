@@ -15,6 +15,8 @@ security:
 tags:
   - name: Session
     description: Browser login session bootstrap and logout.
+  - name: License
+    description: Browser runtime Univer License.
   - name: Authentication
     description: Password, Email code, GitHub, Google, Discord, and CLI browser authorization methods.
   - name: Users
@@ -587,6 +589,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SessionView'
+  /api/univer-license:
+    get:
+      tags:
+        - License
+      operationId: getUniverLicense
+      summary: Get the current browser Univer License.
+      description: |
+        Returns the runtime License used by Workspace browser editors and workers.
+        The response never contains the server-owned License key, install token, or
+        installation private key. It is public because anonymous previews render
+        Univer editors too, and is not cacheable because the server can renew the
+        License while running.
+      security:
+        - {}
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Current browser Univer License.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UniverLicense'
   /api/auth/authorize:
     get:
       tags:
@@ -6940,6 +6964,16 @@ components:
           description: Present only when an operator granted this User the shared MCP executor with `db:executor-access`.
         budget:
           $ref: '#/components/schemas/AgentBudget'
+    UniverLicense:
+      type: object
+      additionalProperties: false
+      required:
+        - license
+      properties:
+        license:
+          type: string
+          minLength: 1
+          description: Current signed Univer runtime License for browser use.
     GuestAuthorizationCreate:
       type: object
       additionalProperties: false

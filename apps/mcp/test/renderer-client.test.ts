@@ -13,10 +13,11 @@ const output = {
 };
 const unit = { unitType: "sheet", unitData: { id: "u1" } } as const;
 
-function client(options: { url?: string | null; remainingMs?: number } = {}) {
+function client(options: { url?: string | null; remainingMs?: number; license?: string } = {}) {
   return createRendererClient({
     url: options.url === null ? undefined : (options.url ?? "http://renderer.test:3000"),
     rendererToken: token,
+    ...(options.license === undefined ? {} : { license: options.license }),
     requestId: "req-1",
     deadlineAt: Date.now() + (options.remainingMs ?? 30_000),
     signal: new AbortController().signal,
@@ -54,6 +55,18 @@ describe("renderer client", () => {
     expect(result.output).toEqual(output);
     expect([...result.bytes]).toEqual([1, 2, 3]);
     expect(result.meta.cost.render_pages).toBe(1);
+  });
+
+  it("forwards the runtime license in the renderer request", async () => {
+    const fetcher = vi
+      .spyOn(globalThis, "fetch")
+      .mockImplementation(async () =>
+        frameResponse({ ok: true, output, meta }, new Uint8Array([1, 2, 3])),
+      );
+    await client({ license: "workspace-license" }).call("screenshot", unit);
+    const [, options] = fetcher.mock.calls[0]!;
+    const request = decodeFrame(Buffer.from(options?.body as Uint8Array));
+    expect(request.header).toMatchObject({ license: "workspace-license" });
   });
 
   it("fails without a configured renderer, without retrying", async () => {

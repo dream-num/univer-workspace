@@ -83,7 +83,7 @@ import { withLiveSheetReferences } from "./live-sheet-references";
 import { createEmbedProductRuntime } from "./embed-product-runtime";
 import { subscribeWorkspaceCollaborators } from "./workarounds/collaboration-members";
 import { installHistoryShapeFormulaSdkWorkaround } from "./workarounds/history-shape-formula-model";
-import { resolveUniverLicense } from "./features/univer-license";
+import { loadUniverLicense } from "./features/univer-license";
 import {
   withWorkspaceSnapshotServerOverride,
   type WorkspaceHostSnapshotScope,
@@ -319,7 +319,8 @@ export function createCollaborationEditor(
             }
           },
         ) : preparedReferenceProvider;
-        const license = resolveUniverLicense();
+        const license = await loadUniverLicense();
+        if (disposed) return;
         const licensePlugins: IPresetPlugin[] =
           definition.licenseProvidedByPreset
             ? []

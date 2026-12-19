@@ -17,6 +17,10 @@ import { credentialRedactions } from "../shared/logging.js";
 import { createDispatcher } from "./dispatch.js";
 import { createExecutorRuntime } from "./runtime.js";
 import { RendererCapabilities } from "./renderer-capabilities.js";
+import {
+  createBundledUniverLicenseSource,
+  type UniverLicenseSource,
+} from "./univer-license-source.js";
 import type { RendererOpName } from "../shared/renderer-protocol.js";
 
 const renderOperations = new Map<string, RendererOpName>([
@@ -27,12 +31,24 @@ const renderOperations = new Map<string, RendererOpName>([
 
 export function createExecutor(
   config: ExecutorConfig,
-  options: { runtime?: WorkspaceContentRuntime; logger?: Logger } = {},
+  options: {
+    runtime?: WorkspaceContentRuntime;
+    logger?: Logger;
+    licenseSource?: UniverLicenseSource;
+  } = {},
 ) {
-  const runtime = options.runtime ?? createExecutorRuntime(config);
+  const licenseSource =
+    options.licenseSource ?? createBundledUniverLicenseSource(config.UNIVER_LICENSE);
+  const runtime = options.runtime ?? createExecutorRuntime(config, licenseSource);
   const logger = options.logger ?? pino({ level: config.LOG_LEVEL, redact: credentialRedactions });
   const capabilities = new RendererCapabilities(config, logger);
-  const dispatch = createDispatcher(config, runtime, logger, () => capabilities.operations);
+  const dispatch = createDispatcher(
+    config,
+    runtime,
+    logger,
+    () => capabilities.operations,
+    licenseSource,
+  );
   const authorized = createBearerCheck(config.MCP_EXECUTOR_TOKEN);
   let draining = false;
   const server = createServer((request, response) => {
@@ -179,6 +195,7 @@ export function createExecutor(
     async close() {
       draining = true;
       capabilities.close();
+      licenseSource.close();
       await new Promise<void>((resolve) => server.close(() => resolve()));
       await runtime.close();
     },

@@ -1,0 +1,9 @@
+UniverLicense:
+  type: object
+  additionalProperties: false
+  required: [license]
+  properties:
+    license:
+      type: string
+      minLength: 1
+      description: Current signed Univer runtime License for browser use.

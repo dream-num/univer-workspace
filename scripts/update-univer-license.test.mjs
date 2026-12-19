@@ -35,9 +35,17 @@ test("renders every constant a target declares", () => {
     renderLicenseModule(target, { license, licenseKey: "c2VjcmV0" }, details),
   );
   assert.equal(rendered.length, 6);
-  assert.match(rendered[0], /"c2VjcmV0"/u);
-  assert.doesNotMatch(rendered[1], /c2VjcmV0/u);
-  for (const source of rendered.slice(2)) assert.match(source, /"c2VjcmV0"/u);
+  for (const [index, target] of LICENSE_TARGETS.entries()) {
+    if (
+      [
+        "apps/mcp/src/executor/license.ts",
+        "apps/workspace/web/src/features/editor/features/license.ts",
+        "apps/cli/src/license.ts",
+      ].includes(target.path)
+    )
+      assert.doesNotMatch(rendered[index], /c2VjcmV0/u);
+    else assert.match(rendered[index], /"c2VjcmV0"/u);
+  }
   for (const source of rendered) {
     assert.match(source, /Issued 2026-11-02T12:19:19Z; expires 2027-02-02T15:00:00Z/u);
     assert.ok(source.includes(JSON.stringify(license)));

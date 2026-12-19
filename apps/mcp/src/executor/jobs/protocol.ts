@@ -11,7 +11,6 @@ export type ConversionJob =
 
 export interface JobCredentials {
   readonly license: string;
-  readonly licenseKey: string;
 }
 
 export type JobRequest = ConversionJob & JobCredentials;

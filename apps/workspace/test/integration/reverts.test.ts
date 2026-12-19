@@ -312,6 +312,7 @@ async function start() {
   cleanup.defer(() => rmSync(directory, { recursive: true, force: true }));
   const config: WorkspaceConfig = {
     ...loadConfig({}),
+    univerDerivativeLicense: null,
     host: "127.0.0.1",
     port: 0,
     secureCookies: false,

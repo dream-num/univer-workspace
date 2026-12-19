@@ -52,7 +52,12 @@ async function start(runtime = fakeRuntime(), env: Record<string, string> = {}) 
   renderer.server.listen(0, "127.0.0.1");
   await once(renderer.server, "listening");
   const base = `http://127.0.0.1:${(renderer.server.address() as AddressInfo).port}`;
-  const call = async (op: string, input: unknown, headers: Record<string, string> = {}) => {
+  const call = async (
+    op: string,
+    input: unknown,
+    headers: Record<string, string> = {},
+    extraHeader: Record<string, unknown> = {},
+  ) => {
     const response = await fetch(`${base}/rpc/v1/${op}`, {
       method: "POST",
       headers: {
@@ -61,7 +66,14 @@ async function start(runtime = fakeRuntime(), env: Record<string, string> = {}) 
         "x-mcp-rpc-version": "1",
         ...headers,
       },
-      body: encodeFrame({ v: 1, op, requestId: "req-1", deadlineMs: 5_000, input }),
+      body: encodeFrame({
+        v: 1,
+        op,
+        requestId: "req-1",
+        deadlineMs: 5_000,
+        ...extraHeader,
+        input,
+      }),
     });
     return response;
   };
@@ -153,8 +165,29 @@ describe("renderer RPC", () => {
     );
   });
 
-  it("serves the first request warm after warm-up launched a runtime", async () => {
+  it("uses the executor license unless the renderer configuration overrides it", async () => {
     const { call, frame, create } = await start();
+    await frame(
+      await call("measureText", { doc: { id: "d" } }, {}, { license: "workspace-license" }),
+    );
+    expect(create).toHaveBeenCalledWith("workspace-license");
+
+    const configured = await start(fakeRuntime(), { UNIVER_LICENSE: "configured-license" });
+    await configured.frame(
+      await configured.call(
+        "measureText",
+        { doc: { id: "d" } },
+        {},
+        { license: "workspace-license" },
+      ),
+    );
+    expect(configured.create).toHaveBeenCalledWith("configured-license");
+  });
+
+  it("serves the first request warm after warm-up launched a runtime", async () => {
+    const { call, frame, create } = await start(fakeRuntime(), {
+      UNIVER_LICENSE: "configured-license",
+    });
     await started.at(-1)!.warm();
     const doc = { id: "d", body: { dataStream: "warm\r\n" } };
     expect((await frame(await call("measureText", { doc }))).header).toMatchObject({
@@ -165,7 +198,10 @@ describe("renderer RPC", () => {
   });
 
   it("keeps serving when warm-up fails and starts a runtime on the first request", async () => {
-    const { call, frame, create, runtime } = await start();
+    const runtime = fakeRuntime();
+    const { call, frame, create } = await start(runtime, {
+      UNIVER_LICENSE: "configured-license",
+    });
     create.mockRejectedValueOnce(new Error("browser missing"));
     create.mockResolvedValueOnce(runtime);
     await started.at(-1)!.warm();
@@ -174,6 +210,28 @@ describe("renderer RPC", () => {
       ok: true,
       meta: { executor: "cold_start" },
     });
+  });
+
+  it("leaves warm-up to the first request when no renderer license is configured", async () => {
+    const { call, frame, create } = await start();
+    await started.at(-1)!.warm();
+    expect(create).not.toHaveBeenCalled();
+    const doc = { id: "d", body: { dataStream: "cold\r\n" } };
+    expect(
+      (
+        await frame(
+          await call("measureText", { doc }, {}, { license: "workspace-license" }),
+        )
+      ).header,
+    ).toMatchObject({ ok: true, meta: { executor: "cold_start" } });
+    expect(create).toHaveBeenCalledWith("workspace-license");
+    expect(
+      (
+        await frame(
+          await call("measureText", { doc }, {}, { license: "workspace-license" }),
+        )
+      ).header,
+    ).toMatchObject({ ok: true, meta: { executor: "warm" } });
   });
 
   it("returns screenshot images as binary payloads with offsets", async () => {

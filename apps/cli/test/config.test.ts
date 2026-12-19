@@ -2,15 +2,14 @@ import { describe, expect, it } from "vitest";
 import { basename, dirname, join, resolve } from "node:path";
 import {
   resolveUniverLicense,
-  resolveUniverLicenseKey,
   UNIVER_LICENSE_ENV,
-  UNIVER_LICENSE_KEY_ENV,
   workspaceCliHome,
   workspaceDaemonSocketPath,
   workspaceResourceCacheRoot,
   workspaceSessionPath,
+  workspaceUniverLicenseCachePath,
 } from "../src/config.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "../src/license.js";
+import { UNIVER_LICENSE } from "../src/license.js";
 
 describe("Workspace CLI application paths", () => {
   it("uses the production Workspace CLI home by default", () => {
@@ -21,6 +20,17 @@ describe("Workspace CLI application paths", () => {
     expect(workspaceDaemonSocketPath(env, "linux")).toBe(join(home, "daemon/daemon.sock"));
     expect(workspaceSessionPath(env)).toBe(join(home, "workspace-cli/session.json"));
     expect(workspaceResourceCacheRoot(env)).toBe(join(home, "cache/resources"));
+  });
+
+  it("keeps a separate runtime license cache for each Workspace origin", () => {
+    const env = { HOME: resolve("/users/alice") };
+    const home = workspaceCliHome(env);
+    const first = workspaceUniverLicenseCachePath(env, "https://first.example/");
+    const second = workspaceUniverLicenseCachePath(env, "https://second.example/");
+
+    expect(dirname(first)).toBe(join(home, "cache/univer-license"));
+    expect(first).not.toBe(second);
+    expect(workspaceUniverLicenseCachePath(env, "https://first.example")).toBe(first);
   });
 
   it("isolates an explicit UNIVER_HOME as the Workspace CLI distribution", () => {
@@ -64,11 +74,5 @@ describe("Workspace CLI Univer license", () => {
 
   it("allows a non-empty environment value to override the bundled license", () => {
     expect(resolveUniverLicense({ [UNIVER_LICENSE_ENV]: "custom-license" })).toBe("custom-license");
-  });
-
-  it("resolves the license key the same way", () => {
-    expect(resolveUniverLicenseKey({})).toBe(UNIVER_LICENSE_KEY);
-    expect(resolveUniverLicenseKey({ [UNIVER_LICENSE_KEY_ENV]: " " })).toBe(UNIVER_LICENSE_KEY);
-    expect(resolveUniverLicenseKey({ [UNIVER_LICENSE_KEY_ENV]: "custom-key" })).toBe("custom-key");
   });
 });

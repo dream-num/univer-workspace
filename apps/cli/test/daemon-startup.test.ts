@@ -1,5 +1,6 @@
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { spawn } from "node:child_process";
+import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -181,6 +182,54 @@ it("shares one initialization and runtime between concurrent first content reque
       .toBe("closed\n");
   } finally {
     await fixture.close();
+  }
+}, 30_000);
+
+it("resolves the runtime license from the target Workspace origin", async () => {
+  const server = createServer((request, response) => {
+    if (request.method === "GET" && request.url === "/api/univer-license") {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(JSON.stringify({ license: "workspace-runtime-license" }));
+      return;
+    }
+    response.writeHead(404).end();
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  if (address === null || typeof address === "string") {
+    throw new Error("Workspace license fixture did not expose an HTTP address");
+  }
+  const origin = `http://127.0.0.1:${String(address.port)}`;
+  const fixture = await startFixture(`
+export const parseWorkspaceRuntimeTarget = value => value;
+export function createWorkspaceContentRuntime(options) {
+  return {
+    async executeRead(input) {
+      return { value: await options.resolveLicense(input.target) };
+    },
+    async close() {}
+  };
+}
+`);
+  try {
+    await fixture.control.start();
+    await expect(
+      fixture.client.request("runtime.execute-read", {
+        code: "return 1",
+        target: {
+          origin,
+          revision: 1,
+          scope: { kind: "trunk" },
+          unitId: "unit-1",
+          unitType: "sheet",
+        },
+      }),
+    ).resolves.toEqual({ value: "workspace-runtime-license" });
+  } finally {
+    await fixture.close();
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error === undefined ? resolve() : reject(error))),
+    );
   }
 }, 30_000);
 

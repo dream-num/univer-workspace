@@ -18,7 +18,11 @@ export async function createProductTestApplication(
   if (postgres) cleanup.defer(postgres.close);
   try {
     const config: WorkspaceConfig = {
-      ...loadConfig({}), ...settings,
+      ...loadConfig({}),
+      ...settings,
+      // Tests must never contact the License Derivatives service; inject a
+      // provider through dependencies to exercise enrollment explicitly.
+      univerDerivativeLicense: null,
       ...(postgres && { s3BlobStore: await createTestBucket(cleanup) }),
       database: postgres
         ? { provider: "postgres", connectionString: postgres.connectionString }

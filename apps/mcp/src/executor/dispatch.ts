@@ -23,7 +23,10 @@ import { createRendererClient } from "./renderer-client.js";
 import { bindRuntime, getRuntimeRerun } from "./runtime.js";
 import { ConversionJobQueue } from "./jobs/queue.js";
 import { runConversionJob } from "./jobs/run.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "./license.js";
+import {
+  createBundledUniverLicenseSource,
+  type UniverLicenseSource,
+} from "./univer-license-source.js";
 import type { RendererOpName } from "../shared/renderer-protocol.js";
 
 // Same-user reads and writes take turns on a Unit; other routes still need revision reruns.
@@ -63,6 +66,7 @@ export function createDispatcher(
   runtime: WorkspaceContentRuntime,
   logger: Logger,
   rendererOperations: () => ReadonlySet<RendererOpName> = () => new Set(),
+  licenseSource: UniverLicenseSource = createBundledUniverLicenseSource(config.UNIVER_LICENSE),
 ) {
   const jobs = new ConversionJobQueue(config.EXECUTOR_MAX_JOBS);
   const verifyGrant = createGrantVerifier(config);
@@ -122,10 +126,8 @@ export function createDispatcher(
         fetcher,
       });
       const source = new WorkspaceContentSource(http);
-      const credentials = {
-        license: config.UNIVER_LICENSE ?? UNIVER_LICENSE,
-        licenseKey: config.UNIVER_LICENSE_KEY ?? UNIVER_LICENSE_KEY,
-      };
+      const license = licenseSource.current();
+      const credentials = { license };
       const ctx: OpContext = {
         requestId: header.requestId,
         signal: controller.signal,
@@ -136,6 +138,7 @@ export function createDispatcher(
         renderer: createRendererClient({
           url: config.MCP_RENDERER_URL,
           rendererToken: config.MCP_RENDERER_TOKEN,
+          license,
           requestId: header.requestId,
           deadlineAt,
           signal: controller.signal,

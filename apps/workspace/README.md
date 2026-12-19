@@ -367,7 +367,13 @@ then gets `429` with `REPORT_RATE_LIMITED`. The log line carries the Node and re
 
 ## Docker
 
-For local evaluation, you can use the bundled development license. For your own domain, get a license that covers the hostname people will use to open Workspace. For plans and purchasing, see [Univer pricing](https://univer.ai/pricing/).
+For local evaluation, the bundled development license covers `localhost` and `127.0.0.1`. When the
+placeholder in `server/src/integrations/univer/derivative-manifest.txt` is replaced with the signed
+manifest from the release pipeline, the server enrolls this installation with the Univer License
+Derivatives service and refreshes the shared development license automatically; the bundled
+development license remains a fallback. Set `UNIVER_DERIVATIVE_LICENSE_ENABLED=false` to disable
+this behavior. For your own domain, get a license that covers the hostname people will use to open
+Workspace. For plans and purchasing, see [Univer pricing](https://univer.ai/pricing/).
 
 If you have your own license, set the `VITE_UNIVER_LICENSE` environment variable in your shell to the contents of `license.txt`. Run the following command from the repository root to pass the license to the frontend build with `--build-arg`.
 

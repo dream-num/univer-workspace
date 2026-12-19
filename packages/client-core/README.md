@@ -34,7 +34,7 @@
   embedded-image externalization 与 changeset commit workflow。当前 headless factory 为五类 Unit
   注册评论 model，已有评论 anchor 在 replay 与 export 中保留；`test/comment-anchors.test.ts` 守住这一上游合同。
   多用户宿主可为每次调用传入 `caller`。只有 `caller.userId` 进入 runtime key；可选 `caller.grant` 为不透明值，
-  Client Core 不读取、不序列化它，并将原 caller 传给 `resolveCredential` 与 `resolveLicense`。resolver 只在创建或重建
+  Client Core 不读取、不序列化它，并将原 target 与 caller 传给 `resolveCredential` 与 `resolveLicense`。resolver 只在创建或重建
   worker 时调用，热 worker 保留创建时的凭据与 license。不同 userId 不共享 worker 或凭据。
   可选 `reuseWorker(created, current)` 在命中 init 缓存时检查创建 caller 与当前 caller；返回 false 时，在同一 key
   的串行操作内使旧 worker 失效，再用当前 caller 重新解析凭据。未设置时保留原来的复用行为。

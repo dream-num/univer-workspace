@@ -8,6 +8,7 @@ import {
   resolveUniverLicense,
   type UniverLicenseCredentials,
 } from "./integrations/univer/univer-license.js";
+import type { UniverDerivativeLicenseConfig } from "./integrations/univer/univer-license-provider.js";
 
 export type WorkspaceDatabaseConfig =
   | { readonly provider: "sqlite"; readonly filename: string; readonly collaborationFilename: string }
@@ -55,6 +56,8 @@ export interface WorkspaceConfig {
   readonly mcpOAuth?: McpOAuthConfig | null;
   /** Defaults to the bundled development license. */
   readonly univerLicense?: UniverLicenseCredentials;
+  /** Automatic derivative License enrollment; null when disabled or overridden. */
+  readonly univerDerivativeLicense?: UniverDerivativeLicenseConfig | null;
 }
 
 export function loadConfig(
@@ -95,6 +98,7 @@ export function loadConfig(
   if (database.provider === "postgres" && !storage.s3BlobStore) {
     throw new Error("DATABASE_PROVIDER=postgres requires BLOB_STORE=s3 for collaboration Sheet blocks");
   }
+  const univerLicense = resolveUniverLicense(environment);
   return {
     host: environment.HOST ?? "127.0.0.1",
     port: integer(environment.PORT, 3020, "PORT"),
@@ -133,7 +137,58 @@ export function loadConfig(
     discordOAuth,
     oauthClients: oauthClientsConfig,
     mcpOAuth: mcpOAuthConfig(environment, publicOrigin),
-    univerLicense: resolveUniverLicense(environment),
+    univerLicense,
+    univerDerivativeLicense: univerLicenseConfigured(environment)
+      ? null
+      : derivativeLicenseConfig(environment),
+  };
+}
+
+function univerLicenseConfigured(environment: NodeJS.ProcessEnv): boolean {
+  return Boolean(
+    environment.UNIVER_LICENSE?.trim() || environment.UNIVER_LICENSE_KEY?.trim()
+  );
+}
+
+function derivativeLicenseConfig(
+  environment: NodeJS.ProcessEnv
+): UniverDerivativeLicenseConfig | null {
+  if (
+    !boolean(
+      environment.UNIVER_DERIVATIVE_LICENSE_ENABLED,
+      true,
+      "UNIVER_DERIVATIVE_LICENSE_ENABLED"
+    )
+  ) {
+    return null;
+  }
+  const rawBaseUrl =
+    environment.UNIVER_DERIVATIVE_LICENSE_URL?.trim() || "https://univer.ai";
+  if (!URL.canParse(rawBaseUrl)) {
+    throw new Error("UNIVER_DERIVATIVE_LICENSE_URL must be an HTTP(S) URL");
+  }
+  const baseUrl = new URL(rawBaseUrl);
+  if (
+    !["http:", "https:"].includes(baseUrl.protocol) ||
+    baseUrl.username ||
+    baseUrl.password ||
+    baseUrl.search ||
+    baseUrl.hash
+  ) {
+    throw new Error(
+      "UNIVER_DERIVATIVE_LICENSE_URL must be an HTTP(S) URL without credentials, query, or fragment"
+    );
+  }
+  const manifestFile = environment.UNIVER_DERIVATIVE_MANIFEST_FILE?.trim();
+  const stateFile =
+    environment.UNIVER_DERIVATIVE_LICENSE_STATE_FILE?.trim() ||
+    ".data/univer-license-install.json";
+  const featureId = environment.UNIVER_DERIVATIVE_FEATURE_ID?.trim();
+  return {
+    baseUrl: baseUrl.toString().replace(/\/+$/u, ""),
+    ...(manifestFile ? { manifestFile: resolve(manifestFile) } : {}),
+    stateFile: resolve(stateFile),
+    ...(featureId ? { featureId } : {}),
   };
 }
 
