@@ -242,12 +242,13 @@ export function createRenderer(
     // The first measureText call has a short budget; launching one browser before traffic keeps it
     // from paying the Chromium start. A failure here only means the first request starts it instead.
     async warm() {
+      // Without a configured license the Executor sends the current runtime License with its first
+      // request. Warming with the bundled fallback would miss that pool context and leave a second
+      // idle browser behind.
+      const license = config.UNIVER_LICENSE;
+      if (license === undefined) return;
       await pool
-        .run(
-          () => Promise.resolve(),
-          undefined,
-          config.UNIVER_LICENSE ?? UNIVER_LICENSE,
-        )
+        .run(() => Promise.resolve(), undefined, license)
         .then(
           () => logger.info("Renderer runtime warmed"),
           (error: unknown) => logger.warn({ ...safeErrorFields(error) }, "Renderer warm-up failed"),

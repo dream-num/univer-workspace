@@ -54,4 +54,34 @@ describe("Workspace runtime Univer license", () => {
     ).resolves.toBe("configured-license");
     expect(fetchImpl).not.toHaveBeenCalled();
   });
+
+  it("refreshes the cached server license after the cache TTL", async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    try {
+      const { loadUniverLicense } = await import(
+        "../../web/src/features/editor/features/univer-license.js"
+      );
+      const fetchImpl = vi
+        .fn()
+        .mockResolvedValueOnce(Response.json({ license: "first" }))
+        .mockResolvedValueOnce(Response.json({ license: "second" })) as unknown as typeof fetch;
+
+      await expect(loadUniverLicense(undefined, fetchImpl)).resolves.toBe(
+        "first"
+      );
+      await expect(loadUniverLicense(undefined, fetchImpl)).resolves.toBe(
+        "first"
+      );
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+
+      vi.advanceTimersByTime(5 * 60_000 + 1);
+      await expect(loadUniverLicense(undefined, fetchImpl)).resolves.toBe(
+        "second"
+      );
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

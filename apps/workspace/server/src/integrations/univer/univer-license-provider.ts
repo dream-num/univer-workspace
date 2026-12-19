@@ -20,6 +20,7 @@ const DEFAULT_MANIFEST_FILE = fileURLToPath(
 );
 const STATE_VERSION = 1;
 const MIN_REFRESH_DELAY_MS = 1_000;
+const MAX_SCHEDULE_DELAY_MS = 24 * 60 * 60 * 1000;
 const TRANSIENT_RETRY_BASE_MS = 60_000;
 const TRANSIENT_RETRY_MAX_MS = 60 * 60_000;
 const PERMANENT_RETRY_BASE_MS = 30 * 60_000;
@@ -212,7 +213,10 @@ export class UniverLicenseProviderImpl implements UniverLicenseProvider {
   #scheduleAt(timestampMs: number): void {
     if (this.#disposed) return;
     this.#clearTimer();
-    const delay = Math.max(0, timestampMs - this.#now());
+    const delay = Math.min(
+      MAX_SCHEDULE_DELAY_MS,
+      Math.max(0, timestampMs - this.#now())
+    );
     this.#timer = setTimeout(() => {
       this.#timer = undefined;
       void this.#runOnce();
@@ -317,6 +321,9 @@ export class UniverLicenseProviderImpl implements UniverLicenseProvider {
   }
 
   #retryDelay(code: string, failures: number): number {
+    // INSTALL_UNAUTHENTICATED can mean that an operator revoked this
+    // installation. Never clear the state and enroll again automatically,
+    // because that would bypass the revocation; keep backing off refresh.
     const [base, max] =
       code === "INSTALL_UNAUTHENTICATED"
         ? [AUTH_RETRY_BASE_MS, AUTH_RETRY_MAX_MS]

@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   DERIVATIVE_LICENSE_ENROLL_PATH,
@@ -49,7 +49,9 @@ type FetchCall = {
 
 function licenseServer(options: {
   readonly calls: FetchCall[];
-  readonly refresh?: "ok" | "fail";
+  readonly refresh?: "ok" | "fail" | "unauthenticated";
+  readonly notAfter?: number;
+  readonly refreshAfter?: number;
 }) {
   return (async (input: string | URL | Request, init?: RequestInit) => {
     const url = String(input);
@@ -65,11 +67,16 @@ function licenseServer(options: {
         installToken: "token-1",
         license: "license-1",
         licenseKey: "key-1",
-        notAfter: NOW_SEC + 300,
-        refreshAfter: NOW_SEC + 30,
+        notAfter: options.notAfter ?? NOW_SEC + 300,
+        refreshAfter: options.refreshAfter ?? NOW_SEC + 30,
       });
     }
     if (url.endsWith(DERIVATIVE_LICENSE_REFRESH_PATH)) {
+      if (options.refresh === "unauthenticated") {
+        return Response.json({
+          error: { code: "UNAUTHORIZED", message: "INSTALL_UNAUTHENTICATED" },
+        });
+      }
       if (options.refresh === "fail") {
         return Response.json({
           error: { code: "UNAVAILABLE", message: "ISSUANCE_UNAVAILABLE" },
@@ -215,6 +222,73 @@ describe("Univer License provider", () => {
     expect(calls).toHaveLength(0);
     expect(provider.current()).toEqual(INITIAL);
     await provider.dispose();
+  });
+
+  it("keeps retrying refresh instead of re-enrolling an unauthenticated installation", async () => {
+    const { derivative } = await fixture();
+    const calls: FetchCall[] = [];
+    let now = NOW_MS;
+    const first = createUniverLicenseProvider({
+      credentials: INITIAL,
+      derivative,
+      now: () => now,
+      fetch: licenseServer({ calls }),
+    });
+    await first.initialize();
+    await first.refreshNow();
+    await first.dispose();
+
+    now += 31_000;
+    const afterEnrollment = calls.length;
+    const revoked = createUniverLicenseProvider({
+      credentials: INITIAL,
+      derivative,
+      now: () => now,
+      fetch: licenseServer({ calls, refresh: "unauthenticated" }),
+    });
+    await revoked.initialize();
+    await revoked.refreshNow();
+    await revoked.refreshNow();
+    expect(revoked.current()).toEqual({
+      license: "license-1",
+      licenseKey: "key-1",
+    });
+    expect(
+      calls.slice(afterEnrollment).map((call) => call.url)
+    ).toEqual([
+      `http://license.test${DERIVATIVE_LICENSE_REFRESH_PATH}`,
+      `http://license.test${DERIVATIVE_LICENSE_REFRESH_PATH}`,
+    ]);
+    await revoked.dispose();
+  });
+
+  it("caps long refresh windows instead of arming an overflowing timer", async () => {
+    const { derivative } = await fixture();
+    const calls: FetchCall[] = [];
+    const refreshAfter = NOW_SEC + 60 * 24 * 60 * 60;
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    try {
+      const provider = createUniverLicenseProvider({
+        credentials: INITIAL,
+        derivative,
+        now: () => NOW_MS,
+        fetch: licenseServer({
+          calls,
+          refreshAfter,
+          notAfter: refreshAfter + 300,
+        }),
+      });
+      await provider.initialize();
+      await provider.refreshNow();
+      expect(calls).toHaveLength(1);
+      expect(setTimeoutSpy).toHaveBeenCalledWith(
+        expect.any(Function),
+        24 * 60 * 60 * 1000
+      );
+      await provider.dispose();
+    } finally {
+      setTimeoutSpy.mockRestore();
+    }
   });
 
   it("parses a manifest from one line and ignores comments", () => {
