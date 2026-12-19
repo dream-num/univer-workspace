@@ -25,6 +25,7 @@ import {
   exportToBuffer,
   importBuffer,
 } from "@univerjs-pro/exchange-node";
+import { openPackage } from "@ooxml-inspector/opc";
 import { openPresentation, openWorkbook } from "ooxml-inspector";
 import {
   type IWorkbookData,
@@ -884,7 +885,7 @@ describe("Universer Exchange protocol", () => {
     } else if (fixture.format === ExchangeFormat.XLSX) {
       expect(openWorkbook(bytes).worksheets().length).toBeGreaterThan(0);
     } else {
-      expect(bytes.subarray(0, 2).toString()).toBe("PK");
+      expect(openPackage(bytes).part("/word/document.xml")).toBeDefined();
     }
   });
 
