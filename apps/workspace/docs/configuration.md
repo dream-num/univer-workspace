@@ -172,11 +172,24 @@ SECURE_COOKIES=true
 
 | Variable | Default | Where and when to set it |
 | --- | --- | --- |
-| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | Bundled development pair | Set both on the running server to license collaboration and Office import/export. |
-| `VITE_UNIVER_LICENSE` | Bundled browser development license | Set at **build time** for a deployment domain outside the bundled license. The Docker build accepts this name as a build argument. An unlicensed browser host receives HTTP 403 (code 9018) from collaboration. |
+| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | Bundled development pair | Set both on the running server to license collaboration and Office import/export. An explicit pair disables automatic derivative enrollment. |
+| `UNIVER_DERIVATIVE_LICENSE_ENABLED` | `true` | Set to `false` to disable automatic derivative enrollment. An explicit `UNIVER_LICENSE` pair also disables it. |
+| `UNIVER_DERIVATIVE_LICENSE_URL` | `https://univer.ai` | Base URL of the License Derivatives service that provides `enroll` and `refresh`. |
+| `UNIVER_DERIVATIVE_MANIFEST_FILE` | Bundled `server/src/integrations/univer/derivative-manifest.txt` | Override the signed product manifest, for example in local tests. The bundled file is the release pipeline output and is copied into the server build. |
+| `UNIVER_DERIVATIVE_LICENSE_STATE_FILE` | `.data/univer-license-install.json` | Installation key, install token, and cached License. Keep this file private (`0600`); it is recreated by enroll when missing. |
+| `UNIVER_DERIVATIVE_FEATURE_ID` | Unset | Optional value for the `x-feature-id` request header on derivative API calls. |
+| `VITE_UNIVER_LICENSE` | Runtime License from the server, then bundled browser development license | Set at **build time** to override the runtime License, for example on a deployment domain outside the bundled and derivative license scope. The Docker build accepts this name as a build argument. An unlicensed browser host receives HTTP 403 (code 9018) from collaboration. |
 | `WORKSPACE_DEV_API_PORT`, `WORKSPACE_DEV_MCP_PORT` | `3020`, `3000` | Set in the Vite process environment when the local API or MCP gateway uses another port. |
 
 For example, to move the local API to port 4020, run these commands in separate terminals from the repository root.
+
+When no `UNIVER_LICENSE` pair is configured, the server enrolls this installation with the
+License Derivatives service, persists the installation credentials under `.data`, and refreshes
+the shared License before `refreshAfter`. The server passes the current License to Collaboration
+and Exchange when it changes, and the browser loads the current License from
+`GET /api/univer-license` before creating editors. The bundled License remains available as a
+fallback when the manifest is empty or the service is unreachable. Derivative Licenses cover
+`*.localhost` and `127.0.0.1`; a deployment on another hostname still needs its own license.
 
 ```bash
 PORT=4020 pnpm workspace:dev:server

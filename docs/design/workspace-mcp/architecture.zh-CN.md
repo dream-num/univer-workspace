@@ -72,7 +72,7 @@ MCP Server 不连接任何数据库（D12）。它保存的状态只有三类，
 | 资源缓存、Chromium 二进制、render-runtime 页面 | 打进镜像，只读共享 | 不区分用户 |
 | `@univer-cli/api-reference`（约 7.3 MB） | 网关进程内加载 | 作为库复用 |
 | MCP core 与九个共享领域 Skill | 网关的工具和 MCP resource | 构建时组装 MCP core 与共享领域 Skill，通过 Skills 扩展和 skills_read 读取同一内置静态 catalog；skills_read 另加载实时自定义 Skill |
-| CLI 的 license 解析 | 各角色由环境变量注入 | 宿主注入机制已经存在（`apps/cli/src/runtime/daemon.ts:21`、`apps/cli/src/program.ts:126`）。license 没有授权限制（D7） |
+| CLI 的 license 解析 | 执行层读取 Workspace 运行时 license，渲染服务随渲染请求接收 | 执行层未配置 `UNIVER_LICENSE` 时从 Workspace `GET /api/univer-license` 读取并定时刷新，内置开发 license 兜底；渲染服务不访问 Workspace。license 没有授权限制（D7） |
 
 ## 3. 部署拓扑
 
@@ -272,7 +272,7 @@ MCP 不连数据库（D12），但需要临时存放上传文件和导出结果�
 | 空闲回收 | 5 分钟 | `EXECUTOR_IDLE_TTL_MS`，默认 60 秒 | 空闲 worker 仍保持协同连接，应尽快释放 |
 | 跨 key 排队 | 没有，直接报错 | 排队，`EXECUTOR_QUEUE_TIMEOUT_MS` 后返回可重试错误 | 默认 5 秒 |
 | 打开与操作超时 | 30 秒 | `EXECUTOR_OPERATION_TIMEOUT_MS`，默认 25 秒 | 留出余量，保证网关能在 30 秒同步预算内返回 |
-| 子进程环境变量 | 继承父进程 | 显式传入 `{ NODE_ENV: "production" }` | Client Core 转交 `pool.env`；executor 不让子进程继承内部 token、OAuth secret 或 license key |
+| 子进程环境变量 | 继承父进程 | 显式传入 `{ NODE_ENV: "production" }` | Client Core 转交 `pool.env`；executor 不让子进程继承内部 token、OAuth secret 或 license |
 
 2026-11-08 本地 Docker Desktop 基线。宿主为 M2 Pro、10 逻辑 CPU、32 GiB 内存；Docker 报告 6 vCPU、11.68 GiB 内存，gateway 与 executor 共享。SDK 为 1.4.0。Workspace Server 运行 tsx 源码，gateway 与 executor 使用构建镜像和开发认证，worker 使用 production 环境。不是生产硬件容量结论，阶段 H 须在最终沙箱与生产硬件上重测。
 
@@ -570,7 +570,7 @@ D4 接受在服务端执行模型生成的代码。CLI 里这些代码跑在用�
 | `MCP_OAUTH_CLIENT_ID`、`MCP_OAUTH_CLIENT_SECRET` | 网关 | token exchange 用的机密客户端，两者同时设置或同时不设。启用 PAT 与 OAuth access token 认证 |
 | `MCP_DEV_SESSION_PASSTHROUGH` | 网关 | 开发认证，生产环境禁止（4.6 节）。与上一行至少设置一项，本地验证两者同时设置 |
 | `MCP_EXECUTOR_ALLOWED_USER_IDS` | 网关、执行层 | 逗号分隔的 Workspace 用户 ID，只有这些用户能使用执行层（第 10 节）。单独的 `workspace` 表示由 Workspace 运维命令 `db:executor-access` 授权的用户，网关与执行层从 token exchange 和 session 读取授权，约 30 秒后生效（缓存上限加上客户端下一次请求的间隔），无需重启。单独的 `*` 表示所有用户，只用于用户全部可信的部署，例如内部 staging。生产环境的执行层必须设置；配置了执行层的网关在生产环境也必须设置。非生产环境不设置时所有用户都能使用执行层 |
-| `UNIVER_LICENSE`、`UNIVER_LICENSE_KEY` | 执行层、渲染服务 | license 注入。渲染服务只读取 `UNIVER_LICENSE`，未设置时使用与执行层相同的内置开发 license |
+| `UNIVER_LICENSE` | 执行层、渲染服务 | license 注入。未配置 `UNIVER_LICENSE` 时，执行层启动时和每分钟从 Workspace 的 `GET /api/univer-license` 读取当前运行时 license，保留内置开发 license 作为兜底；配置值优先。渲染服务优先使用自身 `UNIVER_LICENSE`，否则使用执行层随渲染请求传入的 license |
 | `EXECUTOR_*` | 执行层 | 见 6.2 节 |
 | `RENDERER_MAX_RUNTIMES` | 渲染服务 | 同时存在的 runtime（每个一个 Chromium）上限，默认 2 |
 | `RENDERER_QUEUE_TIMEOUT_MS` | 渲染服务 | 等待空闲 runtime 的最长时间，默认 5000；超时返回可重试错误 |
@@ -624,7 +624,7 @@ apps/mcp/
 父进程保留 HTTP、目标解析、图片解析、runtime 与创建 Unit；只有转换在 `executor/jobs/entry` 中运行。
 每次转换 fork 一个新进程，使用 advanced serialization 传递字节，并在请求剩余预算耗尽时 SIGKILL。
 子进程不接收 session、grant 或 Workspace 地址，也不继承 internal token 或 Node 启动参数。
-license 与 key 只随转换数据交给作业，不传给池 worker。
+license 只随转换数据交给作业，不传给池 worker。
 
 子进程的 `HOME`、`XDG_STATE_HOME`、`TMPDIR` 指向私有临时目录，退出后删除。
 这提供 C7 尚未完成时的可写 usage storage 环境，不保证持久化配额统计。

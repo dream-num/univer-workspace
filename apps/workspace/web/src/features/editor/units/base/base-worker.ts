@@ -1,5 +1,7 @@
 import { startBaseWorker } from "@univerjs/univer-workspace-editor-presets/base-worker-runtime";
 
-import { resolveUniverLicense } from "../../features/univer-license";
+import { loadUniverLicense } from "../../features/univer-license";
 
-startBaseWorker({ license: resolveUniverLicense() });
+void loadUniverLicense().then((license) => {
+  startBaseWorker({ license });
+});

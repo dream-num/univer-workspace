@@ -18,7 +18,7 @@ export async function createProductTestApplication(
   if (postgres) cleanup.defer(postgres.close);
   try {
     const config: WorkspaceConfig = {
-      ...loadConfig({}), ...settings,
+      ...loadConfig({}), univerDerivativeLicense: null, ...settings,
       ...(postgres && { s3BlobStore: await createTestBucket(cleanup) }),
       database: postgres
         ? { provider: "postgres", connectionString: postgres.connectionString }

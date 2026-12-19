@@ -111,6 +111,9 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   Contract: [HTML Views integration](docs/design/html-views/README.md).
 - [`dream-num/univer-protocol`](https://github.com/dream-num/univer-protocol) — owns the protocol types consumed by
   collaboration and content workflows. Contract: [repository boundary](AGENTS.md).
+- [`dream-num/univer-cloud`](https://github.com/dream-num/univer-cloud) — owns the Univer License Derivatives
+  `enroll` and `refresh` APIs and the shared License issuance policy consumed by Workspace for automatic
+  local runtime licensing. Contract: derivative License protocol in univer-cloud.
 - [`dream-num/helm-chart-private`](https://github.com/dream-num/helm-chart-private) — receives deployment handoff
   events for Workspace container images. Contract: [deployment workflow](.github/workflows/push.yml).
 
@@ -240,6 +243,10 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   persisted login session and does not pass a browser cookie, password, or OAuth access token through the agent.
 - OAuth secrets, trusted Bot credentials, registry credentials, production licenses, and deployment credentials are
   environment or build configuration and must not be committed to the repository.
+- Workspace derivative License installation state (install ID, install token, installation private key, and cached
+  License) lives only in `.data/univer-license-install.json` on the deployment. The signed product manifest in
+  `apps/workspace/server/src/integrations/univer/derivative-manifest.txt` is committed build input and is not a
+  secret; the browser-facing License is served publicly from `GET /api/univer-license` without the server key.
 - Stable `vX.Y.Z` tags are immutable source coordinates shared by the stable CLI release and Workspace deployments
   that select a release tag. Tag pushes trigger no CI or publication. CLI releases and deployment require separate manual workflow dispatches.
 - Workspace images use either the selected release tag or `sha-<commit>` for an untagged workflow dispatch and are

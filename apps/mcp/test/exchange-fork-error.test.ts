@@ -20,7 +20,7 @@ it("settles an EMFILE fork failure and removes the job directory", async () => {
   await expect(
     runConversionJob(
       { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
-      { license: "", licenseKey: "" },
+      { license: "" },
       AbortSignal.timeout(1000),
     ),
   ).rejects.toMatchObject({
@@ -48,7 +48,7 @@ it("settles an asynchronous spawn error even if close never follows", async () =
   await expect(
     runConversionJob(
       { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
-      { license: "", licenseKey: "" },
+      { license: "" },
       AbortSignal.timeout(1000),
     ),
   ).rejects.toMatchObject({

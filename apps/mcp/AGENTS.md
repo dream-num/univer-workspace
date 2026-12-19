@@ -46,7 +46,7 @@ defines how to verify it.
   the MCP architecture. Until per-task isolation returns, keep the renderer to local and internal
   single-user environments.
 - Worker environments are explicit and exclude `MCP_EXECUTOR_TOKEN`, `MCP_RENDERER_TOKEN`, metrics
-  tokens, license keys, and OAuth secrets.
+  tokens, the Univer license, and OAuth secrets.
 - Every process the executor starts gets `EXECUTOR_CHILD_NODE_OPTIONS` (`--disable-sigusr1`) in its
   environment, and the image starts each role with the same flag. The production executor refuses
   Node inspector flags. A new child process keeps both rules.

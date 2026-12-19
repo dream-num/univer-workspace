@@ -210,11 +210,12 @@ export function createExchangeModule(options: {
   readonly store: BlobStore;
   readonly now?: () => number;
   readonly maxFileBytes?: number;
-  readonly license?: UniverLicenseCredentials;
+  readonly license?: UniverLicenseCredentials | (() => UniverLicenseCredentials);
 }): ExchangeModule {
   const now = options.now ?? Date.now;
-  const license = options.license ?? BUNDLED_UNIVER_LICENSE;
-  let configured: Promise<void> | undefined;
+  const configuredLicense = options.license ?? BUNDLED_UNIVER_LICENSE;
+  let configuredKey: string | undefined;
+  let configureChain: Promise<void> = Promise.resolve();
   const maxFileBytes = options.maxFileBytes ?? MAX_EXCHANGE_FILE_BYTES;
   const artifacts = new Map<string, ExchangeArtifact>();
   const tasks = new Map<string, ExchangeTask>();
@@ -264,14 +265,25 @@ export function createExchangeModule(options: {
     return artifact;
   }
 
+  function currentLicense(): UniverLicenseCredentials {
+    return typeof configuredLicense === "function"
+      ? configuredLicense()
+      : configuredLicense;
+  }
+
   async function ensureConfigured(): Promise<void> {
-    // Exchange credentials are process-wide; set them once before the first
-    // conversion and retry on the next task if the SDK rejected them.
-    configured ??= configureExchange(license).catch((error: unknown) => {
-      configured = undefined;
-      throw error;
+    // Exchange credentials are process-wide. Reconfigure when the License
+    // provider rotates them, and serialize configuration so the latest
+    // credentials win over a slower earlier attempt.
+    const operation = configureChain.then(async () => {
+      const license = currentLicense();
+      const key = `${license.license}\u0000${license.licenseKey}`;
+      if (configuredKey === key) return;
+      await configureExchange(license);
+      configuredKey = key;
     });
-    await configured;
+    configureChain = operation.catch(() => undefined);
+    await operation;
   }
 
   function startTask(

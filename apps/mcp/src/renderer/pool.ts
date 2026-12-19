@@ -1,7 +1,7 @@
 import { busyError, isInputError, timeoutError, unavailableError } from "./errors.js";
 
-export interface RuntimePoolOptions<R extends { close(): Promise<void> }> {
-  readonly create: () => Promise<R>;
+export interface RuntimePoolOptions<R extends { close(): Promise<void> }, C = undefined> {
+  readonly create: (context: C) => Promise<R>;
   readonly max: number;
   readonly queueTimeoutMs: number;
   readonly operationTimeoutMs: number;
@@ -9,17 +9,22 @@ export interface RuntimePoolOptions<R extends { close(): Promise<void> }> {
   readonly onDiscard?: () => void;
 }
 
+interface RuntimeEntry<R, C> {
+  readonly runtime: R;
+  readonly context: C;
+}
+
 // Temporary deviation from architecture 7.1: runtimes are reused across requests and users until
 // Stage G brings per-task isolation. Every operation still passes its full unit, so a runtime keeps
 // no request state of its own.
-export class RuntimePool<R extends { close(): Promise<void> }> {
-  readonly #idle: R[] = [];
-  readonly #live = new Set<R>();
+export class RuntimePool<R extends { close(): Promise<void> }, C = undefined> {
+  readonly #idle: RuntimeEntry<R, C>[] = [];
+  readonly #live = new Set<RuntimeEntry<R, C>>();
   readonly #waiters = new Set<() => void>();
   #creating = 0;
   #closed = false;
 
-  constructor(private readonly options: RuntimePoolOptions<R>) {}
+  constructor(private readonly options: RuntimePoolOptions<R, C>) {}
 
   get stats() {
     return { idle: this.#idle.length, busy: this.#live.size - this.#idle.length };
@@ -29,10 +34,12 @@ export class RuntimePool<R extends { close(): Promise<void> }> {
   async run<T>(
     operation: (runtime: R, signal: AbortSignal) => Promise<T>,
     signal?: AbortSignal,
+    context: C = undefined as C,
   ): Promise<{ value: T; cold: boolean }> {
-    const { runtime, cold } = await this.#lease(signal);
+    const { entry, cold } = await this.#lease(signal, context);
+    const runtime = entry.runtime;
     if (signal?.aborted) {
-      this.#release(runtime);
+      this.#release(entry);
       throw signal.reason;
     }
     const controller = new AbortController();
@@ -49,13 +56,13 @@ export class RuntimePool<R extends { close(): Promise<void> }> {
     );
     try {
       const value = await Promise.race([operation(runtime, controller.signal), aborted]);
-      this.#release(runtime);
+      this.#release(entry);
       return { value, cold };
     } catch (error) {
-      if (!controller.signal.aborted && isInputError(error)) this.#release(runtime);
+      if (!controller.signal.aborted && isInputError(error)) this.#release(entry);
       else {
         this.options.onDiscard?.();
-        await this.#close(runtime);
+        await this.#forget(entry);
       }
       throw error;
     } finally {
@@ -67,25 +74,41 @@ export class RuntimePool<R extends { close(): Promise<void> }> {
   async close(): Promise<void> {
     this.#closed = true;
     for (const wake of [...this.#waiters]) wake();
-    await Promise.all([...this.#live].map((runtime) => this.#close(runtime)));
+    await Promise.all([...this.#live].map((entry) => this.#forget(entry)));
   }
 
-  async #lease(signal: AbortSignal | undefined): Promise<{ runtime: R; cold: boolean }> {
+  async #lease(
+    signal: AbortSignal | undefined,
+    context: C,
+  ): Promise<{ entry: RuntimeEntry<R, C>; cold: boolean }> {
     const deadline = Date.now() + this.options.queueTimeoutMs;
     for (;;) {
       if (this.#closed) throw unavailableError();
       signal?.throwIfAborted();
-      const idle = this.#idle.pop();
-      if (idle) return { runtime: idle, cold: false };
+      const idle = this.#takeIdle(context);
+      if (idle) return { entry: idle, cold: false };
       if (this.#live.size + this.#creating < this.options.max)
-        return { runtime: await this.#create(), cold: true };
+        return { entry: await this.#create(context), cold: true };
+      const stale = this.#idle.pop();
+      if (stale) {
+        void this.#forget(stale);
+        continue;
+      }
       await this.#wait(deadline - Date.now(), signal);
     }
   }
 
-  async #create(): Promise<R> {
+  #takeIdle(context: C): RuntimeEntry<R, C> | undefined {
+    for (let index = this.#idle.length - 1; index >= 0; index -= 1) {
+      if (this.#idle[index]?.context === context)
+        return this.#idle.splice(index, 1)[0];
+    }
+    return undefined;
+  }
+
+  async #create(context: C): Promise<RuntimeEntry<R, C>> {
     this.#creating++;
-    const creation = this.options.create();
+    const creation = this.options.create(context);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const runtime = await Promise.race([
@@ -94,10 +117,14 @@ export class RuntimePool<R extends { close(): Promise<void> }> {
           timer = setTimeout(() => reject(timeoutError()), this.options.operationTimeoutMs);
         }),
       ]);
-      if (this.#closed) throw unavailableError();
-      this.#live.add(runtime);
+      if (this.#closed) {
+        void runtime.close().catch(() => {});
+        throw unavailableError();
+      }
+      const entry: RuntimeEntry<R, C> = { runtime, context };
+      this.#live.add(entry);
       this.options.onCreate?.();
-      return runtime;
+      return entry;
     } catch (error) {
       void creation.then(
         (late) => late.close(),
@@ -141,17 +168,17 @@ export class RuntimePool<R extends { close(): Promise<void> }> {
     wake?.();
   }
 
-  #release(runtime: R) {
-    if (!this.#live.has(runtime)) return;
-    this.#idle.push(runtime);
+  #release(entry: RuntimeEntry<R, C>) {
+    if (!this.#live.has(entry)) return;
+    this.#idle.push(entry);
     this.#wakeOne();
   }
 
-  async #close(runtime: R) {
-    if (!this.#live.delete(runtime)) return;
-    const index = this.#idle.indexOf(runtime);
+  async #forget(entry: RuntimeEntry<R, C>) {
+    if (!this.#live.delete(entry)) return;
+    const index = this.#idle.indexOf(entry);
     if (index >= 0) this.#idle.splice(index, 1);
     this.#wakeOne();
-    await runtime.close().catch(() => {});
+    await entry.runtime.close().catch(() => {});
   }
 }

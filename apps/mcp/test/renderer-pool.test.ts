@@ -43,6 +43,29 @@ describe("renderer runtime pool", () => {
     expect(pool.stats).toEqual({ idle: 1, busy: 0 });
   });
 
+  it("replaces an idle runtime when the runtime context changes", async () => {
+    const created: FakeRuntime[] = [];
+    const contexts: string[] = [];
+    const pool = new RuntimePool<FakeRuntime, string>({
+      create: (license) => {
+        contexts.push(license);
+        created.push(new FakeRuntime(created.length));
+        return Promise.resolve(created.at(-1)!);
+      },
+      max: 1,
+      queueTimeoutMs: 5_000,
+      operationTimeoutMs: 25_000,
+    });
+    const first = await pool.run((runtime) => Promise.resolve(runtime.id), undefined, "first");
+    const same = await pool.run((runtime) => Promise.resolve(runtime.id), undefined, "first");
+    const next = await pool.run((runtime) => Promise.resolve(runtime.id), undefined, "next");
+    expect(
+      [first.value, first.cold, same.value, same.cold, next.value, next.cold],
+    ).toEqual([0, true, 0, false, 1, true]);
+    expect(contexts).toEqual(["first", "next"]);
+    expect(created[0]?.closed).toBe(1);
+  });
+
   it("queues past the limit and hands the freed runtime to the waiter", async () => {
     const { pool, created } = setup({ max: 1 });
     const gate = deferred();

@@ -289,6 +289,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/univer-license": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the current browser Univer License.
+         * @description Returns the runtime License used by Workspace browser editors and workers.
+         *     The response never contains the server-owned License key, install token, or
+         *     installation private key. It is public because anonymous previews render
+         *     Univer editors too, and is not cacheable because the server can renew the
+         *     License while running.
+         */
+        get: operations["getUniverLicense"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/authorize": {
         parameters: {
             query?: never;
@@ -3518,6 +3542,10 @@ export interface components {
             executorAccess?: true;
             budget?: components["schemas"]["AgentBudget"];
         };
+        UniverLicense: {
+            /** @description Current signed Univer runtime License for browser use. */
+            license: string;
+        };
         GuestAuthorizationCreate: {
             /** @description The query string of the `/api/auth/authorize` request the connect page shows, without the leading `?`. */
             oauthAuthorization: string;
@@ -5631,6 +5659,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SessionView"];
+                };
+            };
+        };
+    };
+    getUniverLicense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current browser Univer License. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UniverLicense"];
                 };
             };
         };

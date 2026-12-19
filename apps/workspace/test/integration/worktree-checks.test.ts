@@ -133,6 +133,7 @@ async function start() {
   if (postgres) cleanup.defer(postgres.close);
   const config: WorkspaceConfig = {
     ...loadConfig({}),
+    univerDerivativeLicense: null,
     host: "127.0.0.1",
     port: 0,
     secureCookies: false,

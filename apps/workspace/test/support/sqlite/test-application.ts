@@ -13,7 +13,7 @@ export async function createSqliteTestApplication(
   settings: Partial<WorkspaceConfig> & Pick<WorkspaceConfig, "database">,
   dependencies?: Parameters<typeof createWorkspaceApplication>[3],
 ) {
-  const config = { ...loadConfig({}), ...settings };
+  const config = { ...loadConfig({}), univerDerivativeLicense: null, ...settings };
   if (config.database.provider !== "sqlite") throw new Error("Expected a SQLite fixture");
   const database = openWorkspaceDatabase(config.database.filename);
   const cleanup = new AsyncDisposableStack();

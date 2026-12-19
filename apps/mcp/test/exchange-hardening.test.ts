@@ -19,14 +19,14 @@ import { sweepJobDirectories } from "../src/executor/jobs/directories.js";
 import { parseExecutorConfig } from "../src/shared/config-executor.js";
 import { opSpecs, type RequestHeader } from "../src/shared/executor-protocol.js";
 import { importTool } from "../src/gateway/tools/core/import.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "../src/executor/license.js";
+import { UNIVER_LICENSE } from "../src/executor/license.js";
 
 const configInput = {
   WORKSPACE_ORIGIN: "http://workspace.test",
   MCP_EXECUTOR_TOKEN: "token".repeat(10),
 };
 const config = parseExecutorConfig(configInput);
-const credentials = { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY };
+const credentials = { license: UNIVER_LICENSE };
 const runtime = {
   executeRead: vi.fn(),
   executeAndCommit: vi.fn(),
@@ -64,13 +64,11 @@ const book = {
   },
 };
 
-it("requires a complete configured license pair and validates retry keys before work", () => {
-  for (const pair of [{ UNIVER_LICENSE: "L" }, { UNIVER_LICENSE_KEY: "K" }])
-    expect(() => parseExecutorConfig({ ...configInput, ...pair })).toThrow(/together/);
+it("keeps the configured license override and validates retry keys before work", () => {
   expect(parseExecutorConfig(configInput).UNIVER_LICENSE).toBeUndefined();
-  expect(
-    parseExecutorConfig({ ...configInput, UNIVER_LICENSE: "L", UNIVER_LICENSE_KEY: "K" }),
-  ).toMatchObject({ UNIVER_LICENSE: "L", UNIVER_LICENSE_KEY: "K" });
+  expect(parseExecutorConfig({ ...configInput, UNIVER_LICENSE: "L" })).toMatchObject({
+    UNIVER_LICENSE: "L",
+  });
   for (const key of ["short", "x".repeat(201), "has spaces but long", "has/slash-12345678"])
     expect(
       importTool.inputSchema.safeParse({

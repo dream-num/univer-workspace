@@ -13,9 +13,9 @@ import { zeroCost } from "../src/shared/usage.js";
 import { runConversionJob } from "../src/executor/jobs/run.js";
 import type { OpContext } from "../src/executor/context.js";
 import { compilerSourceLimits } from "../src/executor/source-zip.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "../src/executor/license.js";
+import { UNIVER_LICENSE } from "../src/executor/license.js";
 
-const credentials = { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY };
+const credentials = { license: UNIVER_LICENSE };
 const entry = new URL("./fixtures/job-entry.mjs", import.meta.url);
 const svg =
   '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect x="10" y="10" width="80" height="40"/><text x="10" y="80">Hello</text></svg>';

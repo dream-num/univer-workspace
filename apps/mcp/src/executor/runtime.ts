@@ -16,7 +16,10 @@ import {
 import type { OpMeta } from "../shared/usage.js";
 import type { BoundRuntime } from "./context.js";
 import { grantCookie, resolveGrant } from "./credentials.js";
-import { UNIVER_LICENSE } from "./license.js";
+import {
+  createBundledUniverLicenseSource,
+  type UniverLicenseSource,
+} from "./univer-license-source.js";
 
 export const workerEnvironment = {
   NODE_ENV: "production",
@@ -31,11 +34,14 @@ export function getRuntimeRerun(error: unknown) {
   return typeof error === "object" && error !== null ? runtimeReruns.get(error) : undefined;
 }
 
-export function createExecutorRuntime(config: ExecutorConfig): WorkspaceContentRuntime {
+export function createExecutorRuntime(
+  config: ExecutorConfig,
+  licenseSource: UniverLicenseSource = createBundledUniverLicenseSource(config.UNIVER_LICENSE),
+): WorkspaceContentRuntime {
   return createWorkspaceContentRuntime({
     resolveCredential: (_target, caller) => grantCookie(resolveGrant(caller?.grant)),
     reuseWorker: reuseExecutorWorker,
-    resolveLicense: () => config.UNIVER_LICENSE ?? UNIVER_LICENSE,
+    resolveLicense: () => licenseSource.current(),
     workerEntry: new URL("./worker.js", import.meta.url),
     transportOrigin: config.WORKSPACE_TRANSPORT_URL,
     pool: {

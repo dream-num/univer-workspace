@@ -135,7 +135,7 @@ Dockerfile COPY 与 `MCP_BUILD_INPUTS` 路径不变，新增 executor 源文件�
 `doctor` 验证 executor 健康、镜像身份和无发布端口；从 gateway 容器发出无 bearer
 和错误 bearer 的 RPC，均应为 401。注册用户后，`diagnostics.probe` 经 transport URL
 执行 whoami、获取 session ticket 并打开真实协同 WebSocket。doctor 检查 executor
-日志无凭据以及 worker 子进程环境无内部令牌、metrics 令牌、license 和 license key。
+日志无凭据以及 worker 子进程环境无内部令牌、metrics 令牌和 license。
 MX1 在执行后再次运行 doctor，保留 worker 环境证据。`mcp-logs` 包含两种角色，
 `down` 分别保存 gateway 与 executor 日志，并移除整个 compose 项目。
 

@@ -52,7 +52,12 @@ async function start(runtime = fakeRuntime(), env: Record<string, string> = {}) 
   renderer.server.listen(0, "127.0.0.1");
   await once(renderer.server, "listening");
   const base = `http://127.0.0.1:${(renderer.server.address() as AddressInfo).port}`;
-  const call = async (op: string, input: unknown, headers: Record<string, string> = {}) => {
+  const call = async (
+    op: string,
+    input: unknown,
+    headers: Record<string, string> = {},
+    extraHeader: Record<string, unknown> = {},
+  ) => {
     const response = await fetch(`${base}/rpc/v1/${op}`, {
       method: "POST",
       headers: {
@@ -61,7 +66,14 @@ async function start(runtime = fakeRuntime(), env: Record<string, string> = {}) 
         "x-mcp-rpc-version": "1",
         ...headers,
       },
-      body: encodeFrame({ v: 1, op, requestId: "req-1", deadlineMs: 5_000, input }),
+      body: encodeFrame({
+        v: 1,
+        op,
+        requestId: "req-1",
+        deadlineMs: 5_000,
+        ...extraHeader,
+        input,
+      }),
     });
     return response;
   };
@@ -151,6 +163,25 @@ describe("renderer RPC", () => {
     expect(runtime.measureText).toHaveBeenCalledWith(
       expect.objectContaining({ doc, wrapWidth: 100, signal: expect.any(AbortSignal) }),
     );
+  });
+
+  it("uses the executor license unless the renderer configuration overrides it", async () => {
+    const { call, frame, create } = await start();
+    await frame(
+      await call("measureText", { doc: { id: "d" } }, {}, { license: "workspace-license" }),
+    );
+    expect(create).toHaveBeenCalledWith("workspace-license");
+
+    const configured = await start(fakeRuntime(), { UNIVER_LICENSE: "configured-license" });
+    await configured.frame(
+      await configured.call(
+        "measureText",
+        { doc: { id: "d" } },
+        {},
+        { license: "workspace-license" },
+      ),
+    );
+    expect(configured.create).toHaveBeenCalledWith("configured-license");
   });
 
   it("serves the first request warm after warm-up launched a runtime", async () => {

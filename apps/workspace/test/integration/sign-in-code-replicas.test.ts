@@ -72,6 +72,7 @@ for (const { name, storage } of backends) {
       const { settings, rows } = await storage!(resources);
       const config: WorkspaceConfig = {
         ...loadConfig({}),
+        univerDerivativeLicense: null,
         ...settings,
         host: "127.0.0.1",
         port: 0,

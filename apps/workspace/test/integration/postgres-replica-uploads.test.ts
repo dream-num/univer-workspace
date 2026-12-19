@@ -184,6 +184,7 @@ async function sharedStorage() {
     resources.defer(database.close);
     const config: WorkspaceConfig = {
       ...loadConfig({}),
+      univerDerivativeLicense: null,
       s3BlobStore: await createTestBucket(resources),
       database: { provider: "postgres", connectionString: database.connectionString },
     };

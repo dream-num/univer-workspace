@@ -39,7 +39,7 @@ describe("executor processes and the Node inspector", () => {
   it("keeps the inspector closed in a conversion job that receives SIGUSR1", async () => {
     const result = await runConversionJob(
       { kind: "markdown.materialize", javascript: "", targetUnitId: "u1" },
-      { license: "license", licenseKey: "key" },
+      { license: "license" },
       AbortSignal.timeout(10_000),
       new URL("./fixtures/job-inspector.mjs", import.meta.url),
     );

@@ -1,3 +1,5 @@
+import { pino } from "pino";
+import { credentialRedactions } from "./shared/logging.js";
 import { parseExecutorConfig } from "./shared/config-executor.js";
 import { parseGatewayConfig } from "./shared/config.js";
 import { parseRendererConfig } from "./shared/config-renderer.js";
@@ -11,7 +13,18 @@ async function createRole(role: string | undefined) {
     process.on("SIGUSR1", () => {});
     await (await import("./executor/jobs/directories.js")).sweepJobDirectories();
     const config = parseExecutorConfig(process.env, process.execArgv);
-    return { config, app: (await import("./executor/server.js")).createExecutor(config) };
+    const logger = pino({ level: config.LOG_LEVEL, redact: credentialRedactions });
+    const { createWorkspaceUniverLicenseSource } = await import(
+      "./executor/univer-license-source.js"
+    );
+    const licenseSource = createWorkspaceUniverLicenseSource({
+      transportOrigin: config.WORKSPACE_TRANSPORT_URL,
+      ...(config.UNIVER_LICENSE === undefined ? {} : { configured: config.UNIVER_LICENSE }),
+      logger,
+    });
+    await licenseSource.initialize();
+    const { createExecutor } = await import("./executor/server.js");
+    return { config, app: createExecutor(config, { logger, licenseSource }) };
   }
   if (role === "renderer") {
     const config = parseRendererConfig(process.env);

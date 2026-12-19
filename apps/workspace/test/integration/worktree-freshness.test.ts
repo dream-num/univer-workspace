@@ -77,6 +77,7 @@ async function start(): Promise<{ origin: string; trunk: UniverCollabService }> 
   if (postgres) cleanup.defer(postgres.close);
   const config: WorkspaceConfig = {
     ...loadConfig({}),
+    univerDerivativeLicense: null,
     host: "127.0.0.1",
     port: 0,
     secureCookies: false,

@@ -380,8 +380,12 @@ changeset 重建的分段索引。SDK 1.0.0 的 Core/Worktree SQLite Adapter 在
 
 Office Exchange Module 使用已发布的 `@univerjs-pro/exchange-node` 将 Office 字节与 Univer
 数据互转。SDK 1.3 起 Collaboration Service 与 Exchange 都校验 license 与 license key，缺失时
-降级为免费额度；Server 从配置读取同一对凭据，构造 Collaboration Service 时传入，并在首个
-Exchange 任务前对当前进程调用一次 `configureExchange`。SDK 1.3 的 exchange client 只提供
+降级为免费额度。Server 的 License Provider 按显式环境变量、`.data` 下的衍生品登记状态、内置
+License 的顺序提供当前凭据，并在后台按 `refreshAfter` 自动登记或续签衍生品 License。构造
+Collaboration Service 时传入当前凭据，后续续签通过 `service.license.update` 更新；Exchange 在
+凭据变化后的下一个任务前重新调用 `configureExchange`。Browser 通过 `GET /api/univer-license`
+读取当前 License，构建时 `VITE_UNIVER_LICENSE` 仍优先；服务端 License key、安装令牌和私钥
+不进入响应。SDK 1.3 的 exchange client 只提供
 headless service 与 Facade，不再内置导入/导出菜单、进度提示、导出格式对话框或 Mobile UI 插件；
 Browser 在 `web/src/features/editor/features/import-export/` 按 Unit 类型重建这套 UI，沿用 SDK 1.1
 的菜单位置、导出格式和 operation id（`@univerjs/docs`、`@univerjs-pro/bases` 与 `embed-ui` 仍按这些

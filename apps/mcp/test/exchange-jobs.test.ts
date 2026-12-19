@@ -6,11 +6,11 @@ import { expect, it, vi } from "vitest";
 import { compileWorkspaceMarkdownSource } from "@univerjs/univer-workspace-client-core";
 import { runConversionJob, jobEnvironment } from "../src/executor/jobs/run.js";
 import { mapRuntimeError, timeoutError } from "../src/executor/errors.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "../src/executor/license.js";
+import { UNIVER_LICENSE } from "../src/executor/license.js";
 
 vi.mock("node:child_process", { spy: true });
 
-const credentials = { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY };
+const credentials = { license: UNIVER_LICENSE };
 const job = {
   kind: "markdown.materialize",
   javascript: (await compileWorkspaceMarkdownSource("# Hello\n", { targetUnitId: "doc-1" }))
@@ -22,7 +22,7 @@ it("forks with an explicit environment and removes its private directory", async
   vi.stubEnv("MCP_EXECUTOR_TOKEN", "executor-secret");
   vi.stubEnv("MCP_RENDERER_TOKEN", "renderer-secret");
   vi.stubEnv("WORKSPACE_ORIGIN", "https://workspace.test");
-  vi.stubEnv("UNIVER_LICENSE_KEY", "parent-key");
+  vi.stubEnv("UNIVER_LICENSE", "parent-license");
   const fixture = new URL("./fixtures/job-audit.mjs", import.meta.url);
   try {
     const result = await runConversionJob(
@@ -44,7 +44,7 @@ it("forks with an explicit environment and removes its private directory", async
     expect(env).toEqual(jobEnvironment(env["HOME"]!));
     expect(join(await realpath(dirname(env["HOME"]!)), basename(env["HOME"]!))).toBe(audit.cwd);
     expect(JSON.stringify(audit)).not.toMatch(
-      /executor-secret|renderer-secret|parent-key|workspace\.test|session|grant/i,
+      /executor-secret|renderer-secret|parent-license|workspace\.test|session|grant/i,
     );
     await expect(access(audit.cwd)).rejects.toThrow();
   } finally {

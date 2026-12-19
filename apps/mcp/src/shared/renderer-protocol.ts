@@ -135,6 +135,7 @@ export const rendererRequestHeaderSchema = z
     op: z.string(),
     requestId: z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/),
     deadlineMs: z.int().positive(),
+    license: z.string().min(1).optional(),
     input: z.unknown(),
   })
   .refine(

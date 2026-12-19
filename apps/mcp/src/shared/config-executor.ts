@@ -22,7 +22,6 @@ const environment = z.object({
   EXECUTOR_QUEUE_TIMEOUT_MS: positive.default(5_000),
   EXECUTOR_OPERATION_TIMEOUT_MS: positive.default(25_000),
   UNIVER_LICENSE: z.string().trim().min(1).optional(),
-  UNIVER_LICENSE_KEY: z.string().trim().min(1).optional(),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info"),
 });
 /** Node options of every process the executor starts: SIGUSR1 never opens a debugger. */
@@ -42,8 +41,6 @@ export function parseExecutorConfig(env: NodeJS.ProcessEnv, execArgv: readonly s
   )
     throw new Error("NODE_ENV=production forbids Node inspector flags on the executor");
   const config = environment.parse(env);
-  if ((config.UNIVER_LICENSE === undefined) !== (config.UNIVER_LICENSE_KEY === undefined))
-    throw new Error("UNIVER_LICENSE and UNIVER_LICENSE_KEY must be set together");
   if ((config.MCP_RENDERER_URL === undefined) !== (config.MCP_RENDERER_TOKEN === undefined))
     throw new Error("MCP_RENDERER_URL and MCP_RENDERER_TOKEN must be set together");
   if (config.MCP_EXECUTOR_TOKEN === config.MCP_RENDERER_TOKEN)

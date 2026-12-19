@@ -51,6 +51,7 @@ const timeout = () =>
 export function createRendererClient(options: {
   readonly url: string | undefined;
   readonly rendererToken: string | undefined;
+  readonly license?: string;
   readonly requestId: string;
   readonly deadlineAt: number;
   readonly signal: AbortSignal;
@@ -76,6 +77,7 @@ export function createRendererClient(options: {
         op: name,
         requestId: options.requestId,
         deadlineMs: budgetMs - RESERVE_MS,
+        ...(options.license === undefined ? {} : { license: options.license }),
         input,
       });
       if (body.length > spec.limits.requestBytes)
