@@ -381,7 +381,8 @@ changeset 重建的分段索引。SDK 1.0.0 的 Core/Worktree SQLite Adapter 在
 Office Exchange Module 使用已发布的 `@univerjs-pro/exchange-node` 将 Office 字节与 Univer
 数据互转。SDK 1.3 起 Collaboration Service 与 Exchange 都校验 license 与 license key，缺失时
 降级为免费额度。Server 的 License Provider 按显式环境变量、`.data` 下的衍生品登记状态、内置
-License 的顺序提供当前凭据，并在后台按 `refreshAfter` 自动登记或续签衍生品 License。构造
+License 的顺序提供当前凭据；设置 `UNIVER_DERIVATIVE_LICENSE_ENABLED=true` 且产品声明已签名时，
+在后台按 `refreshAfter` 自动登记或续签衍生品 License。构造
 Collaboration Service 时传入当前凭据，后续续签通过 `service.license.update` 更新；Exchange 在
 凭据变化后的下一个任务前重新调用 `configureExchange`。Browser 通过 `GET /api/univer-license`
 读取当前 License，构建时 `VITE_UNIVER_LICENSE` 仍优先；服务端 License key、安装令牌和私钥

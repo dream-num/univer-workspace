@@ -1,11 +1,10 @@
 import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { configCodecs, createFileConfig, defineConfig, type Config } from "@univer-cli/config";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "./license.js";
+import { UNIVER_LICENSE } from "./license.js";
 
 export const DEFAULT_ORIGIN = "https://space.univer.ai/";
 export const UNIVER_LICENSE_ENV = "UNIVER_LICENSE";
-export const UNIVER_LICENSE_KEY_ENV = "UNIVER_LICENSE_KEY";
 export const UNIVER_HOME_ENV = "UNIVER_HOME";
 export const WORKSPACE_ORIGIN_CONFIG_KEY = "workspace.origin";
 
@@ -35,14 +34,6 @@ export function resolveUniverLicense(env: NodeJS.ProcessEnv): string {
     : configured;
 }
 
-/** Office exchange verifies the license with this key; override both together. */
-export function resolveUniverLicenseKey(env: NodeJS.ProcessEnv): string {
-  const configured = env[UNIVER_LICENSE_KEY_ENV];
-  return configured === undefined || configured.trim().length === 0
-    ? UNIVER_LICENSE_KEY
-    : configured;
-}
-
 export function workspaceCliHome(env: NodeJS.ProcessEnv): string {
   const configured = env[UNIVER_HOME_ENV]?.trim();
   if (configured) {
@@ -61,6 +52,19 @@ export function workspaceSessionPath(env: NodeJS.ProcessEnv): string {
 
 export function workspaceResourceCacheRoot(env: NodeJS.ProcessEnv): string {
   return join(workspaceCliHome(env), "cache", "resources");
+}
+
+/** Cache path for the runtime license served by one Workspace origin. */
+export function workspaceUniverLicenseCachePath(
+  env: NodeJS.ProcessEnv,
+  origin: string,
+): string {
+  return join(
+    workspaceCliHome(env),
+    "cache",
+    "univer-license",
+    `${hashPath(new URL(origin).origin)}.json`,
+  );
 }
 
 export function workspaceDaemonSocketPath(

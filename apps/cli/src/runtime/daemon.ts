@@ -9,12 +9,15 @@ import type {
   WorkspaceContentRuntime,
   WorkspaceRuntimeTarget,
 } from "@univerjs/univer-workspace-client-core";
-import { resolveUniverLicense, workspaceSessionPath } from "../config.js";
+import { workspaceSessionPath } from "../config.js";
 import { readWorkspaceCookie } from "../features/auth/session.js";
+import { createWorkspaceUniverLicenseSource } from "../univer-license.js";
 import { workspaceDaemonIdentity } from "./daemon-identity.js";
 
 const socketPath = process.env[DAEMON_SOCKET_ENV];
 if (!socketPath) throw new Error(`${DAEMON_SOCKET_ENV} is required`);
+
+const licenseSource = createWorkspaceUniverLicenseSource({ env: process.env });
 
 interface ContentSession {
   readonly runtime: WorkspaceContentRuntime;
@@ -34,7 +37,7 @@ async function getContentSession(): Promise<ContentSession> {
           origin: target.origin,
           sessionPath: workspaceSessionPath(process.env),
         }),
-      resolveLicense: () => resolveUniverLicense(process.env),
+      resolveLicense: async (target) => await licenseSource.load(target.origin),
       workerEntry: new URL(/* @vite-ignore */ "./worker.js", import.meta.url),
     }),
   }));

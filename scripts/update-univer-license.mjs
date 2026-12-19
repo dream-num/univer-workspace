@@ -30,7 +30,7 @@ export const LICENSE_TARGETS = [
   {
     path: "apps/cli/src/license.ts",
     subject: "runtime development license",
-    constants: { UNIVER_LICENSE: "license", UNIVER_LICENSE_KEY: "licenseKey" },
+    constants: { UNIVER_LICENSE: "license" },
   },
   {
     // Client Core receives credentials from its Client Shell; its own tests

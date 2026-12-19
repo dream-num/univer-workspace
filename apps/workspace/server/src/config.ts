@@ -156,7 +156,7 @@ function derivativeLicenseConfig(
   if (
     !boolean(
       environment.UNIVER_DERIVATIVE_LICENSE_ENABLED,
-      true,
+      false,
       "UNIVER_DERIVATIVE_LICENSE_ENABLED"
     )
   ) {

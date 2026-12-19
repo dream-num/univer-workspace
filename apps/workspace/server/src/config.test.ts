@@ -202,8 +202,12 @@ describe("Univer license configuration", () => {
     );
   });
 
-  it("enables derivative enrollment by default and can disable it", () => {
-    expect(loadConfig({}).univerDerivativeLicense).toEqual({
+  it("keeps derivative enrollment disabled by default and can enable it", () => {
+    expect(loadConfig({}).univerDerivativeLicense).toBeNull();
+    expect(
+      loadConfig({ UNIVER_DERIVATIVE_LICENSE_ENABLED: "true" })
+        .univerDerivativeLicense
+    ).toEqual({
       baseUrl: "https://univer.ai",
       stateFile: resolve(".data/univer-license-install.json"),
     });
@@ -218,14 +222,18 @@ describe("Univer license configuration", () => {
 
   it("does not enroll a derivative installation when a deployment license is configured", () => {
     expect(
-      loadConfig({ UNIVER_LICENSE: "license", UNIVER_LICENSE_KEY: "key" })
-        .univerDerivativeLicense
+      loadConfig({
+        UNIVER_DERIVATIVE_LICENSE_ENABLED: "true",
+        UNIVER_LICENSE: "license",
+        UNIVER_LICENSE_KEY: "key",
+      }).univerDerivativeLicense
     ).toBeNull();
   });
 
   it("configures the derivative service, manifest, state file, and feature id", () => {
     expect(
       loadConfig({
+        UNIVER_DERIVATIVE_LICENSE_ENABLED: "true",
         UNIVER_DERIVATIVE_LICENSE_URL: "http://127.0.0.1:8000/",
         UNIVER_DERIVATIVE_MANIFEST_FILE: "config/manifest.txt",
         UNIVER_DERIVATIVE_LICENSE_STATE_FILE: "state/license.json",
@@ -238,7 +246,10 @@ describe("Univer license configuration", () => {
       featureId: "workspace",
     });
     expect(() =>
-      loadConfig({ UNIVER_DERIVATIVE_LICENSE_URL: "file:///tmp/license" })
+      loadConfig({
+        UNIVER_DERIVATIVE_LICENSE_ENABLED: "true",
+        UNIVER_DERIVATIVE_LICENSE_URL: "file:///tmp/license",
+      })
     ).toThrow("UNIVER_DERIVATIVE_LICENSE_URL must be an HTTP(S) URL");
   });
 });
