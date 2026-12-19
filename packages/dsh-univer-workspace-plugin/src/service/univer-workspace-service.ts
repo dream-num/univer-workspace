@@ -6,6 +6,10 @@
  * @module dsh-univer-workspace-plugin/service
  */
 
+import type {
+  PullRequestState,
+  WorkspaceWorktree,
+} from "@univerjs/univer-workspace-client-core/product";
 import type { WorktreeListQuery, WorktreeSummaryPage } from "../shared/state.ts";
 import type {
   DownloadedBlob,
@@ -185,6 +189,12 @@ export abstract class UniverWorkspaceService extends Service {
   /** Reopen a ready Worktree back to draft. */
   abstract reopenWorktree(userId: string, worktreeId: string): Promise<WorktreeSummary>;
 
+  abstract listPullRequests(
+    userId: string,
+    spaceId: string,
+    state: PullRequestState,
+  ): Promise<readonly PullRequestSummary[]>;
+
   /** List Team Space Issues in one Space, or across the user's Team Spaces when no Space is given. */
   abstract listIssues(userId: string, query: ListIssuesQuery): Promise<IssueListView>;
 
@@ -291,4 +301,14 @@ declare module "@deepseek-ai/cordis" {
   interface Context {
     univerWorkspace: UniverWorkspaceService;
   }
+}
+
+export interface PullRequestSummary {
+  readonly number: number | null;
+  readonly worktreeId: string;
+  readonly name: string;
+  readonly state: WorkspaceWorktree["state"];
+  readonly creator: NonNullable<WorkspaceWorktree["creator"]> | null;
+  readonly visibility: NonNullable<WorkspaceWorktree["visibility"]> | null;
+  readonly url: string;
 }

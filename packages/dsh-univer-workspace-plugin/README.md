@@ -122,6 +122,10 @@ require a click. This does not replace DSH chat or local-file rendering.
 - **Editing**: `univer_edit` executes Facade API code in a headless
   collaboration runtime (read against trunk/draft, write only in Worktree
   scope with a committed changeset), managed by a forked worker pool.
+- **Pull request discovery** uses `univer_pr_list` for the entire repository, including PRs that
+  only add or delete documents. Resolve a repository name with `univer_spaces` and pass its `spaceId`,
+  or omit it for the session Space. The default `open` includes draft, ready and merging Worktrees.
+  Use `merged`, `discarded` or `all` for other states. Inspect a result with `univer_status(worktreeId=...)`.
 - **Review**: `univer_worktree` drives the Worktree lifecycle
   (create/ready/merge/discard) with merge and discard forced through the
   `tools/pre-execute` approval waterfall.
