@@ -141,3 +141,10 @@ minimumReleaseAgeExclude:
   - "@oxfmt/binding-win32-ia32-msvc@0.66.0"
   - "@oxfmt/binding-win32-x64-msvc@0.66.0"
   - oxfmt@0.66.0
+  - '@ooxml-inspector/drawingml@0.3.0'
+  - '@ooxml-inspector/formula@0.3.0'
+  - '@ooxml-inspector/opc@0.3.0'
+  - '@ooxml-inspector/pptx@0.3.0'
+  - '@ooxml-inspector/xlsx@0.3.0'
+  - '@ooxml-inspector/xml@0.3.0'
+  - ooxml-inspector@0.3.0
