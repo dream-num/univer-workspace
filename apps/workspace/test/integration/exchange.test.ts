@@ -25,8 +25,7 @@ import {
   exportToBuffer,
   importBuffer,
 } from "@univerjs-pro/exchange-node";
-import { XMLParser } from "fast-xml-parser";
-import { strFromU8, unzipSync } from "fflate";
+import { openPresentation, openWorkbook } from "ooxml-inspector";
 import {
   type IWorkbookData,
   ImageSourceType,
@@ -134,7 +133,11 @@ describe("Universer Exchange protocol", () => {
     expect(xlsxExport.status).toBe(200);
     expect(xlsxExport.headers.get("x-univer-unit-type")).toBe("sheet");
     const xlsxBytes = Buffer.from(await xlsxExport.arrayBuffer());
-    expect(xlsxBytes.subarray(0, 2).toString()).toBe("PK");
+    const exportedWorkbook = openWorkbook(xlsxBytes);
+    expect(exportedWorkbook.tabs).toHaveLength(2);
+    expect(
+      exportedWorkbook.worksheets().flatMap((sheet) => sheet.parts.charts()).length
+    ).toBeGreaterThanOrEqual(1);
 
     const csvExport = await fetch(
       `${origin}/api/worktrees/${worktree.body.id}/units/${unitId}/export?format=csv`,
@@ -192,7 +195,7 @@ describe("Universer Exchange protocol", () => {
     expect(exported.status).toBe(200);
     expect(exported.headers.get("x-univer-unit-type")).toBe("slide");
     const bytes = Buffer.from(await exported.arrayBuffer());
-    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+    expect(openPresentation(bytes).slideCount).toBeGreaterThan(0);
   }, 60_000);
 
   it("imports Office files directly into a Fork and into Trunk with matching unitId", async () => {
@@ -274,7 +277,7 @@ describe("Universer Exchange protocol", () => {
     );
     expect(trunkExport.status).toBe(200);
     expect(trunkExport.headers.get("x-univer-unit-type")).toBe("sheet");
-    expect(Buffer.from(await trunkExport.arrayBuffer()).subarray(0, 2).toString()).toBe("PK");
+    expect(openWorkbook(Buffer.from(await trunkExport.arrayBuffer())).tabs).toHaveLength(2);
   }, 30_000);
 
   it.each(["/universer-api/exchange/import", `/universer-api/exchange/${UniverType.UNIVER_SHEET}/import`])(
@@ -547,61 +550,22 @@ describe("Universer Exchange protocol", () => {
     });
     expect(submitted.status).toBe("committed");
 
-    const ooxmlArrayTags = new Set(["row", "c", "metadataType", "bk", "rc"]);
-    const ooxmlParser = new XMLParser({
-      ignoreAttributes: false,
-      parseTagValue: false,
-      removeNSPrefix: true,
-      alwaysCreateTextNode: true,
-      isArray: (name) => ooxmlArrayTags.has(name),
-    });
-    interface SheetCellXml {
-      "@_r": string;
-      "@_cm"?: string;
-      f?: { "@_t"?: string; "@_ref"?: string; "#text"?: string };
-      v?: { "#text"?: string };
-    }
     const assertXlsxExport = (bytes: Buffer) => {
-      const entries = unzipSync(bytes);
-      const sheetBytes = entries["xl/worksheets/sheet1.xml"];
-      expect(sheetBytes).toBeDefined();
-      const sheet = ooxmlParser.parse(strFromU8(sheetBytes!)) as {
-        worksheet?: { sheetData?: { row?: Array<{ c?: SheetCellXml[] }> } };
-      };
-      const cells = new Map(
-        (sheet.worksheet?.sheetData?.row ?? [])
-          .flatMap((row) => row.c ?? [])
-          .map((cell) => [cell["@_r"], cell])
-      );
-      expect(cells.get("A1")?.f?.["#text"]).toBe("1+1");
-      expect(Number(cells.get("A1")?.v?.["#text"])).toBe(2);
-      expect(Number(cells.get("B1")?.v?.["#text"])).toBe(3);
-      expect(cells.get("C1")).toMatchObject({
-        "@_r": "C1",
-        f: {
-          "@_t": "array",
-          "@_ref": "C1:C3",
-          "#text": expect.stringContaining("SEQUENCE(B1)"),
-        },
+      const exportedWorkbook = openWorkbook(bytes);
+      const worksheet = exportedWorkbook.worksheetAt(0);
+      expect(worksheet).toBeDefined();
+      expect(worksheet!.cell("A1").formula()?.text).toBe("1+1");
+      expect(worksheet!.cell("A1").value).toBe(2);
+      expect(worksheet!.cell("B1").value).toBe(3);
+      const dynamicFormula = worksheet!.cell("C1").formula();
+      expect(dynamicFormula).toMatchObject({
+        type: "array",
+        isMaster: true,
+        isDynamic: true,
+        text: expect.stringContaining("SEQUENCE(B1)"),
       });
-      expect(Number(cells.get("C1")?.v?.["#text"])).toBe(1);
-      expect(Number(cells.get("C2")?.v?.["#text"])).toBe(2);
-      expect(Number(cells.get("C3")?.v?.["#text"])).toBe(3);
-
-      const cmIndex = Number(cells.get("C1")?.["@_cm"]);
-      expect(cmIndex).toBeGreaterThan(0);
-      const metadataBytes = entries["xl/metadata.xml"];
-      expect(metadataBytes).toBeDefined();
-      const metadata = (
-        ooxmlParser.parse(strFromU8(metadataBytes!)) as {
-          metadata?: {
-            metadataTypes?: { metadataType?: Array<{ "@_name"?: string }> };
-            cellMetadata?: { bk?: Array<{ rc?: Array<{ "@_t"?: string }> }> };
-          };
-        }
-      ).metadata;
-      const typeIndex = Number(metadata?.cellMetadata?.bk?.[cmIndex - 1]?.rc?.[0]?.["@_t"]);
-      expect(metadata?.metadataTypes?.metadataType?.[typeIndex - 1]?.["@_name"]).toBe("XLDAPR");
+      expect(dynamicFormula?.range?.ref).toBe("C1:C3");
+      expect(worksheet!.range("C1:C3").values()).toEqual([[1], [2], [3]]);
     };
 
     const worktreeDirectXlsx = await fetch(
@@ -915,7 +879,13 @@ describe("Universer Exchange protocol", () => {
     const exported = await waitForTask(origin, owner.cookie, exportTask);
     expect(exported, JSON.stringify(exported)).toMatchObject({ status: "done", error: { code: ErrorCode.OK } });
     const bytes = await downloadArtifact(origin, owner.cookie, exported.export!.fileID);
-    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+    if (fixture.format === ExchangeFormat.PPTX) {
+      expect(openPresentation(bytes).slideCount).toBeGreaterThan(0);
+    } else if (fixture.format === ExchangeFormat.XLSX) {
+      expect(openWorkbook(bytes).worksheets().length).toBeGreaterThan(0);
+    } else {
+      expect(bytes.subarray(0, 2).toString()).toBe("PK");
+    }
   });
 
   it("stores imported images and attachments as Trunk Assets of the new Unit", async () => {
@@ -953,7 +923,7 @@ describe("Universer Exchange protocol", () => {
     );
     expect(exported, JSON.stringify(exported)).toMatchObject({ status: "done", error: { code: ErrorCode.OK } });
     const bytes = await downloadArtifact(origin, owner.cookie, exported.export!.fileID);
-    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+    expect(openPresentation(bytes).slideCount).toBeGreaterThan(0);
   }, 60_000);
 
   it("stores a PDF import's images as Trunk Assets the PDF Unit binds to", async () => {
@@ -1073,7 +1043,7 @@ describe("Universer Exchange protocol", () => {
     const ownerDefault = await waitForTask(origin, owner.cookie, await startTask(origin, owner.cookie, exportPath, byDefault));
     expect(ownerDefault, JSON.stringify(ownerDefault)).toMatchObject({ status: "done", error: { code: ErrorCode.OK } });
     const bytes = await downloadArtifact(origin, owner.cookie, ownerDefault.export!.fileID);
-    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+    expect(openPresentation(bytes).slideCount).toBeGreaterThan(0);
   }, 90_000);
 
   it("preserves a UTF-8 filename when importing Office content", async () => {
