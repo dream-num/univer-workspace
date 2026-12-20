@@ -1,6 +1,7 @@
 import type { Context } from "@deepseek-ai/cordis";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { PULL_REQUEST_STATES } from "@univerjs/univer-workspace-client-core/product";
+import type { JsonValue } from "../json-value.ts";
 import { UniverError } from "./errors.ts";
 import { registerUniverTool, renderJson } from "./presentation.ts";
 import { resolveTargetSpace, resolveToolScope } from "./tool-scope.ts";
@@ -38,7 +39,7 @@ export function registerPrListTool(ctx: Context): () => void {
         if (!state) throw new UniverError("Invalid pull request state.", "INVALID_REQUEST");
         const service = ctx.get("univerWorkspace")!;
         const prs = await service.listPullRequests(scope.userId, spaceId, state);
-        return { spaceId, prs };
+        return { spaceId, prs: prs as unknown as JsonValue[] };
       },
     }),
   );
