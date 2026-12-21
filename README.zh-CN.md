@@ -30,6 +30,9 @@
 
 ---
 
+> [!NOTE]
+> 寻找原 **Univer Workspace** 仓库？改名前的完整快照已以只读状态归档在 [`archive/univer-workspace`](https://github.com/dream-num/officelab/tree/archive/univer-workspace) 分支。
+
 大多数 AI 办公流程会在两个极端里失效。要么 Agent 在聊天窗口里导出静态的 `.xlsx` 和 `.pptx` 文件，发出去那一刻就与数据源脱节；要么 Agent 直接覆盖共享文档，中间没有任何审阅关卡。
 
 OfficeLab 是基于 [Univer](https://github.com/dream-num/univer) 构建的开源协同办公工作空间。团队用类似 GitHub 仓库的方式管理 Sheet、Doc、Slide、Base、Board 和实时 HTML 页面。AI Agent 通过 MCP 或 `uvw` CLI 接入，在真实公式与文档引擎驱动的隔离 Worktree 中完成修改，并提交 Pull Request 供人工查看结构化差异后再合入。
