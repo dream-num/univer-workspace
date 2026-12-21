@@ -1,466 +1,181 @@
 <div align="center">
 
-# Univer Workspace
+<h1>OfficeLab</h1>
 
-**一个让人类与 AI Agent 共同创作、协作和审阅的开源 Office 工作空间。**
+<p><strong>面向电子表格、文档与演示文稿的 GitHub，让 AI Agent 通过 Pull Request 参与协同办公。</strong></p>
 
-[Univer 文档](https://docs.univer.ai/) · [Server SDK 文档](https://docs.univer.ai/zh-CN/server) · [CLI 指南](apps/cli/README.md) · [MCP 指南](#连接-ai-助手mcp) · [Issues](https://github.com/dream-num/univer-workspace/issues)
+<p>
+  <a href="README.md">English</a> · 简体中文
+</p>
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)](package.json)
-[![pnpm](https://img.shields.io/badge/pnpm-11-F69220?logo=pnpm&logoColor=white)](package.json)
+<p>
+  <a href="https://space.univer.ai">在线体验</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#连接-ai-助手mcp">MCP 接入</a> ·
+  <a href="apps/cli/README.md">CLI 文档</a> ·
+  <a href="apps/workspace/README.zh-CN.md">私有部署</a>
+</p>
 
-[English](README.md) | 简体中文
+<p>
+  <a href="https://github.com/dream-num/officelab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License Apache-2.0"></a>
+  <a href="https://www.npmjs.com/package/univer-workspace-cli"><img src="https://img.shields.io/npm/v/univer-workspace-cli?label=uvw%20cli" alt="uvw CLI npm version"></a>
+  <a href="https://space.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-space.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
+</p>
+
+<br />
+
+<img src="docs/images/officelab/home.png" width="840" alt="OfficeLab Home 总览页，展示仓库列表、浏览器内 Agent 任务入口、AI 起草的 Pull Request 以及 CLI 与 MCP 接入配置" />
 
 </div>
 
-Univer Workspace 是一个基于 [Univer Office SDK](https://github.com/dream-num/univer) 构建、可独立部署的知识管理与
-团队协作产品。你可以使用 Workspace Browser 直接编辑，通过 Workspace CLI（推荐）在本地运行 Agent 任务，
-也可以通过 Workspace MCP 一键接入 AI 助手。三个入口连接同一个负责文档存储和权限的 Workspace Server，
-让人类与 AI Agent 共同处理 Sheet、Doc、Slide、Base 与 Board。
+---
 
-Agent 在隔离的 Worktree 中工作、验证修改，再把结果交给人类审阅；只有经过确认的内容才会合入
-共享 trunk。
+大多数 AI 办公流程会在两个极端里失效。要么 Agent 在聊天窗口里导出静态的 `.xlsx` 和 `.pptx` 文件，发出去那一刻就与数据源脱节；要么 Agent 直接覆盖共享文档，中间没有任何审阅关卡。
 
-![Univer Workspace 中文团队空间，展示 Sheet、Board、Doc、Slide、Base 与文件夹示例](docs/images/univer-workspace-zh-CN.png)
+OfficeLab 是基于 [Univer](https://github.com/dream-num/univer) 构建的开源协同办公工作空间。团队用类似 GitHub 仓库的方式管理 Sheet、Doc、Slide、Base、Board 和实时 HTML 页面。AI Agent 通过 MCP 或 `uvw` CLI 接入，在真实公式与文档引擎驱动的隔离 Worktree 中完成修改，并提交 Pull Request 供人工查看结构化差异后再合入。
 
-## 为什么选择 Univer Workspace
-
-| 面向人类                                     | 面向 Agent                                          | 面向运维                                    |
-| -------------------------------------------- | --------------------------------------------------- | ------------------------------------------- |
-| 使用个人与团队 Space 组织内容                | 通过 Univer Facade API 创建、修改丰富的 Office 内容 | 部署一套 Browser 与 Server 应用             |
-| 共同编辑 Sheet、Doc、Slide、Base 与 Board    | 检查数据、渲染截图/PDF 并执行布局检查               | 自主管理产品数据、协同数据与 Blob 数据      |
-| 通过角色与 Node 级权限控制分享和访问         | 离线发现版本匹配的 Skill 与 API                     | 接入密码、GitHub、Discord 或应用 OAuth 登录 |
-| 使用最近访问、回收站、文件导入导出与审阅视图 | 多轮修改而不影响 trunk                              | 运行具备明确恢复边界、文档完备的 HTTP API   |
-
-## 基于电子表格的 Mini App · [观看演示](https://youtu.be/4PBVltY_WEc)
-
-- Agent 可以生成基于电子表格的 Mini App，例如决策看板、交互式报告和业务看板。
-- 网页上的指标、图表和控件与单元格绑定，支持数据读取、写入和协同更新。
-- 查看 [HTML View 效果展示](docs/html-view-showcase.zh-CN.md)：10 种页面风格、实时编辑，以及支持访客试算的公开分享。
-
-[![Workspace Mini App 与其关联的电子表格并排显示，指标、图表和控件绑定到单元格](docs/images/workspace-mini-app.png)](https://youtu.be/4PBVltY_WEc)
-
-## 选择操作入口
-
-| 入口                  | 适用场景                                                                        | 开始使用                             |
-| --------------------- | ------------------------------------------------------------------------------- | ------------------------------------ |
-| **Workspace Browser** | 直接编辑文档、协同、组织 Space 和审阅变更                                       | [启动 Workspace](#快速开始)          |
-| **Workspace CLI**     | **推荐用于 Agent。** 在本地终端、脚本或编程 Agent 中运行，直接使用本地算力      | [CLI 安装与使用](apps/cli/README.md) |
-| **Workspace MCP**     | 用一个 URL 让 Claude、ChatGPT、Cursor、VS Code、Codex 等 AI 助手操作 Workspace | [连接 AI 助手](#连接-ai-助手mcp)     |
-
-**Workspace CLI** 是主推的 AI Agent 接入方案，完全在本地执行；
-**Workspace MCP** 通过一个 URL 即可远程接入，适合已获服务端 MCP 授权的场景。
-
-## 连接 AI 助手（MCP）
-
-Workspace 提供远程 [MCP](https://modelcontextprotocol.io) 服务。连上它的 AI 助手可以查找你的文件、开 PR、编辑 Sheet、Doc 和 Slide、
-读回结果，再把 PR 标记为 ready，交给你在浏览器里审阅。本机不需要安装任何东西。
-
-[![Install in Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/install-mcp?name=univer-workspace&config=eyJ1cmwiOiJodHRwczovL3NwYWNlLnVuaXZlci5haS9tY3AifQ%3D%3D)
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Univer_Workspace-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=univer-workspace&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fspace.univer.ai%2Fmcp%22%7D)
-
-查看 [Agent 交接效果展示](docs/agent-handoff-showcase.zh-CN.md)：访客 Agent、链接分享、认领、副本，以及通过 Pull request 审阅。
-[AI agent 如何接入 Workspace](docs/agent-sign-in.zh-CN.md) 讲解从填入 URL 到第一次调用工具之间发生了什么，包括 OAuth 和 CIMD。
-
-| 项目     | 值                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 服务 URL | `https://space.univer.ai/mcp`。自己部署时为 `https://<你的 Workspace>/mcp`（见 [MCP 服务说明](apps/mcp/README.md)）    |
-| 传输方式 | Streamable HTTP                                                                                                          |
-| 登录     | 在浏览器中完成 OAuth，只有一个连接页。已登录时，主按钮让客户端以一个归你所有的 agent 连接，即这个客户端之前用过的那个或一个新的，**Connect as myself** 则以你的身份连接。**Let it change content** 决定授予 `read` 还是全部四个 scope。未登录时，可以登录，或点 **Try without signing in**，让客户端以一个新的[访客 agent](docs/agent-sign-in.zh-CN.md#第三步在浏览器里连接) 连接 |
-| toolset  | 默认 `core`。加 `?toolsets=core,files` 启用 Blob、Asset、Markdown、Typst、SVG、HTML View 工具，`admin` 用于仓库与 Label 管理，`all` 启用全部 |
-
-不支持 OAuth 的客户端可以把个人访问令牌放在 `Authorization: Bearer <token>` 中发送，令牌在 Workspace 账号菜单的
-**访问令牌**里创建。`space.univer.ai` 目前只对受邀账号开放编辑类工具（`execute`、`inspect`、导入和导出），所有账号都可以浏览、
-搜索、管理 Issue 和 PR。
-
-<details>
-<summary><b>Claude Code</b></summary>
-
-```bash
-claude mcp add --transport http univer-workspace https://space.univer.ai/mcp
-```
-
-在 Claude Code 会话中运行 `/mcp`，选择 `univer-workspace` 并登录。加 `--scope user` 可在所有项目中使用。配置了 `Authorization`
-请求头时 Claude Code 不会走 OAuth，两者不要同时设置。
-
-</details>
-
-<details>
-<summary><b>Claude.ai 与 Claude Desktop</b></summary>
-
-打开 **Customize → Connectors**，选择 **+ Add → Add custom connector**，填入 `Univer Workspace` 和
-`https://space.univer.ai/mcp`，然后登录。Claude Desktop 使用同一个连接器列表。Team 与 Enterprise 方案需要 Owner 先在
-**Organization settings → Connectors** 中添加，成员再点 **Connect**。这类连接器从 Anthropic 的云端发起连接，自己部署的
-Workspace 需要能从公网访问。
-
-</details>
-
-<details>
-<summary><b>ChatGPT</b></summary>
-
-在网页版 ChatGPT 中打开应用设置（不同版本显示为 **Apps**、**Plugins** 或 **Connectors**），方案需要时先开启
-**Developer mode**，再用 `https://space.univer.ai/mcp` 和 OAuth 创建自定义 MCP 应用。新对话里用 `@` 选中它。
-是否可用取决于方案，Business 与 Enterprise 可能需要管理员先允许自定义 MCP 应用。
-
-</details>
-
-<details>
-<summary><b>Codex</b></summary>
-
-```bash
-codex mcp add univer-workspace --url https://space.univer.ai/mcp
-codex mcp login univer-workspace
-```
-
-`codex mcp add` 可能会自动开始登录。CLI、IDE 插件和桌面应用共用 `~/.codex/config.toml`：
-
-```toml
-[mcp_servers.univer-workspace]
-url = "https://space.univer.ai/mcp"
-```
-
-</details>
-
-<details>
-<summary><b>Cursor</b></summary>
-
-点上面的按钮，或在 `~/.cursor/mcp.json`（项目内为 `.cursor/mcp.json`）中加入下面的配置。Cursor 首次连接时会提示登录。
-
-```json
-{
-  "mcpServers": {
-    "univer-workspace": { "url": "https://space.univer.ai/mcp" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><b>VS Code（GitHub Copilot）</b></summary>
-
-点上面的按钮，或运行：
-
-```bash
-code --add-mcp '{"name":"univer-workspace","type":"http","url":"https://space.univer.ai/mcp"}'
-```
-
-然后运行 **MCP: List Servers**，启动 `univer-workspace`，在浏览器中登录。远程 OAuth 需要 VS Code 1.101 或更高版本。
-只在一个工作区使用时，把服务写进 `.vscode/mcp.json` 的 `servers`，并设置 `"type": "http"`。
-
-</details>
-
-<details>
-<summary><b>Gemini CLI</b></summary>
-
-```bash
-gemini mcp add --transport http --scope user univer-workspace https://space.univer.ai/mcp
-```
-
-运行 `/mcp auth univer-workspace` 登录。在 `settings.json` 中，Streamable HTTP 服务使用 `httpUrl`，`url` 表示 SSE。
-
-</details>
-
-<details>
-<summary><b>opencode</b></summary>
-
-```bash
-opencode mcp add univer-workspace --url https://space.univer.ai/mcp --global
-opencode mcp auth univer-workspace
-```
-
-</details>
-
-<details>
-<summary><b>Windsurf</b></summary>
-
-在 Windsurf Settings 中打开 MCP 配置文件（**Add Server** 或 **Open MCP config file**），加入下面的服务后刷新。连接时 Windsurf
-会提示登录。
-
-```json
-{
-  "mcpServers": {
-    "univer-workspace": { "serverUrl": "https://space.univer.ai/mcp" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><b>WorkBuddy</b></summary>
-
-打开 **连接器 → 自定义连接器 → 配置 MCP**，加入下面的服务，保存并启用。显示需要认证时点 **连接** 并登录。
-
-```json
-{
-  "mcpServers": {
-    "univer-workspace": { "type": "streamableHttp", "url": "https://space.univer.ai/mcp" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><b>Grok</b></summary>
-
-在 [grok.com](https://grok.com) 打开 **Connectors → New Connector → Custom**，填入 `https://space.univer.ai/mcp` 并登录。
-Grok 从 xAI 的云端发起连接，自己部署的 Workspace 需要能从公网访问。
-
-</details>
-
-<details>
-<summary><b>其他客户端</b></summary>
-
-支持 Streamable HTTP 和 OAuth 2.1 的客户端都可以直接使用服务 URL。Workspace 支持 Client ID Metadata Documents
-和动态客户端注册，两者的区别见 [AI agent 如何接入 Workspace](docs/agent-sign-in.zh-CN.md#第二步授权服务器从没见过这个客户端)。只能运行本地 stdio 服务的客户端可以通过 `npx -y mcp-remote https://space.univer.ai/mcp` 之类的桥接使用。
-
-</details>
-
-客户端反复要求登录时，先在该客户端中退出这个服务（例如 `claude mcp logout univer-workspace`、
-`opencode mcp logout univer-workspace`，或 Gemini CLI 中的 `/mcp auth`），再重新登录。缺少预期的工具时，检查 URL 中的
-`?toolsets=`。
-
-## 工作原理
+## Agent 协作闭环如何运转
 
 ```mermaid
 flowchart LR
-    Human([人类]) --> Browser[Workspace Browser]
-    Agent([AI Agent]) --> CLI[Workspace CLI]
-    Agent --> MCP[Workspace MCP]
-    Browser --> Server[Workspace Server]
-    CLI --> Server
-    MCP --> Server
-    Server --> Product[(产品数据)]
-    Server --> Collaboration[(协同数据)]
-    Server --> Blobs[(Blob 与 Asset 字节)]
+    Human(["人或 Issue"]) -->|"交办任务"| Agent["AI Agent (MCP 或 uvw CLI)"]
+    Agent -->|"1. 打开 Worktree PR"| WT["隔离 Worktree"]
+    WT -->|"2. 执行 Facade API 并渲染"| Verify["读回数据与 PNG 或 PDF"]
+    Verify -->|"3. 标记 Ready 或交接"| Review["并排结构化 Diff 审阅"]
+    Review -->|"4. 合入主线"| Trunk["正式 Sheet、Doc、Slide 或实时 HTML 页面"]
 ```
 
-Browser 提供直接编辑和协同界面；CLI 与 MCP 服务为 Agent 提供加载、理解、修改、验证和渲染同一份内容的结构化入口。
-Server 解析权威身份与权限、拥有 Workspace 产品 workflow，并组合 Univer Collaboration SDK。
+1. **隔离草稿。** 每项任务都在仓库的 Worktree Pull Request 中进行。对 Sheet、Doc、Slide、Base 和 Board 的修改在合入前不会污染主线版本。
+2. **真实执行与自检。** Agent 直接调用 Univer Facade API 重算公式，使用 `outline`、`read`、`find` 读回表格区域，编译 Markdown、Typst 和 SVG，并输出 PNG 或 PDF 校验版式后再交接。
+3. **人在关键边界决策。** 审阅者并排查看结构化差异，按需继续编辑草稿，并决定合入或丢弃。公开分享、修改仓库可见性以及认领临时访客 Agent，均要求在浏览器交互会话中由人确认。
+4. **交付活页面而非死导出。** Agent 可基于表格发布 `.univer.html` 实时页面。底稿单元格一旦更新，所有打开的看板与页面会立即同步刷新。
 
-Worktree 将 Agent 编辑转化为边界清晰的审阅流程：
+## 核心能力
 
-```text
-创建 Worktree
-→ Agent 编辑并验证隔离草稿
-→ Ready
-→ 人类在 Browser 中审阅
-→ Merge 或 Reopen
-→ trunk
-```
+| 能力                     | OfficeLab 的实现方式                                                                                                        |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| **面向办公文件的仓库**   | 在个人或团队仓库中统一管理电子表格、文档、演示文稿、Markdown 与上传文件，内置 Issues、Pull requests、Pages 与角色权限控制。 |
+| **结构化 Pull Request**  | 每个 Agent 任务都在独立 Worktree 中完成。审阅者在合入正式版本前，可以逐元素并排对比单元格、文本与幻灯片的真实差异。         |
+| **实时 HTML View**       | 将任意电子表格变成交互式看板、汇报页或公开小应用。页面直接绑定底稿单元格，不复制静态数据，编辑权限者的改动实时写回源表。    |
+| **免账号访客 Agent**     | AI Agent 无需先注册账号即可在临时空间创建文件，并返回一个 7 天有效的交接链接。你打开链接直接查看实时成果，一键认领归属。    |
+| **完整 Office 兼容能力** | 依托 Univer 公式引擎与服务端转换能力，支持 XLSX、DOCX、PPTX、CSV、PDF 导入导出，以及 Markdown、Typst 与可编辑 SVG 编译。    |
 
-在人类接受之前，中间修改不会进入共享内容。完整产品 workflow 见
-[CLI 指南](apps/cli/README.md)。
+---
+
+## 真实界面一览
+
+### 用结构化 Diff 审阅 AI 修改
+
+Agent 不会静默覆盖正式文档。每次修改都会进入 Pull Request，你可以将正式版本与 AI 改动逐项并排对比，再决定合入、继续编辑或丢弃。
+
+<p align="center">
+  <img src="docs/images/officelab/pr-compare.png" width="840" alt="OfficeLab 并排结构化 Pull Request 对比界面，左侧为正式版本 r5，右侧为 AI 改动 r6" />
+</p>
+
+### 把电子表格直接变成实时 Web 应用
+
+让 Agent 基于现有表格生成经营看板或汇报页面。OfficeLab 通过 [univerkit](https://github.com/dream-num/univerkit) 将页面上的指标、图表和交互控件直接绑定到 Sheet 单元格。有编辑权限的成员在页面上修改参数会实时写回底稿；无编辑权限的公开访客也可以在浏览器本地试算，不会改动原始数据。
+
+<p align="center">
+  <img src="docs/images/officelab/html-view-dashboard.png" width="840" alt="绑定 10 个实时表格组件的门店经营看板，包含关键指标卡片、门店排行榜与区域贡献条" />
+</p>
+
+### 仓库、任务与在线协同编辑器融为一体
+
+每个仓库将文件树、内联 Pull Request 状态标记，以及 Sheet、Doc、Slide、Base、Board 原生协同编辑器统一在同一个界面里。
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/officelab/repo-overview.png" alt="仓库总览页，包含 Code、Issues、Pull requests、Agents、Pages 与 Settings 标签页以及文件夹内联 PR 标记" />
+      <p align="center"><sub>仓库视图与内联 Pull Request 状态标记</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/officelab/sheet-editor.png" alt="协同电子表格编辑器，包含公式栏、编辑历史与一键 Make a page 按钮" />
+      <p align="center"><sub>协同电子表格编辑器与一键生成页面入口</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
 
 ## 快速开始
 
-以下命令启动 Workspace 服务与 Browser。如需接入 AI 助手，请使用
-[Workspace CLI](#使用-workspace-cli)（推荐）或 [Workspace MCP](#连接-ai-助手mcp)。
+### 连接 AI 助手（MCP）
 
-### 环境要求
+在 Claude Code、Codex、Cursor 或任意支持 Streamable HTTP 的 MCP 客户端中添加托管地址：
 
-- Node.js 24 或更高版本
-- pnpm 11
+```text
+https://space.univer.ai/mcp
+```
 
-安装依赖并准备应用配置：
+常用客户端的一行配置命令：
 
 ```bash
+# Claude Code
+claude mcp add --transport http univer-workspace https://space.univer.ai/mcp
+
+# Codex
+codex mcp add univer-workspace --url https://space.univer.ai/mcp
+```
+
+在连接页登录你的账号完成授权，或点击 **Try without signing in** 启动免账号访客 Agent，待其完成文件创建后通过交接链接查看并认领。完整的 OAuth 与客户端授权说明见[AI Agent 登录机制](docs/agent-sign-in.zh-CN.md)。
+
+### 为终端 Agent 安装 `uvw` CLI
+
+让终端里的 Coding Agent 直接操作仓库、Issue、Pull Request、公式计算、页面渲染与 Office 转换：
+
+```bash
+npm install --global univer-workspace-cli@latest
+npx skills add dream-num/officelab --skill univer-workspace-cli -g
+```
+
+使用浏览器确认码登录（Agent 不接触密码），或以访客 Agent 启动：
+
+```bash
+uvw auth login          # 浏览器确认授权，访问你的仓库
+uvw auth guest          # 免账号临时空间，生成可认领的交接链接
+```
+
+### 本地自托管运行
+
+环境要求：Node.js 24 及以上版本、pnpm 11。
+
+```bash
+git clone https://github.com/dream-num/officelab.git
+cd officelab
 pnpm install
 cp apps/workspace/.env.example apps/workspace/.env
 ```
 
-启动 Server：
+在两个终端中分别启动后端服务（`http://127.0.0.1:3020`）与 Web 前端（`http://127.0.0.1:5173`）：
 
 ```bash
 pnpm workspace:dev:server
-```
-
-在另一个终端启动 Browser 开发服务器：
-
-```bash
 pnpm workspace:dev:web
 ```
 
-打开 <http://127.0.0.1:5173>。Vite 提供热更新，并将 API 与 WebSocket 流量代理到
-<http://127.0.0.1:3020> 的 Server。
+默认使用 SQLite 和 `.data/` 本地文件存储。如需配置 PostgreSQL、S3、Docker 与生产环境部署，请参阅 [Workspace 部署指南](apps/workspace/README.zh-CN.md) 与 [配置文档](apps/workspace/docs/configuration.zh-CN.md)。
 
-当 `apps/workspace/dist/public` 存在时，Server 也可以在 3020 端口提供最近一次构建的 Browser。
-产品 API 文档位于 <http://127.0.0.1:3020/api-docs> 和
-<http://127.0.0.1:3020/openapi.yaml>。
+---
 
-数据库、文件存储和认证的环境变量与示例见 [Workspace 配置指南](apps/workspace/docs/configuration.zh-CN.md)。Docker 部署和升级步骤见 [Workspace 应用指南](apps/workspace/README.zh-CN.md)。
+## 仓库目录结构
 
-## 一键部署
+| 路径                             | 职责                                                               |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `apps/workspace`                 | Web 应用、产品 HTTP API、协同服务与数据库迁移                      |
+| `apps/cli`                       | `univer-workspace-cli`（`uvw`）命令行程序及版本匹配的 Agent Skills |
+| `apps/mcp`                       | Streamable HTTP MCP 网关、无头执行器池与 Chromium 渲染服务         |
+| `packages/client-core`           | 共享 HTTP 客户端、认证协议与基于 Worker 的内容运行时               |
+| `packages/workspace-html-viewer` | 沙箱化 HTML View 宿主与实时表格数据绑定生命周期                    |
 
-[![Deploy on RepoCloud](https://d16t0pc4846x52.cloudfront.net/deploylobe.svg)](https://repocloud.io/details/Univer%20Workspace/)
+## 延伸阅读
 
-## 使用 Workspace CLI
+- [Agent 交接与协作示例](docs/agent-handoff-showcase.zh-CN.md)：访客 Agent、交接认领链接、Remix 复制与 Pull Request 审阅流程。
+- [HTML View 画廊与原理](docs/html-view-showcase.zh-CN.md)：10 套内置风格、实时表格双向绑定与访客试算模式。
+- [系统架构](apps/workspace/docs/architecture.md)：产品数据、协同 OT 与对象存储的边界划分。
+- [Workspace CLI 参考](apps/cli/README.md)：完整的 `repo`、`issue`、`pr` 与内容命令说明。
 
-如果想配合 Claude、Codex、Kimi Work 等现有 Agent 软件使用，请在 Agent 的运行环境中安装 CLI 和 [Workspace CLI Skill](skills/univer-workspace-cli/SKILL.md)：
+## 许可证
 
-```bash
-npm install --global univer-workspace-cli@latest
-npx skills add dream-num/univer-workspace --skill univer-workspace-cli -g
-```
-
-先把 CLI 指向你自己的 Workspace 部署，再开始需要 Browser 确认的登录流程：
-
-```bash
-uvw config set workspace.origin <origin>
-uvw auth login
-```
-
-用户确认命令输出的 URL 与验证码后，完成一次性交换：
-
-```bash
-uvw auth login --complete
-```
-
-安装包包含版本匹配的 Skill、结构化 JSON 输出、Facade API 发现、内容检查、PNG/PDF 渲染、Office
-文件交换与 Worktree workflow。完整用法和登录合同见 [CLI 指南](apps/cli/README.md)。
-
-## 仓库结构
-
-```text
-apps/workspace                 Workspace Browser、Server、HTTP contract 与部署应用
-apps/cli                       面向 Agent 的远程 Workspace 自动化应用
-apps/mcp                       私有的远程 MCP gateway、executor 与 renderer
-apps/agent                     阶段性遗留（源码归档）Workspace Agent / 桌面应用
-apps/space-plugin              阶段性遗留（源码归档）DSH Desktop Space 内容工作区插件（独立 npm 依赖图）
-packages/client-core           私有的 Node-hosted Workspace Agent Client 能力
-packages/reference-provider   仅供 Browser 使用的私有 referenced-Unit policy
-packages/workspace-agent-runtime   Agent 宿主共享的私有内容执行层
-packages/workspace-editor-presets  Web 与 Space 共享的私有 Univer 编辑器插件组合
-packages/workspace-file-browser    私有的 Workspace 文件导航 UI
-packages/workspace-html-viewer 私有的共享 HTML View sandbox 与 binding host
-packages/workspace-markdown-viewer 私有的共享只读 Markdown 预览
-packages/workspace-ui          私有的共享 Workspace UI 基础组件
-packages/dsh-runtime           锁定的 DSH CLI runtime 依赖集，用 pnpm deploy 物化
-packages/dsh-univer-workspace-plugin        Workspace Agent 的 Workspace 能力与浏览器 UI
-packages/dsh-univer-workspace-skin-plugin   Workspace Agent 的 Workspace 视觉皮肤
-scripts                       SDK 版本与 CLI 本地发布工具
-```
-
-本仓库是产品的 composition root，不重新实现上游 SDK。Univer Runtime 拥有 Unit 模型、渲染、
-Facade API 与 Office 内容能力；Univer Collaboration SDK 拥有 snapshot、revision、OT、实时协同与
-Worktree 协议合同；Univer CLI SDK 拥有可复用的 headless runtime、执行、检查与渲染能力。
-
-Workspace 拥有产品身份、Space、目录层级、ACL、分享、回收站、最近访问、Blob 存储策略、远程
-workflow 与部署。Client Core 在仓库应用之间共享存储无关的认证、Workspace workflow、本机
-Node-hosted Blob/Asset 传输与 worker-backed 内容 runtime，包括 Node-hosted Office exchange、Markdown 编译／创建／原生读取／局部更新、Typst
-编译/materialize/apply、render Unit 装配、截图、PNG/PDF 输出、Slide 和 Board layout lint、render-page 源码与
-SVG 编译/测量/apply workflow；reference-provider package 仍只供 Browser 使用。两者都是私有实现
-模块，不是额外的公开应用或 SDK。
-
-## 架构原则
-
-- **一个权威 Server。** 不把客户端提供的 User、Role、Resource、Unit、Worktree 或 revision
-  当作权威信息。
-- **分离存储边界。** 产品数据、协同状态与 Blob 字节各有明确所有者，并通过持久化、幂等的
-  Operation 协调。
-- **只使用已发布的 SDK 合同。** 仓库只消费 package 的公开 export，不依赖相邻源码 checkout。
-- **一个精确 SDK baseline。** 所有版本耦合的 `@univer-cli/*`、`@univerjs/*` 与
-  `@univerjs-pro/*` package 始终一起升级。
-- **HTTP contract first。** OpenAPI 源文件、生成类型、Server route、Browser 与 CLI 必须描述
-  同一行为。
-
-修改这些边界前，请阅读[技术架构](apps/workspace/docs/architecture.md)、
-[应用层设计](apps/workspace/docs/application-design.md)与[数据模型](apps/workspace/docs/data-model.md)。
-
-## 开发与验证
-
-迭代时先运行最小相关检查。提交 PR 前，在 Linux 或 macOS 使用与 CI 相同的验证入口：
-
-```bash
-pnpm verify
-pnpm verify --stage test-mcp
-```
-
-六个阶段为 `static`、`test-workspace`、`test-cli`、`test-mcp`、`test-rest` 和 `package`。
-它们覆盖 HTTP contract 生成校验、类型检查、已安装 SDK 的依赖与类型身份检查、workspace 测试、
-构建、真实 CLI tarball 的隔离安装 smoke，以及 Workspace 生产导入与迁移检查。
-`pnpm check` 仍是较短的类型检查与测试循环。
-
-已有安装可能掩盖依赖解析问题。验证已提交代码时，使用 Node 24 和仓库固定的 pnpm 版本，
-在独立 worktree 中重新安装，避免复用 node_modules 和 TypeScript 构建状态：
-
-```bash
-git worktree add --detach ../univer-ci-check HEAD
-cd ../univer-ci-check
-node scripts/verify.mjs --install
-```
-
-`--install` 会先执行并记录 `pnpm install --frozen-lockfile`。CI 在干净 checkout 中调用相同入口。
-此 worktree 检查 `HEAD`，不包含原目录的未提交改动。普通本地运行会记录源码是否有未提交改动，
-但不代表依赖图来自干净安装。
-
-`.verification/` 按每次调用分别保存命令日志、退出码和信号、Vitest 与 node:test 结构化结果，
-以及带提交、执行次数、阶段、文件和测试名称的摘要。进程失败时，即使没有测试报告也不会判绿。
-CI 按运行、执行次数和阶段分别上传 artifact，保留 30 天；重跑不会覆盖首次结果。
-验证入口之前的 setup 失败或 runner 被强制终止可能没有完整 artifact，统计仍会读取 workflow 状态。
-
-`gh` 登录后，可以查看近期首次通过率与重复失败：
-
-```bash
-pnpm ci:reliability --limit 20
-```
-
-首次通过率的分母排除首次执行被取消或尚未结束的运行。失败签名只分析首次失败的执行，并另列证据覆盖率。
-旧运行或过期 artifact 无法还原具体失败测试。报告可能含测试 fixture 数据，应保持仓库现有的访问边界。
-
-使用仓库脚本统一更新 Univer SDK 版本与 lockfile：
-
-```bash
-pnpm update:univer-sdk --sdk_version <exact-sdk-version>
-```
-
-## 交付模型
-
-CLI package 与 Workspace 部署基于同一份源码，各自独立交付。
-内部 CLI 构建、校验和发布操作请参阅[维护者发布指南](docs/releases/cli.md)。
-
-## 文档
-
-| 资源                                                                | 范围                                                        |
-| ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| [Univer Web SDK 文档](https://docs.univer.ai/zh-CN/guides)          | Browser Runtime、Preset、Plugin、Facade API 与编辑器能力    |
-| [Univer Server SDK 文档](https://docs.univer.ai/zh-CN/server)       | Server SDK：协同、导入导出、部署与 license                  |
-| [Workspace 应用指南](apps/workspace/README.zh-CN.md)                | 运行 Workspace、Docker 部署与升级                           |
-| [Workspace 配置指南](apps/workspace/docs/configuration.zh-CN.md)    | 环境变量、默认值与部署示例                                  |
-| [Workspace CLI 指南](apps/cli/README.md)                            | 安装、登录、Agent workflow 与 package 合同                  |
-| [Client Core package](packages/client-core/README.md)               | 私有 Node-hosted client 能力边界                            |
-| [技术架构](apps/workspace/docs/architecture.md)                     | Browser、Server、存储、OpenAPI 与模块边界                   |
-| [HTTP contract](apps/workspace/contracts/http/README.md)            | 产品 API 源文件与生成流程                                   |
-| [Reference-provider package](packages/reference-provider/README.md) | Browser 私有 referenced-Unit policy                         |
-
-### 源码归档
-
-为了聚焦核心产品演进，当前主要投入集中在 **Workspace Browser**、**Workspace CLI** 与 **Workspace MCP**。以下早期探索实践以源码归档形式保留，供参考：
-
-- [Workspace Agent & Desktop](apps/agent/README.zh-CN.md) — 基于 DSH 的本地与 Electron 桌面端探索实践（[桌面端打包说明](apps/agent/desktop/README.md)）。
-- [Univer Space Plugin](apps/space-plugin/README.zh-CN.md) — 面向官方 DSH Desktop 的内容工作区插件探索实践。
-
-## 参与贡献
-
-欢迎提交 Issue 与 Pull Request。修改代码前，请阅读 [AGENTS.md](AGENTS.md) 和目标附近的 README
-或设计文档；保留无关改动，不手工编辑生成文件，并完成受影响边界要求的验证。
-
-## Univer SDK License
-
-在本机试用 Workspace 时，可以通过 `localhost` 或 `127.0.0.1` 访问，直接使用内置开发许可证。
-如果要通过自己的域名访问，例如 `workspace.example.com`，请使用覆盖该域名的 Univer Office SDK 许可证。
-授权方案与价格请见 [Univer 定价页](https://univer.ai/pricing/)。
-
-1. **构建前端时**，设置环境变量 `VITE_UNIVER_LICENSE`，值为 `license.txt` 的文件内容。更换许可证后需重新构建前端。
-2. **启动服务端时**，同时设置两个环境变量。将 `UNIVER_LICENSE` 设为同一份 `license.txt` 的文件内容，将 `UNIVER_LICENSE_KEY` 设为配套的 `licenseKey.txt` 的文件内容。
-
-CLI 会从已配置的 Workspace 服务端读取运行时许可证，按 origin 缓存，并在离线时回退到内置开发许可证。如需覆盖，可在运行 CLI 的环境中设置 `UNIVER_LICENSE`。
-
-使用 Docker 部署时，构建参数和容器环境变量的传入方式见 [Docker 部署示例](apps/workspace/README.zh-CN.md#docker)。
-
-## License
-
-Univer Workspace 使用 [Apache-2.0](LICENSE) 许可证。
+OfficeLab 源码基于 [Apache-2.0](LICENSE) 协议开源。
