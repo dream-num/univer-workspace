@@ -36,6 +36,7 @@ export const exportMarkdownTool = executorTool({
       const data = bytes.subarray(asset.offset, asset.offset + asset.size);
       const download = await stagingStore(context).createDownload({
         owner: context.user.id,
+        ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
         fileName: asset.path,
         mediaType: asset.mimeType,
         size: data.length,

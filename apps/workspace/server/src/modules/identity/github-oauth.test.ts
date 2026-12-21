@@ -6,6 +6,28 @@ afterEach(() => {
 });
 
 describe("GitHub OAuth", () => {
+  it("resolves the callback URL registered for the request origin", () => {
+    const callbacks = [
+      "https://one.example.test/api/auth/github/callback",
+      "https://two.example.test/api/auth/github/callback",
+    ];
+    const provider = createGitHubOAuthProvider({
+      ...config(),
+      callbackUrls: callbacks,
+    });
+
+    expect(provider.callbackUrlForHost("two.example.test")).toBe(callbacks[1]);
+    expect(provider.callbackUrlForHost("three.example.test")).toBeNull();
+    const url = new URL(
+      provider.authorizationUrl({
+        state: "state",
+        codeChallenge: "challenge",
+        callbackUrl: callbacks[1]!,
+      }),
+    );
+    expect(url.searchParams.get("redirect_uri")).toBe(callbacks[1]);
+  });
+
   it("requests organization access only when an allowlist is configured", () => {
     const unrestricted = createGitHubOAuthProvider(config());
     const restricted = createGitHubOAuthProvider({
@@ -35,7 +57,7 @@ describe("GitHub OAuth", () => {
     );
     const provider = createGitHubOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       email: "primary@example.test",
     });
   });
@@ -51,7 +73,7 @@ describe("GitHub OAuth", () => {
     );
     const provider = createGitHubOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       email: null,
     });
   });
@@ -65,7 +87,7 @@ describe("GitHub OAuth", () => {
     );
     const provider = createGitHubOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       subject: "101",
       email: null,
     });
@@ -81,7 +103,7 @@ describe("GitHub OAuth", () => {
       allowedOrganizations: ["other-org", "dream-num"],
     });
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       subject: "101",
       username: "octocat",
     });
@@ -101,7 +123,7 @@ describe("GitHub OAuth", () => {
       allowedOrganizations: ["dream-num"],
     });
 
-    await expect(provider.exchangeCode("code", "verifier")).rejects.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).rejects.toMatchObject({
       code: "GITHUB_OAUTH_FAILED",
       status: 403,
     });
@@ -117,7 +139,7 @@ describe("GitHub OAuth", () => {
       allowedOrganizations: ["dream-num"],
     });
 
-    await expect(provider.exchangeCode("code", "verifier")).rejects.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).rejects.toMatchObject({
       code: "GITHUB_OAUTH_FAILED",
       status: 502,
     });
@@ -128,12 +150,12 @@ function config() {
   return {
     clientId: "client-id",
     clientSecret: "client-secret",
-    callbackUrl: "https://workspace.example.test/api/auth/github/callback",
+    callbackUrls: ["https://workspace.example.test/api/auth/github/callback"],
   };
 }
 
 function oauthInput() {
-  return { state: "state", codeChallenge: "challenge" };
+  return { state: "state", codeChallenge: "challenge", callbackUrl: config().callbackUrls[0]! };
 }
 
 function scope(url: string): string | null {

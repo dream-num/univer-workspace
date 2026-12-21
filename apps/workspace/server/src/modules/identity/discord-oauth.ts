@@ -1,16 +1,19 @@
 import { ApplicationError } from "../../middleware/errors.js";
+import { createOAuthCallbackHostResolver } from "./oauth-callback.js";
 import type { DiscordOAuthProvider } from "./identity.types.js";
 
 export function createDiscordOAuthProvider(config: {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
 }): DiscordOAuthProvider {
+  const callbackUrlForHost = createOAuthCallbackHostResolver(config.callbackUrls);
   return {
+    callbackUrlForHost,
     authorizationUrl(input) {
       const url = new URL("https://discord.com/oauth2/authorize");
       url.searchParams.set("client_id", config.clientId);
-      url.searchParams.set("redirect_uri", config.callbackUrl);
+      url.searchParams.set("redirect_uri", input.callbackUrl);
       url.searchParams.set("response_type", "code");
       url.searchParams.set("scope", "identify");
       url.searchParams.set("state", input.state);
@@ -19,7 +22,7 @@ export function createDiscordOAuthProvider(config: {
       return url.toString();
     },
 
-    async exchangeCode(code, codeVerifier) {
+    async exchangeCode(code, codeVerifier, callbackUrl) {
       const tokenResponse = await fetch("https://discord.com/api/v10/oauth2/token", {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -28,7 +31,7 @@ export function createDiscordOAuthProvider(config: {
           client_secret: config.clientSecret,
           grant_type: "authorization_code",
           code,
-          redirect_uri: config.callbackUrl,
+          redirect_uri: callbackUrl,
           code_verifier: codeVerifier,
         }),
       });

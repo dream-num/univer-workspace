@@ -31,8 +31,8 @@ alone is sufficient for backend work or viewing the latest built web application
 
 Vite also proxies `/mcp` to a local MCP gateway on `WORKSPACE_DEV_MCP_PORT`
 (default 3000), so the page reaches it same-origin as in production. The gateway
-accepts browser requests only when `Host` and `Origin` match its `MCP_PUBLIC_URL`,
-so start it with `MCP_PUBLIC_URL=http://127.0.0.1:5173/mcp`.
+accepts browser requests only when `Host` and `Origin` match one of its
+`MCP_PUBLIC_URL` endpoints, so start it with `MCP_PUBLIC_URL=http://127.0.0.1:5173/mcp`.
 
 Manage personal access tokens in the Browser account menu under **Access tokens**.
 
@@ -44,6 +44,8 @@ API documentation is available at:
 ### Configuration
 
 For a first local installation, copy [`.env.example`](.env.example) to `.env` in the same directory. Workspace defaults to SQLite, local file storage and password sign-in, with data under `.data/`.
+
+A deployment reached through several origins accepts comma-separated OAuth callback URLs with one per origin in `GITHUB_CALLBACK_URL`, `GOOGLE_CALLBACK_URL`, and `DISCORD_CALLBACK_URL`. The server selects the callback URL registered for the request host.
 
 #### Database
 
@@ -207,7 +209,7 @@ managing agents, linking a login method, changing a password, and publishing or 
 Skill drafts. An agent, a CLI login (the Workspace Agent's and the Space plugin's sessions included) and a
 session issued for a token get `403 INTERACTIVE_SESSION_REQUIRED`.
 
-`POST /api/auth/agent-token` lets the browser Agents module use the `workspace_session` cookie of a person signed in to the browser to request `{ "scopes": ["read"] }`, `{ "scopes": ["read", "write"] }`, or `{ "scopes": ["read", "publish"] }`, in either order without duplicates. It returns `201` with `{ token, expiresAt, scopes, resource }` and `Cache-Control: no-store`. The `uvw_at_` token lasts one hour, belongs to the first-party `univer-workspace-agents` client and is bound to `/mcp` at `PUBLIC_ORIGIN`, which must be listed in `MCP_RESOURCE_URLS`. Missing MCP OAuth configuration or a missing same-origin resource returns `503`; no cookie returns `401`, any other session returns `403`, and invalid scopes return `400`. Normal Agent calls use `[read]` in Ask mode or `[read, write]` in Auto mode. Publish-scope calls in Auto mode pause for explicit user approval; each approved call uses its own `[read, publish]` token and MCP client, disposed after the call. The full-screen draft preview uses local trial calculations and cannot edit source Sheets or open a native editor. A new user message denies pending approvals so the agent can revise the draft. The endpoint never grants `worktree:merge`, returns no refresh token and does not add a personal access token to the account list. The gateway uses its existing token exchange.
+`POST /api/auth/agent-token` lets the browser Agents module use the `workspace_session` cookie of a person signed in to the browser to request `{ "scopes": ["read"] }`, `{ "scopes": ["read", "write"] }`, or `{ "scopes": ["read", "publish"] }`, in either order without duplicates. It returns `201` with `{ token, expiresAt, scopes, resource }` and `Cache-Control: no-store`. The `uvw_at_` token lasts one hour, belongs to the first-party `univer-workspace-agents` client and is bound to `/mcp` at the request host, which must be listed in `MCP_RESOURCE_URLS`. Missing MCP OAuth configuration or a missing same-origin resource returns `503`; no cookie returns `401`, any other session returns `403`, and invalid scopes return `400`. Normal Agent calls use `[read]` in Ask mode or `[read, write]` in Auto mode. Publish-scope calls in Auto mode pause for explicit user approval; each approved call uses its own `[read, publish]` token and MCP client, disposed after the call. The full-screen draft preview uses local trial calculations and cannot edit source Sheets or open a native editor. A new user message denies pending approvals so the agent can revise the draft. The endpoint never grants `worktree:merge`, returns no refresh token and does not add a personal access token to the account list. The gateway uses its existing token exchange.
 
 `POST /api/agents`, `POST /api/auth/guest` and a guest authorization code create an agent User without credentials: a User of kind
 `agent` with its own Personal Space that expires 30 days later. `POST /api/agents` takes an optional

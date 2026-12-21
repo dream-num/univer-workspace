@@ -657,8 +657,8 @@ export interface paths {
          *     session gets 403. Accepts only [read], [read, write], or [read, publish],
          *     in either order, without duplicates. Never grants worktree:merge. The browser
          *     requests [read, publish] only for one explicitly approved tool call.
-         *     The token is bound to /mcp at PUBLIC_ORIGIN, resolved against MCP_RESOURCE_URLS,
-         *     and uses the first-party client univer-workspace-agents. No refresh token
+         *     The token is bound to /mcp at the request host, resolved against
+         *     MCP_RESOURCE_URLS, and uses the first-party client univer-workspace-agents. No refresh token
          *     is returned. This is an OAuth grant and does not appear in the PAT list.
          *     All responses have Cache-Control: no-store.
          */
@@ -3727,7 +3727,7 @@ export interface components {
             scopes: components["schemas"]["AgentTokenScopes"];
             /**
              * Format: uri
-             * @description The configured /mcp URL at PUBLIC_ORIGIN.
+             * @description The configured /mcp URL at the request host.
              */
             resource: string;
         };
@@ -6147,7 +6147,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["Unauthorized"];
             403: components["responses"]["Forbidden"];
-            /** @description OAUTH_CLIENT_UNAVAILABLE. MCP_RESOURCE_URLS must include /mcp at PUBLIC_ORIGIN; MCP OAuth may be unconfigured. */
+            /** @description OAUTH_CLIENT_UNAVAILABLE. MCP_RESOURCE_URLS must include /mcp at the request host; MCP OAuth may be unconfigured. */
             503: {
                 headers: {
                     [name: string]: unknown;

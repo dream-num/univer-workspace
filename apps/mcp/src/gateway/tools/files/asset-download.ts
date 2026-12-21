@@ -25,6 +25,7 @@ export const assetDownloadTool: ToolDefinition = {
     try {
       const download = await store.createDownload({
         owner: context.user.id,
+        ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
         fileName: stream.fileName + assetExtension(stream.mediaType),
         mediaType: stream.mediaType,
         ...(stream.size === undefined ? {} : { size: stream.size }),

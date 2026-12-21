@@ -55,12 +55,19 @@ interface CacheEntry {
 
 export function createAuthenticator(config: GatewayConfig, logger: Logger, fetcher: typeof fetch) {
   const { exchange, devSessionPassthrough } = config.auth;
+  const defaultResource = config.MCP_PUBLIC_URLS[0]!;
   const cache = new Map<string, CacheEntry>();
   const inFlight = new Map<string, Promise<Authentication | null>>();
   const negativeCache = new Map<string, CacheEntry>();
-  const key = (bearer: string) => createHash("sha256").update(bearer).digest("hex");
+  // A token is bound to one MCP resource, so the same bearer at another public URL must exchange again.
+  const key = (bearer: string, resource: string) =>
+    createHash("sha256").update(`${resource}\u0000${bearer}`).digest("hex");
 
-  async function exchangeToken(bearer: string, requestId: string): Promise<CacheEntry> {
+  async function exchangeToken(
+    bearer: string,
+    requestId: string,
+    resource: string,
+  ): Promise<CacheEntry> {
     if (exchange === null) throw new Error("Token exchange is not configured");
     let response: Response;
     try {
@@ -71,7 +78,7 @@ export function createAuthenticator(config: GatewayConfig, logger: Logger, fetch
           grant_type: exchangeGrant,
           subject_token: bearer,
           subject_token_type: accessTokenType,
-          resource: config.MCP_PUBLIC_URL,
+          resource,
           client_id: exchange.clientId,
           client_secret: exchange.clientSecret,
         }),
@@ -130,8 +137,12 @@ export function createAuthenticator(config: GatewayConfig, logger: Logger, fetch
     if (entries.size >= limit) entries.delete(entries.keys().next().value!);
   }
 
-  function cachedExchange(bearer: string, requestId: string): Promise<Authentication | null> {
-    const cacheKey = key(bearer);
+  function cachedExchange(
+    bearer: string,
+    requestId: string,
+    resource: string,
+  ): Promise<Authentication | null> {
+    const cacheKey = key(bearer, resource);
     const rejected = negativeCache.get(cacheKey);
     if (rejected && rejected.expiresAt > Date.now()) return Promise.resolve(null);
     negativeCache.delete(cacheKey);
@@ -140,7 +151,7 @@ export function createAuthenticator(config: GatewayConfig, logger: Logger, fetch
     cache.delete(cacheKey);
     const existing = inFlight.get(cacheKey);
     if (existing) return existing;
-    const pending = exchangeToken(bearer, requestId).then(
+    const pending = exchangeToken(bearer, requestId, resource).then(
       (entry) => {
         if (inFlight.get(cacheKey) === pending) {
           inFlight.delete(cacheKey);
@@ -166,10 +177,14 @@ export function createAuthenticator(config: GatewayConfig, logger: Logger, fetch
 
   return {
     /** Null means the caller must authenticate again; a thrown error is a gateway fault (HTTP 500). */
-    async authenticate(bearer: string, requestId: string): Promise<Authentication | null> {
+    async authenticate(
+      bearer: string,
+      requestId: string,
+      resource = defaultResource,
+    ): Promise<Authentication | null> {
       if (/^uvw_(pat|at)_/.test(bearer)) {
         // A Workspace token must never be forwarded as a session, even in development.
-        return exchange === null ? null : cachedExchange(bearer, requestId);
+        return exchange === null ? null : cachedExchange(bearer, requestId, resource);
       }
       if (!devSessionPassthrough) return null;
       return {
@@ -182,8 +197,12 @@ export function createAuthenticator(config: GatewayConfig, logger: Logger, fetch
         clientId: "dev",
       };
     },
-    evict(bearer: string, failed: Authentication): void {
-      const cacheKey = key(bearer);
+    evict(
+      bearer: string,
+      failed: Authentication,
+      resource = defaultResource,
+    ): void {
+      const cacheKey = key(bearer, resource);
       if (cache.get(cacheKey)?.value === failed) cache.delete(cacheKey);
     },
   };

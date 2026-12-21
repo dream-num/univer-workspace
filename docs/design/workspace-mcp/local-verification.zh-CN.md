@@ -159,8 +159,8 @@ ready 错误、停机错误和 Browser 截图。
 
 网关在把请求交给 SDK 之前依次检查：
 
-1. `Host` 必须等于 `MCP_PUBLIC_URL` 的 host，否则返回 403。请求带 `Origin` 时，它必须等于 `MCP_PUBLIC_URL` 的 origin，否则返回 403。两版协议都要求服务端校验 `Origin`，用来防止 DNS rebinding。
-2. 缺少 `Authorization: Bearer <value>` 时，返回 401 和 `WWW-Authenticate: Bearer resource_metadata="<MCP_PUBLIC_URL 的 origin>/.well-known/oauth-protected-resource/mcp"`。
+1. `Host` 必须等于 `MCP_PUBLIC_URL` 中某个地址的 host，否则返回 403；实际使用的是该 host 对应的地址。请求带 `Origin` 时，它必须等于该地址的 origin，否则返回 403。两版协议都要求服务端校验 `Origin`，用来防止 DNS rebinding。
+2. 缺少 `Authorization: Bearer <value>` 时，返回 401 和 `WWW-Authenticate: Bearer resource_metadata="<匹配地址的 origin>/.well-known/oauth-protected-resource/mcp"`。
 3. （阶段 F）`<value>` 以 `uvw_pat_` 或 `uvw_at_` 开头且配置了机密客户端时，网关把它作为 `subject_token` 做 token exchange，下游只使用换来的短时效 session，scope 来自换取结果；`invalid_grant` 返回与第 2 步相同的 401，其他失败返回 500。其余 Bearer 只在 `MCP_DEV_SESSION_PASSTHROUGH=1` 时按下面的开发认证处理，以 `uvw_pat_`、`uvw_at_` 开头的值永远不会被当作 session。
    开发认证模式下，网关把 `<value>` 当作 Workspace session，以 `cookie: workspace_session=<value>` 调用 `GET /api/session`。响应的 `authenticated` 不为 `true` 时，返回与第 2 步相同的 401。这一步对应 [架构](architecture.zh-CN.md) 4.2 节“token exchange 兼作校验”，阶段 F 用真正的 token exchange 替换它。阶段 A 不缓存校验结果。
 4. `?toolsets=` 含未知名字时返回 400，响应体列出合法名字。

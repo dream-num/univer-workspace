@@ -147,6 +147,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -157,6 +158,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -166,6 +168,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -176,6 +179,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -185,6 +189,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -195,6 +200,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -970,10 +976,15 @@ export function createIdentityModule(options: {
       readonly intent: "login" | "link";
       readonly returnTo: unknown;
       readonly cookieHeader: string | undefined;
+      readonly host: string;
     }
   ) {
     if (!oauthProvider || !oauthStateSecret) {
       throw oauthUnavailable(provider);
+    }
+    const callbackUrl = oauthProvider.callbackUrlForHost(input.host);
+    if (callbackUrl === null) {
+      throw oauthUnavailableForHost(provider);
     }
     const linkedUserId =
       input.intent === "link"
@@ -990,6 +1001,7 @@ export function createIdentityModule(options: {
         intent: input.intent,
         linkedUserId,
         returnTo,
+        callbackUrl,
         expiresAt: now() + 10 * 60 * 1000,
       },
       oauthStateSecret
@@ -1000,6 +1012,7 @@ export function createIdentityModule(options: {
         codeChallenge: createHash("sha256")
           .update(verifier)
           .digest("base64url"),
+        callbackUrl,
       }),
       cookieValue,
     };
@@ -1014,6 +1027,7 @@ export function createIdentityModule(options: {
       readonly providerError: unknown;
       readonly oauthCookieHeader: string | undefined;
       readonly sessionCookieHeader: string | undefined;
+      readonly host: string;
     }
   ) {
     if (!oauthProvider || !oauthStateSecret) {
@@ -1040,7 +1054,8 @@ export function createIdentityModule(options: {
       !oauth ||
       oauth.provider !== provider ||
       oauth.expiresAt <= now() ||
-      oauth.state !== state
+      oauth.state !== state ||
+      oauth.callbackUrl !== oauthProvider.callbackUrlForHost(input.host)
     ) {
       throw new ApplicationError(
         oauthFailedCode(provider),
@@ -1050,7 +1065,8 @@ export function createIdentityModule(options: {
     }
     const identity = await oauthProvider.exchangeCode(
       code,
-      oauth.verifier
+      oauth.verifier,
+      oauth.callbackUrl
     );
     // The provider reports what it verified; the address never comes from the caller.
     const verifiedEmail = verifiedProviderEmail(identity.email);
@@ -1348,6 +1364,7 @@ interface OAuthState {
   readonly intent: "login" | "link";
   readonly linkedUserId: string | null;
   readonly returnTo: string;
+  readonly callbackUrl: string;
   readonly expiresAt: number;
 }
 
@@ -1391,6 +1408,7 @@ function verifyOAuthState(
       (parsed.linkedUserId !== null &&
         typeof parsed.linkedUserId !== "string") ||
       typeof parsed.returnTo !== "string" ||
+      typeof parsed.callbackUrl !== "string" ||
       typeof parsed.expiresAt !== "number"
     ) {
       return null;
@@ -1477,6 +1495,16 @@ function oauthUnavailable(provider: ExternalIdentityProvider): ApplicationError 
     OAUTH_PROVIDERS[provider].unavailableCode,
     503,
     `${providerDisplayName(provider)} OAuth is not configured.`
+  );
+}
+
+function oauthUnavailableForHost(
+  provider: ExternalIdentityProvider
+): ApplicationError {
+  return new ApplicationError(
+    OAUTH_PROVIDERS[provider].unavailableCode,
+    503,
+    `${providerDisplayName(provider)} OAuth is not configured for this host.`
   );
 }
 

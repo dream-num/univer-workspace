@@ -97,7 +97,7 @@ For Amazon SES, use SMTP credentials issued for the endpoint's region. If SES re
 
 ### Third-party sign-in
 
-Set all three variables for each provider you enable. Register the exact callback URL with that provider. Use the browser origin (locally `http://127.0.0.1:5173`) followed by the path below.
+Set all three variables for each provider you enable. The callback variable accepts a comma-separated list of exact callback URLs, one for each origin that serves Workspace. Use the browser origin (locally `http://127.0.0.1:5173`) followed by the path below. Sign-in selects the callback URL whose host matches the request `Host` and rejects a host without one, so register every callback URL with the provider. The reverse proxy must preserve the original `Host`.
 
 | Provider | Variables | Default | Callback path |
 | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ Create a separate GitHub OAuth App for each environment. For Google, select a **
 ```dotenv
 GITHUB_CLIENT_ID=your-client-id
 GITHUB_CLIENT_SECRET=your-client-secret
-GITHUB_CALLBACK_URL=https://workspace.example.com/api/auth/github/callback
+GITHUB_CALLBACK_URL=https://workspace.example.com/api/auth/github/callback,https://workspace.example.net/api/auth/github/callback
 GITHUB_ALLOWED_ORGANIZATIONS=your-org
 ```
 
@@ -128,7 +128,7 @@ GITHUB_ALLOWED_ORGANIZATIONS=your-org
 | --- | --- | --- |
 | `OAUTH_CLIENTS_JSON` | No static clients | JSON object with a `clients` array. Register an exact redirect URI. Use PKCE and consent for public browser clients. Grant `session` only to clients trusted to act as the user. |
 | `PUBLIC_ORIGIN` | Unset | Externally reachable Workspace HTTP(S) origin without a path. Required as the OAuth issuer when enabling MCP OAuth. |
-| `MCP_RESOURCE_URLS` | Empty (MCP OAuth disabled) | Comma-separated allowed MCP server URLs. Browser Agents need the same-origin `/mcp` URL in this list. |
+| `MCP_RESOURCE_URLS` | Empty (MCP OAuth disabled) | Comma-separated allowed MCP server URLs. Browser Agents need the `/mcp` URL of every origin that serves the browser in this list. |
 | `MCP_MAX_REGISTERED_CLIENTS` | `10000` | Dynamic client registration limit. Further registrations return HTTP 503. |
 | `MCP_CIMD_ENABLED` | Enabled with MCP OAuth | Set to `0` to disable HTTPS client metadata discovery when outbound HTTPS is unavailable. Dynamic registration remains available. |
 | `MCP_CIMD_EXEMPT_NETWORKS` | Empty | Comma-separated proxy CIDRs for fake-IP or TUN resolvers. Only exempt a proxy network that cannot reach internal services. Loopback and link-local overlaps are rejected. |
@@ -139,6 +139,13 @@ For MCP and browser Agents on the same host:
 PUBLIC_ORIGIN=https://workspace.example.com
 MCP_RESOURCE_URLS=https://workspace.example.com/mcp
 ```
+
+When one deployment serves several origins, list each origin's `/mcp` URL in
+`MCP_RESOURCE_URLS`; the MCP gateway's `MCP_PUBLIC_URL` lists the same endpoints.
+`PUBLIC_ORIGIN` remains the single OAuth issuer. Browser Agents request a token
+for the host they were opened on, and MCP clients keep each origin as their
+token's `resource`. Forward each origin's `/mcp` path to the gateway through a
+proxy that preserves `Host` and `Origin`.
 
 To register a local Workspace Agent as a public client:
 

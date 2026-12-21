@@ -220,6 +220,7 @@ async function start(): Promise<string> {
     unitStore: { createUnit: async (input) => ({ unitId: input.unitId, headRevision: 1 }) },
     emailSender: { send: async (message) => void emails.push(message) },
     githubOAuthProvider: {
+      callbackUrlForHost: (host) => `https://${host}/api/auth/github/callback`,
       authorizationUrl: ({ state }) => `https://github.example/authorize?state=${state}`,
       exchangeCode: async () => {
         oauthUsers += 1;

@@ -25,6 +25,7 @@ export const blobDownloadTool: ToolDefinition = {
     try {
       const download = await store.createDownload({
         owner: context.user.id,
+        ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
         fileName: stream.fileName,
         mediaType: stream.mediaType,
         size: stream.byteSize,

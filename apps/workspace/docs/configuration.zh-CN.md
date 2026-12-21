@@ -94,7 +94,7 @@ EMAIL_SMTP_PASSWORD=your-smtp-password
 
 ### 第三方登录
 
-每种登录方式都需要同时填写三个变量，并在服务商处登记完全一致的回调 URL。回调 URL 由浏览器访问的源地址（本地通常为 `http://127.0.0.1:5173`）与下表路径组成。
+每种登录方式都需要同时填写三个变量。回调变量可填写以逗号分隔的多个精确回调地址，每个服务 Workspace 的源地址各一个；回调地址由浏览器访问的源地址（本地通常为 `http://127.0.0.1:5173`）与下表路径组成。登录时按请求 `Host` 选择对应回调地址，未登记回调的 `Host` 会被拒绝，因此每个回调地址都要在服务商处登记。反向代理必须保留原始 `Host`。
 
 | 服务商 | 环境变量 | 默认值 | 回调路径 |
 | --- | --- | --- | --- |
@@ -109,7 +109,7 @@ GitHub 的开发和生产环境各建一个 OAuth App。Google 选择 **Web appl
 ```dotenv
 GITHUB_CLIENT_ID=your-client-id
 GITHUB_CLIENT_SECRET=your-client-secret
-GITHUB_CALLBACK_URL=https://workspace.example.com/api/auth/github/callback
+GITHUB_CALLBACK_URL=https://workspace.example.com/api/auth/github/callback,https://workspace.example.net/api/auth/github/callback
 GITHUB_ALLOWED_ORGANIZATIONS=your-org
 ```
 
@@ -125,7 +125,7 @@ GITHUB_ALLOWED_ORGANIZATIONS=your-org
 | --- | --- | --- |
 | `OAUTH_CLIENTS_JSON` | 无静态客户端 | 含 `clients` 数组的 JSON 对象。登记精确的回调地址；公开浏览器客户端使用 PKCE 并要求用户确认。只向可代表用户操作的受信任客户端授予 `session` 权限。 |
 | `PUBLIC_ORIGIN` | 未设置 | 客户端可访问的 Workspace HTTP(S) 源地址，不含路径。启用 MCP OAuth 时必须填写，作为签发者地址。 |
-| `MCP_RESOURCE_URLS` | 空（关闭 MCP OAuth） | 以逗号分隔的 MCP 服务地址。使用浏览器 Agents 时，列表须包含与 Workspace 同源的 `/mcp` 地址。 |
+| `MCP_RESOURCE_URLS` | 空（关闭 MCP OAuth） | 以逗号分隔的 MCP 服务地址。使用浏览器 Agents 时，列表须包含每个服务浏览器的源地址下的 `/mcp` 地址。 |
 | `MCP_MAX_REGISTERED_CLIENTS` | `10000` | 动态客户端注册上限，达到后新注册请求返回 HTTP 503。 |
 | `MCP_CIMD_ENABLED` | 随 MCP OAuth 开启 | 无法向外发起 HTTPS 请求时设为 `0`，关闭 HTTPS 客户端元数据发现。动态注册仍可用。 |
 | `MCP_CIMD_EXEMPT_NETWORKS` | 空 | fake-IP 或 TUN 解析器的代理网段，以逗号分隔 CIDR。只可放行无法访问内网服务的代理网段。启动时会拒绝与回环或链路本地地址重叠的网段。 |
@@ -136,6 +136,12 @@ Workspace 与 MCP 同源部署，供浏览器 Agents 使用：
 PUBLIC_ORIGIN=https://workspace.example.com
 MCP_RESOURCE_URLS=https://workspace.example.com/mcp
 ```
+
+同一部署服务多个源地址时，在 `MCP_RESOURCE_URLS` 中列出每个源地址的 `/mcp`
+地址；MCP 网关的 `MCP_PUBLIC_URL` 列出相同端点。`PUBLIC_ORIGIN` 仍是唯一的
+OAuth issuer。浏览器 Agents 为打开它的 Host 申请令牌，MCP Client 以各自源地址
+作为令牌的 `resource`。通过保留 `Host` 和 `Origin` 的反向代理把每个源地址的
+`/mcp` 路径转发到网关。
 
 将本地 Workspace Agent 注册为公开客户端：
 

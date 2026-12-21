@@ -1,18 +1,21 @@
 import { ApplicationError } from "../../middleware/errors.js";
+import { createOAuthCallbackHostResolver } from "./oauth-callback.js";
 import type { GitHubOAuthProvider } from "./identity.types.js";
 
 export function createGitHubOAuthProvider(config: {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
   readonly allowedOrganizations?: readonly string[];
 }): GitHubOAuthProvider {
   const allowedOrganizations = config.allowedOrganizations ?? [];
+  const callbackUrlForHost = createOAuthCallbackHostResolver(config.callbackUrls);
   return {
+    callbackUrlForHost,
     authorizationUrl(input) {
       const url = new URL("https://github.com/login/oauth/authorize");
       url.searchParams.set("client_id", config.clientId);
-      url.searchParams.set("redirect_uri", config.callbackUrl);
+      url.searchParams.set("redirect_uri", input.callbackUrl);
       // user:email reads the verified primary address, which links a first GitHub sign-in to the
       // Workspace account that already owns that address.
       url.searchParams.set(
@@ -27,7 +30,7 @@ export function createGitHubOAuthProvider(config: {
       return url.toString();
     },
 
-    async exchangeCode(code, codeVerifier) {
+    async exchangeCode(code, codeVerifier, callbackUrl) {
       const tokenResponse = await fetch(
         "https://github.com/login/oauth/access_token",
         {
@@ -40,7 +43,7 @@ export function createGitHubOAuthProvider(config: {
             client_id: config.clientId,
             client_secret: config.clientSecret,
             code,
-            redirect_uri: config.callbackUrl,
+            redirect_uri: callbackUrl,
             code_verifier: codeVerifier,
           }),
         }

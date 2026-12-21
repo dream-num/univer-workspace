@@ -946,9 +946,16 @@ describe("configuration boundary", () => {
       { WORKSPACE_ORIGIN: "https://example.com/path" },
       { MCP_PUBLIC_URL: "https://example.com/nested/mcp" },
       { MCP_STAGING_DIRECTORY: testStagingDirectory(), MCP_PUBLIC_URL: "file:///mcp" },
+      { MCP_PUBLIC_URL: "https://one.example.test/mcp,https://one.example.test/mcp" },
     ]) {
       expect(() => parseGatewayConfig({ ...env, ...change })).toThrow();
     }
+    expect(
+      parseGatewayConfig({
+        ...env,
+        MCP_PUBLIC_URL: "https://one.example.test/mcp,https://two.example.test/mcp",
+      }).MCP_PUBLIC_URLS,
+    ).toEqual(["https://one.example.test/mcp", "https://two.example.test/mcp"]);
     const config = parseGatewayConfig(env);
     expect(config).toMatchObject({
       WORKSPACE_TRANSPORT_URL: identityOrigin,

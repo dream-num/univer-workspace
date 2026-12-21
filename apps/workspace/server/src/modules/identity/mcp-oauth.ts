@@ -154,6 +154,18 @@ export function resolveMcpResource(config: Pick<McpOAuthConfig, "resources">, re
   return config.resources.includes(server) ? server : undefined;
 }
 
+/** Resolves the configured `/mcp` resource served at a request Host, without relying on its scheme. */
+export function resolveMcpResourceForHost(
+  config: Pick<McpOAuthConfig, "resources">,
+  host: string,
+): string | undefined {
+  const normalized = host.toLowerCase();
+  return config.resources.find((resource) => {
+    const url = URL.parse(resource);
+    return url !== null && url.host.toLowerCase() === normalized && url.pathname === "/mcp";
+  });
+}
+
 /** Parses `MCP_RESOURCE_URLS`: comma-separated absolute http(s) URLs without a fragment, kept verbatim. */
 export function parseMcpResourceUrls(raw: string): string[] {
   const resources = [...new Set(raw.split(",").map((value) => value.trim()).filter((value) => value !== ""))];

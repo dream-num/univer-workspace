@@ -4,7 +4,7 @@ import { zeroCost } from "../src/shared/usage.js";
 import { testStagingDirectory } from "./staging-directory.js";
 import { z } from "zod";
 import { once } from "node:events";
-import { createServer, type Server } from "node:http";
+import { createServer, request as httpRequest, type Server } from "node:http";
 import { Writable } from "node:stream";
 import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { pino } from "pino";
@@ -71,6 +71,7 @@ describe("gateway authentication", () => {
       expireDownstream?: (cookie: string | undefined) => boolean | Promise<boolean>;
       user?: () => object;
       product?: (path: string) => { readonly status?: number; readonly body: object } | undefined;
+      publicUrls?: (url: string) => string;
     } = {},
   ) {
     const exchanges: URLSearchParams[] = [];
@@ -150,7 +151,8 @@ describe("gateway authentication", () => {
         parseGatewayConfig({
           WORKSPACE_ORIGIN: identityOrigin,
           WORKSPACE_TRANSPORT_URL: transport,
-          MCP_STAGING_DIRECTORY: testStagingDirectory(), MCP_PUBLIC_URL: url,
+          MCP_STAGING_DIRECTORY: testStagingDirectory(),
+          MCP_PUBLIC_URL: behavior.publicUrls?.(url) ?? url,
           ...env,
           ...(behavior.executor ? { MCP_EXECUTOR_URLS: transport, MCP_EXECUTOR_TOKEN: "t".repeat(32) } : {}),
         }),
@@ -747,7 +749,120 @@ describe("gateway authentication", () => {
       });
     }
   });
+
+  it("serves each configured public URL with its own resource, Host check and exchange", async () => {
+    const alias = "https://two.example.test/mcp";
+    const gateway = await start(exchangeEnv, {
+      publicUrls: (url) => `${url},${alias}`,
+    });
+
+    const metadata = await raw(gateway.origin, "/.well-known/oauth-protected-resource/mcp", {
+      headers: { host: "two.example.test" },
+    });
+    expect(metadata.status).toBe(200);
+    expect(JSON.parse(metadata.body)).toMatchObject({
+      resource: alias,
+      authorization_servers: [identityOrigin],
+    });
+
+    const challenge = await raw(gateway.origin, "/mcp", {
+      method: "POST",
+      headers: { host: "two.example.test", origin: "https://two.example.test" },
+    });
+    expect(challenge.status).toBe(401);
+    expect(challenge.headers["www-authenticate"]).toBe(
+      `Bearer resource_metadata="https://two.example.test/.well-known/oauth-protected-resource/mcp"`,
+    );
+
+    const wrongOrigin = await raw(gateway.origin, "/mcp", {
+      method: "POST",
+      headers: {
+        host: "two.example.test",
+        origin: "https://foreign.example.test",
+        authorization: "Bearer uvw_pat_full",
+      },
+    });
+    expect(wrongOrigin.status).toBe(403);
+
+    expect((await gateway.post("uvw_pat_full")).status).toBe(200);
+    const throughAlias = await raw(gateway.origin, "/mcp", {
+      method: "POST",
+      headers: {
+        host: "two.example.test",
+        origin: "https://two.example.test",
+        authorization: "Bearer uvw_pat_full",
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", params: {} }),
+    });
+    expect(throughAlias.status).toBe(200);
+    const whoami = await raw(gateway.origin, "/mcp", {
+      method: "POST",
+      headers: {
+        host: "two.example.test",
+        origin: "https://two.example.test",
+        authorization: "Bearer uvw_pat_full",
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "whoami", arguments: {} },
+      }),
+    });
+    expect(whoami.status).toBe(200);
+    expect(whoami.body).toContain('"origin":"https://two.example.test"');
+    expect(gateway.exchanges.map((form) => form.get("resource"))).toEqual([
+      gateway.url,
+      alias,
+    ]);
+  });
 });
+
+function raw(
+  origin: string,
+  path: string,
+  init: {
+    readonly method?: string;
+    readonly headers?: Record<string, string>;
+    readonly body?: string;
+  } = {},
+): Promise<{
+  readonly status: number;
+  readonly headers: Record<string, string | string[] | undefined>;
+  readonly body: string;
+}> {
+  const target = new URL(path, origin);
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(
+      {
+        host: target.hostname,
+        port: target.port,
+        path: target.pathname + target.search,
+        method: init.method ?? "GET",
+        headers: init.headers,
+      },
+      (response) => {
+        let body = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => (body += chunk));
+        response.on("end", () =>
+          resolve({
+            status: response.statusCode ?? 0,
+            headers: response.headers,
+            body,
+          }),
+        );
+      },
+    );
+    request.on("error", reject);
+    if (init.body !== undefined) request.write(init.body);
+    request.end();
+  });
+}
 
 describe("authentication configuration", () => {
   const base = { WORKSPACE_ORIGIN: identityOrigin, MCP_STAGING_DIRECTORY: testStagingDirectory(), MCP_PUBLIC_URL: "http://127.0.0.1:3930/mcp" };

@@ -1,12 +1,11 @@
 import { mkdtempSync, rmSync } from "node:fs";
-import { createServer, type Server } from "node:http";
+import { createServer, request as httpRequest, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createSqliteTestApplication, type SqliteTestApplication } from "../support/sqlite/test-application.js";
 
 const ISSUER = "https://space.example.test";
-const RESOURCE = `${ISSUER}/mcp`;
 const GATEWAY_ID = "univer-workspace-mcp-gateway";
 const GATEWAY_SECRET = "test-gateway-secret-at-least-32-characters";
 let application: SqliteTestApplication | undefined;
@@ -35,9 +34,9 @@ describe("browser agent tokens", () => {
     expect(body.expiresAt).toBeGreaterThanOrEqual(before + 3_600_000);
     expect(body.expiresAt).toBeLessThanOrEqual(after + 3_600_000);
     expect([...body.scopes].sort()).toEqual([...scopes].sort());
-    expect(body.resource).toBe(RESOURCE);
+    expect(body.resource).toBe(`${origin}/mcp`);
 
-    const exchanged = await exchange(origin, body.token, RESOURCE);
+    const exchanged = await exchange(origin, body.token, `${origin}/mcp`);
     expect(exchanged.status).toBe(200);
     const session: { access_token: string; scope: string; subject: { client_id: string } } = await exchanged.json();
     expect(session.scope.split(" ")).toEqual(body.scopes);
@@ -57,6 +56,18 @@ describe("browser agent tokens", () => {
     const listedText = await listed.text();
     expect(JSON.parse(listedText)).toEqual({ tokens: [] });
     expect(listedText).not.toContain(body.token);
+  });
+
+  it("binds the grant to the /mcp resource of the origin that issued it", async () => {
+    const alias = "https://two.example.test/mcp";
+    const origin = await start((requestOrigin) => [`${requestOrigin}/mcp`, alias]);
+    const cookie = await register(origin);
+    const issued = await postAs(origin, "two.example.test", cookie, { scopes: ["read"] });
+    expect(issued.status).toBe(201);
+    expect(issued.body).toMatchObject({ resource: alias, scopes: ["read"] });
+    const exchanged = await exchange(origin, (issued.body as { token: string }).token, alias);
+    expect(exchanged.status).toBe(200);
+    expect(await exchanged.json()).toMatchObject({ scope: "read" });
   });
 
   it("requires a signed-in user", async () => {
@@ -91,7 +102,7 @@ describe("browser agent tokens", () => {
     const body: { error: { code: string; message: string } } = await response.json();
     expect(body.error.code).toBe("OAUTH_CLIENT_UNAVAILABLE");
     expect(body.error.message).toContain("MCP_RESOURCE_URLS");
-    expect(body.error.message).toContain("PUBLIC_ORIGIN");
+    expect(body.error.message).toContain("this host");
     expect(application!.database.connection.prepare("SELECT count(*) AS n FROM oauth_grants").get()).toEqual({ n: 0 });
   });
 });
@@ -124,7 +135,21 @@ function exchange(origin: string, token: string, resource: string): Promise<Resp
   });
 }
 
-async function start(resources: string[] | null = [RESOURCE]): Promise<string> {
+type ResourceSetting =
+  | null
+  | readonly string[]
+  | ((origin: string) => readonly string[]);
+
+async function start(resources?: ResourceSetting): Promise<string> {
+  const mcpOAuthResources: string[] = [];
+  const resolveResources =
+    resources === null
+      ? null
+      : resources === undefined
+        ? (origin: string) => [`${origin}/mcp`]
+        : typeof resources === "function"
+          ? resources
+          : () => resources;
   directory = mkdtempSync(join(tmpdir(), "univer-agent-token-"));
   application = await createSqliteTestApplication({
     host: "127.0.0.1", port: 3020,
@@ -133,7 +158,9 @@ async function start(resources: string[] | null = [RESOURCE]): Promise<string> {
     sessionTtlMs: 24 * 60 * 60_000,
     passwordAuthEnabled: true,
     emailAuth: null,
-    ...(resources === null ? {} : { mcpOAuth: { issuer: ISSUER, resources, maxRegisteredClients: 100 } }),
+    ...(resolveResources === null
+      ? {}
+      : { mcpOAuth: { issuer: ISSUER, resources: mcpOAuthResources, maxRegisteredClients: 100 } }),
     oauthClients: { clients: [{
       clientId: GATEWAY_ID, clientSecret: GATEWAY_SECRET, tokenExchange: true,
       redirectUris: ["https://gw.example.test/cb"], scopes: ["identity"],
@@ -146,5 +173,43 @@ async function start(resources: string[] | null = [RESOURCE]): Promise<string> {
   });
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("Server did not expose a TCP address");
-  return `http://127.0.0.1:${address.port}`;
+  const origin = `http://127.0.0.1:${address.port}`;
+  if (resolveResources !== null) mcpOAuthResources.push(...resolveResources(origin));
+  return origin;
+}
+
+function postAs(
+  origin: string,
+  host: string,
+  cookie: string,
+  body: unknown,
+): Promise<{ readonly status: number; readonly body: unknown }> {
+  const target = new URL("/api/auth/agent-token", origin);
+  const payload = JSON.stringify(body);
+  return new Promise((resolve, reject) => {
+    const request = httpRequest(
+      {
+        host: target.hostname,
+        port: target.port,
+        path: target.pathname,
+        method: "POST",
+        headers: {
+          host,
+          "content-type": "application/json",
+          "content-length": Buffer.byteLength(payload),
+          cookie,
+        },
+      },
+      (response) => {
+        let data = "";
+        response.setEncoding("utf8");
+        response.on("data", (chunk) => (data += chunk));
+        response.on("end", () => {
+          resolve({ status: response.statusCode ?? 0, body: JSON.parse(data) });
+        });
+      },
+    );
+    request.on("error", reject);
+    request.end(payload);
+  });
 }

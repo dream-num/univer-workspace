@@ -84,7 +84,11 @@ export interface StagingStore {
   readJob(id: string): Promise<JobRecord | undefined>;
   writeJob(job: JobRecord): Promise<void>;
   reserveJob(job: JobRecord): Promise<JobRecord>;
-  createUpload(owner: string, input: UploadInput): Promise<z.infer<typeof uploadLinkSchema>>;
+  createUpload(
+    owner: string,
+    input: UploadInput,
+    publicUrl?: string,
+  ): Promise<z.infer<typeof uploadLinkSchema>>;
   requireUpload(owner: string, id: string, purpose: UploadPurpose): Promise<StagingObject>;
   withUpload<T>(
     owner: string,
@@ -98,6 +102,7 @@ export interface StagingStore {
     mediaType: string;
     size?: number;
     content: AsyncIterable<Uint8Array>;
+    publicUrl?: string;
   }): Promise<z.infer<typeof downloadSchema>>;
   handle(request: Request, url?: URL): Promise<Response>;
   sweep(): Promise<void>;

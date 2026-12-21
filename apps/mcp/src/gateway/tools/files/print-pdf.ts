@@ -52,6 +52,7 @@ export const printPdfTool = acceptForkAddress(executorTool({
   async response({ output, bytes }, _args, context) {
     const download = await stagingStore(context).createDownload({
       owner: context.user.id,
+      ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
       fileName: output.name.toLowerCase().endsWith(".pdf") ? output.name : `${output.name}.pdf`,
       mediaType: output.mediaType,
       size: bytes.length,
