@@ -72,9 +72,17 @@ Agents never overwrite official documents silently. Each edit lands in a pull re
   <img src="docs/images/officelab/pr-compare.png" width="840" alt="Side-by-side structural pull request diff comparing official slide revision r5 against agent revision r6" />
 </p>
 
-### Turn spreadsheets into live web apps
+### Spreadsheet-based mini-apps · [Watch the demo](https://youtu.be/4PBVltY_WEc)
 
-Ask an agent to build an executive dashboard or interactive report from your Sheet. OfficeLab binds page controls, metrics, and charts directly to Sheet cells through [univerkit](https://github.com/dream-num/univerkit). Editors update the underlying Sheet from the page in real time, and public visitors can interact in a local formula trial without modifying your source data.
+- Agents generate spreadsheet-based mini-apps, such as decision-making dashboards, interactive reports, and business dashboards.
+- Metrics, charts, and controls bind directly to Sheet cells through [univerkit](https://github.com/dream-num/univerkit), supporting live reads, writes, and collaborative updates with zero copied data.
+- Public visitors can interact with a page in a local formula trial without modifying your source data. See the [HTML View gallery](docs/html-view-showcase.md) for ten built-in styles and live sync examples.
+
+<p align="center">
+  <a href="https://youtu.be/4PBVltY_WEc">
+    <img src="docs/images/workspace-mini-app.png" width="840" alt="A spreadsheet-based mini-app beside its linked spreadsheet, with metrics, charts, and controls bound to cells. Click to watch the demo video." />
+  </a>
+</p>
 
 <p align="center">
   <img src="docs/images/officelab/html-view-dashboard.png" width="840" alt="Live store operations dashboard bound to 10 Sheet components with KPI cards, store rankings, and regional bars" />

@@ -72,9 +72,17 @@ Agent 不会静默覆盖正式文档。每次修改都会进入 Pull Request，�
   <img src="docs/images/officelab/pr-compare.png" width="840" alt="OfficeLab 并排结构化 Pull Request 对比界面，左侧为正式版本 r5，右侧为 AI 改动 r6" />
 </p>
 
-### 把电子表格直接变成实时 Web 应用
+### 基于电子表格的 Mini App · [观看演示](https://youtu.be/4PBVltY_WEc)
 
-让 Agent 基于现有表格生成经营看板或汇报页面。OfficeLab 通过 [univerkit](https://github.com/dream-num/univerkit) 将页面上的指标、图表和交互控件直接绑定到 Sheet 单元格。有编辑权限的成员在页面上修改参数会实时写回底稿；无编辑权限的公开访客也可以在浏览器本地试算，不会改动原始数据。
+- Agent 可以生成基于电子表格的 Mini App，例如决策看板、交互式报告和业务看板。
+- 网页上的指标、图表和控件通过 [univerkit](https://github.com/dream-num/univerkit) 直接绑定到 Sheet 单元格，支持实时读取、写入和协同更新，不复制静态数据。
+- 无编辑权限的公开访客也可以在浏览器本地试算，不会改动原始数据。查看 [HTML View 画廊与原理](docs/html-view-showcase.zh-CN.md) 了解 10 种内置风格与实时同步示例。
+
+<p align="center">
+  <a href="https://youtu.be/4PBVltY_WEc">
+    <img src="docs/images/workspace-mini-app.png" width="840" alt="基于电子表格的 Mini App 与其关联表格并排显示，指标、图表和控件绑定到单元格，点击观看演示视频" />
+  </a>
+</p>
 
 <p align="center">
   <img src="docs/images/officelab/html-view-dashboard.png" width="840" alt="绑定 10 个实时表格组件的门店经营看板，包含关键指标卡片、门店排行榜与区域贡献条" />
