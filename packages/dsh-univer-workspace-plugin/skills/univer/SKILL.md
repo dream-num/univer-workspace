@@ -9,6 +9,7 @@ Use the structured `univer_*` tools whenever the task creates, reads, changes, c
 
 ## Start immediately
 
+- Repository pull requests: use `univer_pr_list` to find all visible PRs, including those that only add or delete documents. For a repository name, resolve its `spaceId` with `univer_spaces` first. Omit `spaceId` for the session Space. `state` defaults to `open` (draft, ready and merging) and also accepts `merged`, `discarded` or `all`. Inspect a result with `univer_status(worktreeId=...)`. Listing grants no write access.
 - Existing document: discover it with `univer_documents` and open its `resourceId` with `univer_open`; call `univer_status` with that identity before selecting a Unit or continuing a worktree this conversation created.
 - New Modern Doc: create an empty draft Worktree, load `univer-doc`, then call
   `univer_compile_markdown` with a session Markdown file. It creates the Doc Unit; no placeholder
