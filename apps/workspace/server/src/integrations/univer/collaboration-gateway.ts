@@ -31,6 +31,7 @@ import {
 } from "@univerjs-pro/collaboration-transport-node";
 import {
   ErrorCode,
+  type IChangeset,
   UnitAction,
   UnitObject,
   UniverType,
@@ -212,10 +213,28 @@ export function createCollaborationGateway(options: {
     await requireCommentAccess(access, context.userID, context.request.unitID);
     await next();
   };
-  commentService.use("addComment", authorizeCommentWrite);
-  commentService.use("replyComment", authorizeCommentWrite);
+  // Workspace does not validate comment attachment ownership or delivery yet, so reject attachment IDs at write boundaries.
+  const authorizeCommentContentWrite = async (
+    context: {
+      readonly userID: string;
+      readonly request: {
+        readonly unitID: string;
+        readonly attachments?: readonly string[];
+      };
+    },
+    next: () => Promise<void>
+  ) => {
+    await requireCommentAccess(access, context.userID, context.request.unitID);
+    if (context.request.attachments && context.request.attachments.length > 0) {
+      throw new CollabError("INVALID_REQUEST", "Comment attachments are not supported.");
+    }
+    await next();
+  };
+  commentService.use("addComment", authorizeCommentContentWrite);
+  commentService.use("replyComment", authorizeCommentContentWrite);
   commentService.use("setThreadSolved", authorizeCommentWrite);
-  commentService.use("editComment", authorizeCommentWrite);
+  commentService.use("editComment", authorizeCommentContentWrite);
+  commentService.use("setCommentReaction", authorizeCommentWrite);
   commentService.use("deleteComment", async (context, next) => {
     await authorizeCommentDelete(access, context);
     await next();
@@ -661,7 +680,7 @@ async function requireTrunkChangeset(
   context: {
     readonly userID: string;
     readonly customData: CustomData;
-    readonly request: { readonly changeset: { readonly unitID: string; readonly mutations: readonly { readonly id: string }[] } };
+    readonly request: { readonly changeset: Readonly<IChangeset> };
   },
 ): Promise<void> {
   const { changeset } = context.request;
@@ -680,7 +699,7 @@ async function requireTrunkChangeset(
 async function requireChangesetAccess(
   access: AccessResolver,
   userId: string,
-  changeset: { readonly unitID: string; readonly mutations: readonly { readonly id: string }[] }
+  changeset: Readonly<IChangeset>
 ): Promise<ResourceContentAccess> {
   return isCommentOnlyChangeset(changeset)
     ? await requireUnitAccess(access, userId, changeset.unitID)

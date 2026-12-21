@@ -53,7 +53,29 @@ async function v36Source(resources: AsyncDisposableStack) {
       content: "keep",
       mentions: ["viewer"],
     };
-    await comments.createRoot(comment, { userID: "u", customData: {}, request: comment });
+    const root = await comments.createRoot(comment, { userID: "u", customData: {}, request: comment });
+    if (root.status !== "created") throw new Error(`Expected created root comment, got ${root.status}`);
+    const reply = {
+      unitID: "legacy-doc",
+      threadID: "thread",
+      replyID: "reply-1",
+      replyToCommentID: root.record.replyID,
+      authorUserID: "u",
+      content: "targeted reply",
+      mentions: [],
+    };
+    const createdReply = await comments.createReply(reply, { userID: "u", customData: {}, request: reply });
+    if (createdReply.status !== "created") throw new Error(`Expected created reply comment, got ${createdReply.status}`);
+    const reaction = {
+      unitID: "legacy-doc",
+      threadID: "thread",
+      replyID: root.record.replyID,
+      userID: "u",
+      emoji: "👍",
+      active: true,
+    };
+    const createdReaction = await comments.setCommentReaction(reaction, { userID: "u", customData: {}, request: reaction });
+    if (createdReaction.status !== "updated") throw new Error(`Expected updated reaction, got ${createdReaction.status}`);
   } finally {
     await comments.dispose();
   }
@@ -124,7 +146,17 @@ it.skipIf(!url)(
     const threads = { unitID: "legacy-doc", threadIDs: ["thread"] };
     expect(
       await adapters.comment.listThreads(threads, { ...context, request: threads }),
-    ).toMatchObject([{ content: "keep", mentions: ["viewer"] }]);
+    ).toMatchObject([
+      {
+        content: "keep",
+        mentions: ["viewer"],
+        reactions: [{ emoji: "👍", count: 1, mine: true }],
+      },
+      {
+        content: "targeted reply",
+        replyToCommentID: expect.any(String),
+      },
+    ]);
     const id = "pending-worktree";
     expect(
       (await adapters.worktree.getWorktreeUnit(context, id, "legacy-doc"))?.baselineTrunkRevision,

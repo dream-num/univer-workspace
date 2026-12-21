@@ -332,7 +332,7 @@ describe("Workspace CLI", () => {
         unitId: "unit-1",
         ranges: [
           {
-            displayValues: [["remote"]],
+            cells: { A1: "remote" },
             requestedRange: "A1",
             worksheet: { id: "sheet-1", name: "Sheet1" },
           },
@@ -372,7 +372,7 @@ describe("Workspace CLI", () => {
       expect(JSON.parse(trunkInspected.stdout)).toMatchObject({
         kind: "worksheet-range",
         unitId: "unit-1",
-        ranges: [{ displayValues: [["remote"]], requestedRange: "A1" }],
+        ranges: [{ cells: { A1: "remote" }, requestedRange: "A1" }],
       });
       const executed = await runCli(
         [

@@ -112,6 +112,7 @@ describe("gateway over real HTTP and the MCP client", () => {
   let observedKeys: string[];
   const executorToken = "executor-internal-test-token-123456789";
   const rangeResult = {
+    description: "Worksheet range inspection with flat A1 cells and layered styles.",
     kind: "worksheet-range",
     unitId: "unit-1",
     ranges: [
@@ -120,14 +121,18 @@ describe("gateway over real HTTP and the MCP client", () => {
         requestedRange: "A1:B2",
         resolvedRange: "A1:B2",
         clipped: false,
-        displayValues: [
-          ["Name", "Count"],
-          ["Apples", "2"],
-        ],
-        cellData: [
-          [{ v: "Name" }, { v: "Count" }],
-          [{ v: "Apples" }, { v: 2 }],
-        ],
+        cells: {
+          A1: "Name",
+          B1: "Count",
+          A2: "Apples",
+          B2: 2,
+        },
+        style: {
+          sheetDefault: {
+            fontColor: "#000000",
+            numberFormat: "General",
+          },
+        },
       },
     ],
   };

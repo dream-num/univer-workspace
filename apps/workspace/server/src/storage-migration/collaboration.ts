@@ -12,6 +12,7 @@ const dataTables = [
   "worktree_changesets",
   "history_records",
   "comments",
+  "comment_reactions",
 ];
 const packed = (value: object) => Buffer.from(encode(value, { ignoreUndefined: true }));
 const context = { userID: "", customData: {}, request: {} };
@@ -76,8 +77,15 @@ function* comments(source: Source): Generator<Row> {
   for (const row of source.collaboration
     .prepare("SELECT * FROM collaboration_comments")
     .iterate()) {
-    const { mentions_json, ...fields } = row;
-    yield { ...fields, mentions: JSON.parse(String(mentions_json)) };
+    const { mentions_json, attachments_json, ...fields } = row;
+    yield {
+      ...fields,
+      mentions: JSON.parse(String(mentions_json)),
+      attachments:
+        attachments_json === null || attachments_json === undefined
+          ? null
+          : JSON.parse(String(attachments_json)),
+    };
   }
 }
 

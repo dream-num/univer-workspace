@@ -39,30 +39,27 @@ describe("Office-compatible content inspection selectors", () => {
       unitId: "sheet-1",
       unitType: "sheet",
       result: {
+        description: "Worksheet range inspection with flat A1 cells and layered styles.",
         kind: "worksheet-range",
         unitId: "sheet-1",
         ranges: [
           {
             worksheet: { id: "s1", index: 1, name: "Budget" },
-            range: "A1:B2",
-            rowCount: 2,
-            columnCount: 2,
-            values: [
-              ["Item", "Amount"],
-              ["Rent", 1200],
-            ],
-            displayValues: [
-              ["Item", "Amount"],
-              ["Rent", "1200"],
-            ],
-            formulas: [
-              [null, null],
-              [null, null],
-            ],
-            cells: [
-              [{ v: "Item" }, { v: "Amount" }],
-              [{ v: "Rent" }, { v: 1200 }],
-            ],
+            requestedRange: "A1:B2",
+            resolvedRange: "A1:B2",
+            clipped: false,
+            cells: {
+              A1: "Item",
+              B1: "Amount",
+              A2: "Rent",
+              B2: 1200,
+            },
+            style: {
+              sheetDefault: {
+                fontColor: "#000000",
+                numberFormat: "General",
+              },
+            },
           },
         ],
       },

@@ -24,10 +24,14 @@ import {
   SQLiteHistoryDatabaseAdapter,
   migrateSQLiteHistory,
 } from "@univerjs-pro/collaboration-history-database-sqlite";
+import {
+  SQLiteCommentDatabaseAdapter,
+  migrateSQLiteComment,
+} from "@univerjs-pro/collaboration-comment-database-sqlite";
 import { readUnitCreationFacts } from "./unit-creation-facts.js";
 
 // Read-only startup preflight. The SDK migration entry points open writable connections.
-const TARGET = { core: 4, worktree: 4, history: 2, comment: 1 } as const;
+const TARGET = { core: 4, worktree: 4, history: 2, comment: 2 } as const;
 
 type ComponentVersions = ReadonlyMap<string, number>;
 
@@ -171,7 +175,7 @@ async function migrateCopy(
   };
 
   async function migrateIfPresent(
-    component: "core" | "worktree" | "history",
+    component: "core" | "worktree" | "history" | "comment",
     migrate: () => Promise<unknown>,
   ) {
     if (!versions.has(component)) return;
@@ -209,6 +213,11 @@ async function migrateCopy(
     await migrateIfPresent("history", () => migrateSQLiteHistory(options));
     await startupStageAsync("collaboration.adapter.history.validate", () =>
       new SQLiteHistoryDatabaseAdapter({ filename: stagedFilename }).dispose(),
+    );
+
+    await migrateIfPresent("comment", () => migrateSQLiteComment(options));
+    await startupStageAsync("collaboration.adapter.comment.validate", () =>
+      new SQLiteCommentDatabaseAdapter({ filename: stagedFilename }).dispose(),
     );
 
     const staged = new DatabaseSync(stagedFilename);

@@ -1095,9 +1095,83 @@ describe("collaboration gateway", () => {
     );
     expect(addCommentResponse.status).toBe(200);
     const added = (await addCommentResponse.json()) as {
-      readonly comment: { readonly threadId: string };
+      readonly comment: { readonly threadId: string; readonly replies: readonly { readonly replyId: string }[] };
     };
     expect(added.comment.threadId).toEqual(expect.any(String));
+    const rootReplyId = added.comment.replies[0]!.replyId;
+
+    const ownerReactionResponse = await fetch(
+      `${origin}/universer-api/comment/unit/${opened.resource.unitId}/reaction`,
+      {
+        method: "POST",
+        headers: {
+          cookie,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          memberId: ownerConnection.memberId,
+          unitId: opened.resource.unitId,
+          threadId: added.comment.threadId,
+          replyId: rootReplyId,
+          emoji: "👍",
+          active: true,
+        }),
+      }
+    );
+    expect(ownerReactionResponse.status).toBe(200);
+    await expect(ownerReactionResponse.json()).resolves.toMatchObject({
+      reactions: [{ emoji: "👍", count: 1, mine: true }],
+    });
+
+    for (const [action, payload] of [
+      [
+        "add",
+        {
+          memberId: ownerConnection.memberId,
+          unitId: opened.resource.unitId,
+          content: "With attachment",
+          mention: [],
+          attachments: ["file-1"],
+        },
+      ],
+      [
+        "reply",
+        {
+          memberId: ownerConnection.memberId,
+          unitId: opened.resource.unitId,
+          threadId: added.comment.threadId,
+          content: "Reply with attachment",
+          mention: [],
+          attachments: ["file-1"],
+        },
+      ],
+      [
+        "edit",
+        {
+          memberId: ownerConnection.memberId,
+          unitId: opened.resource.unitId,
+          threadId: added.comment.threadId,
+          replyId: rootReplyId,
+          content: "Edit with attachment",
+          mention: [],
+          attachments: ["file-1"],
+        },
+      ],
+    ] as const) {
+      const response = await fetch(
+        `${origin}/universer-api/comment/unit/${opened.resource.unitId}/${action}`,
+        {
+          method: "POST",
+          headers: {
+            cookie,
+            "content-type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+      expect(response.status).toBe(400);
+    }
+
     const ownerCommentsResponse = await fetch(
       `${origin}/universer-api/comment/unit/${opened.resource.unitId}/list?threadId=${encodeURIComponent(added.comment.threadId)}`,
       { headers: { cookie } }
@@ -1107,7 +1181,11 @@ describe("collaboration gateway", () => {
       comments: {
         [added.comment.threadId]: {
           replies: [
-            { content: "Gateway comment", userId: issued.view.user.id },
+            {
+              content: "Gateway comment",
+              userId: issued.view.user.id,
+              reactions: [{ emoji: "👍", count: 1, mine: true }],
+            },
           ],
         },
       },
@@ -1124,6 +1202,45 @@ describe("collaboration gateway", () => {
       displayName: "Gateway Viewer",
       password: "correct horse battery staple",
     });
+    const viewerCookieBeforeShare =
+      `${application.identity.cookieName}=${viewer.cookieValue}`;
+    const unauthorizedReactionResponse = await fetch(
+      `${origin}/universer-api/comment/unit/${opened.resource.unitId}/reaction`,
+      {
+        method: "POST",
+        headers: {
+          cookie: viewerCookieBeforeShare,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          memberId: "outsider-member",
+          unitId: opened.resource.unitId,
+          threadId: added.comment.threadId,
+          replyId: rootReplyId,
+          emoji: "👍",
+          active: true,
+        }),
+      }
+    );
+    expect(unauthorizedReactionResponse.status).toBe(403);
+    const unauthorizedAttachmentResponse = await fetch(
+      `${origin}/universer-api/comment/unit/${opened.resource.unitId}/add`,
+      {
+        method: "POST",
+        headers: {
+          cookie: viewerCookieBeforeShare,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          memberId: "outsider-member",
+          unitId: opened.resource.unitId,
+          content: "Outsider attachment",
+          mention: [],
+          attachments: ["file-1"],
+        }),
+      }
+    );
+    expect(unauthorizedAttachmentResponse.status).toBe(403);
     const unauthenticatedLinkSharingResponse = await fetch(
       `${origin}/api/nodes/${nodeId}/link-sharing`,
       {
