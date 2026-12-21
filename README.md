@@ -13,13 +13,15 @@
   <a href="#quick-start">Quick start</a> ·
   <a href="#connect-an-ai-assistant-mcp">MCP setup</a> ·
   <a href="apps/cli/README.md">CLI docs</a> ·
-  <a href="apps/workspace/README.md">Self-host</a>
+  <a href="apps/workspace/README.md">Self-host</a> ·
+  <a href="#community">Community</a>
 </p>
 
 <p>
   <a href="https://github.com/dream-num/officelab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License Apache-2.0"></a>
   <a href="https://www.npmjs.com/package/univer-workspace-cli"><img src="https://img.shields.io/npm/v/univer-workspace-cli?label=uvw%20cli" alt="uvw CLI npm version"></a>
   <a href="https://space.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-space.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
+  <a href="https://discord.gg/z3NKNT6D2f"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <br />
@@ -186,6 +188,10 @@ OfficeLab defaults to SQLite and local disk storage under `.data/`. For PostgreS
 - [HTML Views gallery](docs/html-view-showcase.md): ten built-in styles, live data binding, and visitor trial mode.
 - [Architecture](apps/workspace/docs/architecture.md): separation between product data, collaboration OT, and blob storage.
 - [Workspace CLI reference](apps/cli/README.md): full `repo`, `issue`, `pr`, and content command reference.
+
+## Community
+
+Join [Discord](https://discord.gg/z3NKNT6D2f), and follow [X](https://twitter.com/univerhq) or [YouTube](https://www.youtube.com/@dreamNum) for releases and demos.
 
 ## License
 

@@ -13,13 +13,15 @@
   <a href="#快速开始">快速开始</a> ·
   <a href="#连接-ai-助手mcp">MCP 接入</a> ·
   <a href="apps/cli/README.md">CLI 文档</a> ·
-  <a href="apps/workspace/README.zh-CN.md">私有部署</a>
+  <a href="apps/workspace/README.zh-CN.md">私有部署</a> ·
+  <a href="#社区与交流群">社区与交流群</a>
 </p>
 
 <p>
   <a href="https://github.com/dream-num/officelab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License Apache-2.0"></a>
   <a href="https://www.npmjs.com/package/univer-workspace-cli"><img src="https://img.shields.io/npm/v/univer-workspace-cli?label=uvw%20cli" alt="uvw CLI npm version"></a>
   <a href="https://space.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-space.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
+  <a href="https://discord.gg/z3NKNT6D2f"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <br />
@@ -186,6 +188,14 @@ pnpm workspace:dev:web
 - [HTML View 画廊与原理](docs/html-view-showcase.zh-CN.md)：10 套内置风格、实时表格双向绑定与访客试算模式。
 - [系统架构](apps/workspace/docs/architecture.md)：产品数据、协同 OT 与对象存储的边界划分。
 - [Workspace CLI 参考](apps/cli/README.md)：完整的 `repo`、`issue`、`pr` 与内容命令说明。
+
+## 社区与交流群
+
+加入 [Discord](https://discord.gg/z3NKNT6D2f) 参与讨论，关注 [X](https://twitter.com/univerhq) 或 [YouTube](https://www.youtube.com/@dreamNum) 获取版本动态与演示，也可以扫码加入 OfficeLab 交流群。
+
+<p>
+  <img src="docs/images/officelab/group-qrcode.png" width="220" alt="OfficeLab 交流群二维码" />
+</p>
 
 ## 许可证
 
