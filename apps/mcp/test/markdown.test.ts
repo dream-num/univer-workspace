@@ -14,7 +14,7 @@ import { runConversionJob } from "../src/executor/jobs/run.js";
 import { markdownCompileInput, opSpecs } from "../src/shared/executor-protocol.js";
 import { zeroCost } from "../src/shared/usage.js";
 import type { OpContext } from "../src/executor/context.js";
-import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "../src/executor/license.js";
+import { UNIVER_LICENSE } from "../src/executor/license.js";
 
 const sourceMap = [
   {
@@ -56,7 +56,7 @@ function context(fetcher = vi.fn<typeof fetch>()): OpContext {
       materialize: (input) =>
         runConversionJob(
           { kind: "markdown.materialize", ...input },
-          { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY },
+          { license: UNIVER_LICENSE },
           AbortSignal.timeout(10000),
           new URL("./fixtures/job-entry.mjs", import.meta.url),
         ),

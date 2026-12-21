@@ -13,6 +13,8 @@ servers:
 tags:
   - name: Session
     description: Browser login session bootstrap and logout.
+  - name: License
+    description: Browser runtime Univer License.
   - name: Authentication
     description: Password, Email code, GitHub, Google, Discord, and CLI browser authorization methods.
   - name: Users
@@ -72,6 +74,8 @@ paths:
     $ref: ./paths/views.yaml#/~1apps~1{nodeId}~1run
   /api/session:
     $ref: ./paths/auth.yaml#/~1api~1session
+  /api/univer-license:
+    $ref: ./paths/univer-license.yaml#/~1api~1univer-license
   /api/auth/authorize:
     $ref: ./paths/auth.yaml#/~1api~1auth~1authorize
   /api/auth/authorize/guest:

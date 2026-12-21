@@ -498,7 +498,9 @@ For license plans and prices, see [Univer pricing](https://univer.ai/pricing/).
 1. **When building the frontend**, set the `VITE_UNIVER_LICENSE` environment variable to the contents of `license.txt`. Rebuild the frontend when you change the license.
 2. **When starting the server**, set both environment variables. Set `UNIVER_LICENSE` to the contents of the same `license.txt` file and `UNIVER_LICENSE_KEY` to the contents of the matching `licenseKey.txt` file.
 
-If you also import or export Office files with the CLI, set `UNIVER_LICENSE` and `UNIVER_LICENSE_KEY` in the CLI environment.
+The CLI reads the runtime license from the configured Workspace server, caches it per origin, and
+falls back to the bundled development license offline. Set `UNIVER_LICENSE` in the CLI environment
+to override it.
 
 For the Docker build argument and container environment settings, see the [Docker deployment example](apps/workspace/README.md#docker).
 

@@ -25,7 +25,10 @@ const renderPageRoot = fileURLToPath(new URL("../render-runtime", import.meta.ur
 
 export function createRenderer(
   config: RendererConfig,
-  options: { createRuntime?: () => Promise<RenderRuntime>; logger?: Logger } = {},
+  options: {
+    createRuntime?: (license: string) => Promise<RenderRuntime>;
+    logger?: Logger;
+  } = {},
 ) {
   const logger = options.logger ?? pino({ level: config.LOG_LEVEL, redact: credentialRedactions });
   const metrics = new Registry();
@@ -45,13 +48,13 @@ export function createRenderer(
     help: "Render runtimes closed after a timeout or runtime failure.",
     registers: [metrics],
   });
-  const pool = new RuntimePool<RenderRuntime>({
+  const pool = new RuntimePool<RenderRuntime, string>({
     create:
       options.createRuntime ??
-      (() =>
+      ((license) =>
         createUniverRenderRuntime({
           renderPageRoot,
-          license: config.UNIVER_LICENSE ?? UNIVER_LICENSE,
+          license,
         })),
     max: config.RENDERER_MAX_RUNTIMES,
     queueTimeoutMs: config.RENDERER_QUEUE_TIMEOUT_MS,
@@ -79,9 +82,11 @@ export function createRenderer(
       const remainingMs = header.deadlineMs - (Date.now() - receivedAt);
       if (remainingMs <= 0) throw new DOMException("Renderer deadline elapsed", "TimeoutError");
       const input = spec.input.parse(header.input);
+      const license = config.UNIVER_LICENSE ?? header.license ?? UNIVER_LICENSE;
       const { value, cold } = await pool.run(
         (runtime, signal) => runOp(name, runtime, input, signal),
         AbortSignal.timeout(remainingMs),
+        license,
       );
       const meta: OpMeta = {
         executor: cold ? "cold_start" : "warm",
@@ -237,8 +242,13 @@ export function createRenderer(
     // The first measureText call has a short budget; launching one browser before traffic keeps it
     // from paying the Chromium start. A failure here only means the first request starts it instead.
     async warm() {
+      // Without a configured license the Executor sends the current runtime License with its first
+      // request. Warming with the bundled fallback would miss that pool context and leave a second
+      // idle browser behind.
+      const license = config.UNIVER_LICENSE;
+      if (license === undefined) return;
       await pool
-        .run(() => Promise.resolve())
+        .run(() => Promise.resolve(), undefined, license)
         .then(
           () => logger.info("Renderer runtime warmed"),
           (error: unknown) => logger.warn({ ...safeErrorFields(error) }, "Renderer warm-up failed"),

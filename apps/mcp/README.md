@@ -324,8 +324,14 @@ The gateway validates configuration before listening and retains a readonly conf
 | `RENDERER_QUEUE_TIMEOUT_MS` | `5000` | Renderer: maximum wait for a free runtime before a retryable `workspace-renderer-busy` |
 | `RENDERER_OPERATION_TIMEOUT_MS` | `25000` | Renderer: runtime launch and operation timeout. A timed-out runtime is closed and replaced |
 | `UNIVER_RENDER_BROWSER` | Image sets `/usr/bin/chromium` | Renderer: Chromium executable the render runtime launches |
-| `UNIVER_LICENSE`, `UNIVER_LICENSE_KEY` | Generated development pair | Executor runtime and Office conversion overrides. Startup requires both overrides or neither; only export jobs receive the pair. The renderer reads `UNIVER_LICENSE` only |
+| `UNIVER_LICENSE` | Generated development license | Executor runtime override. Without it, the executor reads the current runtime license from Workspace `GET /api/univer-license` at startup and every minute, keeping the generated license as fallback; the renderer reads its own `UNIVER_LICENSE` first and otherwise uses the license sent with the render request |
 | `LOG_LEVEL` | `info` | Pino level, including `debug`, `warn`, `error`, `fatal`, `trace`, and `silent` |
+
+The Workspace license endpoint serves only the runtime license. A configured `UNIVER_LICENSE`
+wins and disables the fetch. When the fetch fails, the executor retains the last license it
+received, starting from the generated development license; workers, conversion jobs and
+renderer runtimes created afterwards use the current value, while pooled runtimes keep the
+license they were created with.
 
 The identity origin appears in `whoami` and repository URLs and controls repository
 URL validation. `WORKSPACE_TRANSPORT_URL` can point to `host.docker.internal` for
@@ -856,7 +862,7 @@ Aborted transfers produce one info-level failure log.
 
 Office conversion runs in a fresh forked process per operation with advanced binary IPC.
 The parent resolves Workspace targets, exports UnitData and image bytes, and creates Units
-through Client Core. Import children receive only bytes and conversion options. Export children also receive the license pair.
+through Client Core. Import children receive only bytes and conversion options. Export children also receive the runtime license.
 Its explicit environment contains `NODE_ENV=production`, `NODE_OPTIONS=--disable-sigusr1`, `HOME`,
 `XDG_STATE_HOME` and `TMPDIR`. The last three point at a private per-job temporary directory that is removed after exit.
 It receives no session, grant, Workspace URL, internal token or inherited Node flags.

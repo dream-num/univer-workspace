@@ -31,8 +31,10 @@ import {
   WorkspaceUnitLayoutLintFeature,
   serializeWorkspaceRuntimeTarget,
   type SheetLensResult,
+  type WorkspacePrintPdfApplication,
   type WorkspaceRenderUnitLoadInput,
   type WorkspaceRuntimeScope,
+  type WorkspaceScreenshotApplication,
 } from "@univerjs/univer-workspace-client-core";
 import { isForkAddress, resolveUnitReference } from "@univerjs/univer-workspace-client-core/product";
 import type { Command } from "commander";
@@ -63,6 +65,7 @@ import {
 } from "./product-commands.js";
 import { createLifecycleCommands } from "./lifecycle-commands.js";
 import { workspaceDaemonIdentity } from "./runtime/daemon-identity.js";
+import { createWorkspaceUniverLicenseSource } from "./univer-license.js";
 import { WORKSPACE_CLI_VERSION } from "./version.js";
 
 export { DEFAULT_ORIGIN } from "./config.js";
@@ -144,9 +147,21 @@ export function createProgram(options: WorkspaceCliProgramOptions): Command {
   );
   const units = new WorkspaceUnitFeature(authenticatedHttp);
   const blobs = new WorkspaceBlobFeature(authenticatedHttp);
-  const license = resolveUniverLicense(options.env);
+  const fallbackLicense = resolveUniverLicense(options.env);
+  const licenseSource = createWorkspaceUniverLicenseSource({
+    env: options.env,
+    ...(options.fetcher === undefined ? {} : { fetcher: options.fetcher }),
+  });
+  const loadLicense = async () =>
+    await licenseSource.load(await auth.configuredOrigin());
   const compileMarkdown = new WorkspaceCompileMarkdownFeature({
-    materializer: new HeadlessWorkspaceDocumentMaterializer("Markdown", license),
+    materializer: {
+      materialize: async (input) =>
+        await new HeadlessWorkspaceDocumentMaterializer(
+          "Markdown",
+          await loadLicense(),
+        ).materialize(input),
+    },
     units,
     contentExecution,
   });
@@ -176,42 +191,85 @@ export function createProgram(options: WorkspaceCliProgramOptions): Command {
         input.unitId === undefined ? input : { ...input, scope: await readScope(input.unitId, input.scope) },
       ),
   };
-  const screenshot = new WorkspaceScreenshotFeature({
+  const screenshotOptions = {
     renderPageRoot: options.renderPageRoot,
-    license,
     env: options.env,
     loader: renderUnits,
     ...(options.createRenderRuntime === undefined
       ? {}
       : { createRuntime: options.createRenderRuntime }),
+  };
+  const screenshotBase = new WorkspaceScreenshotFeature({
+    ...screenshotOptions,
+    license: fallbackLicense,
   });
-  const printPdf = new WorkspacePrintPdfFeature({
+  const screenshot: WorkspaceScreenshotApplication = {
+    loadUnit: async (input) => await screenshotBase.loadUnit(input),
+    writeImages: async (input) => await screenshotBase.writeImages(input),
+    capture: async (input) =>
+      await new WorkspaceScreenshotFeature({
+        ...screenshotOptions,
+        license: await loadLicense(),
+      }).capture(input),
+  };
+  const printPdf: WorkspacePrintPdfApplication = {
+    print: async (input) =>
+      await new WorkspacePrintPdfFeature({
+        renderPageRoot: options.renderPageRoot,
+        license: await loadLicense(),
+        env: options.env,
+        loader: renderUnits,
+        ...(options.createPrintPdfRuntime === undefined
+          ? {}
+          : { createRuntime: options.createPrintPdfRuntime }),
+      }).print(input),
+  };
+  const layoutLintOptions = {
     renderPageRoot: options.renderPageRoot,
-    license,
-    env: options.env,
-    loader: renderUnits,
-    ...(options.createPrintPdfRuntime === undefined
-      ? {}
-      : { createRuntime: options.createPrintPdfRuntime }),
-  });
-  const unitLayoutLint = new WorkspaceUnitLayoutLintFeature({
-    renderPageRoot: options.renderPageRoot,
-    license,
     env: options.env,
     loader: renderUnits,
     ...(options.createLayoutRuntime === undefined
       ? {}
       : { createRuntime: options.createLayoutRuntime }),
+  };
+  const layoutLintBase = new WorkspaceUnitLayoutLintFeature({
+    ...layoutLintOptions,
+    license: fallbackLicense,
   });
-  const compileSvg = new WorkspaceCompileSvgFeature({
+  const unitLayoutLint: Pick<WorkspaceUnitLayoutLintFeature, "lint" | "loadUnit"> = {
+    loadUnit: async (input) => await layoutLintBase.loadUnit(input),
+    lint: () => ({
+      lint: async (input) => {
+        const feature = new WorkspaceUnitLayoutLintFeature({
+          ...layoutLintOptions,
+          license: await loadLicense(),
+        });
+        return await feature.lint().lint(input);
+      },
+    }),
+  };
+  const compileSvgOptions = {
     contentExecution,
     renderPageRoot: options.renderPageRoot,
-    license,
     env: options.env,
     ...(options.createTextMeasureRuntime === undefined
       ? {}
       : { createRuntime: options.createTextMeasureRuntime }),
+  };
+  const compileSvgBase = new WorkspaceCompileSvgFeature({
+    ...compileSvgOptions,
+    license: fallbackLicense,
   });
+  const compileSvg: Pick<WorkspaceCompileSvgFeature, "compile" | "apply"> = {
+    apply: async (input) => await compileSvgBase.apply(input),
+    compile: async (input) =>
+      input.estimateTextSize === true
+        ? await compileSvgBase.compile(input)
+        : await new WorkspaceCompileSvgFeature({
+            ...compileSvgOptions,
+            license: await loadLicense(),
+          }).compile(input),
+  };
   const commands = [
     ...createLifecycleCommands({ config: options.config, control: daemonControl }),
     createApiCommand({ reference: createStandardApiReference() }),

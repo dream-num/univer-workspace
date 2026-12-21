@@ -71,6 +71,7 @@ export interface WorkspaceContentRuntimeOptions {
     caller?: WorkspaceRuntimeCaller,
   ) => Promise<string | undefined> | string | undefined;
   readonly resolveLicense: (
+    target: WorkspaceRuntimeTarget,
     caller?: WorkspaceRuntimeCaller,
   ) => Promise<string | undefined> | string | undefined;
   readonly reuseWorker?: (
@@ -633,7 +634,7 @@ async function resolveWorkerInit(
   }
   let license: string | undefined;
   try {
-    license = await options.resolveLicense(caller);
+    license = await options.resolveLicense(target, caller);
   } catch {
     throw workspaceError("workspace-license-required", "Univer license is required.");
   }

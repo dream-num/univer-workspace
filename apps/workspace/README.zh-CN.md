@@ -102,7 +102,7 @@ Ask 模式的常规调用使用 `[read]`，Auto 模式使用 `[read, write]`。A
 
 ## Docker
 
-本机试用可以使用内置开发许可证。在自己的域名上部署时，先取得覆盖该域名的许可证，方案和购买入口见 [Univer 定价页](https://univer.ai/pricing/)。
+本机试用时，内置开发许可证覆盖 `localhost` 和 `127.0.0.1`。将 `server/src/integrations/univer/derivative-manifest.txt` 中的占位内容替换为发布流水线签发的产品声明后，服务端会使用 Univer License Derivatives 服务登记当前安装，并自动续签共享开发许可证；内置开发许可证作为兜底保留。设置 `UNIVER_DERIVATIVE_LICENSE_ENABLED=false` 可关闭这一行为。在自己的域名上部署时，先取得覆盖该域名的许可证，方案和购买入口见 [Univer 定价页](https://univer.ai/pricing/)。
 
 使用自己的许可证时，先在终端中设置环境变量 `VITE_UNIVER_LICENSE`，值为 `license.txt` 的文件内容。在仓库根目录执行以下命令，通过 `--build-arg` 将许可证传给前端构建。
 

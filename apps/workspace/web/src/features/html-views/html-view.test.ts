@@ -27,7 +27,7 @@ vi.mock("../../shared/api/client", () => ({ api: { GET: mocks.GET, POST: mocks.P
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: { authenticated: true, user: { id: "owner", displayName: "Owner" } } }) }));
 vi.mock("@tanstack/react-router", () => ({ useBlocker: vi.fn() }));
 vi.mock("../auth", () => ({ sessionQueryOptions: {}, anonymousUser: {} }));
-vi.mock("../editor", () => ({ withWorkspaceSnapshotServerOverride: mocks.override, resolveUniverLicense: () => "", resolveCollaborationConfig: mocks.collaboration }));
+vi.mock("../editor", () => ({ withWorkspaceSnapshotServerOverride: mocks.override, loadUniverLicense: async () => "", resolveCollaborationConfig: mocks.collaboration }));
 vi.mock("../editor/preview", () => ({ NATIVE_PREVIEW_CHANNEL: "native-preview" }));
 vi.mock("@univerjs/univer-workspace-html-viewer", () => ({ WorkspaceHtmlViewer: mocks.render }));
 vi.mock(mocks.core, async (original) => ({

@@ -457,7 +457,7 @@ CLI package 与 Workspace 部署基于同一份源码，各自独立交付。
 1. **构建前端时**，设置环境变量 `VITE_UNIVER_LICENSE`，值为 `license.txt` 的文件内容。更换许可证后需重新构建前端。
 2. **启动服务端时**，同时设置两个环境变量。将 `UNIVER_LICENSE` 设为同一份 `license.txt` 的文件内容，将 `UNIVER_LICENSE_KEY` 设为配套的 `licenseKey.txt` 的文件内容。
 
-如果还通过 CLI 导入导出 Office 文件，请在运行 CLI 的环境中也设置 `UNIVER_LICENSE` 和 `UNIVER_LICENSE_KEY`。
+CLI 会从已配置的 Workspace 服务端读取运行时许可证，按 origin 缓存，并在离线时回退到内置开发许可证。如需覆盖，可在运行 CLI 的环境中设置 `UNIVER_LICENSE`。
 
 使用 Docker 部署时，构建参数和容器环境变量的传入方式见 [Docker 部署示例](apps/workspace/README.zh-CN.md#docker)。
 

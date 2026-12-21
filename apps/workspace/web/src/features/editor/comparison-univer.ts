@@ -28,7 +28,7 @@ import type {
 } from "@univerkit/unit-comparison-viewer";
 import { EMPTY } from "rxjs";
 import type { AppLanguage } from "../../shared/i18n";
-import { resolveUniverLicense } from "./features/univer-license";
+import { loadUniverLicense } from "./features/univer-license";
 
 interface ComparisonRenderingDefinition {
   readonly licenseProvidedByPreset?: boolean;
@@ -43,7 +43,7 @@ export const createComparisonUniver: UnitComparisonUniverFactory = async (
   options.container.id ||= `workspace-comparison-pane-${Math.random()
     .toString(36)
     .slice(2)}`;
-  const license = resolveUniverLicense();
+  const license = await loadUniverLicense();
   const language =
     options.locale === LocaleType.ZH_CN ? "zh-CN" : "en-US";
   const definition = await loadComparisonRenderingDefinition(

@@ -434,8 +434,10 @@ blocks remain outside the replacement. Native block IDs and boundaries are check
 
 ## License policy
 
-Set `UNIVER_LICENSE` to a non-empty value to override the bundled runtime license. Office
-import and export also verify the license with `UNIVER_LICENSE_KEY`; override both together.
+The CLI reads the current Univer runtime license from the configured Workspace origin at
+`/api/univer-license`, caches it per origin under the Workspace CLI home, and falls back to the
+bundled development license when the endpoint is unavailable or the server predates it. Set
+`UNIVER_LICENSE` to a non-empty value to override this lookup and the bundled fallback.
 
 ## Debugging
 

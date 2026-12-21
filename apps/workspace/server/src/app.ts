@@ -26,6 +26,14 @@ import {
 } from "./integrations/univer/unit-store.js";
 import { protocolUser } from "./integrations/univer/protocol-user.js";
 import { createWorktreeBackend } from "./integrations/univer/worktree-store.js";
+import {
+  BUNDLED_UNIVER_LICENSE,
+} from "./integrations/univer/univer-license.js";
+import {
+  createUniverLicenseProvider,
+  type UniverLicenseProvider,
+} from "./integrations/univer/univer-license-provider.js";
+import { createUniverLicenseRouter } from "./integrations/univer/univer-license.router.js";
 import type { BlobStore } from "./integrations/blob/blob-store.js";
 import { createBlobStore } from "./integrations/blob/create-blob-store.js";
 import {
@@ -188,6 +196,8 @@ export function createWorkspaceApplication(
     readonly oauthStateSecret?: string;
     readonly fetchClientMetadataDocument?: FetchClientMetadataDocument;
     readonly guestAuthorizationCapacity?: number;
+    /** An injected provider remains owned by the caller. */
+    readonly univerLicenseProvider?: UniverLicenseProvider;
   } = {},
 ): WorkspaceApplication {
   const oauthStateSecret =
@@ -198,6 +208,13 @@ export function createWorkspaceApplication(
   const emailSender =
     dependencies.emailSender ??
     (config.emailAuth ? createEmailSender(config.emailAuth) : null);
+  const univerLicenseProvider =
+    dependencies.univerLicenseProvider ??
+    createUniverLicenseProvider({
+      credentials: config.univerLicense ?? BUNDLED_UNIVER_LICENSE,
+      derivative: config.univerDerivativeLicense ?? null,
+    });
+  const ownsUniverLicenseProvider = dependencies.univerLicenseProvider === undefined;
   const identityRepository = repositories.identity;
   const sessionSockets = createSessionSockets(async (sessionId, userId) => {
     const session = await identityRepository.findSession(sessionId);
@@ -240,7 +257,7 @@ export function createWorkspaceApplication(
     (collaboration = createCollaborationRuntime(
       collaborationDatabase,
       {
-        ...(config.univerLicense ? { license: config.univerLicense } : {}),
+        license: univerLicenseProvider.current(),
         ...(dependencies.unitRuntimeExecutionMode
           ? { executionMode: dependencies.unitRuntimeExecutionMode }
           : {}),
@@ -256,6 +273,17 @@ export function createWorkspaceApplication(
         },
       }
     )).unitStore;
+  const unsubscribeUniverLicense = collaboration
+    ? (() => {
+        const runtime = collaboration;
+        return univerLicenseProvider.subscribe((credentials) => {
+          runtime.service.license.update({
+            license: credentials.license,
+            licenseKey: credentials.licenseKey,
+          });
+        });
+      })()
+    : undefined;
   const unitSnapshotStore =
     dependencies.unitSnapshotStore ??
     collaboration?.unitSnapshotStore ??
@@ -403,7 +431,7 @@ export function createWorkspaceApplication(
     forks,
     snapshots: unitSnapshotStore,
     store: blobStore,
-    ...(config.univerLicense ? { license: config.univerLicense } : {}),
+    license: () => univerLicenseProvider.current(),
   });
   const collaborationGateway: CollaborationGateway | null = collaboration
     ? createCollaborationGateway({
@@ -519,6 +547,7 @@ export function createWorkspaceApplication(
       budget: access.budget,
     })
   );
+  app.use("/api", createUniverLicenseRouter({ license: univerLicenseProvider }));
   app.use(
     "/api/auth",
     createOAuthAuthorizationRouter({
@@ -605,7 +634,10 @@ export function createWorkspaceApplication(
     univerAssets,
     exchange,
     initialize() {
-      initialization ??= identity.initialize();
+      initialization ??= (async () => {
+        await identity.initialize();
+        await univerLicenseProvider.initialize();
+      })();
       return initialization;
     },
     attachWebSocket(server) {
@@ -627,7 +659,12 @@ export function createWorkspaceApplication(
         }
       } finally {
         try {
-          await exchange.dispose();
+          try {
+            unsubscribeUniverLicense?.();
+            if (ownsUniverLicenseProvider) await univerLicenseProvider.dispose();
+          } finally {
+            await exchange.dispose();
+          }
         } finally {
           try {
             await collaboration?.dispose();

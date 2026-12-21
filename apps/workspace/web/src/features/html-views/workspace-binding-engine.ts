@@ -7,7 +7,7 @@ import { UniverEmbedPlugin } from "@univerjs-pro/embed";
 import { SnapshotService } from "@univerjs-pro/collaboration";
 import { IUniverInstanceService, UniverInstanceType, type Univer, type Workbook } from "@univerjs/core";
 import { createWorkspaceReferencedUnitProviderRegistration, type WorkspaceReferenceHostContext } from "@univerjs/univer-workspace-reference-provider";
-import { withWorkspaceSnapshotServerOverride, resolveUniverLicense, resolveCollaborationConfig } from "../editor";
+import { withWorkspaceSnapshotServerOverride, loadUniverLicense, resolveCollaborationConfig } from "../editor";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
 
@@ -71,6 +71,8 @@ export async function createWorkspaceBindingEngine(
     ? { view: { kind: "worktree", worktreeId: worktree.id }, mappedUnitIds: worktree.units.map((unit) => unit.unitId) }
     : { view: { kind: "trunk" } };
   signal.throwIfAborted();
+  const license = await loadUniverLicense();
+  signal.throwIfAborted();
   let runtime: Univer | undefined;
   const engine = await createWorkspaceHtmlEngine(
     {
@@ -80,7 +82,7 @@ export async function createWorkspaceBindingEngine(
       translateError,
       canEdit,
       user,
-      license: resolveUniverLicense(),
+      license,
       collaborationClientConfig: {
         wsSessionTicketUrl: "/universer-api/user/session-ticket",
         authzUrl: "/universer-api/authz",
