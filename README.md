@@ -30,6 +30,9 @@
 
 ---
 
+> [!NOTE]
+> Looking for the previous **Univer Workspace** repository? Its final snapshot is archived read-only on the [`archive/univer-workspace`](https://github.com/dream-num/officelab/tree/archive/univer-workspace) branch.
+
 Most AI office workflows break in one of two ways. Either the agent dumps static `.xlsx` and `.pptx` files into chat that immediately go stale, or it writes directly into shared documents with no review gate.
 
 OfficeLab is an open-source collaborative office workspace built on [Univer](https://github.com/dream-num/univer). Teams organize Sheets, Docs, Slides, Bases, Boards, and live HTML pages inside GitHub-style repositories. AI agents connect over MCP or the `uvw` CLI, edit files in isolated Worktrees backed by the real formula and document engine, and submit pull requests for people to diff and merge.
