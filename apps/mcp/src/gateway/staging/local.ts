@@ -236,13 +236,13 @@ export class LocalStagingStore implements StagingStore {
       });
     }
   }
-  private link(object: StagingObject, token: string, page = false): string {
+  private link(object: StagingObject, token: string, page = false, publicUrl = this.publicUrl): string {
     const path = `/mcp/files/${object.kind}s/${object.id}${page ? "/page" : ""}`;
-    const url = new URL(path, this.publicUrl);
+    const url = new URL(path, publicUrl);
     url.searchParams.set("token", token);
     return url.href;
   }
-  async createUpload(owner: string, value: UploadInput) {
+  async createUpload(owner: string, value: UploadInput, publicUrl?: string) {
     await this.ready;
     const input = uploadInputSchema.parse(value);
     if (
@@ -282,8 +282,8 @@ export class LocalStagingStore implements StagingStore {
     return {
       upload: {
         upload_id: object.id,
-        upload_url: this.link(object, token),
-        page_url: this.link(object, token, true),
+        upload_url: this.link(object, token, false, publicUrl),
+        page_url: this.link(object, token, true, publicUrl),
         expires_at: new Date(createdAt + LINK_TTL).toISOString(),
         max_bytes: Math.min(input.size ?? this.limits[input.purpose], this.limits[input.purpose]),
       },
@@ -426,6 +426,7 @@ export class LocalStagingStore implements StagingStore {
     mediaType: string;
     size?: number;
     content: AsyncIterable<Uint8Array>;
+    publicUrl?: string;
   }) {
     await this.ready;
     const token = randomBytes(32).toString("hex");
@@ -451,7 +452,7 @@ export class LocalStagingStore implements StagingStore {
       await this.metadata(object);
       const ready = await this.lock(object.id, () => this.write(object, input.content, input.size));
       return {
-        url: this.link(ready, token),
+        url: this.link(ready, token, false, input.publicUrl),
         expires_at: new Date(ready.expiresAt).toISOString(),
         file_name: ready.fileName,
         media_type: ready.mediaType,

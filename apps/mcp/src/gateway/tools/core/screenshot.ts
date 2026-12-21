@@ -80,6 +80,7 @@ export const screenshotTool = acceptUnitLink(acceptForkAddress(executorTool({
       const content = bytes.subarray(offset, offset + image.size);
       const download = await store.createDownload({
         owner: context.user.id,
+        ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
         fileName: image.name,
         mediaType: image.mediaType,
         size: image.size,

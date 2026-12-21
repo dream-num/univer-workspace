@@ -562,7 +562,7 @@ D4 接受在服务端执行模型生成的代码。CLI 里这些代码跑在用�
 | `PORT`、`HOST` | 全部 | 监听地址 |
 | `WORKSPACE_ORIGIN` | 网关、执行层 | 身份 origin，用于展示和解析 URL，例如 `https://space.univer.ai` |
 | `WORKSPACE_TRANSPORT_URL` | 网关、执行层 | 实际请求地址，默认等于 `WORKSPACE_ORIGIN` |
-| `MCP_PUBLIC_URL` | 网关 | MCP 的公网地址，例如 `https://space.univer.ai/mcp` |
+| `MCP_PUBLIC_URL` | 网关 | MCP 的公网地址，例如 `https://space.univer.ai/mcp`；同一网关服务多个源地址时，用逗号分隔每个源地址的 `/mcp` 地址，第一个作为启动默认值 |
 | `MCP_EXECUTOR_URLS`、`MCP_RENDERER_URL` | 网关、执行层 | 内部服务地址 |
 | `MCP_EXECUTOR_TOKEN` | 网关、执行层 | 网关调用执行层（含 capability discovery）的令牌，至少 32 字符。网关与 `MCP_EXECUTOR_URLS` 同时设置或同时不设；执行层必填 |
 | `MCP_RENDERER_TOKEN` | 执行层、渲染服务 | 执行层调用渲染服务的令牌，至少 32 字符。执行层与 `MCP_RENDERER_URL` 同时设置或同时不设，且必须与 `MCP_EXECUTOR_TOKEN` 不同；渲染服务必填，网关不持有 |

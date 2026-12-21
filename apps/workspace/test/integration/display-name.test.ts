@@ -7,6 +7,8 @@ import { createGoogleOAuthProvider } from "../../server/src/modules/identity/goo
 import { createIdentityModule } from "../../server/src/modules/identity/index.js";
 import { createSqliteTestApplication, type SqliteTestApplication } from "../support/sqlite/test-application.js";
 
+const OAUTH_ORIGIN = "https://workspace.example.test";
+
 const BOT_KEY = "test-discord-bot-api-key-at-least-32-characters";
 const applications: SqliteTestApplication[] = [];
 const servers: Server[] = [];
@@ -170,17 +172,18 @@ describe("display names", () => {
       const identity = createIdentityModule({
         repository: createSqliteRepositories(database).identity,
         sessionTtlMs: 60_000,
-        googleOAuthProvider: createGoogleOAuthProvider({ clientId: "client", clientSecret: "secret", callbackUrl: "https://workspace.example.test/api/auth/google/callback" }),
+        googleOAuthProvider: createGoogleOAuthProvider({ clientId: "client", clientSecret: "secret", callbackUrls: [OAUTH_ORIGIN + "/api/auth/google/callback"] }),
         oauthStateSecret: "test-oauth-state-secret",
       });
       await identity.initialize();
-      const login = await identity.startGoogleOAuth({ intent: "login", returnTo: "/", cookieHeader: undefined });
+      const login = await identity.startGoogleOAuth({ intent: "login", returnTo: "/", cookieHeader: undefined, origin: OAUTH_ORIGIN });
       const finished = await identity.finishGoogleOAuth({
         code: "code",
         state: new URL(login.authorizationUrl).searchParams.get("state"),
         providerError: undefined,
         oauthCookieHeader: `${identity.googleOAuthCookieName}=${login.cookieValue}`,
         sessionCookieHeader: undefined,
+        origin: OAUTH_ORIGIN,
       });
       expect(finished.issuedSession?.view.user).toMatchObject({ username: "alice.example", displayName: "alice.example" });
       expect(database.connection.prepare("SELECT name FROM spaces WHERE type = 'personal'").all().map(({ name }) => name))

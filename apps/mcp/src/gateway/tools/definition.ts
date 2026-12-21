@@ -40,6 +40,8 @@ export interface ToolContext {
   readonly user: WorkspaceSubject;
   readonly requestId: string;
   readonly identityOrigin: string;
+  /** The public MCP endpoint the current request reached; staged links stay on that origin. */
+  readonly mcpPublicUrl?: string;
   readonly skills?: Promise<WorkspaceSkills>;
   readonly resources: () => ResourceLibrary;
   readonly scopes: ReadonlySet<ToolScope>;

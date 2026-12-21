@@ -38,18 +38,18 @@ export interface WorkspaceConfig {
   readonly githubOAuth?: {
     readonly clientId: string;
     readonly clientSecret: string;
-    readonly callbackUrl: string;
+    readonly callbackUrls: readonly string[];
     readonly allowedOrganizations: readonly string[];
   } | null;
   readonly googleOAuth?: {
     readonly clientId: string;
     readonly clientSecret: string;
-    readonly callbackUrl: string;
+    readonly callbackUrls: readonly string[];
   } | null;
   readonly discordOAuth?: {
     readonly clientId: string;
     readonly clientSecret: string;
-    readonly callbackUrl: string;
+    readonly callbackUrls: readonly string[];
   } | null;
   readonly oauthClients: OAuthClientConfig | null;
   /** MCP OAuth for dynamically registered clients; null (the default) disables it. */
@@ -354,7 +354,7 @@ function googleConfig(
 ): {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
 } | null {
   const values = [
     environment.GOOGLE_CLIENT_ID,
@@ -370,7 +370,11 @@ function googleConfig(
   return {
     clientId: values[0]!,
     clientSecret: values[1]!,
-    callbackUrl: new URL(values[2]!).toString(),
+    callbackUrls: oauthCallbackUrls(
+      values[2]!,
+      "GOOGLE_CALLBACK_URL",
+      "/api/auth/google/callback"
+    ),
   };
 }
 
@@ -379,7 +383,7 @@ function discordConfig(
 ): {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
 } | null {
   const values = [
     environment.DISCORD_CLIENT_ID,
@@ -395,7 +399,11 @@ function discordConfig(
   return {
     clientId: values[0]!,
     clientSecret: values[1]!,
-    callbackUrl: new URL(values[2]!).toString(),
+    callbackUrls: oauthCallbackUrls(
+      values[2]!,
+      "DISCORD_CALLBACK_URL",
+      "/api/auth/discord/callback"
+    ),
   };
 }
 
@@ -404,7 +412,7 @@ function githubConfig(
 ): {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
   readonly allowedOrganizations: readonly string[];
 } | null {
   const allowedOrganizations = githubAllowedOrganizations(
@@ -426,13 +434,56 @@ function githubConfig(
       "GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and GITHUB_CALLBACK_URL must be configured together"
     );
   }
-  const callbackUrl = new URL(values[2]!).toString();
   return {
     clientId: values[0]!,
     clientSecret: values[1]!,
-    callbackUrl,
+    callbackUrls: oauthCallbackUrls(
+      values[2]!,
+      "GITHUB_CALLBACK_URL",
+      "/api/auth/github/callback"
+    ),
     allowedOrganizations,
   };
+}
+
+/**
+ * Comma-separated callback URLs registered at one provider. One deployment can serve several
+ * origins, so each origin selects its own exact callback URL. Origins must be distinct because a
+ * request origin can select only one callback URL.
+ */
+function oauthCallbackUrls(
+  value: string,
+  environmentName: string,
+  callbackPath: string
+): string[] {
+  const urls: string[] = [];
+  const origins = new Set<string>();
+  for (const item of value.split(",").map((entry) => entry.trim()).filter((entry) => entry !== "")) {
+    const invalid = new Error(
+      `${environmentName} must be a comma-separated list of http or https callback URLs with the path ${callbackPath}, without credentials, query, or fragment`
+    );
+    if (!URL.canParse(item)) throw invalid;
+    const url = new URL(item);
+    if (
+      (url.protocol !== "https:" && url.protocol !== "http:") ||
+      url.username ||
+      url.password ||
+      url.search ||
+      url.hash ||
+      url.pathname !== callbackPath
+    ) {
+      throw invalid;
+    }
+    if (origins.has(url.origin)) {
+      throw new Error(`${environmentName} must use a distinct origin for each callback URL`);
+    }
+    origins.add(url.origin);
+    urls.push(url.toString());
+  }
+  if (urls.length === 0) {
+    throw new Error(`${environmentName} must list at least one callback URL`);
+  }
+  return urls;
 }
 
 function githubAllowedOrganizations(value: string | undefined): string[] {

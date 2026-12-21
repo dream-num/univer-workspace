@@ -283,7 +283,7 @@ The gateway validates configuration before listening and retains a readonly conf
 | `PORT` | `3000` | TCP port, from 1 through 65535 |
 | `WORKSPACE_ORIGIN` | Required | HTTP(S) identity origin without a path or credentials |
 | `WORKSPACE_TRANSPORT_URL` | `WORKSPACE_ORIGIN` | HTTP(S) transport origin. Used only to send requests |
-| `MCP_PUBLIC_URL` | Gateway only | HTTP(S) endpoint URL ending in `/mcp` |
+| `MCP_PUBLIC_URL` | Gateway only | One or more comma-separated HTTP(S) endpoint URLs ending in `/mcp`, one per host that reaches this gateway. The first is canonical for startup defaults |
 | `METRICS_TOKEN` | Unset | Bearer token for `/metrics`. Unset or empty hides the endpoint |
 | `MCP_SYNC_BUDGET_MS` | `30000` | Import/export synchronous wait in milliseconds, 1 through 30000. Test and operations knob; lower it to force job polling without a large fixture |
 | `MCP_MAX_CONNECTIONS` | `1024` | Maximum simultaneous gateway TCP connections per replica |
@@ -337,6 +337,12 @@ The identity origin appears in `whoami` and repository URLs and controls reposit
 URL validation. `WORKSPACE_TRANSPORT_URL` can point to `host.docker.internal` for
 Docker Desktop without changing those identities.
 
+When one gateway serves several origins, set `MCP_PUBLIC_URL` to each origin's `/mcp`
+URL separated by commas. The matching Host selects the protected resource, the
+token-exchange `resource`, the origin of generated upload and download links, and
+the Workspace origin used in browser links returned by tools. The first URL keeps
+`WORKSPACE_ORIGIN` as its Workspace origin.
+
 ## Endpoints and tools
 
 | Endpoint | Behavior |
@@ -344,11 +350,11 @@ Docker Desktop without changing those identities.
 | `GET /healthz` | Returns 200 without contacting Workspace |
 | `GET /readyz` | No bearer required. Returns 200 when applicable checks pass, otherwise 503. JSON contains `status` and `checks` with `workspace`, `token_exchange` when OAuth is configured, and `executor` when configured, each `ok` or `failed`. Workspace checks use `WORKSPACE_TRANSPORT_URL` with two-second timeouts. The `token_exchange` check posts a token-exchange request with the gateway client credentials and no subject token, and passes only on `invalid_request`: Workspace returns that after it accepts the credentials and the exchange permission, before any token lookup, so a wrong `MCP_OAUTH_CLIENT_SECRET` makes the gateway unready. Until a compatible executor has been recorded since gateway startup, the executor check awaits discovery with its existing five-second timeout. Once recorded, this check stays ready even after executors stop or change version. Checks run concurrently. Responses use `Cache-Control: no-store` and contain no upstream details |
 | `GET /metrics` | Prometheus text with a matching bearer token. Returns 404 when unset, or 401 with `WWW-Authenticate: Bearer` on mismatch |
-| `GET /.well-known/oauth-protected-resource` and `/mcp` suffix | RFC 9728 metadata `{ resource: MCP_PUBLIC_URL, authorization_servers: [WORKSPACE_ORIGIN], scopes_supported, bearer_methods_supported }`. No authentication, `Cache-Control: public, max-age=300` |
+| `GET /.well-known/oauth-protected-resource` and `/mcp` suffix | RFC 9728 metadata for the `MCP_PUBLIC_URL` matching `Host`: `{ resource: <matched URL>, authorization_servers: [WORKSPACE_ORIGIN], scopes_supported, bearer_methods_supported }`. No authentication, `Cache-Control: public, max-age=300` |
 | `PUT /mcp/files/uploads/{id}?token=...` | Capability upload, 10-minute link; optional Content-Length, optional size upper limit, single successful PUT |
 | `GET /mcp/files/uploads/{id}/page?token=...` | Static browser upload page, same capability and expiry, strict CSP |
 | `GET /mcp/files/downloads/{id}?token=...` | 15-minute capability download, attachment and sandbox headers, private/no-store |
-| `/mcp` | MCP Streamable HTTP. Validates Host, optional Origin, bearer authentication, and toolset selection before SDK dispatch |
+| `/mcp` | MCP Streamable HTTP. Validates that Host matches one configured `MCP_PUBLIC_URL` and, when present, Origin matches that URL's origin; then bearer authentication and toolset selection before SDK dispatch |
 | Other paths | Returns 404 |
 
 `/mcp` defaults to `core`. Use `?toolsets=core,files,admin` to select groups or
@@ -702,7 +708,7 @@ compact `json` value on a new line when present. Running jobs and truncated
 `execute` results put their note on the first line before the JSON. Images follow
 the text block.
 Authentication failures return HTTP 401 and
-`WWW-Authenticate: Bearer resource_metadata="<public origin>/.well-known/oauth-protected-resource/mcp"`,
+`WWW-Authenticate: Bearer resource_metadata="<matched public origin>/.well-known/oauth-protected-resource/mcp"`,
 adding `error="invalid_token"` when a presented bearer is rejected. Both this 401 and protected-resource
 metadata carry `Access-Control-Allow-Origin: *`; the 401 also exposes `WWW-Authenticate`.
 The CORS headers make protected-resource metadata readable from browsers. Cross-origin browser calls
@@ -808,11 +814,12 @@ pnpm --filter @univerjs/univer-workspace-mcp build
 
 ## File staging
 
-`MCP_PUBLIC_URL` must have the pathname `/mcp`. File routes use the `/mcp/files/` prefix.
+Each `MCP_PUBLIC_URL` must have the pathname `/mcp`. File routes use the `/mcp/files/` prefix.
 File routes keep the public Host check and authenticate with a 256-bit capability token
 instead of the MCP bearer. Only its SHA-256 is persisted. Anyone holding a link can use it;
 keep links private. Authenticated tools can consume only the caller's ready uploads of the
-matching purpose. A foreign upload is reported as not found. Consumption retains the upload
+matching purpose. Generated upload, page and download links use the matched public URL, so
+they stay on the host the client reached. A foreign upload is reported as not found. Consumption retains the upload
 for idempotent retries until its one-hour expiry. Workspace remains the permission authority.
 
 `blob` accepts any syntactically valid media type. `office-import` accepts the OpenXML

@@ -104,8 +104,44 @@ describe("Google OAuth configuration", () => {
     expect(config.googleOAuth).toEqual({
       clientId: "client-id",
       clientSecret: "client-secret",
-      callbackUrl: "https://workspace.example.test/api/auth/google/callback",
+      callbackUrls: ["https://workspace.example.test/api/auth/google/callback"],
     });
+  });
+
+  it("accepts one callback URL per deployment origin", () => {
+    const config = loadConfig({
+      GOOGLE_CLIENT_ID: "client-id",
+      GOOGLE_CLIENT_SECRET: "client-secret",
+      GOOGLE_CALLBACK_URL: [
+        "https://one.example.test/api/auth/google/callback",
+        "https://two.example.test/api/auth/google/callback",
+      ].join(","),
+    });
+
+    expect(config.googleOAuth?.callbackUrls).toEqual([
+      "https://one.example.test/api/auth/google/callback",
+      "https://two.example.test/api/auth/google/callback",
+    ]);
+  });
+
+  it("rejects callback URLs for the same origin or the wrong callback path", () => {
+    const base = {
+      GOOGLE_CLIENT_ID: "client-id",
+      GOOGLE_CLIENT_SECRET: "client-secret",
+    };
+    expect(() =>
+      loadConfig({
+        ...base,
+        GOOGLE_CALLBACK_URL:
+          "https://one.example.test/api/auth/google/callback,https://one.example.test/api/auth/google/callback",
+      }),
+    ).toThrow("GOOGLE_CALLBACK_URL must use a distinct origin for each callback URL");
+    expect(() =>
+      loadConfig({
+        ...base,
+        GOOGLE_CALLBACK_URL: "https://one.example.test/callback",
+      }),
+    ).toThrow("GOOGLE_CALLBACK_URL must be a comma-separated list");
   });
 
   it("rejects a partial Google OAuth configuration", () => {

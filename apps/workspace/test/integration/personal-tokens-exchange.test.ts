@@ -551,6 +551,7 @@ function exchange(
 
 function fakeProvider(name: string) {
   return {
+    callbackUrlFor: (origin: string) => `${origin}/api/auth/${name}/callback`,
     authorizationUrl: ({ state }: { state: string }) => `https://${name}.example.test/authorize?state=${state}`,
     exchangeCode: async () => ({ subject: `${name}-subject`, username: `${name}-user`, displayName: name, avatarUrl: null }),
   };

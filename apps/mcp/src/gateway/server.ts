@@ -72,6 +72,12 @@ interface RequestState {
   jobUsage?: { completion: Promise<ToolResult> | undefined };
 }
 
+interface PublicMcpEndpoint {
+  /** Exact configured URL; it is the RFC 8707 resource and the staging link base. */
+  readonly href: string;
+  readonly url: URL;
+}
+
 // The SDK would reject invalid arguments with plain text before the callback runs. Keep the precise schema for
 // tools/list and let the callback validate, so every tool returns the same structured argument error.
 function advertiseOnly(schema: z.ZodObject): z.ZodObject {
@@ -101,7 +107,23 @@ export function createGateway(
       level: config.LOG_LEVEL,
       redact: credentialRedactions,
     });
-  const staging = new LocalStagingStore(config.MCP_STAGING_DIRECTORY, config.MCP_PUBLIC_URL, {
+  const publicEndpoints: readonly PublicMcpEndpoint[] = config.MCP_PUBLIC_URLS.map((href) => ({
+    href,
+    url: new URL(href),
+  }));
+  const canonicalEndpoint = publicEndpoints[0]!;
+  const endpointByHost = new Map(
+    publicEndpoints.map((endpoint) => [endpoint.url.host, endpoint]),
+  );
+  const endpointForHost = (host: string | null | undefined) =>
+    host ? (endpointByHost.get(host.toLowerCase()) ?? null) : null;
+  const endpointForRequest = (request: Request) => endpointForHost(request.headers.get("host"));
+  // The first endpoint keeps WORKSPACE_ORIGIN for deployments where the gateway and Workspace use
+  // different addresses. Additional endpoints are Workspace origins in their own right, so browser
+  // links built for those requests stay on the host the user reached.
+  const workspaceOriginFor = (endpoint: PublicMcpEndpoint) =>
+    endpoint === canonicalEndpoint ? config.WORKSPACE_ORIGIN : endpoint.url.origin;
+  const staging = new LocalStagingStore(config.MCP_STAGING_DIRECTORY, canonicalEndpoint.href, {
     limits: config.uploadLimits,
     maxUserBytes: config.MCP_STAGING_USER_MAX_BYTES,
     maxPendingUploads: config.MCP_STAGING_USER_MAX_PENDING_UPLOADS,
@@ -129,23 +151,24 @@ export function createGateway(
   let resourceLibrary = options.resourceLibrary;
   const resources = () =>
     (resourceLibrary ??= openResourceLibrary(config.MCP_RESOURCE_CACHE_DIRECTORY));
-  const publicUrl = new URL(config.MCP_PUBLIC_URL);
-  const challenge = `Bearer resource_metadata="${publicUrl.origin}/.well-known/oauth-protected-resource/mcp"`;
-  const unauthorized = (invalidToken = false) =>
+  const unauthorized = (endpoint: PublicMcpEndpoint, invalidToken = false) =>
     new Response("Authentication required", {
       status: 401,
       headers: {
-        "WWW-Authenticate": challenge + (invalidToken ? ', error="invalid_token"' : ""),
+        "WWW-Authenticate":
+          `Bearer resource_metadata="${endpoint.url.origin}/.well-known/oauth-protected-resource/mcp"` +
+          (invalidToken ? ', error="invalid_token"' : ""),
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Expose-Headers": "WWW-Authenticate",
       },
     });
-  const protectedResource = JSON.stringify({
-    resource: config.MCP_PUBLIC_URL,
-    authorization_servers: [config.WORKSPACE_ORIGIN],
-    scopes_supported: [...allScopes],
-    bearer_methods_supported: ["header"],
-  });
+  const protectedResource = (endpoint: PublicMcpEndpoint) =>
+    JSON.stringify({
+      resource: endpoint.href,
+      authorization_servers: [config.WORKSPACE_ORIGIN],
+      scopes_supported: [...allScopes],
+      bearer_methods_supported: ["header"],
+    });
   const expectedMetricsToken = config.METRICS_TOKEN
     ? createBearerCheck(config.METRICS_TOKEN)
     : null;
@@ -387,7 +410,9 @@ export function createGateway(
       (url.pathname === "/.well-known/oauth-protected-resource" ||
         url.pathname === "/.well-known/oauth-protected-resource/mcp")
     ) {
-      return new Response(protectedResource, {
+      const endpoint = endpointForRequest(request);
+      if (!endpoint) return new Response("Forbidden", { status: 403 });
+      return new Response(protectedResource(endpoint), {
         headers: {
           "Content-Type": "application/json",
           "Cache-Control": "public, max-age=300",
@@ -396,22 +421,23 @@ export function createGateway(
       });
     }
     if (url.pathname.startsWith("/mcp/files/")) {
-      if (request.headers.get("host") !== publicUrl.host)
-        return new Response("Forbidden", { status: 403 });
+      if (!endpointForRequest(request)) return new Response("Forbidden", { status: 403 });
       return staging.handle(request, url);
     }
     if (url.pathname !== "/mcp") return new Response("Not found", { status: 404 });
+    const endpoint = endpointForRequest(request);
     if (
-      request.headers.get("host") !== publicUrl.host ||
-      (request.headers.has("origin") && request.headers.get("origin") !== publicUrl.origin)
+      !endpoint ||
+      (request.headers.has("origin") && request.headers.get("origin") !== endpoint.url.origin)
     ) {
       return new Response("Forbidden", { status: 403 });
     }
+    const resource = endpoint.href;
     const bearer = /^Bearer ([^\s;,]+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-    if (!bearer) return unauthorized();
+    if (!bearer) return unauthorized(endpoint);
     const requestStartedAt = Date.now();
-    const authentication = await authenticator.authenticate(bearer, requestId);
-    if (!authentication) return unauthorized(true);
+    const authentication = await authenticator.authenticate(bearer, requestId, resource);
+    if (!authentication) return unauthorized(endpoint, true);
     const fetcher: typeof fetch = (input, init) => {
       const headers = new Headers(
         init?.headers ?? (input instanceof Request ? input.headers : undefined),
@@ -421,16 +447,16 @@ export function createGateway(
     };
     const http = new WorkspaceHttp({
       cookie: `workspace_session=${authentication.session}`,
-      origin: config.WORKSPACE_ORIGIN,
+      origin: workspaceOriginFor(endpoint),
       transportOrigin: config.WORKSPACE_TRANSPORT_URL,
       role: "client",
       fetcher,
     });
     const sessionEnded = async () => {
-      authenticator.evict(bearer, authentication);
-      if (requestStartedAt - authentication.obtainedAt < 5_000) return unauthorized(true);
-      const refreshed = await authenticator.authenticate(bearer, requestId);
-      return unauthorized(refreshed === null);
+      authenticator.evict(bearer, authentication, resource);
+      if (requestStartedAt - authentication.obtainedAt < 5_000) return unauthorized(endpoint, true);
+      const refreshed = await authenticator.authenticate(bearer, requestId, resource);
+      return unauthorized(endpoint, refreshed === null);
     };
     let user: WorkspaceSubject;
     let executorAccess: boolean;
@@ -468,7 +494,8 @@ export function createGateway(
         http,
         user,
         requestId,
-        identityOrigin: config.WORKSPACE_ORIGIN,
+        identityOrigin: workspaceOriginFor(endpoint),
+        mcpPublicUrl: endpoint.href,
         skills,
         resources,
         staging,
@@ -581,7 +608,8 @@ export function createGateway(
   const server = createServer((request, response) => {
     let url: URL;
     try {
-      url = new URL(request.url ?? "/", publicUrl);
+      const endpoint = endpointForHost(request.headers.host);
+      url = new URL(request.url ?? "/", endpoint?.url ?? canonicalEndpoint.url);
     } catch {
       response.writeHead(400, { Connection: "close" });
       response.end(() => request.destroy());

@@ -31,6 +31,17 @@ const publicUrl = z.url().refine((value) => {
     !url.hash
   );
 }, "MCP_PUBLIC_URL must be an HTTP(S) URL ending in /mcp without credentials, query, or fragment");
+const publicUrls = z
+  .string()
+  .transform((value) =>
+    value.split(",").map((url) => url.trim()).filter((url) => url !== ""),
+  )
+  .pipe(z.array(publicUrl))
+  .refine((urls) => urls.length > 0, "MCP_PUBLIC_URL must list at least one URL")
+  .refine(
+    (urls) => new Set(urls.map((url) => new URL(url).host)).size === urls.length,
+    "MCP_PUBLIC_URL must use a distinct host for each URL",
+  );
 const quota = z
   .string()
   .regex(/^\d+$/)
@@ -116,7 +127,7 @@ const environment = z.object({
   PORT: z.string().regex(/^\d+$/).transform(Number).pipe(z.int().min(1).max(65535)).default(3000),
   WORKSPACE_ORIGIN: origin,
   WORKSPACE_TRANSPORT_URL: origin.optional(),
-  MCP_PUBLIC_URL: publicUrl,
+  MCP_PUBLIC_URL: publicUrls,
   MCP_MAX_CONNECTIONS: quota.default(1024),
   MCP_SYNC_BUDGET_MS: quota.pipe(z.number().max(30_000)).default(30_000),
   MCP_STAGING_DIRECTORY: z.string().min(1),
@@ -159,6 +170,7 @@ export type GatewayConfig = Readonly<
   Omit<
     z.output<typeof environment>,
     | "MCP_OAUTH_CLIENT_SECRET"
+    | "MCP_PUBLIC_URL"
     | "MCP_EXECUTOR_TOKEN"
     | "MCP_EXECUTOR_URLS"
     | "MCP_GATEWAY_EPOCH_STORE"
@@ -175,6 +187,7 @@ export type GatewayConfig = Readonly<
     | "MCP_EXECUTOR_CAPABILITIES_INTERVAL_MS"
   > & {
     readonly uploadLimits: UploadLimits;
+    readonly MCP_PUBLIC_URLS: readonly string[];
     readonly executor: {
       readonly urls: readonly string[];
       readonly executorToken: string;
@@ -299,6 +312,7 @@ export function parseGatewayConfig(env: NodeJS.ProcessEnv): GatewayConfig {
   }
   const config = environment.parse(env);
   const {
+    MCP_PUBLIC_URL: publicUrlValues,
     MCP_OAUTH_CLIENT_SECRET: clientSecret,
     MCP_EXECUTOR_URLS: urls,
     MCP_EXECUTOR_TOKEN: executorToken,
@@ -365,6 +379,7 @@ export function parseGatewayConfig(env: NodeJS.ProcessEnv): GatewayConfig {
   return Object.freeze({
     uploadLimits: Object.freeze(uploadLimits),
     ...configWithoutSecret,
+    MCP_PUBLIC_URLS: Object.freeze([...publicUrlValues]),
     executor:
       urls === undefined || executorToken === undefined
         ? null

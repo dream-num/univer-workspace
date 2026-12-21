@@ -10,6 +10,8 @@ import {
   type IdentityModule,
 } from "../../server/src/modules/identity/index.js";
 
+const OAUTH_ORIGIN = "https://workspace.example.test";
+
 const workspaces: SqliteDatabase[] = [];
 
 afterEach(() => {
@@ -172,6 +174,7 @@ describe("sign-in account linking by verified email", () => {
       intent: "link",
       returnTo: "/",
       cookieHeader: cookie,
+      origin: OAUTH_ORIGIN,
     });
     await harness.identity.finishGitHubOAuth({
       code: "link-code",
@@ -179,6 +182,7 @@ describe("sign-in account linking by verified email", () => {
       providerError: undefined,
       oauthCookieHeader: `${harness.identity.githubOAuthCookieName}=${link.cookieValue}`,
       sessionCookieHeader: cookie,
+      origin: OAUTH_ORIGIN,
     });
 
     githubUser = {
@@ -295,6 +299,7 @@ async function createHarness(options: {
 
 function providerReturning(current: () => OAuthIdentity): GitHubOAuthProvider {
   return {
+    callbackUrlFor: (origin) => `${origin}/oauth/callback`,
     authorizationUrl: ({ state, codeChallenge }) =>
       `https://provider.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
     async exchangeCode() {
@@ -314,11 +319,13 @@ async function providerLogin(
           intent: "login",
           returnTo: "/",
           cookieHeader: undefined,
+          origin: OAUTH_ORIGIN,
         })
       : await identity.startGoogleOAuth({
           intent: "login",
           returnTo: "/",
           cookieHeader: undefined,
+          origin: OAUTH_ORIGIN,
         });
   const oauthCookieHeader = `${
     provider === "github"
@@ -331,6 +338,7 @@ async function providerLogin(
     providerError: undefined,
     oauthCookieHeader,
     sessionCookieHeader: undefined,
+    origin: OAUTH_ORIGIN,
   };
   return provider === "github"
     ? identity.finishGitHubOAuth(input)

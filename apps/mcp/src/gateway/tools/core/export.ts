@@ -38,6 +38,7 @@ export const exportTool = executorTool({
   async response({ output, bytes }, args, context) {
     const download = await stagingStore(context).createDownload({
       owner: context.user.id,
+      ...(context.mcpPublicUrl === undefined ? {} : { publicUrl: context.mcpPublicUrl }),
       fileName: `${output.name}.${args.format}`,
       mediaType: officeMediaTypes[args.format],
       size: bytes.length,

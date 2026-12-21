@@ -36,6 +36,25 @@ async function* bytes(value: string) {
 }
 
 describe("filesystem staging", () => {
+  it("builds capability links on the public URL the request reached", async () => {
+    const { store } = setup();
+    const { upload } = await store.createUpload(
+      "owner",
+      input,
+      "https://two.example.test/mcp",
+    );
+    expect(new URL(upload.upload_url).origin).toBe("https://two.example.test");
+    expect(new URL(upload.page_url).origin).toBe("https://two.example.test");
+    const download = await store.createDownload({
+      owner: "owner",
+      fileName: "file",
+      mediaType: "text/plain",
+      content: bytes("abc"),
+      publicUrl: "https://three.example.test/mcp",
+    });
+    expect(new URL(download.url).origin).toBe("https://three.example.test");
+  });
+
   it("stores only the token hash and atomically changes pending uploads to ready", async () => {
     const { store, directory } = setup();
     const { upload } = await store.createUpload("owner", input);

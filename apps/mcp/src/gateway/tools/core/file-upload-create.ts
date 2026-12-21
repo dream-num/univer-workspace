@@ -16,6 +16,7 @@ export const fileUploadCreateTool: ToolDefinition = {
       output: await stagingStore(context).createUpload(
         context.user.id,
         uploadInputSchema.parse(args),
+        context.mcpPublicUrl,
       ),
       repo: null,
     };

@@ -1,4 +1,5 @@
 import { ApplicationError } from "../../middleware/errors.js";
+import { createOAuthCallbackResolver } from "./oauth-callback.js";
 import type { GoogleOAuthProvider } from "./identity.types.js";
 
 const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -8,13 +9,15 @@ const USERINFO_ENDPOINT = "https://openidconnect.googleapis.com/v1/userinfo";
 export function createGoogleOAuthProvider(config: {
   readonly clientId: string;
   readonly clientSecret: string;
-  readonly callbackUrl: string;
+  readonly callbackUrls: readonly string[];
 }): GoogleOAuthProvider {
+  const callbackUrlFor = createOAuthCallbackResolver(config.callbackUrls);
   return {
+    callbackUrlFor,
     authorizationUrl(input) {
       const url = new URL(AUTHORIZATION_ENDPOINT);
       url.searchParams.set("client_id", config.clientId);
-      url.searchParams.set("redirect_uri", config.callbackUrl);
+      url.searchParams.set("redirect_uri", input.callbackUrl);
       url.searchParams.set("response_type", "code");
       url.searchParams.set("scope", "openid email profile");
       url.searchParams.set("state", input.state);
@@ -23,7 +26,7 @@ export function createGoogleOAuthProvider(config: {
       return url.toString();
     },
 
-    async exchangeCode(code, codeVerifier) {
+    async exchangeCode(code, codeVerifier, callbackUrl) {
       const tokenResponse = await fetch(TOKEN_ENDPOINT, {
         method: "POST",
         headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -32,7 +35,7 @@ export function createGoogleOAuthProvider(config: {
           client_secret: config.clientSecret,
           grant_type: "authorization_code",
           code,
-          redirect_uri: config.callbackUrl,
+          redirect_uri: callbackUrl,
           code_verifier: codeVerifier,
         }),
       });

@@ -12,6 +12,7 @@ describe("Google OAuth", () => {
       provider.authorizationUrl({
         state: "state-value",
         codeChallenge: "challenge-value",
+        callbackUrl: config().callbackUrls[0]!,
       })
     );
 
@@ -22,7 +23,7 @@ describe("Google OAuth", () => {
     expect(url.searchParams.get("state")).toBe("state-value");
     expect(url.searchParams.get("code_challenge")).toBe("challenge-value");
     expect(url.searchParams.get("code_challenge_method")).toBe("S256");
-    expect(url.searchParams.get("redirect_uri")).toBe(config().callbackUrl);
+    expect(url.searchParams.get("redirect_uri")).toBe(config().callbackUrls[0]);
   });
 
   it("maps the Google profile to a stable External Identity", async () => {
@@ -38,7 +39,7 @@ describe("Google OAuth", () => {
     );
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toEqual({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toEqual({
       subject: "109876543210987654321",
       username: "alice.example",
       displayName: "Alice Example",
@@ -58,7 +59,7 @@ describe("Google OAuth", () => {
     );
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       subject: "42",
       email: null,
     });
@@ -74,7 +75,7 @@ describe("Google OAuth", () => {
     );
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       subject: "1234567890",
       username: "google-1234567890",
       displayName: "+++",
@@ -86,7 +87,7 @@ describe("Google OAuth", () => {
     vi.stubGlobal("fetch", googleFetch({ sub: "42", email: "alice.example@gmail.com" }));
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).resolves.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).resolves.toMatchObject({
       username: "alice.example",
       displayName: "alice.example",
     });
@@ -101,7 +102,7 @@ describe("Google OAuth", () => {
     );
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).rejects.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).rejects.toMatchObject({
       code: "GOOGLE_OAUTH_FAILED",
       status: 502,
       message: "invalid_grant",
@@ -112,7 +113,7 @@ describe("Google OAuth", () => {
     vi.stubGlobal("fetch", googleFetch({ email: "alice@example.com" }));
     const provider = createGoogleOAuthProvider(config());
 
-    await expect(provider.exchangeCode("code", "verifier")).rejects.toMatchObject({
+    await expect(provider.exchangeCode("code", "verifier", config().callbackUrls[0]!)).rejects.toMatchObject({
       code: "GOOGLE_OAUTH_FAILED",
       status: 502,
     });
@@ -123,7 +124,7 @@ function config() {
   return {
     clientId: "client-id",
     clientSecret: "client-secret",
-    callbackUrl: "https://workspace.example.test/api/auth/google/callback",
+    callbackUrls: ["https://workspace.example.test/api/auth/google/callback"],
   };
 }
 
