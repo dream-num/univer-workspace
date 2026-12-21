@@ -54,24 +54,28 @@ async function v36Source(resources: AsyncDisposableStack) {
       mentions: ["viewer"],
     };
     const root = await comments.createRoot(comment, { userID: "u", customData: {}, request: comment });
+    if (root.status !== "created") throw new Error(`Expected created root comment, got ${root.status}`);
     const reply = {
       unitID: "legacy-doc",
       threadID: "thread",
       replyID: "reply-1",
-      replyToCommentID: root.replyID,
+      replyToCommentID: root.record.replyID,
       authorUserID: "u",
       content: "targeted reply",
       mentions: [],
     };
-    await comments.createReply(reply, { userID: "u", customData: {}, request: reply });
+    const createdReply = await comments.createReply(reply, { userID: "u", customData: {}, request: reply });
+    if (createdReply.status !== "created") throw new Error(`Expected created reply comment, got ${createdReply.status}`);
     const reaction = {
       unitID: "legacy-doc",
       threadID: "thread",
-      replyID: root.replyID,
+      replyID: root.record.replyID,
+      userID: "u",
       emoji: "👍",
       active: true,
     };
-    await comments.setCommentReaction(reaction, { userID: "u", customData: {}, request: reaction });
+    const createdReaction = await comments.setCommentReaction(reaction, { userID: "u", customData: {}, request: reaction });
+    if (createdReaction.status !== "updated") throw new Error(`Expected updated reaction, got ${createdReaction.status}`);
   } finally {
     await comments.dispose();
   }
