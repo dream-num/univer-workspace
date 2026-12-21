@@ -1,12 +1,12 @@
 /**
- * Resolves the callback URL registered for the origin that started an OAuth sign-in. An origin
- * without a registered callback returns null, so an unchecked Host never selects a callback URL.
+ * Resolves the callback URL registered for the host that started an OAuth sign-in. A host without
+ * a registered callback returns null, so an unchecked Host never selects a callback URL.
  */
-export function createOAuthCallbackResolver(
+export function createOAuthCallbackHostResolver(
   callbackUrls: readonly string[]
-): (origin: string) => string | null {
+): (host: string) => string | null {
   const byOrigin = new Map(
-    callbackUrls.map((callbackUrl) => [new URL(callbackUrl).origin, callbackUrl])
+    callbackUrls.map((callbackUrl) => [new URL(callbackUrl).host.toLowerCase(), callbackUrl])
   );
-  return (origin) => byOrigin.get(origin) ?? null;
+  return (host) => byOrigin.get(host.toLowerCase()) ?? null;
 }

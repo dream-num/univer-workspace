@@ -147,7 +147,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -158,7 +158,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -168,7 +168,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -179,7 +179,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -189,7 +189,7 @@ export interface IdentityModule {
     readonly intent: "login" | "link";
     readonly returnTo: unknown;
     readonly cookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly authorizationUrl: string;
     readonly cookieValue: string;
@@ -200,7 +200,7 @@ export interface IdentityModule {
     readonly providerError: unknown;
     readonly oauthCookieHeader: string | undefined;
     readonly sessionCookieHeader: string | undefined;
-    readonly origin: string;
+    readonly host: string;
   }): Promise<{
     readonly returnTo: string;
     readonly issuedSession: IssuedSession | null;
@@ -976,15 +976,15 @@ export function createIdentityModule(options: {
       readonly intent: "login" | "link";
       readonly returnTo: unknown;
       readonly cookieHeader: string | undefined;
-      readonly origin: string;
+      readonly host: string;
     }
   ) {
     if (!oauthProvider || !oauthStateSecret) {
       throw oauthUnavailable(provider);
     }
-    const callbackUrl = oauthProvider.callbackUrlFor(input.origin);
+    const callbackUrl = oauthProvider.callbackUrlForHost(input.host);
     if (callbackUrl === null) {
-      throw oauthUnavailableForOrigin(provider);
+      throw oauthUnavailableForHost(provider);
     }
     const linkedUserId =
       input.intent === "link"
@@ -1027,7 +1027,7 @@ export function createIdentityModule(options: {
       readonly providerError: unknown;
       readonly oauthCookieHeader: string | undefined;
       readonly sessionCookieHeader: string | undefined;
-      readonly origin: string;
+      readonly host: string;
     }
   ) {
     if (!oauthProvider || !oauthStateSecret) {
@@ -1055,7 +1055,7 @@ export function createIdentityModule(options: {
       oauth.provider !== provider ||
       oauth.expiresAt <= now() ||
       oauth.state !== state ||
-      oauth.callbackUrl !== oauthProvider.callbackUrlFor(input.origin)
+      oauth.callbackUrl !== oauthProvider.callbackUrlForHost(input.host)
     ) {
       throw new ApplicationError(
         oauthFailedCode(provider),
@@ -1498,13 +1498,13 @@ function oauthUnavailable(provider: ExternalIdentityProvider): ApplicationError 
   );
 }
 
-function oauthUnavailableForOrigin(
+function oauthUnavailableForHost(
   provider: ExternalIdentityProvider
 ): ApplicationError {
   return new ApplicationError(
     OAUTH_PROVIDERS[provider].unavailableCode,
     503,
-    `${providerDisplayName(provider)} OAuth is not configured for this origin.`
+    `${providerDisplayName(provider)} OAuth is not configured for this host.`
   );
 }
 

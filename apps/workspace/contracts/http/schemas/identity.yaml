@@ -417,7 +417,7 @@ AgentTokenCreated:
     resource:
       type: string
       format: uri
-      description: The configured /mcp URL at the request origin.
+      description: The configured /mcp URL at the request host.
 
 AgentCreate:
   type: object

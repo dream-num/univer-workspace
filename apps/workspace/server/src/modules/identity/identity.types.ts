@@ -203,10 +203,10 @@ export interface ExternalIdentity {
 
 export interface ExternalOAuthProvider {
   /**
-   * The exact callback URL registered for the origin that started this sign-in, or null when this
-   * origin cannot use the provider. Callers never build a callback URL from an unchecked Host.
+   * The exact callback URL registered for the host that started this sign-in, or null when this
+   * host cannot use the provider. Callers never build a callback URL from an unchecked Host.
    */
-  callbackUrlFor(origin: string): string | null;
+  callbackUrlForHost(host: string): string | null;
   authorizationUrl(input: {
     readonly state: string;
     readonly codeChallenge: string;

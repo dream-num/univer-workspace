@@ -13,7 +13,7 @@ import {
 
 import { expectSessionSource } from "../fixtures/session-source.js";
 
-const OAUTH_ORIGIN = "https://workspace.example.test";
+const OAUTH_HOST = "workspace.example.test";
 
 const temporaryDirectories: string[] = [];
 
@@ -324,8 +324,8 @@ describe("identity", () => {
       "https://two.example.test/api/auth/github/callback",
     ];
     const provider: GitHubOAuthProvider = {
-      callbackUrlFor: (origin) =>
-        callbacks.find((callback) => new URL(callback).origin === origin) ?? null,
+      callbackUrlForHost: (host) =>
+        callbacks.find((callback) => new URL(callback).host === host) ?? null,
       authorizationUrl: ({ state, codeChallenge, callbackUrl }) =>
         `https://github.example/authorize?state=${state}&code_challenge=${codeChallenge}&redirect_uri=${encodeURIComponent(callbackUrl)}`,
       async exchangeCode() {
@@ -351,7 +351,7 @@ describe("identity", () => {
         intent: "login",
         returnTo: "/",
         cookieHeader: undefined,
-        origin: "https://two.example.test",
+        host: "two.example.test",
       });
       expect(new URL(login.authorizationUrl).searchParams.get("redirect_uri")).toBe(callbacks[1]);
       const state = new URL(login.authorizationUrl).searchParams.get("state");
@@ -363,7 +363,7 @@ describe("identity", () => {
           providerError: undefined,
           oauthCookieHeader: cookieHeader,
           sessionCookieHeader: undefined,
-          origin: "https://one.example.test",
+          host: "one.example.test",
         }),
       ).rejects.toMatchObject({ code: "GITHUB_OAUTH_FAILED", status: 400 });
       const finished = await identity.finishGitHubOAuth({
@@ -372,7 +372,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: cookieHeader,
         sessionCookieHeader: undefined,
-        origin: "https://two.example.test",
+        host: "two.example.test",
       });
       expect(finished.issuedSession?.view.user.username).toBe("multihost");
       await expect(
@@ -380,7 +380,7 @@ describe("identity", () => {
           intent: "login",
           returnTo: "/",
           cookieHeader: undefined,
-          origin: "https://three.example.test",
+          host: "three.example.test",
         }),
       ).rejects.toMatchObject({ code: "GITHUB_OAUTH_UNAVAILABLE", status: 503 });
     } finally {
@@ -397,7 +397,7 @@ describe("identity", () => {
       avatarUrl: "https://avatars.example/octocat.png",
     };
     const provider: GitHubOAuthProvider = {
-      callbackUrlFor: (origin) => `${origin}/api/auth/github/callback`,
+      callbackUrlForHost: (host) => `https://${host}/api/auth/github/callback`,
       authorizationUrl: ({ state, codeChallenge }) =>
         `https://github.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
       async exchangeCode() {
@@ -405,7 +405,7 @@ describe("identity", () => {
       },
     };
     const discordProvider: DiscordOAuthProvider = {
-      callbackUrlFor: (origin) => `${origin}/api/auth/discord/callback`,
+      callbackUrlForHost: (host) => `https://${host}/api/auth/discord/callback`,
       authorizationUrl: ({ state, codeChallenge }) =>
         `https://discord.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
       async exchangeCode() {
@@ -432,7 +432,7 @@ describe("identity", () => {
         intent: "login",
         returnTo: "/worktrees",
         cookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const loginState = new URL(login.authorizationUrl).searchParams.get(
         "state"
@@ -443,7 +443,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.githubOAuthCookieName}=${login.cookieValue}`,
         sessionCookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expectSessionSource(database.connection, loggedIn.issuedSession!.cookieValue, "browser");
       expect(loggedIn.returnTo).toBe("/worktrees");
@@ -456,14 +456,14 @@ describe("identity", () => {
           ],
         },
       });
-      const repeatLogin = await identity.startGitHubOAuth({ intent: "login", returnTo: "/worktrees", cookieHeader: undefined, origin: OAUTH_ORIGIN });
+      const repeatLogin = await identity.startGitHubOAuth({ intent: "login", returnTo: "/worktrees", cookieHeader: undefined, host: OAUTH_HOST });
       const repeated = await identity.finishGitHubOAuth({
         code: "repeat-code",
         state: new URL(repeatLogin.authorizationUrl).searchParams.get("state"),
         providerError: undefined,
         oauthCookieHeader: `${identity.githubOAuthCookieName}=${repeatLogin.cookieValue}`,
         sessionCookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expectSessionSource(database.connection, repeated.issuedSession!.cookieValue, "browser");
       expect(tableCount(database, "external_identities")).toBe(1);
@@ -492,7 +492,7 @@ describe("identity", () => {
         intent: "link",
         returnTo: "/",
         cookieHeader: githubCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const discordState = new URL(
         discordLink.authorizationUrl
@@ -503,7 +503,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.discordOAuthCookieName}=${discordLink.cookieValue}`,
         sessionCookieHeader: githubCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expect(await identity.unlinkGitHub(githubCookie)).toMatchObject({
         authenticationMethods: {
@@ -533,7 +533,7 @@ describe("identity", () => {
         intent: "link",
         returnTo: "/",
         cookieHeader: passwordCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const linkState = new URL(link.authorizationUrl).searchParams.get(
         "state"
@@ -544,7 +544,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.githubOAuthCookieName}=${link.cookieValue}`,
         sessionCookieHeader: passwordCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expect(await identity.getSession(passwordCookie)).toMatchObject({
         authenticationMethods: {
@@ -574,7 +574,7 @@ describe("identity", () => {
       avatarUrl: "https://lh3.googleusercontent.com/alice.png",
     };
     const googleProvider: GoogleOAuthProvider = {
-      callbackUrlFor: (origin) => `${origin}/api/auth/google/callback`,
+      callbackUrlForHost: (host) => `https://${host}/api/auth/google/callback`,
       authorizationUrl: ({ state, codeChallenge }) =>
         `https://google.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
       async exchangeCode() {
@@ -600,7 +600,7 @@ describe("identity", () => {
         intent: "login",
         returnTo: "/worktrees",
         cookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const loginState = new URL(login.authorizationUrl).searchParams.get(
         "state"
@@ -611,7 +611,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.googleOAuthCookieName}=${login.cookieValue}`,
         sessionCookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expect(loggedIn.returnTo).toBe("/worktrees");
       expect(loggedIn.issuedSession?.view).toMatchObject({
@@ -645,7 +645,7 @@ describe("identity", () => {
         intent: "link",
         returnTo: "/",
         cookieHeader: passwordCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const linkState = new URL(link.authorizationUrl).searchParams.get(
         "state"
@@ -656,7 +656,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.googleOAuthCookieName}=${link.cookieValue}`,
         sessionCookieHeader: passwordCookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       expect(await identity.getSession(passwordCookie)).toMatchObject({
         authenticationMethods: {
@@ -684,7 +684,7 @@ describe("identity", () => {
     const database = openWorkspaceDatabase(":memory:");
     const discordUserId = "123456789012345678";
     const discordProvider: DiscordOAuthProvider = {
-      callbackUrlFor: (origin) => `${origin}/api/auth/discord/callback`,
+      callbackUrlForHost: (host) => `https://${host}/api/auth/discord/callback`,
       authorizationUrl: ({ state, codeChallenge }) =>
         `https://discord.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
       async exchangeCode() {
@@ -718,7 +718,7 @@ describe("identity", () => {
         intent: "login",
         returnTo: "/",
         cookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const state = new URL(login.authorizationUrl).searchParams.get("state");
       const completed = await identity.finishDiscordOAuth({
@@ -727,7 +727,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${identity.discordOAuthCookieName}=${login.cookieValue}`,
         sessionCookieHeader: undefined,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
 
       expect(completed.issuedSession?.view).toMatchObject({
@@ -857,7 +857,7 @@ describe("identity", () => {
     const database = openWorkspaceDatabase(":memory:");
     const repository = createSqliteRepositories(database).identity;
     const provider: GitHubOAuthProvider = {
-      callbackUrlFor: (origin) => `${origin}/api/auth/github/callback`,
+      callbackUrlForHost: (host) => `https://${host}/api/auth/github/callback`,
       authorizationUrl: ({ state, codeChallenge }) =>
         `https://github.example/authorize?state=${state}&code_challenge=${codeChallenge}`,
       async exchangeCode() {
@@ -889,7 +889,7 @@ describe("identity", () => {
         intent: "link",
         returnTo: "/",
         cookieHeader: cookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const state = new URL(link.authorizationUrl).searchParams.get("state");
       await enabled.finishGitHubOAuth({
@@ -898,7 +898,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${enabled.githubOAuthCookieName}=${link.cookieValue}`,
         sessionCookieHeader: cookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
 
       await expect(async () => enabled.unlinkGitHub(cookie)).not.toThrow();
@@ -907,7 +907,7 @@ describe("identity", () => {
         intent: "link",
         returnTo: "/",
         cookieHeader: cookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
       const relinkState = new URL(relink.authorizationUrl).searchParams.get(
         "state"
@@ -918,7 +918,7 @@ describe("identity", () => {
         providerError: undefined,
         oauthCookieHeader: `${enabled.githubOAuthCookieName}=${relink.cookieValue}`,
         sessionCookieHeader: cookie,
-        origin: OAUTH_ORIGIN,
+        host: OAUTH_HOST,
       });
 
       const disabled = createIdentityModule({

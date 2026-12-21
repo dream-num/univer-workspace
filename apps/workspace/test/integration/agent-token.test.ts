@@ -102,7 +102,7 @@ describe("browser agent tokens", () => {
     const body: { error: { code: string; message: string } } = await response.json();
     expect(body.error.code).toBe("OAUTH_CLIENT_UNAVAILABLE");
     expect(body.error.message).toContain("MCP_RESOURCE_URLS");
-    expect(body.error.message).toContain("this origin");
+    expect(body.error.message).toContain("this host");
     expect(application!.database.connection.prepare("SELECT count(*) AS n FROM oauth_grants").get()).toEqual({ n: 0 });
   });
 });
@@ -158,7 +158,6 @@ async function start(resources?: ResourceSetting): Promise<string> {
     sessionTtlMs: 24 * 60 * 60_000,
     passwordAuthEnabled: true,
     emailAuth: null,
-    trustProxy: 1,
     ...(resolveResources === null
       ? {}
       : { mcpOAuth: { issuer: ISSUER, resources: mcpOAuthResources, maxRegisteredClients: 100 } }),
@@ -196,7 +195,6 @@ function postAs(
         method: "POST",
         headers: {
           host,
-          "x-forwarded-proto": "https",
           "content-type": "application/json",
           "content-length": Buffer.byteLength(payload),
           cookie,

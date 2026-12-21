@@ -29,7 +29,7 @@ Vite 还将 `/mcp` 代理到 `WORKSPACE_DEV_MCP_PORT` 指定的本地 MCP 网关
 
 首次本地运行时，将 [`.env.example`](.env.example) 复制为同目录下的 `.env`。默认使用 SQLite、本地文件存储和密码登录，数据保存在 `.data/`。
 
-通过多个源地址访问的部署可在 `GITHUB_CALLBACK_URL`、`GOOGLE_CALLBACK_URL` 和 `DISCORD_CALLBACK_URL` 中按源地址分别填写回调 URL，并以逗号分隔。服务端会按请求源地址选择对应的回调 URL。
+通过多个源地址访问的部署可在 `GITHUB_CALLBACK_URL`、`GOOGLE_CALLBACK_URL` 和 `DISCORD_CALLBACK_URL` 中按源地址分别填写回调 URL，并以逗号分隔。服务端会按请求 Host 选择对应的回调 URL。
 
 #### 数据库
 
@@ -82,7 +82,7 @@ Doc 和 Slide 可以在同一编辑器内读取引用的 Sheet。编辑器在加
 
 **代表人的操作。** 创建个人访问令牌或浏览器 Agents 令牌、批准 CLI 登录、OAuth 连接页和同意页、认领和管理 Agent、关联登录方式、修改密码，以及发布或拒绝 HTML View 和 Skill 草稿，都要求人在浏览器里登录 Workspace。Agent、CLI 登录（包括 Workspace Agent 和 Space 插件的会话）以及为令牌签发的会话都返回 `403 INTERACTIVE_SESSION_REQUIRED`。
 
-浏览器 Agents 模块可凭人在浏览器里登录的 `workspace_session` Cookie 调用 `POST /api/auth/agent-token`。请求可用 `{ "scopes": ["read"] }`、`{ "scopes": ["read", "write"] }` 或 `{ "scopes": ["read", "publish"] }`，权限顺序不限，不可重复。成功返回 `201`、`{ token, expiresAt, scopes, resource }` 以及 `Cache-Control: no-store`。有效期一小时的 `uvw_at_` 令牌属于第一方 `univer-workspace-agents` 客户端，绑定到请求源地址下的 `/mcp`，该地址必须列入 `MCP_RESOURCE_URLS`。缺少 MCP OAuth 配置或同源资源时返回 `503`，没有 Cookie 返回 `401`，其他会话返回 `403`，申请了无效权限返回 `400`。
+浏览器 Agents 模块可凭人在浏览器里登录的 `workspace_session` Cookie 调用 `POST /api/auth/agent-token`。请求可用 `{ "scopes": ["read"] }`、`{ "scopes": ["read", "write"] }` 或 `{ "scopes": ["read", "publish"] }`，权限顺序不限，不可重复。成功返回 `201`、`{ token, expiresAt, scopes, resource }` 以及 `Cache-Control: no-store`。有效期一小时的 `uvw_at_` 令牌属于第一方 `univer-workspace-agents` 客户端，绑定到请求 Host 的 `/mcp`，该地址必须列入 `MCP_RESOURCE_URLS`。缺少 MCP OAuth 配置或同源资源时返回 `503`，没有 Cookie 返回 `401`，其他会话返回 `403`，申请了无效权限返回 `400`。
 
 Ask 模式的常规调用使用 `[read]`，Auto 模式使用 `[read, write]`。Auto 模式发布前会暂停，等待用户明确批准。每次获批的调用使用单独的 `[read, publish]` 令牌和 MCP 客户端，调用后释放客户端。全屏草稿预览仅在本地试算，不能编辑源 Sheet 或打开原生编辑器。新用户消息会拒绝待批请求，让 Agent 可以继续修改草稿。此接口不会授予 `worktree:merge`、返回刷新令牌或向账户列表添加个人访问令牌。网关仍通过令牌兑换获取会话。
 

@@ -26,7 +26,6 @@ it("selects the OAuth callback URL from the request Host", async () => {
     database: { provider: "sqlite", filename: ":memory:", collaborationFilename: ":memory:" },
     secureCookies: false,
     sessionTtlMs: 60_000,
-    trustProxy: 1,
     githubOAuth: {
       clientId: "client-id",
       clientSecret: "client-secret",
@@ -61,7 +60,7 @@ function login(
         port,
         path: "/api/auth/github/login?returnTo=%2F",
         method: "GET",
-        headers: { host, "x-forwarded-proto": "https" },
+        headers: { host },
       },
       (response) => {
         response.resume();

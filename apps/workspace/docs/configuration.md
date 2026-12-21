@@ -97,7 +97,7 @@ For Amazon SES, use SMTP credentials issued for the endpoint's region. If SES re
 
 ### Third-party sign-in
 
-Set all three variables for each provider you enable. The callback variable accepts a comma-separated list of exact callback URLs, one for each origin that serves Workspace. Use the browser origin (locally `http://127.0.0.1:5173`) followed by the path below. Sign-in selects the callback URL registered for the request origin and rejects an origin without one, so register every callback URL with the provider. To resolve the browser origin, the reverse proxy must preserve the original `Host` and send `X-Forwarded-Proto`, with `TRUST_PROXY` configured.
+Set all three variables for each provider you enable. The callback variable accepts a comma-separated list of exact callback URLs, one for each origin that serves Workspace. Use the browser origin (locally `http://127.0.0.1:5173`) followed by the path below. Sign-in selects the callback URL whose host matches the request `Host` and rejects a host without one, so register every callback URL with the provider. The reverse proxy must preserve the original `Host`.
 
 | Provider | Variables | Default | Callback path |
 | --- | --- | --- | --- |
@@ -143,7 +143,7 @@ MCP_RESOURCE_URLS=https://workspace.example.com/mcp
 When one deployment serves several origins, list each origin's `/mcp` URL in
 `MCP_RESOURCE_URLS`; the MCP gateway's `MCP_PUBLIC_URL` lists the same endpoints.
 `PUBLIC_ORIGIN` remains the single OAuth issuer. Browser Agents request a token
-for the origin they were opened on, and MCP clients keep each origin as their
+for the host they were opened on, and MCP clients keep each origin as their
 token's `resource`. Forward each origin's `/mcp` path to the gateway through a
 proxy that preserves `Host` and `Origin`.
 

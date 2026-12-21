@@ -7,7 +7,7 @@ import type { AgentClaims } from "./agent-claims.js";
 import { HANDOFF_COOKIE } from "./handoff.js";
 import type { IdentityModule } from "./identity.service.js";
 import type { AgentBudget } from "./identity.types.js";
-import { resolveMcpResource, type McpOAuthConfig } from "./mcp-oauth.js";
+import { resolveMcpResourceForHost, type McpOAuthConfig } from "./mcp-oauth.js";
 import { createSourceRateLimiter, SOURCE_WINDOW_SECONDS, type SourceRateStore } from "./source-rate-limiter.js";
 
 const WORKSPACE_AGENTS_CLIENT_ID = "univer-workspace-agents";
@@ -259,12 +259,12 @@ export function createIdentityRouter(options: {
       new Set(scopes).size !== scopes.length) {
       throw new ApplicationError("INVALID_INPUT", 400, "scopes must be [read], [read, write], or [read, publish], without duplicates.", "scopes");
     }
-    const origin = requestOrigin(request);
-    const resource = options.mcpOAuth && origin !== ""
-      ? resolveMcpResource(options.mcpOAuth, new URL("/mcp", origin).href)
+    const host = requestHost(request);
+    const resource = options.mcpOAuth && host !== ""
+      ? resolveMcpResourceForHost(options.mcpOAuth, host)
       : undefined;
     if (!resource) {
-      throw new ApplicationError("OAUTH_CLIENT_UNAVAILABLE", 503, "MCP_RESOURCE_URLS must include the /mcp URL at this origin to issue agent tokens.");
+      throw new ApplicationError("OAUTH_CLIENT_UNAVAILABLE", 503, "MCP_RESOURCE_URLS must include the /mcp URL at this host to issue agent tokens.");
     }
     const issued = await options.accessTokens.issueGrant({ userId: user.id, clientId: WORKSPACE_AGENTS_CLIENT_ID, scopes, resource });
     response.status(201).json({
@@ -302,7 +302,7 @@ export function createIdentityRouter(options: {
       intent: "login",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -318,7 +318,7 @@ export function createIdentityRouter(options: {
       intent: "link",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -337,7 +337,7 @@ export function createIdentityRouter(options: {
         providerError: request.query.error,
         oauthCookieHeader: request.headers.cookie,
         sessionCookieHeader: request.headers.cookie,
-        origin: requestOrigin(request),
+        host: requestHost(request),
       });
       if (result.issuedSession) {
         setSessionCookie(
@@ -371,7 +371,7 @@ export function createIdentityRouter(options: {
       intent: "login",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -387,7 +387,7 @@ export function createIdentityRouter(options: {
       intent: "link",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -406,7 +406,7 @@ export function createIdentityRouter(options: {
         providerError: request.query.error,
         oauthCookieHeader: request.headers.cookie,
         sessionCookieHeader: request.headers.cookie,
-        origin: requestOrigin(request),
+        host: requestHost(request),
       });
       if (result.issuedSession) {
         setSessionCookie(
@@ -440,7 +440,7 @@ export function createIdentityRouter(options: {
       intent: "login",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -456,7 +456,7 @@ export function createIdentityRouter(options: {
       intent: "link",
       returnTo: request.query.returnTo,
       cookieHeader: request.headers.cookie,
-      origin: requestOrigin(request),
+      host: requestHost(request),
     });
     setOAuthCookie(
       response,
@@ -475,7 +475,7 @@ export function createIdentityRouter(options: {
         providerError: request.query.error,
         oauthCookieHeader: request.headers.cookie,
         sessionCookieHeader: request.headers.cookie,
-        origin: requestOrigin(request),
+        host: requestHost(request),
       });
       if (result.issuedSession) {
         setSessionCookie(
@@ -553,11 +553,10 @@ function loginReturnTo(request: Request): string | undefined {
   return URL.parse(request.get("referer") ?? "")?.searchParams.get("returnTo") ?? undefined;
 }
 
-// OAuth selects its callback from the configured list by this origin, never by building one from an
-// unchecked Host. request.protocol honors X-Forwarded-Proto when TRUST_PROXY is configured.
-function requestOrigin(request: Request): string {
-  const host = request.get("host");
-  return host ? (URL.parse(`${request.protocol}://${host}`)?.origin ?? "") : "";
+// OAuth and Browser Agent tokens select their configured URL for this host, never by building one
+// from an unchecked Host. The reverse proxy must preserve the original Host.
+function requestHost(request: Request): string {
+  return request.get("host")?.toLowerCase() ?? "";
 }
 
 function emailSourceLimited(message: string): ApplicationError {

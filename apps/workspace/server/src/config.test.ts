@@ -135,7 +135,7 @@ describe("Google OAuth configuration", () => {
         GOOGLE_CALLBACK_URL:
           "https://one.example.test/api/auth/google/callback,https://one.example.test/api/auth/google/callback",
       }),
-    ).toThrow("GOOGLE_CALLBACK_URL must use a distinct origin for each callback URL");
+    ).toThrow("GOOGLE_CALLBACK_URL must use a distinct host for each callback URL");
     expect(() =>
       loadConfig({
         ...base,

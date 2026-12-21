@@ -1,5 +1,5 @@
 import { ApplicationError } from "../../middleware/errors.js";
-import { createOAuthCallbackResolver } from "./oauth-callback.js";
+import { createOAuthCallbackHostResolver } from "./oauth-callback.js";
 import type { DiscordOAuthProvider } from "./identity.types.js";
 
 export function createDiscordOAuthProvider(config: {
@@ -7,9 +7,9 @@ export function createDiscordOAuthProvider(config: {
   readonly clientSecret: string;
   readonly callbackUrls: readonly string[];
 }): DiscordOAuthProvider {
-  const callbackUrlFor = createOAuthCallbackResolver(config.callbackUrls);
+  const callbackUrlForHost = createOAuthCallbackHostResolver(config.callbackUrls);
   return {
-    callbackUrlFor,
+    callbackUrlForHost,
     authorizationUrl(input) {
       const url = new URL("https://discord.com/oauth2/authorize");
       url.searchParams.set("client_id", config.clientId);

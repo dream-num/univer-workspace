@@ -1,5 +1,5 @@
 import { ApplicationError } from "../../middleware/errors.js";
-import { createOAuthCallbackResolver } from "./oauth-callback.js";
+import { createOAuthCallbackHostResolver } from "./oauth-callback.js";
 import type { GoogleOAuthProvider } from "./identity.types.js";
 
 const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -11,9 +11,9 @@ export function createGoogleOAuthProvider(config: {
   readonly clientSecret: string;
   readonly callbackUrls: readonly string[];
 }): GoogleOAuthProvider {
-  const callbackUrlFor = createOAuthCallbackResolver(config.callbackUrls);
+  const callbackUrlForHost = createOAuthCallbackHostResolver(config.callbackUrls);
   return {
-    callbackUrlFor,
+    callbackUrlForHost,
     authorizationUrl(input) {
       const url = new URL(AUTHORIZATION_ENDPOINT);
       url.searchParams.set("client_id", config.clientId);

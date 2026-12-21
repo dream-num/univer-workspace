@@ -1,5 +1,5 @@
 import { ApplicationError } from "../../middleware/errors.js";
-import { createOAuthCallbackResolver } from "./oauth-callback.js";
+import { createOAuthCallbackHostResolver } from "./oauth-callback.js";
 import type { GitHubOAuthProvider } from "./identity.types.js";
 
 export function createGitHubOAuthProvider(config: {
@@ -9,9 +9,9 @@ export function createGitHubOAuthProvider(config: {
   readonly allowedOrganizations?: readonly string[];
 }): GitHubOAuthProvider {
   const allowedOrganizations = config.allowedOrganizations ?? [];
-  const callbackUrlFor = createOAuthCallbackResolver(config.callbackUrls);
+  const callbackUrlForHost = createOAuthCallbackHostResolver(config.callbackUrls);
   return {
-    callbackUrlFor,
+    callbackUrlForHost,
     authorizationUrl(input) {
       const url = new URL("https://github.com/login/oauth/authorize");
       url.searchParams.set("client_id", config.clientId);

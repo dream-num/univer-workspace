@@ -448,8 +448,8 @@ function githubConfig(
 
 /**
  * Comma-separated callback URLs registered at one provider. One deployment can serve several
- * origins, so each origin selects its own exact callback URL. Origins must be distinct because a
- * request origin can select only one callback URL.
+ * origins, so each origin selects its own exact callback URL. Hosts must be distinct because a
+ * request Host can select only one callback URL, and the configured URL determines its scheme.
  */
 function oauthCallbackUrls(
   value: string,
@@ -457,7 +457,7 @@ function oauthCallbackUrls(
   callbackPath: string
 ): string[] {
   const urls: string[] = [];
-  const origins = new Set<string>();
+  const hosts = new Set<string>();
   for (const item of value.split(",").map((entry) => entry.trim()).filter((entry) => entry !== "")) {
     const invalid = new Error(
       `${environmentName} must be a comma-separated list of http or https callback URLs with the path ${callbackPath}, without credentials, query, or fragment`
@@ -474,10 +474,10 @@ function oauthCallbackUrls(
     ) {
       throw invalid;
     }
-    if (origins.has(url.origin)) {
-      throw new Error(`${environmentName} must use a distinct origin for each callback URL`);
+    if (hosts.has(url.host)) {
+      throw new Error(`${environmentName} must use a distinct host for each callback URL`);
     }
-    origins.add(url.origin);
+    hosts.add(url.host);
     urls.push(url.toString());
   }
   if (urls.length === 0) {

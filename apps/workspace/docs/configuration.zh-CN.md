@@ -94,7 +94,7 @@ EMAIL_SMTP_PASSWORD=your-smtp-password
 
 ### 第三方登录
 
-每种登录方式都需要同时填写三个变量。回调变量可填写以逗号分隔的多个精确回调地址，每个服务 Workspace 的源地址各一个；回调地址由浏览器访问的源地址（本地通常为 `http://127.0.0.1:5173`）与下表路径组成。登录时按请求源地址选择对应回调地址，未登记回调的源地址会被拒绝，因此每个回调地址都要在服务商处登记。反向代理必须保留原始 `Host` 并传递 `X-Forwarded-Proto`（同时配置 `TRUST_PROXY`），服务才能还原浏览器使用的源地址。
+每种登录方式都需要同时填写三个变量。回调变量可填写以逗号分隔的多个精确回调地址，每个服务 Workspace 的源地址各一个；回调地址由浏览器访问的源地址（本地通常为 `http://127.0.0.1:5173`）与下表路径组成。登录时按请求 `Host` 选择对应回调地址，未登记回调的 `Host` 会被拒绝，因此每个回调地址都要在服务商处登记。反向代理必须保留原始 `Host`。
 
 | 服务商 | 环境变量 | 默认值 | 回调路径 |
 | --- | --- | --- | --- |
@@ -139,7 +139,7 @@ MCP_RESOURCE_URLS=https://workspace.example.com/mcp
 
 同一部署服务多个源地址时，在 `MCP_RESOURCE_URLS` 中列出每个源地址的 `/mcp`
 地址；MCP 网关的 `MCP_PUBLIC_URL` 列出相同端点。`PUBLIC_ORIGIN` 仍是唯一的
-OAuth issuer。浏览器 Agents 为打开它的源地址申请令牌，MCP Client 以各自源地址
+OAuth issuer。浏览器 Agents 为打开它的 Host 申请令牌，MCP Client 以各自源地址
 作为令牌的 `resource`。通过保留 `Host` 和 `Origin` 的反向代理把每个源地址的
 `/mcp` 路径转发到网关。
 

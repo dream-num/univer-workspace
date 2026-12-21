@@ -16,8 +16,8 @@ describe("GitHub OAuth", () => {
       callbackUrls: callbacks,
     });
 
-    expect(provider.callbackUrlFor("https://two.example.test")).toBe(callbacks[1]);
-    expect(provider.callbackUrlFor("https://three.example.test")).toBeNull();
+    expect(provider.callbackUrlForHost("two.example.test")).toBe(callbacks[1]);
+    expect(provider.callbackUrlForHost("three.example.test")).toBeNull();
     const url = new URL(
       provider.authorizationUrl({
         state: "state",
