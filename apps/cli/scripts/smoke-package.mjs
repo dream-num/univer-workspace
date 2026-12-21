@@ -560,7 +560,7 @@ try {
   if (
     inspectedValue.kind !== "worksheet-range" ||
     inspectedValue.unitId !== "unit-1" ||
-    inspectedValue.ranges?.[0]?.displayValues?.[0]?.[0] !== "runtime-smoke"
+    inspectedValue.ranges?.[0]?.cells?.A1 !== "runtime-smoke"
   ) {
     throw new Error("Installed runtime fixture returned an invalid inspection result");
   }

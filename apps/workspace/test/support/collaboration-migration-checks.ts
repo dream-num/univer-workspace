@@ -103,7 +103,7 @@ export async function verifyCollaborationMigration(
         );
       backup.close();
       const migrated = new DatabaseSync(filename);
-      assert.deepEqual(versions(migrated), { core: 4, worktree: 4, history: 2 });
+      assert.deepEqual(versions(migrated), { core: 4, worktree: 4, history: 2, comment: 2 });
       assert.deepEqual(migrated.prepare("PRAGMA foreign_key_check").all(), []);
       assert.equal(migrated.prepare("PRAGMA integrity_check").get()?.integrity_check, "ok");
       assert.equal(migrated.prepare("PRAGMA journal_mode").get()?.journal_mode, "wal");
@@ -210,8 +210,11 @@ export async function verifyCollaborationMigration(
       }
       const v3Filename = join(directory, `v3-${populated}.sqlite`);
       migrated.prepare("VACUUM INTO ?").run(v3Filename);
+      const commentV1Filename = join(directory, `comment-v1-${populated}.sqlite`);
+      migrated.prepare("VACUUM INTO ?").run(commentV1Filename);
       migrated.close();
       await verifyV3Upgrade(v3Filename, prepare, populated);
+      await verifyCommentV1Upgrade(commentV1Filename, prepare, populated);
       const files = readdirSync(directory).sort();
       assert.deepEqual(await prepareWithProduct(filename), { status: "current" });
       assert.deepEqual(readdirSync(directory).sort(), files);
@@ -414,6 +417,99 @@ async function verifyV3Upgrade(
     }
     assert.deepEqual(trunkPayloads(backup), original);
     assert.deepEqual(trunkPayloads(current), original);
+  } finally {
+    backup.close();
+    current.close();
+  }
+  assert.deepEqual(await upgrade(), { status: "current" });
+}
+
+async function verifyCommentV1Upgrade(
+  filename: string,
+  prepare: typeof prepareCollaborationDatabase,
+  populated: boolean,
+): Promise<void> {
+  const db = new DatabaseSync(filename);
+  db.exec(`
+    DROP TABLE collaboration_comment_reactions;
+    ALTER TABLE collaboration_comments DROP COLUMN reply_to_comment_id;
+    ALTER TABLE collaboration_comments DROP COLUMN attachments_json;
+    UPDATE collaboration_schema_versions SET version = 1 WHERE component = 'comment';
+  `);
+  if (populated) {
+    db.prepare(
+      `INSERT INTO collaboration_comments
+        (unit_id, thread_id, reply_id, author_user_id, content, mentions_json, solved, created_at, updated_at, generation)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(
+      "legacy-doc",
+      "legacy-thread",
+      "legacy-reply",
+      "legacy-owner",
+      "Legacy V1 comment",
+      JSON.stringify(["viewer"]),
+      0,
+      1700000000000,
+      1700000000000,
+      "00000000-0000-4000-8000-000000000001",
+    );
+  }
+  const upgrade = () =>
+    prepare(filename, { read: async () => assert.fail("Comment V1 upgrade does not need creation facts") });
+  if (populated) {
+    db.exec("ALTER TABLE collaboration_comments RENAME TO unavailable_comments");
+    db.close();
+    await assert.rejects(upgrade(), /original database is unchanged/);
+    const retry = new DatabaseSync(filename);
+    assert.equal(
+      retry
+        .prepare("SELECT version FROM collaboration_schema_versions WHERE component = 'comment'")
+        .get()?.version,
+      1,
+    );
+    retry.exec("ALTER TABLE unavailable_comments RENAME TO collaboration_comments");
+    retry.close();
+  } else {
+    db.close();
+  }
+
+  const result = await upgrade();
+  if (result.status !== "migrated") assert.fail("Expected a Comment V1 backup");
+  const backup = new DatabaseSync(result.backupFilename, { readOnly: true });
+  const current = new DatabaseSync(filename, { readOnly: true });
+  try {
+    assert.equal(
+      backup.prepare("SELECT version FROM collaboration_schema_versions WHERE component = 'comment'").get()
+        ?.version,
+      1,
+    );
+    assert.equal(
+      current.prepare("SELECT version FROM collaboration_schema_versions WHERE component = 'comment'").get()
+        ?.version,
+      2,
+    );
+    assert.ok(
+      current.prepare("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'collaboration_comment_reactions'").get(),
+    );
+    assert.ok(current.prepare("SELECT 1 FROM pragma_table_info('collaboration_comments') WHERE name = 'reply_to_comment_id'").get());
+    assert.ok(current.prepare("SELECT 1 FROM pragma_table_info('collaboration_comments') WHERE name = 'attachments_json'").get());
+    if (populated) {
+      assert.deepEqual(
+        {
+          ...current
+            .prepare(
+              "SELECT content, mentions_json, reply_to_comment_id, attachments_json FROM collaboration_comments WHERE reply_id = 'legacy-reply'",
+            )
+            .get(),
+        },
+        {
+          content: "Legacy V1 comment",
+          mentions_json: JSON.stringify(["viewer"]),
+          reply_to_comment_id: null,
+          attachments_json: null,
+        },
+      );
+    }
   } finally {
     backup.close();
     current.close();

@@ -9,14 +9,15 @@ Univer Unit 与 Blob 是 Resource 的两种互斥类型扩展，Unit 内嵌 Asse
 `__record_id`，并把每条 Record ID 投影到该字段；Row/Column/Cell Map 是可从 Field 与 Record
 重建的派生数据。现有持久化 Base Snapshot 均使用该表示。
 
-五类 Unit 的 Thread Comment anchor 属于 Unit snapshot/changeset；评论正文、回复、solved
-状态与并发 generation 由 Comment Adapter 保存。在 SQLite 中使用 `collaboration_comments` 表，并由
-`collaboration_schema_versions` 的 `comment=1` 组件版本管理。Comment Adapter 首次启动时
+五类 Unit 的 Thread Comment anchor 属于 Unit snapshot/changeset；评论正文、针对特定评论的回复、附件引用、表情回应、solved
+状态与并发 generation 由 Comment Adapter 保存。在 SQLite 中使用 `collaboration_comments` 与 `collaboration_comment_reactions` 表，并由
+`collaboration_schema_versions` 的 `comment=2` 组件版本管理。Comment Adapter 首次启动时
 幂等创建该附加 Schema，不改变产品数据库，也不要求执行产品迁移命令。评论正文不分支：
 Trunk、Worktree 和 Merge Preview 读写同一份评论数据；只有 anchor 作为 Unit
 resource 随 Worktree snapshot/changeset 分支与合并（见 application-design.md "评论与 Worktree"）。
 
-当前 Collaboration SQLite 组件版本为 `core=4`、`worktree=4`、`history=2` 和 `comment=1`。
+当前 Collaboration SQLite 组件版本为 `core=4`、`worktree=4`、`history=2` 和 `comment=2`（PostgreSQL `collaboration.schema_versions` 中 `comment=2`，启动时若检测到已有 `comment=1` 则在打开 Adapter 前调用 SDK 的 `migratePostgresComment` 幂等升级）。
+SDK 1.7.0-alpha.2 的 Comment v1→v2 迁移在评论表新增可空列 `reply_to_comment_id` 与附件列（SQLite `attachments_json` / PostgreSQL `attachments`）并新建 `comment_reactions` 表，已有评论行自动补 `NULL`。
 SDK 1.5.2 的 v3→v4 迁移为主线与草稿的 Unit、Changeset 写入空元数据对象，保留已有修订与协议载荷。
 SDK 1.0.0 把组件升到 `core=2`、`worktree=3`、`history=2`；SDK 1.4.0 把 Core 升到 v3：协议对象
 改为 MessagePack `BLOB` 保存，硬删除的 Unit 以 `deleted_status='hard'` 标记行保留在
@@ -27,9 +28,9 @@ History 只保存 `collaboration_history_records` 分段索引，从 Core 权威
 Worktree 和 Merge Preview 不读取或写入 Trunk History。
 
 SQLite 启动入口先将产品数据库准备到 V36，再在构造 Service/Adapter 前集中调用已发布 SDK 的
-Core V1→V4、Worktree V1→V4 与 History V1→V2 迁移。部署先停止全部写入者；启动时对协同
+Core V1→V4、Worktree V1→V4、History V1→V2 与 Comment V1→V2 迁移。部署先停止全部写入者；启动时对协同
 文件读取组件版本；仅需迁移时取得排他锁并一直持有到替换完成，其他进程仍打开 WAL 文件或持有锁时在备份前失败。迁移前检查源库完整性和外键，随后生成
-一致性备份。在暂存副本上依次调用 SDK 的 Core、Worktree、History 迁移入口，各入口按组件现有版本执行所需步骤。History 最后迁移，以便前两个组件读取旧创建记录。
+一致性备份。在暂存副本上依次调用 SDK 的 Core、Worktree、History、Comment 迁移入口，各入口按组件现有版本执行所需步骤。History 在 Core/Worktree 之后迁移，以便前两个组件读取旧创建记录。
 通过 Adapter Schema 校验、外键和完整性检查后原子替换文件，并保持原 journal mode。失败
 不发布副本，原文件和备份保留，启动失败。当前版本只读取组件版本，不重复执行完整性与外键全库扫描、迁移或备份。Unit 创建者与创建时间依次
 取自 History V1 revision 1、产品 Trunk Node（`univer_resources` → `nodes`）或 Worktree 新建

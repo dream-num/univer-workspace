@@ -51,7 +51,7 @@ it.skipIf(!url)(
         "core-s3": 1,
         worktree: 1,
         history: 1,
-        comment: 1,
+        comment: 2,
       });
       const record = await reopened.core.getUnit(
         { userID: "author", customData: {}, request: {} },
@@ -64,6 +64,31 @@ it.skipIf(!url)(
         metadata: {},
       });
       await reopened.close();
+      // Downgrade comment schema to V1 with a seeded comment and verify startup migrates it to V2.
+      await client.query(`
+        DROP TABLE collaboration.comment_reactions;
+        ALTER TABLE collaboration.comments DROP COLUMN reply_to_comment_id;
+        ALTER TABLE collaboration.comments DROP COLUMN attachments;
+        INSERT INTO collaboration.comments
+          (unit_id, thread_id, reply_id, author_user_id, content, mentions, solved, created_at, updated_at, generation)
+        VALUES
+          ('existing-doc', 'legacy-thread', 'legacy-reply', 'author', 'Legacy comment', ARRAY['viewer'], 0, 1700000000000, 1700000000000, '00000000-0000-4000-8000-000000000001');
+        UPDATE collaboration.schema_versions SET version = 1 WHERE component = 'comment';
+      `);
+      const migrated = await open();
+      resources.defer(() => migrated.close());
+      const upgradedVersions = await client.query(
+        "SELECT component, version FROM collaboration.schema_versions WHERE component = 'comment'",
+      );
+      expect(upgradedVersions.rows).toEqual([{ component: "comment", version: 2 }]);
+      const listedThreads = await migrated.comment.listThreads(
+        { unitID: "existing-doc", threadIDs: ["legacy-thread"] },
+        { userID: "author", customData: {}, request: { unitID: "existing-doc", threadIDs: ["legacy-thread"] } },
+      );
+      expect(listedThreads).toMatchObject([
+        { replyID: "legacy-reply", content: "Legacy comment", mentions: ["viewer"] },
+      ]);
+      await migrated.close();
       await client.query("UPDATE collaboration.schema_versions SET version = 99 WHERE component = 'comment'");
       await expect(open()).rejects.toThrow(/version|schema/i);
       expect(await readdir(directory)).toEqual([]);

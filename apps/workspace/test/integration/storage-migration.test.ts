@@ -53,7 +53,25 @@ async function v36Source(resources: AsyncDisposableStack) {
       content: "keep",
       mentions: ["viewer"],
     };
-    await comments.createRoot(comment, { userID: "u", customData: {}, request: comment });
+    const root = await comments.createRoot(comment, { userID: "u", customData: {}, request: comment });
+    const reply = {
+      unitID: "legacy-doc",
+      threadID: "thread",
+      replyID: "reply-1",
+      replyToCommentID: root.replyID,
+      authorUserID: "u",
+      content: "targeted reply",
+      mentions: [],
+    };
+    await comments.createReply(reply, { userID: "u", customData: {}, request: reply });
+    const reaction = {
+      unitID: "legacy-doc",
+      threadID: "thread",
+      replyID: root.replyID,
+      emoji: "👍",
+      active: true,
+    };
+    await comments.setCommentReaction(reaction, { userID: "u", customData: {}, request: reaction });
   } finally {
     await comments.dispose();
   }
@@ -124,7 +142,17 @@ it.skipIf(!url)(
     const threads = { unitID: "legacy-doc", threadIDs: ["thread"] };
     expect(
       await adapters.comment.listThreads(threads, { ...context, request: threads }),
-    ).toMatchObject([{ content: "keep", mentions: ["viewer"] }]);
+    ).toMatchObject([
+      {
+        content: "keep",
+        mentions: ["viewer"],
+        reactions: [{ emoji: "👍", count: 1, mine: true }],
+      },
+      {
+        content: "targeted reply",
+        replyToCommentID: expect.any(String),
+      },
+    ]);
     const id = "pending-worktree";
     expect(
       (await adapters.worktree.getWorktreeUnit(context, id, "legacy-doc"))?.baselineTrunkRevision,

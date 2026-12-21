@@ -61,7 +61,7 @@ describe("comment collaboration runtime", () => {
              WHERE component = 'comment'`
           )
           .get()
-      ).toMatchObject({ version: 1 });
+      ).toMatchObject({ version: 2 });
       for (const comment of comments) {
         expect(
           database

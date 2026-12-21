@@ -4,7 +4,10 @@ import type { S3BlobStoreOptions } from "../../../blob/s3-blob-store.js";
 import { sheetBlockStorage } from "./sheet-block-storage.js";
 import { PostgresWorktreeDatabaseAdapter } from "@univerjs-pro/collaboration-worktree-database-postgres";
 import { PostgresHistoryDatabaseAdapter } from "@univerjs-pro/collaboration-history-database-postgres";
-import { PostgresCommentDatabaseAdapter } from "@univerjs-pro/collaboration-comment-database-postgres";
+import {
+  PostgresCommentDatabaseAdapter,
+  migratePostgresComment,
+} from "@univerjs-pro/collaboration-comment-database-postgres";
 import { logger } from "../../../../logging/logger.js";
 import type { CollaborationDatabase } from "../collaboration-database.js";
 
@@ -29,6 +32,13 @@ export async function openPostgresCollaborationDatabase(
     resources.defer(() => worktree.dispose());
     const history = await PostgresHistoryDatabaseAdapter.create({ pool });
     resources.defer(() => history.dispose());
+    // Migrate existing Comment V1 schemas in place before opening the V2 adapter; fresh databases skip this.
+    const commentVersion = await pool.query<{ version: number }>(
+      "SELECT version FROM collaboration.schema_versions WHERE component = 'comment'",
+    );
+    if (commentVersion.rows[0] !== undefined && commentVersion.rows[0].version < 2) {
+      await migratePostgresComment({ pool });
+    }
     const comment = await PostgresCommentDatabaseAdapter.create({ pool });
     resources.defer(() => comment.dispose());
     return { core, worktree, history, comment, close: () => resources.disposeAsync() };
