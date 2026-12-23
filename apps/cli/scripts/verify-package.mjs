@@ -3,11 +3,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { builtinModules } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { init as initEsmLexer, parse as parseEsmImports } from "es-module-lexer";
-import {
-  EXTERNAL_RUNTIME_DEPENDENCIES,
-  PACKAGE_FILES,
-  PUBLISH_REGISTRY,
-} from "./package-artifact.mjs";
+import { EXTERNAL_RUNTIME_DEPENDENCIES, PACKAGE_FILES } from "./package-artifact.mjs";
 
 await initEsmLexer;
 
@@ -16,7 +12,8 @@ const packageJson = JSON.parse(readFileSync(join(packageRoot, "package.json"), "
 
 assertEqual(packageJson.private, false, "private");
 assertEqual(packageJson.license, "Apache-2.0", "license");
-assertEqual(packageJson.publishConfig?.registry, PUBLISH_REGISTRY, "publish registry");
+assertEqual(packageJson.publishConfig?.access, "public", "publish access");
+assertEqual(packageJson.publishConfig?.registry, undefined, "publish registry");
 assertEqual(packageJson.engines?.node, ">=22.12.0", "Node engine");
 assertEqual(
   JSON.stringify(packageJson.bin),

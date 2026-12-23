@@ -22,9 +22,11 @@ const smokeUser = {
 
 const packageRoot = resolve(process.argv[2] ?? "package-dist");
 const packageManifest = JSON.parse(await readFile(join(packageRoot, "package.json"), "utf8"));
-const publishRegistry = packageManifest.publishConfig?.registry;
-if (typeof publishRegistry !== "string" || publishRegistry === "") {
-  throw new Error("Package manifest must declare publishConfig.registry");
+if (packageManifest.publishConfig?.access !== "public") {
+  throw new Error("Package manifest must declare publishConfig.access as public");
+}
+if (packageManifest.publishConfig?.registry !== undefined) {
+  throw new Error("Package manifest must not hardcode publishConfig.registry");
 }
 const installRegistry = "https://registry.npmjs.org/";
 const temporaryRoot = await mkdtemp(join(tmpdir(), "officelab-cli-package-"));

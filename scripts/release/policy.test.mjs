@@ -4,12 +4,19 @@ import {
   assertReleaseContext,
   npmTagForRelease,
   parseReleaseArguments,
-  RELEASE_PACKAGE_NAME,
-  RELEASE_REGISTRY,
-  validateReleaseManifest,
+  resolveReleaseChannel,
 } from "./policy.mjs";
 
-test("admits candidate, insiders, and dev for exact SemVer lines", () => {
+test("derives release channel and npm dist-tag from exact SemVer", () => {
+  assert.equal(resolveReleaseChannel("0.1.0"), "candidate");
+  assert.equal(resolveReleaseChannel("0.1.0-alpha.1"), "candidate");
+  assert.equal(resolveReleaseChannel("0.1.0-beta.2"), "candidate");
+  assert.equal(resolveReleaseChannel("0.1.0-rc.3"), "candidate");
+  assert.equal(resolveReleaseChannel("0.1.0-insiders.20260816-a1b2c3d"), "insiders");
+  assert.equal(resolveReleaseChannel("0.1.0-dev.feature-a1b2c3d"), "dev");
+  assert.throws(() => resolveReleaseChannel("0.1.0-insider.1"), /Release version must match/u);
+  assert.throws(() => resolveReleaseChannel("v0.1.0"), /exact SemVer/u);
+
   assert.equal(npmTagForRelease("candidate", "0.50.0"), "latest");
   assert.equal(npmTagForRelease("candidate", "0.50.0-alpha.1"), "alpha");
   assert.equal(npmTagForRelease("candidate", "0.50.0-beta.2"), "beta");
@@ -22,33 +29,21 @@ test("admits candidate, insiders, and dev for exact SemVer lines", () => {
   assert.throws(() => npmTagForRelease("latest", "0.50.0"), /Unsupported/u);
 });
 
-test("parses one explicit release mode", () => {
-  assert.deepEqual(
-    parseReleaseArguments([
-      "--channel=insiders",
-      "--version",
-      "0.4.0-insiders.test",
-      "--prepare-only",
-    ]),
-    {
-      channel: "insiders",
-      mode: "prepare-only",
-      version: "0.4.0-insiders.test",
-    },
+test("parses exact version argument without legacy channel or publish flags", () => {
+  assert.deepEqual(parseReleaseArguments(["--", "--version=0.1.0-insiders.test"]), {
+    version: "0.1.0-insiders.test",
+  });
+  assert.deepEqual(parseReleaseArguments(["--version", "0.1.0"]), {
+    version: "0.1.0",
+  });
+  assert.throws(() => parseReleaseArguments([]), /requires --version/u);
+  assert.throws(
+    () => parseReleaseArguments(["--version=0.1.0", "--publish"]),
+    /Unknown release argument/u,
   );
   assert.throws(
-    () => parseReleaseArguments(["--channel=dev", "--version=0.4.0-dev.test"]),
-    /exactly one/u,
-  );
-  assert.throws(
-    () =>
-      parseReleaseArguments([
-        "--channel=dev",
-        "--version=0.4.0-dev.test",
-        "--dry-run",
-        "--publish",
-      ]),
-    /exactly one/u,
+    () => parseReleaseArguments(["--channel=dev", "--version=0.1.0-dev.test"]),
+    /Unknown release argument/u,
   );
 });
 
@@ -76,7 +71,7 @@ test("gates candidate to manual dispatch from main or release/* without pre-tagg
     () =>
       assertReleaseContext("candidate", "0.50.0", {
         ...env,
-        GITHUB_REF_NAME: "v0.50.0",
+        GITHUB_REF_NAME: "cli-v0.50.0",
         GITHUB_REF_TYPE: "tag",
       }),
     /main or a release\/\* branch/u,
@@ -100,10 +95,10 @@ test("gates insiders to a manual dispatch from the base branch", () => {
     GITHUB_REF_NAME: "main",
     GITHUB_REF_TYPE: "branch",
   };
-  assert.doesNotThrow(() => assertReleaseContext("insiders", "0.4.0-insiders.test", env));
+  assert.doesNotThrow(() => assertReleaseContext("insiders", "0.1.0-insiders.test", env));
   assert.throws(
     () =>
-      assertReleaseContext("insiders", "0.4.0-insiders.test", {
+      assertReleaseContext("insiders", "0.1.0-insiders.test", {
         ...env,
         GITHUB_REF_NAME: "feature/release",
       }),
@@ -111,8 +106,8 @@ test("gates insiders to a manual dispatch from the base branch", () => {
   );
 });
 
-test("allows dev locally or via manual CI dispatch from a non-base branch", () => {
-  assert.doesNotThrow(() => assertReleaseContext("dev", "0.4.0-dev.local", {}));
+test("allows dev locally for dry-run packing or via manual CI dispatch from a non-base branch", () => {
+  assert.doesNotThrow(() => assertReleaseContext("dev", "0.1.0-dev.local", {}));
   const ciEnv = {
     BASE_BRANCH: "main",
     CI: "true",
@@ -121,33 +116,9 @@ test("allows dev locally or via manual CI dispatch from a non-base branch", () =
     GITHUB_REF_NAME: "feat/cli-test",
     GITHUB_REF_TYPE: "branch",
   };
-  assert.doesNotThrow(() => assertReleaseContext("dev", "0.4.0-dev.ci", ciEnv));
+  assert.doesNotThrow(() => assertReleaseContext("dev", "0.1.0-dev.ci", ciEnv));
   assert.throws(
-    () => assertReleaseContext("dev", "0.4.0-dev.ci", { ...ciEnv, GITHUB_REF_NAME: "main" }),
+    () => assertReleaseContext("dev", "0.1.0-dev.ci", { ...ciEnv, GITHUB_REF_NAME: "main" }),
     /non-main branch/u,
-  );
-});
-
-test("validates the reviewed release manifest", () => {
-  const manifest = {
-    channel: "insiders",
-    integrity: "sha512-dGVzdA==",
-    npmTag: "insiders",
-    package: RELEASE_PACKAGE_NAME,
-    registry: RELEASE_REGISTRY,
-    schemaVersion: 1,
-    sdkVersion: "1.0.0-insiders.sdk",
-    sourceSha: "a".repeat(40),
-    tarball: "officelab-cli-0.4.0-insiders.test.tgz",
-    version: "0.4.0-insiders.test",
-  };
-  assert.equal(validateReleaseManifest(manifest), manifest);
-  assert.throws(
-    () => validateReleaseManifest({ ...manifest, registry: "https://registry.npmjs.org/" }),
-    /registry/u,
-  );
-  assert.throws(
-    () => validateReleaseManifest({ ...manifest, tarball: "../release.tgz" }),
-    /basename/u,
   );
 });

@@ -16,7 +16,6 @@
     "format:check": "oxfmt --check",
     "package:workspace-cli": "pnpm --filter officelab-cli package",
     "release:cli": "node scripts/release/release-cli.mjs",
-    "release:cli:dev": "node scripts/release/release-cli.mjs --channel=dev --publish",
     "update:univer-sdk": "node scripts/update-sdk-dependencies.mjs",
     "update:univer-license": "node scripts/update-univer-license.mjs",
     "link:workspace-cli": "pnpm --filter officelab-cli build && pnpm link --global ./apps/cli",

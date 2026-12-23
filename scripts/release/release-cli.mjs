@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -14,24 +14,23 @@ import {
   parseReleaseArguments,
   RELEASE_PACKAGE_NAME,
   RELEASE_REGISTRY,
+  resolveReleaseChannel,
   SOURCE_PACKAGE_VERSION,
-  validateReleaseManifest,
 } from "./policy.mjs";
-import { publishPreparedRelease } from "./publisher.mjs";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const appRoot = join(repoRoot, "apps", "cli");
 const packageRoot = join(appRoot, "package-dist");
 const releaseRoot = join(repoRoot, ".release");
-const releaseManifestPath = join(releaseRoot, "release-manifest.json");
 const options = parseReleaseArguments(process.argv.slice(2));
-const npmTag = npmTagForRelease(options.channel, options.version);
+const channel = resolveReleaseChannel(options.version);
+const npmTag = npmTagForRelease(channel, options.version);
 
-assertReleaseContext(options.channel, options.version, process.env);
+assertReleaseContext(channel, options.version, process.env);
 await assertSourceManifest();
 const sourceSha = capture("git", ["rev-parse", "HEAD"], repoRoot);
 let sdkVersion;
-if (options.channel !== "dev") {
+if (channel !== "dev") {
   assertStrictReleaseSource(process.env.BASE_BRANCH);
   const packages = await discoverWorkspacePackages(repoRoot);
   sdkVersion = resolveWorkspaceSdkBaseline(packages);
@@ -81,24 +80,22 @@ run(
   { ...process.env, npm_config_cache: join(releaseRoot, "npm-cache") },
 );
 
-const releaseManifest = validateReleaseManifest({
-  channel: options.channel,
-  integrity,
-  npmTag,
-  package: RELEASE_PACKAGE_NAME,
-  registry: RELEASE_REGISTRY,
-  schemaVersion: 1,
-  sourceSha,
-  tarball: packed[0].filename,
-  version: options.version,
-  ...(sdkVersion === undefined ? {} : { sdkVersion }),
-});
-await writeFile(releaseManifestPath, `${JSON.stringify(releaseManifest, null, 2)}\n`, "utf8");
-
-if (options.mode === "publish") {
-  await publishPreparedRelease(releaseManifestPath);
-}
-process.stdout.write(`${JSON.stringify(releaseManifest, null, 2)}\n`);
+process.stdout.write(
+  `${JSON.stringify(
+    {
+      channel,
+      integrity,
+      npmTag,
+      package: RELEASE_PACKAGE_NAME,
+      sourceSha,
+      tarball: packed[0].filename,
+      version: options.version,
+      ...(sdkVersion === undefined ? {} : { sdkVersion }),
+    },
+    null,
+    2,
+  )}\n`,
+);
 
 async function assertSourceManifest() {
   const manifest = JSON.parse(await readFile(join(appRoot, "package.json"), "utf8"));
@@ -127,7 +124,7 @@ function assertStrictReleaseSource(baseBranch) {
     encoding: "utf8",
   });
   if (result.status !== 0) {
-    throw new Error(`Release commit must be contained in origin/${refName}.`);
+    throw new Error(`candidate and insiders releases must build a commit on ${targetRef}.`);
   }
 }
 

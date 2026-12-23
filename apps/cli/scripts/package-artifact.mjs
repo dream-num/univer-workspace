@@ -13,7 +13,6 @@ export const EXTERNAL_RUNTIME_DEPENDENCIES = [
 
 export const PACKAGE_FILES = ["LICENSE", "README.md", "bin", "dist", "skill-data"];
 export const SOURCE_PACKAGE_VERSION = "0.0.0";
-export const PUBLISH_REGISTRY = "https://insider-npm-registry.univer.work/";
 const EXACT_SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
 
@@ -90,7 +89,7 @@ export function createDistributionPackageJson(source, runtimeDependencies, versi
     files: PACKAGE_FILES,
     dependencies,
     publishConfig: {
-      registry: PUBLISH_REGISTRY,
+      access: "public",
     },
   };
 }
