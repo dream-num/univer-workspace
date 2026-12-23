@@ -11,7 +11,7 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /src
 
 # Copy manifests first so the pnpm store/lockfile layer caches across rebuilds.
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
 # pnpm reads every configured patch before applying workspace filters.
 COPY patches ./patches
 COPY apps ./apps
