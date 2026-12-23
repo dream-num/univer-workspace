@@ -162,8 +162,8 @@ cause.
 Do not publish artifacts, push images, or trigger deployments unless the user asks. A tag push
 starts nothing. A source manifest's `private` flag does not mean the application is unreleased.
 `officelab-cli` ships through the packaging workflow. `docs/releases/cli.md` describes CLI release and promotion, and
-`apps/workspace/README.md` describes deployment. `scripts/release/policy.mjs` enforces the release
-channels and version formats.
+`apps/workspace/README.md` describes deployment. `dream-num/release-actions/publish-npm-insider@v1` infers and enforces
+the release channels and branch gates from the requested SemVer.
 
 ## Commits and pull requests
 

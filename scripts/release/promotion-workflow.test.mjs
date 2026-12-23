@@ -14,9 +14,11 @@ test("release workflow uses single version input and OIDC publish-npm-insider wi
   );
   assert.match(workflow, /fetch-depth: 0/u);
   assert.match(workflow, /persist-credentials: false/u);
+  assert.match(workflow, /id: publish\s+name: Publish tarball to Insider NPM/u);
   assert.match(workflow, /uses: dream-num\/release-actions\/publish-npm-insider@v1/u);
   assert.match(workflow, /uses: dream-num\/release-actions\/notify-release@v1/u);
-  assert.doesNotMatch(workflow, /NPM_TOKEN|publish-cli\.mjs|GITHUB_REF_TYPE.*tag|@v4\b/u);
+  assert.match(workflow, /channel: \$\{\{ steps\.publish\.outputs\.channel \}\}/u);
+  assert.doesNotMatch(workflow, /NPM_TOKEN|publish-cli\.mjs|policy\.mjs|GITHUB_REF_TYPE.*tag|@v4\b/u);
 });
 
 test("credentialed promotion workflow stays manual/default-branch only with receipt-driven promote-npm and cli-v tag-release", async () => {
