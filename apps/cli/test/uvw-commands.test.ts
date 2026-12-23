@@ -1459,7 +1459,7 @@ describe("uvw share", () => {
   });
 
   it("exits 1 with the server's refusal when an unclaimed agent turns the link on", async () => {
-    const refusal = "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user.";
+    const refusal = "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user.";
     const { command } = share(async () => {
       throw workspaceError("AGENT_NOT_ALLOWED", refusal, { status: 403 });
     });

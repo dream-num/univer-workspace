@@ -69,7 +69,7 @@ Status shows `dv="list: open,shipped,returned"`.
 ### SLC3. Page a budgeted outline
 
 Run `$V cli slc3-page-1 outline --unit "$SALES" --worktree "$W" --at s2.t1 --budget 300`.
-Follow every printed `… N more` command, replacing its leading `uvw` with
+Follow every printed `… N more` command, replacing its leading `officelab` with
 `$V cli slc3-page-2`, then `$V cli slc3-page-3`, and so on to record each page.
 Pass when the complete chain lists all 10 `col` refs once each. A whole-workbook budget
 applies per scope, so `outline --budget 300` does not produce a continuation on this Unit.
@@ -77,7 +77,7 @@ applies per scope, so `outline --budget 300` does not produce a continuation on 
 ### SLC4. Page read on the 30,000-row ledger
 
 `read 'Ledger!A1:J200'` on `$L30`, then run its continuation. Pass when the first page
-stops at a whole row and ends with `… N more rows: uvw read`, and the next page starts on the
+stops at a whole row and ends with `… N more rows: officelab read`, and the next page starts on the
 following row.
 
 ### SLC5. Typed values through read --json

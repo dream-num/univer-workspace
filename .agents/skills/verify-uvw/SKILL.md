@@ -132,8 +132,8 @@ agent-browser screenshot "$EVIDENCE/<feature>-<step>.png"
   `wiki`). Each journey states the view it expects and pins it first.
 
 **CLI (uvw).** `$V uvw` and `$V cli` run `apps/cli/dist/main.js` with the run's `UNIVER_HOME`, and
-refuse when it does not resolve this run's origin. Never call a global `uvw`: it targets
-`~/.univer-workspace-cli` and `https://space.univer.ai/`. Use `--json` and IDs returned by earlier
+refuse when it does not resolve this run's origin. Never call a global `officelab` or legacy `uvw`: they target
+`~/.officelab-cli` and `https://officelab.univer.ai/` (or `~/.univer-workspace-cli` and `https://space.univer.ai/`). Use `--json` and IDs returned by earlier
 commands.
 
 ```bash
