@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Exact SemVer version (e.g. 0.1.0, 0.1.0-rc.1, 0.1.0-insiders.20260901-abc1234, or 0.1.0-dev.feat-abc1234)"
+        description: "Exact SemVer (e.g. 0.1.0, 0.1.0-rc.1, 0.1.0-insiders.<id>)"
         required: true
         type: string
 
