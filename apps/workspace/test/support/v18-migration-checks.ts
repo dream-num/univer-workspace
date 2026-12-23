@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, type SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
 import { DROP_V24_SQL, withoutV24Columns } from "./v24-downgrade.js";
 
 // V21 adds users.kind; compare the columns Users already had.
@@ -47,7 +47,7 @@ export function verifyV18Migration(open: (filename: string) => SqliteDatabase): 
       old.close();
       const migrated = open(filename);
       assert.deepEqual(rows(migrated.connection), before);
-      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, 36);
+      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       assert.equal(
         migrated.connection.prepare("SELECT count(*) AS n FROM html_view_drafts").get()?.n,
         0,
@@ -89,7 +89,7 @@ export function verifyV18Migration(open: (filename: string) => SqliteDatabase): 
       "PRAGMA foreign_keys = OFF; INSERT INTO spaces (id, type, name, owner_user_id, created_at, updated_at) VALUES ('orphan', 'team', 'Orphan', 'missing', 1, 1)",
     );
     broken.close();
-    assert.throws(() => open(filename), /V18 to V36 migration failed.*rolled back.*backup/);
+    assert.throws(() => open(filename), new RegExp(`V18 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`));
     for (const name of [
       "rollback.sqlite",
       readdirSync(root).find((name) => name.startsWith("rollback.sqlite.v18-backup-"))!,

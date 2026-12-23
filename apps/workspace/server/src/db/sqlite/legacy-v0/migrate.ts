@@ -4,6 +4,7 @@ import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
 import { repairDisplayNames } from "../migrations/v21-to-v22/migrate.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../schema-version.js";
 
 interface LegacyFileRow {
   readonly entry_id: string;
@@ -544,9 +545,9 @@ function validateMigrated(
   const version = database.prepare("PRAGMA user_version").get() as
     | { readonly user_version?: unknown }
     | undefined;
-  if (version?.user_version !== 36) {
+  if (version?.user_version !== CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION) {
     throw new Error(
-      `Migrated database has user_version ${String(version?.user_version)} instead of 36.`
+      `Migrated database has user_version ${String(version?.user_version)} instead of ${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION}.`
     );
   }
 }

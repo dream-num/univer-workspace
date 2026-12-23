@@ -1,7 +1,8 @@
 import { copyFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { assertV36Fingerprint } from "../db/sqlite/migrations/prepare-current-database.js";
+import { assertCurrentProductFingerprint } from "../db/sqlite/migrations/prepare-current-database.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../db/sqlite/schema-version.js";
 import { createSqliteUnitCreationFactsReader } from "../db/sqlite/unit-creation-facts.js";
 import { openSqliteCollaborationDatabase } from "../integrations/univer/collaboration-database/sqlite/open.js";
 
@@ -65,12 +66,12 @@ export async function prepareSource(
   const product = new DatabaseSync(productPath);
   resources.defer(() => product.close());
   const version = product.prepare("PRAGMA user_version").get()?.user_version;
-  if (version !== 36) {
+  if (version !== CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION) {
     throw new Error(
-      `Expected a V36 SQLite product database, got V${version}. For older versions, upgrade on SQLite before migrating.`,
+      `Expected a V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} SQLite product database, got V${version}. For older versions, upgrade on SQLite before migrating.`,
     );
   }
-  assertV36Fingerprint(product);
+  assertCurrentProductFingerprint(product);
   checkIntegrity(product);
 
   await copyStoppedDatabase(collaborationFile, collaborationPath);

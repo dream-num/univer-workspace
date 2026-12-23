@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../dist/server/db/sqlite/initialize.js";
 import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -40,7 +41,7 @@ try {
     const version = migrated.connection.prepare("PRAGMA user_version").get() as {
       readonly user_version: number;
     };
-    assert.equal(version.user_version, 36);
+    assert.equal(version.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
     const space = migrated.connection
       .prepare("SELECT id, name, public_read FROM spaces")
       .get() as Record<string, unknown>;

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, type SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
 import { DROP_V35_SQL } from "./v35-downgrade.js";
 
 export function verifyV34Migration(open: (filename: string) => SqliteDatabase): void {
@@ -40,7 +40,7 @@ export function verifyV34Migration(open: (filename: string) => SqliteDatabase): 
       old.close();
       const migrated = open(filename);
       const db = migrated.connection;
-      assert.equal(version(db), 36);
+      assert.equal(version(db), CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       assert.deepEqual(snapshot(db), before);
       assert.deepEqual(db.prepare("SELECT * FROM source_rate_events").all(), []);
       assert.deepEqual(db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'source_rate_events' AND sql IS NOT NULL ORDER BY name").all().map(({ name }) => name),
@@ -61,7 +61,7 @@ export function verifyV34Migration(open: (filename: string) => SqliteDatabase): 
       backup.close();
       const restarted = open(filename);
       assert.deepEqual(snapshot(restarted.connection), before);
-      assert.equal(version(restarted.connection), 36);
+      assert.equal(version(restarted.connection), CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       restarted.close();
       assert.equal(backups().length, 1);
     }
@@ -70,7 +70,7 @@ export function verifyV34Migration(open: (filename: string) => SqliteDatabase): 
     broken.exec("PRAGMA foreign_keys = OFF; INSERT INTO spaces (id, type, name, owner_user_id, created_at, updated_at) VALUES ('orphan', 'team', 'Orphan', 'missing', 1, 2)");
     const before = snapshot(broken);
     broken.close();
-    assert.throws(() => open(filename), /V34 to V36 migration failed.*rolled back.*backup/);
+    assert.throws(() => open(filename), new RegExp(`V34 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`));
     const backup = readdirSync(root).find((name) => name.startsWith("rollback.sqlite.v34-backup-"))!;
     for (const name of ["rollback.sqlite", backup]) {
       const db = new DatabaseSync(join(root, name), { readOnly: true });

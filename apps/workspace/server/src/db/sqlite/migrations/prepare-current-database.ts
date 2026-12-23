@@ -40,8 +40,9 @@ import { migrateV15ToV16 } from "./v15-to-v16/migrate.js";
 import { migrateV16ToV17 } from "./v16-to-v17/migrate.js";
 import { migrateV18ToV19 } from "./v18-to-v19/migrate.js";
 import { migrateV17ToV18 } from "./v17-to-v18/migrate.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../schema-version.js";
 
-const TARGET_VERSION = 36;
+const TARGET_VERSION = CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION;
 
 const V1_TABLES = [
   "users",
@@ -137,10 +138,119 @@ type DatabasePreparation =
   | { readonly status: "migrated"; readonly backupFilename: string };
 
 /**
+ * Ordered V(n) -> V(n+1) SQLite product migrations.
+ * Index i migrates schema version (i + 1) to (i + 2).
+ */
+const MIGRATION_STEPS: readonly ((database: DatabaseSync) => void)[] = [
+  migrateV1ToV2,
+  migrateV2ToV3,
+  migrateV3ToV4,
+  migrateV4ToV5,
+  migrateV5ToV6,
+  migrateV6ToV7,
+  migrateV7ToV8,
+  migrateV8ToV9,
+  migrateV9ToV10,
+  migrateV10ToV11,
+  migrateV11ToV12,
+  migrateV12ToV13,
+  migrateV13ToV14,
+  migrateV14ToV15,
+  migrateV15ToV16,
+  migrateV16ToV17,
+  migrateV17ToV18,
+  migrateV18ToV19,
+  migrateV19ToV20,
+  migrateV20ToV21,
+  migrateV21ToV22,
+  migrateV22ToV23,
+  migrateV23ToV24,
+  migrateV24ToV25,
+  migrateV25ToV26,
+  migrateV26ToV27,
+  migrateV27ToV28,
+  migrateV28ToV29,
+  migrateV29ToV30,
+  migrateV30ToV31,
+  migrateV31ToV32,
+  migrateV32ToV33,
+  migrateV33ToV34,
+  migrateV34ToV35,
+  migrateV35ToV36,
+];
+
+/**
+ * Ordered schema fingerprint assertions for V1..CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION.
+ * Index i validates schema version (i + 1).
+ */
+const VERSION_FINGERPRINTS: readonly ((database: DatabaseSync) => void)[] = [
+  assertV1Fingerprint,
+  assertV2Fingerprint,
+  assertV3Fingerprint,
+  assertV4Fingerprint,
+  assertV5Fingerprint,
+  assertV6Fingerprint,
+  assertV7Fingerprint,
+  assertV8Fingerprint,
+  assertV9Fingerprint,
+  assertV10Fingerprint,
+  assertV11Fingerprint,
+  assertV12Fingerprint,
+  assertV13Fingerprint,
+  assertV14Fingerprint,
+  assertV15Fingerprint,
+  assertV16Fingerprint,
+  assertV17Fingerprint,
+  assertV18Fingerprint,
+  assertV19Fingerprint,
+  assertV20Fingerprint,
+  assertV21Fingerprint,
+  assertV22Fingerprint,
+  assertV23Fingerprint,
+  assertV24Fingerprint,
+  assertV25Fingerprint,
+  assertV26Fingerprint,
+  assertV27Fingerprint,
+  assertV28Fingerprint,
+  assertV29Fingerprint,
+  assertV30Fingerprint,
+  assertV31Fingerprint,
+  assertV32Fingerprint,
+  assertV33Fingerprint,
+  assertV34Fingerprint,
+  assertV35Fingerprint,
+  assertV36Fingerprint,
+];
+
+export function assertCurrentProductFingerprint(database: DatabaseSync): void {
+  VERSION_FINGERPRINTS[TARGET_VERSION - 1]!(database);
+}
+
+function assertVersionFingerprint(database: DatabaseSync, version: number): void {
+  if (
+    version === 4 &&
+    hasColumn(database, "univer_asset_uploads", "detected_media_type")
+  ) {
+    assertV3Fingerprint(database);
+    return;
+  }
+  const assertFingerprint = VERSION_FINGERPRINTS[version - 1];
+  if (!assertFingerprint) {
+    throw new Error(`No fingerprint assertion registered for product database V${version}.`);
+  }
+  assertFingerprint(database);
+}
+
+function expectedVersionsList(): string {
+  const versions = Array.from({ length: TARGET_VERSION + 1 }, (_, index) => index);
+  return `${versions.slice(0, -1).join(", ")}, or ${versions.at(-1)}`;
+}
+
+/**
  * Temporary rollout boundary for the supported legacy schemas.
  *
- * Delete this migrations directory and the initialization call after every deployed database is on V36. Business repositories never
- * import it.
+ * Delete this migrations directory and the initialization call after every deployed database is on
+ * the current schema version. Business repositories never import it.
  */
 export function prepareCurrentDatabase(filename: string): DatabasePreparation {
   if (
@@ -156,1052 +266,26 @@ export function prepareCurrentDatabase(filename: string): DatabasePreparation {
     database.exec("PRAGMA busy_timeout = 5000");
     const version = pragmaNumber(database, "user_version");
     if (version === TARGET_VERSION) {
-      assertV36Fingerprint(database);
+      assertCurrentProductFingerprint(database);
       return { status: "current" };
     }
-    if (version === 35) {
-      assertV35Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 35);
+    if (Number.isInteger(version) && version >= 1 && version < TARGET_VERSION) {
+      const preAssetMigration =
+        version === 4 &&
+        hasColumn(database, "univer_asset_uploads", "detected_media_type");
+      assertVersionFingerprint(database, version);
+      const backupFilename = createBackup(filename, database, version);
       try {
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V35 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 34) {
-      assertV34Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 34);
-      try {
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V34 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 33) {
-      assertV33Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 33);
-      try {
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V33 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 32) {
-      assertV32Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 32);
-      try {
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V32 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 31) {
-      assertV31Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 31);
-      try {
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V31 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 30) {
-      assertV30Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 30);
-      try {
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V30 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 29) {
-      assertV29Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 29);
-      try {
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V29 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 28) {
-      assertV28Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 28);
-      try {
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V28 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 27) {
-      assertV27Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 27);
-      try {
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V27 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 26) {
-      assertV26Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 26);
-      try {
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V26 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 25) {
-      assertV25Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 25);
-      try {
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V25 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 24) {
-      assertV24Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 24);
-      try {
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V24 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 23) {
-      assertV23Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 23);
-      try {
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V23 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 22) {
-      assertV22Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 22);
-      try {
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V22 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 21) {
-      assertV21Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 21);
-      try {
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V21 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 20) {
-      assertV20Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 20);
-      try {
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V20 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 19) {
-      assertV19Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 19);
-      try {
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V19 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 18) {
-      assertV18Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 18);
-      try {
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V18 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 17) {
-      assertV17Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 17);
-      try {
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V17 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 16) {
-      assertV16Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 16);
-      try {
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V16 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 15) {
-      assertV15Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 15);
-      try {
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V15 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 14) {
-      assertV14Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 14);
-      try {
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V14 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 12) {
-      assertV12Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 12);
-      try {
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V12 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 13) {
-      assertV13Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 13);
-      try {
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V13 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 11) {
-      assertV11Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 11);
-      try {
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V11 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 10) {
-      assertV10Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 10);
-      try {
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V10 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 9) {
-      assertV9Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 9);
-      try {
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V9 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 8) {
-      assertV8Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 8);
-      try {
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V8 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 7) {
-      assertV7Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 7);
-      try {
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V7 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 6) {
-      assertV6Fingerprint(database);
-      if (objectSql(database, "table", "operations").includes("replace_blob_content")) {
-        throw new Error("Product database V6 fingerprint mismatch (operations already accepts Blob replacement).");
-      }
-      const backupFilename = createBackup(filename, database, 6);
-      try {
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(`Workspace V6 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`, { cause: error });
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 5) {
-      if (hasColumn(database, "spaces", "public_read")) {
-        throw new Error("Product database V5 fingerprint mismatch (Space already has public_read)." );
-      }
-      assertV5Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 5);
-      try {
-        startupStage("product.v5-to-v6", () => migrateV5ToV6(database));
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(
-          `Workspace V5 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
-          { cause: error }
-        );
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 4) {
-      const preAssetMigration = hasColumn(
-        database,
-        "univer_asset_uploads",
-        "detected_media_type"
-      );
-      if (preAssetMigration) {
-        assertV3Fingerprint(database);
-      } else {
-        assertV4Fingerprint(database);
-      }
-      const backupFilename = createBackup(filename, database, 4);
-      try {
-        if (preAssetMigration) {
-          startupStage("product.v3-to-v4", () => migrateV3ToV4(database));
+        const startStep = preAssetMigration ? 3 : version;
+        for (let step = startStep; step < TARGET_VERSION; step += 1) {
+          const migrate = MIGRATION_STEPS[step - 1]!;
+          startupStage(`product.v${step}-to-v${step + 1}`, () => migrate(database));
         }
-        startupStage("product.v4-to-v5", () => migrateV4ToV5(database));
-        startupStage("product.v5-to-v6", () => migrateV5ToV6(database));
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
+        assertCurrentProductFingerprint(database);
         database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       } catch (error) {
         throw new Error(
-          `Workspace V4 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
-          { cause: error }
-        );
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 3) {
-      assertV3Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 3);
-      try {
-        startupStage("product.v3-to-v4", () => migrateV3ToV4(database));
-        startupStage("product.v4-to-v5", () => migrateV4ToV5(database));
-        startupStage("product.v5-to-v6", () => migrateV5ToV6(database));
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(
-          `Workspace V3 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
-          { cause: error }
-        );
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 2) {
-      assertV2Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 2);
-      try {
-        startupStage("product.v2-to-v3", () => migrateV2ToV3(database));
-        startupStage("product.v3-to-v4", () => migrateV3ToV4(database));
-        startupStage("product.v4-to-v5", () => migrateV4ToV5(database));
-        startupStage("product.v5-to-v6", () => migrateV5ToV6(database));
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(
-          `Workspace V2 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
-          { cause: error }
-        );
-      }
-      return { status: "migrated", backupFilename };
-    }
-    if (version === 1) {
-      assertV1Fingerprint(database);
-      const backupFilename = createBackup(filename, database, 1);
-      try {
-        startupStage("product.v1-to-v2", () => migrateV1ToV2(database));
-        startupStage("product.v2-to-v3", () => migrateV2ToV3(database));
-        startupStage("product.v3-to-v4", () => migrateV3ToV4(database));
-        startupStage("product.v4-to-v5", () => migrateV4ToV5(database));
-        startupStage("product.v5-to-v6", () => migrateV5ToV6(database));
-        startupStage("product.v6-to-v7", () => migrateV6ToV7(database));
-        startupStage("product.v7-to-v8", () => migrateV7ToV8(database));
-        startupStage("product.v8-to-v9", () => migrateV8ToV9(database));
-        startupStage("product.v9-to-v10", () => migrateV9ToV10(database));
-        startupStage("product.v10-to-v11", () => migrateV10ToV11(database));
-        startupStage("product.v11-to-v12", () => migrateV11ToV12(database));
-        startupStage("product.v12-to-v13", () => migrateV12ToV13(database));
-        startupStage("product.v13-to-v14", () => migrateV13ToV14(database));
-        startupStage("product.v14-to-v15", () => migrateV14ToV15(database));
-        startupStage("product.v15-to-v16", () => migrateV15ToV16(database));
-        startupStage("product.v16-to-v17", () => migrateV16ToV17(database));
-        startupStage("product.v17-to-v18", () => migrateV17ToV18(database));
-        startupStage("product.v18-to-v19", () => migrateV18ToV19(database));
-        startupStage("product.v19-to-v20", () => migrateV19ToV20(database));
-        startupStage("product.v20-to-v21", () => migrateV20ToV21(database));
-        startupStage("product.v21-to-v22", () => migrateV21ToV22(database));
-        startupStage("product.v22-to-v23", () => migrateV22ToV23(database));
-        startupStage("product.v23-to-v24", () => migrateV23ToV24(database));
-        startupStage("product.v24-to-v25", () => migrateV24ToV25(database));
-        startupStage("product.v25-to-v26", () => migrateV25ToV26(database));
-        startupStage("product.v26-to-v27", () => migrateV26ToV27(database));
-        startupStage("product.v27-to-v28", () => migrateV27ToV28(database));
-        startupStage("product.v28-to-v29", () => migrateV28ToV29(database));
-        startupStage("product.v29-to-v30", () => migrateV29ToV30(database));
-        startupStage("product.v30-to-v31", () => migrateV30ToV31(database));
-        startupStage("product.v31-to-v32", () => migrateV31ToV32(database));
-        startupStage("product.v32-to-v33", () => migrateV32ToV33(database));
-        startupStage("product.v33-to-v34", () => migrateV33ToV34(database));
-        startupStage("product.v34-to-v35", () => migrateV34ToV35(database));
-        startupStage("product.v35-to-v36", () => migrateV35ToV36(database));
-        assertV36Fingerprint(database);
-        database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
-      } catch (error) {
-        throw new Error(
-          `Workspace V1 to V36 migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
+          `Workspace V${version} to V${TARGET_VERSION} migration failed. The failing transaction was rolled back and a consistent backup is at ${backupFilename}.`,
           { cause: error }
         );
       }
@@ -1209,7 +293,7 @@ export function prepareCurrentDatabase(filename: string): DatabasePreparation {
     }
     if (version !== 0) {
       throw new Error(
-        `Unsupported product database version ${version}; expected 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, or ${TARGET_VERSION}.`
+        `Unsupported product database version ${version}; expected ${expectedVersionsList()}.`
       );
     }
     if (!hasTable(database, "catalog_entries") && !hasTable(database, "files")) {
@@ -1221,7 +305,7 @@ export function prepareCurrentDatabase(filename: string): DatabasePreparation {
     const backupFilename = createBackup(filename, database, 0);
 
     try {
-      startupStage("product.v0-to-v35", () => migrateLegacyV0(database));
+      startupStage(`product.v0-to-v${TARGET_VERSION}`, () => migrateLegacyV0(database));
     } catch (error) {
       throw new Error(
         `Legacy Workspace database migration failed. The original V0 database was preserved by the transaction and its consistent backup is at ${backupFilename}.`,
@@ -1229,7 +313,7 @@ export function prepareCurrentDatabase(filename: string): DatabasePreparation {
       );
     }
     try {
-      assertV35Fingerprint(database);
+      assertCurrentProductFingerprint(database);
       database.exec("PRAGMA wal_checkpoint(TRUNCATE)");
     } catch (error) {
       throw new Error(
@@ -1246,7 +330,7 @@ export function prepareCurrentDatabase(filename: string): DatabasePreparation {
 function createBackup(
   filename: string,
   database: DatabaseSync,
-  version: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35
+  version: number
 ): string {
   const backupFilename = uniqueBackupFilename(filename, version);
   try {
@@ -1261,7 +345,7 @@ function createBackup(
   }
 }
 
-function uniqueBackupFilename(filename: string, version: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35): string {
+function uniqueBackupFilename(filename: string, version: number): string {
   const timestamp = new Date()
     .toISOString()
     .replaceAll(":", "")
@@ -1275,7 +359,7 @@ function uniqueBackupFilename(filename: string, version: 0 | 1 | 2 | 3 | 4 | 5 |
   );
 }
 
-function verifyBackup(filename: string, version: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | 32 | 33 | 34 | 35): void {
+function verifyBackup(filename: string, version: number): void {
   const backup = new DatabaseSync(filename, { readOnly: true });
   try {
     const integrity = backup.prepare("PRAGMA integrity_check").get() as
@@ -1291,62 +375,8 @@ function verifyBackup(filename: string, version: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
       if (!hasTable(backup, "catalog_entries") || !hasTable(backup, "files")) {
         throw new Error("The V0 backup is missing legacy catalog tables.");
       }
-    } else if (version === 1) {
-      assertV1Fingerprint(backup);
-    } else if (version === 2) {
-      assertV2Fingerprint(backup);
-    } else if (version === 3) {
-      assertV3Fingerprint(backup);
-    } else if (version === 26) {
-      assertV26Fingerprint(backup);
-    } else if (version === 25) {
-      assertV25Fingerprint(backup);
-    } else if (version === 24) {
-      assertV24Fingerprint(backup);
-    } else if (version === 23) {
-      assertV23Fingerprint(backup);
-    } else if (version === 22) {
-      assertV22Fingerprint(backup);
-    } else if (version === 21) {
-      assertV21Fingerprint(backup);
-    } else if (version === 20) {
-      assertV20Fingerprint(backup);
-    } else if (version === 19) {
-      assertV19Fingerprint(backup);
-    } else if (version === 18) {
-      assertV18Fingerprint(backup);
-    } else if (version === 17) {
-      assertV17Fingerprint(backup);
-    } else if (version === 16) {
-      assertV16Fingerprint(backup);
-    } else if (version === 15) {
-      assertV15Fingerprint(backup);
-    } else if (version === 14) {
-      assertV14Fingerprint(backup);
-    } else if (version === 13) {
-      assertV13Fingerprint(backup);
-    } else if (version === 12) {
-      assertV12Fingerprint(backup);
-    } else if (version === 11) {
-      assertV11Fingerprint(backup);
-    } else if (version === 10) {
-      assertV10Fingerprint(backup);
-    } else if (version === 9) {
-      assertV9Fingerprint(backup);
-    } else if (version === 8) {
-      assertV8Fingerprint(backup);
-    } else if (version === 7) {
-      assertV7Fingerprint(backup);
-    } else if (version === 6) {
-      assertV6Fingerprint(backup);
-    } else if (version === 5) {
-      assertV5Fingerprint(backup);
-    } else if (
-      hasColumn(backup, "univer_asset_uploads", "detected_media_type")
-    ) {
-      assertV3Fingerprint(backup);
     } else {
-      assertV4Fingerprint(backup);
+      assertVersionFingerprint(backup, version);
     }
   } finally {
     backup.close();

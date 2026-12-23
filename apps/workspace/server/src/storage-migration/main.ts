@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { DatabaseError, Pool, type PoolClient } from "pg";
 import { loadConfig } from "../config.js";
 import { initializePostgresSchema } from "../db/postgres/initialize.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../db/sqlite/schema-version.js";
 import { openPostgresCollaborationDatabase } from "../integrations/univer/collaboration-database/postgres/open.js";
 import { importCollaboration } from "./collaboration.js";
 import { copySheetBlocks } from "./sheet-blocks.js";
@@ -46,7 +47,7 @@ async function migrate() {
       "Offline SQLite + local → PostgreSQL + S3 migration. Stop all Workspace writers first.",
     );
     console.log(
-      "Source: V36 SQLite product database required. DATABASE_FILE, COLLABORATION_DATABASE_FILE, BLOB_DIRECTORY (normal SQLite/local defaults).",
+      `Source: V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} SQLite product database required. DATABASE_FILE, COLLABORATION_DATABASE_FILE, BLOB_DIRECTORY (normal SQLite/local defaults).`,
     );
     console.log(
       "Target: DATABASE_PROVIDER=postgres, DATABASE_URL, BLOB_STORE=s3 and BLOB_S3_* settings.",
