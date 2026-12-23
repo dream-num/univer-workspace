@@ -17,7 +17,8 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dream-num/officelab.git"
+    "url": "git+https://github.com/dream-num/officelab.git",
+    "directory": "apps/cli"
   },
   "bin": {
     "officelab": "./dist/main.js",

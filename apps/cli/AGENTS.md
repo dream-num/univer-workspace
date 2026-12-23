@@ -49,8 +49,9 @@ concerns:
 
 ## Packaging
 
-- `package.json` keeps the source version `0.0.0`. Stable versions come only from `vX.Y.Z` tags
-  and insiders versions from the release workflow input. Releases never rewrite the manifest.
+- `package.json` keeps the source version `0.0.0`. Release versions come from the `release.yml`
+  workflow input, and public promotions tag `cli-v<version>` after publishing. Releases never
+  rewrite the manifest.
 - The packaging workflow builds Client Core first and inlines its runtime code into the
   self-contained artifact. Client Core is never an install-time dependency.
 - The artifact holds only the code, resources, and version-matched Skills it needs at runtime,

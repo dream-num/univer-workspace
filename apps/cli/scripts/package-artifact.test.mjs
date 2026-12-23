@@ -4,7 +4,6 @@ import {
   createDistributionPackageJson,
   EXTERNAL_RUNTIME_DEPENDENCIES,
   PACKAGE_FILES,
-  PUBLISH_REGISTRY,
   resolveFormulaBindingVersion,
   resolveRenderRuntimeDependencies,
   resolveTypstNativeBindingVersion,
@@ -45,7 +44,7 @@ test("generates a publishable CLI-only manifest", () => {
   assert.equal(result.license, "Apache-2.0");
   assert.equal(result.devDependencies, undefined);
   assert.equal(result.version, "0.4.0");
-  assert.deepEqual(result.publishConfig, { registry: PUBLISH_REGISTRY });
+  assert.deepEqual(result.publishConfig, { access: "public" });
 });
 
 test("rejects an undeclared external runtime dependency", () => {

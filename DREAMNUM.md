@@ -50,11 +50,11 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   Workspace authoring, inspection, Sheet `outline`/`read`/`find`, rendering, exchange, Worktree, and review workflows, including Blob
   download, ETag-guarded content replacement, and HTML View validation/publication, with browser-approved
   passwordless CLI session handoff for password, Email-code, and external-identity users. Contract:
-  [CLI README](apps/cli/README.md) and [release workflow](.github/workflows/release-cli-manual.yml).
-  The separate [public promotion workflow](.github/workflows/promote-cli-public.yml) submits one verified
-  Insider candidate version of `officelab-cli` on the default branch through npm OIDC, tags `v<version>`,
-  and finalizes visibility verification and Insider retirement in a separate job without rebuilding or
-  promoting dependencies.
+  [CLI README](apps/cli/README.md) and [release workflow](.github/workflows/release.yml).
+  The separate [public promotion workflow](.github/workflows/promote-public.yml) submits one verified
+  Insider candidate version of `officelab-cli` on the default branch through npm OIDC with provenance,
+  tags `cli-v<version>`, and finalizes visibility verification and Insider retirement in a separate job
+  without rebuilding or promoting dependencies.
 
 - **Univer Workspace MCP** — the private remote gateway under `apps/mcp`, built on Client Core.
   It exposes identity, repository, repository member, fork, Issue, pull request, Space, Unit, Sheet `outline`/`read`/`find`, Blob, label, merge,
@@ -247,8 +247,9 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   `apps/workspace/server/src/integrations/univer/derivative-manifest.txt` is committed build input and is not a
   secret; release builds populate it with the signed manifest. The browser-facing License is served publicly from
   `GET /api/univer-license` without the server key.
-- Stable `vX.Y.Z` tags are immutable source coordinates shared by the stable CLI release and Workspace deployments
-  that select a release tag. Tag pushes trigger no CI or publication. CLI releases and deployment require separate manual workflow dispatches.
+- Public `officelab-cli` releases create immutable `cli-v<version>` tags at the promoted commit; Workspace
+  deployments select either a `vX.Y.Z` release tag or `sha-<commit>`. Tag pushes trigger no CI or publication.
+  CLI releases and Workspace deployments require separate manual workflow dispatches.
 - Workspace images use either the selected release tag or `sha-<commit>` for an untagged workflow dispatch and are
   handed off to the private deployment repository; database migration and rollout ordering remain part of the
   Workspace application contract.

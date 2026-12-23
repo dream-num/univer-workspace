@@ -18,6 +18,22 @@ export function assertExactSemver(version, label = "Version") {
   return version;
 }
 
+export function resolveReleaseChannel(version) {
+  assertExactSemver(version, "Release version");
+  if (STABLE_SEMVER_PATTERN.test(version) || CANDIDATE_PRERELEASE_PATTERN.test(version)) {
+    return "candidate";
+  }
+  if (INSIDERS_SEMVER_PATTERN.test(version)) {
+    return "insiders";
+  }
+  if (DEV_SEMVER_PATTERN.test(version)) {
+    return "dev";
+  }
+  throw new Error(
+    `Release version must match X.Y.Z, X.Y.Z-(alpha|beta|rc).<suffix>, X.Y.Z-insiders.<suffix>, or X.Y.Z-dev.<suffix>, got ${version}`,
+  );
+}
+
 export function npmTagForRelease(channel, version) {
   assertExactSemver(version, "Release version");
   if (channel === "candidate") {
@@ -95,89 +111,33 @@ export function assertReleaseContext(channel, version, env) {
 }
 
 export function parseReleaseArguments(argv) {
-  const values = new Map();
-  const modes = new Set();
+  let version;
   const args = argv.filter((argument) => argument !== "--");
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (["--dry-run", "--prepare-only", "--publish"].includes(argument)) {
-      modes.add(argument.slice(2));
+    if (argument.startsWith("--version=")) {
+      if (version !== undefined) {
+        throw new Error("Release argument --version may be provided only once.");
+      }
+      version = argument.slice("--version=".length);
       continue;
     }
-    const match = /^--(channel|version)=(.+)$/u.exec(argument);
-    if (match !== null) {
-      setOnce(values, match[1], match[2]);
-      continue;
-    }
-    if (argument === "--channel" || argument === "--version") {
+    if (argument === "--version") {
       const value = args[index + 1];
       if (value === undefined || value.startsWith("--")) {
-        throw new Error(`${argument} requires a value.`);
+        throw new Error("--version requires a value.");
       }
-      setOnce(values, argument.slice(2), value);
+      if (version !== undefined) {
+        throw new Error("Release argument --version may be provided only once.");
+      }
+      version = value;
       index += 1;
       continue;
     }
     throw new Error(`Unknown release argument: ${argument}`);
   }
-  if (!values.has("channel") || !values.has("version")) {
-    throw new Error("Release requires --channel and --version.");
+  if (version === undefined || version.length === 0) {
+    throw new Error("Release requires --version.");
   }
-  if (modes.size !== 1) {
-    throw new Error("Release requires exactly one of --dry-run, --prepare-only, or --publish.");
-  }
-  return {
-    channel: values.get("channel"),
-    mode: [...modes][0],
-    version: values.get("version"),
-  };
-}
-
-export function validateReleaseManifest(manifest) {
-  if (manifest?.schemaVersion !== 1) {
-    throw new Error("Release manifest schemaVersion must be 1.");
-  }
-  if (manifest.package !== RELEASE_PACKAGE_NAME) {
-    throw new Error(`Release manifest package must be ${RELEASE_PACKAGE_NAME}.`);
-  }
-  const npmTag = npmTagForRelease(manifest.channel, manifest.version);
-  if (manifest.npmTag !== npmTag) {
-    throw new Error(`Release manifest npmTag must be ${npmTag}.`);
-  }
-  if (manifest.registry !== RELEASE_REGISTRY) {
-    throw new Error(`Release manifest registry must be ${RELEASE_REGISTRY}.`);
-  }
-  if (
-    typeof manifest.tarball !== "string" ||
-    manifest.tarball.length === 0 ||
-    manifest.tarball.includes("/") ||
-    manifest.tarball.includes("\\") ||
-    !manifest.tarball.endsWith(".tgz")
-  ) {
-    throw new Error("Release manifest tarball must be one .tgz basename.");
-  }
-  if (
-    typeof manifest.integrity !== "string" ||
-    !/^sha512-[A-Za-z\d+/]+={0,2}$/u.test(manifest.integrity)
-  ) {
-    throw new Error("Release manifest integrity must be sha512 SRI.");
-  }
-  if (typeof manifest.sourceSha !== "string" || !/^[0-9a-f]{40}$/u.test(manifest.sourceSha)) {
-    throw new Error("Release manifest sourceSha must be a full Git commit SHA.");
-  }
-  if (manifest.channel === "dev") {
-    if (Object.hasOwn(manifest, "sdkVersion")) {
-      throw new Error("dev release manifest must not claim an SDK graph check.");
-    }
-  } else {
-    assertExactSemver(manifest.sdkVersion, "Release SDK baseline");
-  }
-  return manifest;
-}
-
-function setOnce(values, name, value) {
-  if (values.has(name)) {
-    throw new Error(`Release argument --${name} may be provided only once.`);
-  }
-  values.set(name, value);
+  return { version };
 }
