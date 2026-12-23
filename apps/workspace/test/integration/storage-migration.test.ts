@@ -13,6 +13,7 @@ import { initializePostgresSchema } from "../../server/src/db/postgres/initializ
 import { openPostgresCollaborationDatabase } from "../../server/src/integrations/univer/collaboration-database/postgres/open.js";
 import { importCollaboration } from "../../server/src/storage-migration/collaboration.js";
 import { importProduct } from "../../server/src/storage-migration/product.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../../server/src/db/sqlite/schema-version.js";
 import { prepareSource } from "../../server/src/storage-migration/source.js";
 import { createPostgresTestDatabase, createPostgresTestSchema } from "../support/postgres/schema.js";
 
@@ -90,11 +91,11 @@ async function v36Source(resources: AsyncDisposableStack) {
   return source;
 }
 
-it("reads committed V36 WAL rows without modifying the source files", async () => {
+it(`reads committed V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} WAL rows without modifying the source files`, async () => {
   await using resources = new AsyncDisposableStack();
   const source = await v36Source(resources);
   await source.checkSourceStopped();
-  expect(source.product.prepare("PRAGMA user_version").get()?.user_version).toBe(36);
+  expect(source.product.prepare("PRAGMA user_version").get()?.user_version).toBe(CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
   expect(source.product.prepare("SELECT kind FROM users WHERE id='u'").get()?.kind).toBe("human");
 });
 
@@ -109,7 +110,7 @@ it.each([24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 37])("rejects product V
   const before = readFileSync(path);
 
   await expect(prepareSource(directory, path, join(directory, "missing"), resources))
-    .rejects.toThrow(`Expected a V36 SQLite product database, got V${version}`);
+    .rejects.toThrow(`Expected a V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} SQLite product database, got V${version}`);
   expect(readFileSync(path)).toEqual(before);
 });
 

@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { afterEach, describe, expect, it } from "vitest";
 import { createSqliteTestApplication } from "../support/sqlite/test-application.js";
-import { openWorkspaceDatabase } from "../../server/src/db/sqlite/initialize.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, openWorkspaceDatabase } from "../../server/src/db/sqlite/initialize.js";
 import {
   createLegacyV0Schema,
   seedRichLegacyV0,
@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 // Each case replays the startup migration chain from an old version, which grows with every schema version.
-describe("automatic product database migration to V36", { timeout: 30_000 }, () => {
+describe(`automatic product database migration to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION}`, { timeout: 30_000 }, () => {
   it("preserves V13 identities through Email and pins upgrades", () => {
     verifyV13Migration(openWorkspaceDatabase);
   });
@@ -69,7 +69,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
     backupDatabase.close();
 
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(migrated.connection.prepare("SELECT id, display_name FROM users ORDER BY id").all())
       .toEqual([{ id: "alice", display_name: "Alice" }, { id: "bob", display_name: "bob" }]);
@@ -249,12 +249,12 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
     expect(onlyBackup(directory)).toContain(".v0-backup-");
   });
 
-  it("creates a fresh V36 database and does not create a backup", () => {
+  it(`creates a fresh V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} database and does not create a backup`, () => {
     const directory = temporaryDirectory();
     const filename = join(directory, "workspace.sqlite");
     const database = openWorkspaceDatabase(filename);
     expect(database.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     database.close();
     expect(backups(directory)).toEqual([]);
@@ -291,7 +291,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(
       migrated.connection
@@ -406,7 +406,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(
       migrated.connection
@@ -503,7 +503,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(
       migrated.connection.prepare("SELECT * FROM external_identities").get()
@@ -552,7 +552,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(
       migrated.connection.prepare("PRAGMA table_info(univer_asset_uploads)").all()
@@ -579,7 +579,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(
       migrated.connection.prepare("PRAGMA table_info(univer_asset_uploads)").all()
@@ -660,7 +660,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
     damaged.close();
 
     expect(() => openWorkspaceDatabase(filename)).toThrow(
-      /V3 to V36 migration failed.*consistent backup is at/
+      new RegExp(`V3 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*consistent backup is at`)
     );
     expect(onlyBackup(directory)).toContain(".v3-backup-");
     const original = new DatabaseSync(filename, { readOnly: true });
@@ -696,7 +696,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
     );
     try {
       expect(application.database.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-        user_version: 36,
+        user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
       });
       await application.univerAssets.recoverInterruptedUploads();
       expect(count(application.database.connection, "univer_asset_uploads")).toBe(0);
@@ -726,7 +726,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
 
     const migrated = openWorkspaceDatabase(filename);
     expect(migrated.connection.prepare("PRAGMA user_version").get()).toMatchObject({
-      user_version: 36,
+      user_version: CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
     });
     expect(count(migrated.connection, "blob_resources")).toBe(1);
     expect(count(migrated.connection, "blob_upload_sessions")).toBe(1);
@@ -797,7 +797,7 @@ describe("automatic product database migration to V36", { timeout: 30_000 }, () 
     damaged.close();
 
     expect(() => openWorkspaceDatabase(filename)).toThrow(
-      /V2 to V36 migration failed.*consistent backup is at/
+      new RegExp(`V2 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*consistent backup is at`)
     );
     expect(onlyBackup(directory)).toContain(".v2-backup-");
     const original = new DatabaseSync(filename, { readOnly: true });
