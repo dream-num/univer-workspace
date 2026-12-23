@@ -42,6 +42,8 @@ import { migrateV18ToV19 } from "./v18-to-v19/migrate.js";
 import { migrateV17ToV18 } from "./v17-to-v18/migrate.js";
 import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../schema-version.js";
 
+export { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../schema-version.js";
+
 const TARGET_VERSION = CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION;
 
 const V1_TABLES = [

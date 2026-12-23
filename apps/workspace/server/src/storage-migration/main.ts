@@ -4,14 +4,13 @@ import { join, resolve } from "node:path";
 import { DatabaseError, Pool, type PoolClient } from "pg";
 import { loadConfig } from "../config.js";
 import { initializePostgresSchema } from "../db/postgres/initialize.js";
-import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../db/sqlite/schema-version.js";
 import { openPostgresCollaborationDatabase } from "../integrations/univer/collaboration-database/postgres/open.js";
 import { importCollaboration } from "./collaboration.js";
 import { copySheetBlocks } from "./sheet-blocks.js";
 import { copyObjects } from "./objects.js";
 import { importProduct } from "./product.js";
 import { identifier } from "./rows.js";
-import { prepareSource } from "./source.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, prepareSource } from "./source.js";
 
 async function requireEmptyTarget(client: PoolClient, schema: string, lockTables: boolean) {
   const { rows } = await client.query<{ schema: string; name: string }>(

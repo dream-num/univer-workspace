@@ -1,8 +1,12 @@
 import { copyFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { assertCurrentProductFingerprint } from "../db/sqlite/migrations/prepare-current-database.js";
-import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../db/sqlite/schema-version.js";
+import {
+  assertCurrentProductFingerprint,
+  CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
+} from "../db/sqlite/migrations/prepare-current-database.js";
+
+export { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION };
 import { createSqliteUnitCreationFactsReader } from "../db/sqlite/unit-creation-facts.js";
 import { openSqliteCollaborationDatabase } from "../integrations/univer/collaboration-database/sqlite/open.js";
 
