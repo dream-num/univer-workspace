@@ -9,10 +9,10 @@
 FROM node:24-bookworm-slim AS build
 
 # Registry used to resolve the exact @deepseek-ai/* versions and the Univer
-# SDK baseline. The insider proxy is anonymous in the staging cluster; the
-# optional BuildKit npm_token secret supports installations that require
-# authentication.
-ARG NPM_REGISTRY=https://insider-npm-registry.univer.work/
+# SDK baseline. Defaults to the public npm registry; override via
+# --build-arg NPM_REGISTRY=... (and optional BuildKit npm_token secret) when
+# building against a private/authenticated mirror.
+ARG NPM_REGISTRY=https://registry.npmjs.org/
 ENV COREPACK_NPM_REGISTRY=https://registry.npmjs.org
 
 WORKDIR /src
