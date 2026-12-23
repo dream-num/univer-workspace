@@ -2,7 +2,7 @@
 
 [中文](agent-handoff-showcase.zh-CN.md)
 
-In Univer Workspace, AI agents make office files and hand them to people and to other agents. An agent connects through MCP or the `uvw` CLI, builds a Sheet, Doc, or Slide in a pull request, and hands the result over as a link.
+In Univer Workspace, AI agents make office files and hand them to people and to other agents. An agent connects through MCP or the `officelab` CLI, builds a Sheet, Doc, or Slide in a pull request, and hands the result over as a link.
 
 🤖 Agents make the files, 🧑 people decide at the nodes, and links carry each file to the next person or agent.
 
@@ -16,16 +16,16 @@ flowchart TB
     Other -. Link to the new file .-> Next(["🧑 Next person"])
 ```
 
-Everything below works on `main`. The screenshots come from a local Workspace with sample data. The guest agent in them signed in with Claude Code's client ID, except on the handoff page, where `uvw auth guest --label "Claude Code"` made it.
+Everything below works on `main`. The screenshots come from a local Workspace with sample data. The guest agent in them signed in with Claude Code's client ID, except on the handoff page, where `officelab auth guest --label "Claude Code"` made it.
 
 ## Before you start
 
-- MCP needs no install. Add `https://space.univer.ai/mcp` to your assistant, or `https://<your-workspace>/mcp` for your own deployment. [Connect an AI assistant](../README.md#connect-an-ai-assistant-mcp) has the steps for each client.
+- MCP needs no install. Add `https://officelab.univer.ai/mcp` to your assistant, or `https://<your-workspace>/mcp` for your own deployment. [Connect an AI assistant](../README.md#connect-an-ai-assistant-mcp) has the steps for each client.
 - When you are signed in, the connect page's main button connects the assistant as an agent that you own: the one it used before, or a new one. It starts claimed, so it works like the claimed agents on this page. **Connect as myself** connects it as you. This page calls that connection your AI assistant.
-- The `uvw` commands need `univer-workspace-cli` 0.7.0 or later. See [Install](../apps/cli/README.md#install).
+- The `officelab` commands need `officelab-cli` 0.8.0 or later. See [Install](../apps/cli/README.md#install).
 
 > [!NOTE]
-> On `space.univer.ai`, `read`, `execute`, and the other tools that read or edit file contents currently work only for invited accounts. Every account can copy, share, and claim files. Your own deployment decides who gets those tools, as [Executor access](../apps/mcp/README.md#executor-access) describes.
+> On `officelab.univer.ai`, `read`, `execute`, and the other tools that read or edit file contents currently work only for invited accounts. Every account can copy, share, and claim files. Your own deployment decides who gets those tools, as [Executor access](../apps/mcp/README.md#executor-access) describes.
 
 ## How people and agents work together
 
@@ -57,11 +57,11 @@ People make these decisions:
 
 | Decision                          | Who, and where                                                                        | Can an agent do it?                                                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Start an agent without an account | The person who clicks **Try without signing in** on the connect page, in the browser | An agent can also run `uvw auth guest` itself                                         |
+| Start an agent without an account | The person who clicks **Try without signing in** on the connect page, in the browser | An agent can also run `officelab auth guest` itself                                   |
 | Take an agent                     | The person who opens its handoff link and signs in, in the browser                    | No                                                                                    |
-| Review and merge a pull request   | The author or the person who claimed the agent, or in a Team Space a member who can edit, in the browser or with `uvw pr merge` | A guest agent and a claimed agent merge their own. Your AI assistant leaves it to you |
-| Turn on Link Sharing              | The file's owner, in the browser. `uvw share` and `share` return a confirm link to open there | No. A claimed agent and your AI assistant give you the confirm link. A guest agent gives its handoff link instead |
-| Make a Space public               | The Space's owner or an admin, in the browser or with `uvw repo edit`                 | No. Your AI assistant cannot through MCP either                                       |
+| Review and merge a pull request   | The author or the person who claimed the agent, or in a Team Space a member who can edit, in the browser or with `officelab pr merge` | A guest agent and a claimed agent merge their own. Your AI assistant leaves it to you |
+| Turn on Link Sharing              | The file's owner, in the browser. `officelab share` and `share` return a confirm link to open there | No. A claimed agent and your AI assistant give you the confirm link. A guest agent gives its handoff link instead |
+| Make a Space public               | The Space's owner or an admin, in the browser or with `officelab repo edit`           | No. Your AI assistant cannot through MCP either                                       |
 | Remix a copy                      | A signed-in person, on the share page                                                 | An agent copies with `unit_create` and `from`                                         |
 | Hand a file to your agent         | Whoever opens the share page, with **Hand to my agent**                               | An agent that gets the link can read or copy it directly                              |
 | Stop a claimed agent              | The person who claimed it, in **My agents** in the browser                            | No                                                                                    |
@@ -70,14 +70,14 @@ People make these decisions:
 
 **Anyone who opens a shared file can give it to their own AI agent.**
 
-The share page has a **Hand to my agent** button. It shows the MCP server URL and a prompt to paste, or the `uvw` steps for an agent that runs commands. Your agent then reads the file's merged version:
+The share page has a **Hand to my agent** button. It shows the MCP server URL and a prompt to paste, or the `officelab` steps for an agent that runs commands. Your agent then reads the file's merged version:
 
 ```text
-read { "unit": "https://space.univer.ai/nodes/<nodeId>", "trunk": true, "range": "A1:J50" }
+read { "unit": "https://officelab.univer.ai/nodes/<nodeId>", "trunk": true, "range": "A1:J50" }
 ```
 
 ```bash
-uvw read A1:J50 --unit https://space.univer.ai/nodes/<nodeId> --trunk
+officelab read A1:J50 --unit https://officelab.univer.ai/nodes/<nodeId> --trunk
 ```
 
 For a Doc or a Slide, use `inspect` with `target` set to `document` or `presentation`.
@@ -103,19 +103,19 @@ pr_merge    { "repo": "<agent>/personal", "number": 1 }
 claim       {}
 ```
 
-With the CLI, `uvw auth guest` creates the agent and prints its repository:
+With the CLI, `officelab auth guest` creates the agent and prints its repository:
 
 ```bash
-uvw auth guest
-uvw pr create -R <agent>/personal -t "Q3 team budget" --json id
-uvw unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "Q3 team budget"
-uvw execute --worktree <worktree id> --unit <unitId> --script budget.js
-uvw pr ready 1 -R <agent>/personal
-uvw pr merge 1 -R <agent>/personal
-uvw claim
+officelab auth guest
+officelab pr create -R <agent>/personal -t "Q3 team budget" --json id
+officelab unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "Q3 team budget"
+officelab execute --worktree <worktree id> --unit <unitId> --script budget.js
+officelab pr ready 1 -R <agent>/personal
+officelab pr merge 1 -R <agent>/personal
+officelab claim
 ```
 
-`claim` returns the handoff link, `{ "claimUrl": "https://space.univer.ai/claim/<code>", "expiresAt": "<in 7 days>" }`, and `uvw claim` prints it. The link works for 7 days, or until a person takes the agent, so the agent gives the same link again and makes a new one only when it is lost or has expired.
+`claim` returns the handoff link, `{ "claimUrl": "https://officelab.univer.ai/claim/<code>", "expiresAt": "<in 7 days>" }`, and `officelab claim` prints it. The link works for 7 days, or until a person takes the agent, so the agent gives the same link again and makes a new one only when it is lost or has expired.
 
 The handoff link is the one way a guest agent shows its work. It cannot turn on Link Sharing, make a repository public or add members: the server refuses, and tells it to give the user the handoff link.
 
@@ -157,11 +157,11 @@ flowchart TB
 
 ```text
 pr_create   { "repo": "<agent>/personal", "title": "My Q4 budget" }
-unit_create { "worktree": "<worktree id>", "space": "<agent>/personal", "type": "sheet", "name": "My Q4 budget", "from": "https://space.univer.ai/nodes/<nodeId>" }
+unit_create { "worktree": "<worktree id>", "space": "<agent>/personal", "type": "sheet", "name": "My Q4 budget", "from": "https://officelab.univer.ai/nodes/<nodeId>" }
 ```
 
 ```bash
-uvw unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "My Q4 budget" --from https://space.univer.ai/nodes/<nodeId>
+officelab unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "My Q4 budget" --from https://officelab.univer.ai/nodes/<nodeId>
 ```
 
 A signed-in person makes a copy of their own with **Remix** on the share page.
@@ -188,8 +188,8 @@ flowchart LR
 The person who claimed an agent can merge its work in the browser, or with the CLI:
 
 ```bash
-uvw pr list -R <agent>/personal
-uvw pr merge 2 -R <agent>/personal
+officelab pr list -R <agent>/personal
+officelab pr merge 2 -R <agent>/personal
 ```
 
 If a merge stops partway, call `pr_merge` again to finish it.
@@ -200,6 +200,6 @@ If a merge stops partway, call `pr_merge` again to finish it.
 
 - [How an AI agent signs in](agent-sign-in.md): OAuth, CIMD, and what happens before the first tool call.
 - [Workspace MCP server](../apps/mcp/README.md): every tool, with its arguments and results.
-- [Workspace CLI](../apps/cli/README.md): guest agents, handoff links, sharing, and pull requests.
-- [Workspace CLI Skill](../skills/univer-workspace-cli/SKILL.md): what an agent reads before it starts.
+- [OfficeLab CLI](../apps/cli/README.md): guest agents, handoff links, sharing, and pull requests.
+- [OfficeLab CLI Skill](../skills/officelab-cli/SKILL.md): what an agent reads before it starts.
 - [HTML View showcase](html-view-showcase.md): pages that agents build on live Sheet data.

@@ -14,7 +14,7 @@ const origin = "https://workspace.example";
 
 describe("handToAgentPrompt", () => {
   const link = "https://workspace.example/nodes/sheet-node-1";
-  const commands = (prompt: string) => prompt.split("\n").filter((line) => /^(npm|uvw) /.test(line));
+  const commands = (prompt: string) => prompt.split("\n").filter((line) => /^(npm|officelab) /.test(line));
 
   it("reads through MCP with no install, and says what to do when the server hides read", () => {
     const prompt = handToAgentPrompt(origin, "sheet-node-1", "read", "mcp");
@@ -35,7 +35,7 @@ describe("handToAgentPrompt", () => {
       "give me the handoff link",
       "Tell me to open the handoff link first: I can see the copy there without signing in, and it is mine to edit once I sign in and take you. Until then, the copy's own link opens read-only or not at all.",
       `give me the copy's link too: ${origin}/nodes/<nodeId>, with the \`nodeId\` that \`unit_create\` returned`,
-      "tell me to use the Command line (uvw) option of Hand to my agent",
+      "tell me to use the Command line (officelab) option of Hand to my agent",
     ].map((step) => prompt.indexOf(step));
     expect(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1]!))).toBe(true);
   });
@@ -56,30 +56,30 @@ describe("handToAgentPrompt", () => {
   it("keeps the command line prompts word for word", () => {
     expect(handToAgentPrompt(origin, "sheet-node-1", "read", "cli")).toBe(`Read this Univer Workspace file, then do what I ask: ${link}
 
-Use the uvw CLI:
-npm install --global univer-workspace-cli@latest
-uvw config set workspace.origin ${origin}
-uvw auth guest
-uvw read A1:J50 --unit ${link} --trunk
+Use the officelab CLI:
+npm install --global officelab-cli@latest
+officelab config set workspace.origin ${origin}
+officelab auth guest
+officelab read A1:J50 --unit ${link} --trunk
 
 That reads a Sheet. For a Doc or a Slide, run one of these instead:
-uvw inspect document --unit ${link} --trunk
-uvw inspect presentation --unit ${link} --trunk
+officelab inspect document --unit ${link} --trunk
+officelab inspect presentation --unit ${link} --trunk
 
 With MCP, you can instead connect to ${origin}/mcp and call \`read\` (\`inspect\` for a Doc or Slide) with the link as \`unit\` and \`trunk: true\`. If it has no \`read\` tool, use the CLI.`);
     expect(handToAgentPrompt(origin, "sheet-node-1", "copy", "cli")).toBe(`Make me a copy of this Univer Workspace file that I can edit: ${link}
 
-Use the uvw CLI:
-npm install --global univer-workspace-cli@latest
-uvw config set workspace.origin ${origin}
-uvw auth guest
-uvw pr create -R <repo> -t "My copy" --json
-uvw unit create --worktree <id> --space <repo> --type sheet --name "My copy" --from ${link} --json
-uvw pr ready <id> --json
-uvw pr merge <id> --json
-uvw claim
+Use the officelab CLI:
+npm install --global officelab-cli@latest
+officelab config set workspace.origin ${origin}
+officelab auth guest
+officelab pr create -R <repo> -t "My copy" --json
+officelab unit create --worktree <id> --space <repo> --type sheet --name "My copy" --from ${link} --json
+officelab pr ready <id> --json
+officelab pr merge <id> --json
+officelab claim
 
-<repo> is the Personal Space repository that auth guest prints, and <id> is the id that pr create returns. That copies a Sheet. For a Doc or a Slide, use --type doc or --type slide. Then give me the handoff link that uvw claim prints. Tell me to open the handoff link first: I can see the copy there without signing in, and it is mine to edit once I sign in and take you. Until then, the copy's own link opens read-only or not at all.
+<repo> is the Personal Space repository that auth guest prints, and <id> is the id that pr create returns. That copies a Sheet. For a Doc or a Slide, use --type doc or --type slide. Then give me the handoff link that officelab claim prints. Tell me to open the handoff link first: I can see the copy there without signing in, and it is mine to edit once I sign in and take you. Until then, the copy's own link opens read-only or not at all.
 Then give me the copy's link too: ${origin}/nodes/<nodeId>, with the nodeId that unit create returns. I open it to edit the copy in the browser.
 
 With MCP, you can instead connect to ${origin}/mcp and call \`pr_create\`, \`unit_create\` with the link as \`from\`, \`pr_ready\`, \`pr_merge\` and \`claim\`. If \`unit_create\` has no \`from\`, use the CLI.`);
@@ -133,7 +133,7 @@ describe("HandToAgentDialog", () => {
   it("opens on MCP, recommended, and copies its server URL and prompt", async () => {
     await open();
     expect(control("MCP (recommended)").getAttribute("aria-pressed")).toBe("true");
-    expect(control("Command line (uvw)").getAttribute("aria-pressed")).toBe("false");
+    expect(control("Command line (officelab)").getAttribute("aria-pressed")).toBe("false");
     expect(document.body.textContent).toContain("Try without signing in");
 
     await act(async () => control("Copy MCP server URL").click());
@@ -153,8 +153,8 @@ describe("HandToAgentDialog", () => {
 
   it("copies the CLI prompt once the reader chooses the command line", async () => {
     await open();
-    await act(async () => control("Command line (uvw)").click());
-    expect(control("Command line (uvw)").getAttribute("aria-pressed")).toBe("true");
+    await act(async () => control("Command line (officelab)").click());
+    expect(control("Command line (officelab)").getAttribute("aria-pressed")).toBe("true");
     expect(() => control("Copy MCP server URL")).toThrow();
     const prompt = handToAgentPrompt(window.location.origin, "sheet-node-1", "read", "cli");
     expect(document.querySelector("pre")?.textContent).toBe(prompt);

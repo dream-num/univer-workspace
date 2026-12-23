@@ -42,7 +42,7 @@ describe("OfficeLab CLI and MCP UI labels", () => {
     ["en-US" as const, "Install OfficeLab CLI"],
     ["zh-CN" as const, "安装 OfficeLab CLI"],
   ])(
-    "renders OfficeLab CLI in HomeTools for %s while keeping package install commands unchanged",
+    "renders OfficeLab CLI in HomeTools for %s with the officelab-cli install command",
     async (language, installLinkText) => {
       await renderWithLanguage(language, createElement(HomeTools));
       const headings = [...container.querySelectorAll("h3")].map((node) =>
@@ -51,7 +51,7 @@ describe("OfficeLab CLI and MCP UI labels", () => {
       expect(headings).toContain("OfficeLab CLI");
       expect(headings).not.toContain("Workspace CLI");
       expect(container.querySelector("code")?.textContent).toBe(
-        "npm install --global univer-workspace-cli@latest",
+        "npm install --global officelab-cli@latest",
       );
       const guideLink = container.querySelector<HTMLAnchorElement>(
         `a[href="${CLI_GUIDE_URL}"]`,
@@ -78,7 +78,7 @@ describe("OfficeLab CLI and MCP UI labels", () => {
       "请先登录 Workspace",
     ],
   ])(
-    "renders OfficeLab CLI and OfficeLab MCP in WorktreeOnboarding for %s while preserving CLI install commands",
+    "renders OfficeLab CLI and OfficeLab MCP in WorktreeOnboarding for %s with officelab-cli install commands",
     async (
       language,
       cliDescription,
@@ -98,10 +98,10 @@ describe("OfficeLab CLI and MCP UI labels", () => {
       expect(container.textContent).toContain(cliDescription);
       expect(container.textContent).toContain(connectDescription);
       expect(container.textContent).toContain(
-        "npm install --global univer-workspace-cli@latest",
+        "npm install --global officelab-cli@latest",
       );
       expect(container.textContent).toContain(
-        "npx skills add dream-num/univer-workspace --skill univer-workspace-cli -g",
+        "npx skills add dream-num/officelab --skill officelab-cli -g",
       );
 
       await renderWithLanguage(

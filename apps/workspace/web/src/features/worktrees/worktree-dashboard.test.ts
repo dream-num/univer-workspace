@@ -68,9 +68,9 @@ describe("Worktree dashboard onboarding", () => {
     const html = renderToStaticMarkup(createElement(WorktreeDashboard));
     expect(html).toContain("onboardingTitle");
     expect(html).toContain("https://workspace.example.test/mcp");
-    expect(html).toContain('https://github.com/dream-num/univer-workspace#connect-an-ai-assistant-mcp"');
+    expect(html).toContain('https://github.com/dream-num/officelab#connect-an-ai-assistant-mcp"');
     expect(html).not.toContain("releases/latest");
-    expect(html).toContain("npx skills add dream-num/univer-workspace");
+    expect(html).toContain("npx skills add dream-num/officelab --skill officelab-cli -g");
     expect(html).not.toContain("taskList");
   });
 

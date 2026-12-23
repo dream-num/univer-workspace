@@ -5,7 +5,7 @@ import { CLI_GUIDE_URL, MCP_GUIDE_URL } from "../../../features/worktrees/worktr
 import { useI18n } from "../../../shared/i18n";
 import { toast } from "../../../shared/ui";
 
-const CLI_INSTALL = "npm install --global univer-workspace-cli@latest";
+const CLI_INSTALL = "npm install --global officelab-cli@latest";
 
 export function HomeTools() {
   const { t } = useI18n();

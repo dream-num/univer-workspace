@@ -96,7 +96,26 @@ export function createRootCommand(output: OutputConfiguration): Command {
       "-v, --version",
       "output the current version",
     )
-    .configureOutput(output);
+    .configureOutput(output)
+    .addHelpText("beforeAll", ({ command, error }) => {
+      if (!error && command.commands.length > 0 && command.registeredArguments.length === 0) {
+        const firstArg = command.args[0];
+        if (
+          firstArg !== undefined &&
+          !(firstArg.length > 1 && firstArg.startsWith("-")) &&
+          firstArg !== "help" &&
+          !command.commands.some(
+            (subcommand) =>
+              subcommand.name() === firstArg || subcommand.aliases().includes(firstArg),
+          )
+        ) {
+          command.error(`error: unknown command '${firstArg}'`, {
+            code: "commander.unknownCommand",
+          });
+        }
+      }
+      return "";
+    });
 }
 
 /** The program for a product command alone; `main.ts` picks it so those commands start fast. */

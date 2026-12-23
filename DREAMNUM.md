@@ -16,7 +16,7 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   Collaboration Endpoint integration, local persistence layout, and deployment lifecycle. See the
   [Workspace README](apps/workspace/README.md).
 - The Workspace-specific CLI composition and agent workflow over remote Workspace Resources and Worktrees,
-  including the agent-installable discovery entry at `skills/univer-workspace-cli/SKILL.md`,
+  including the agent-installable discovery entry at `skills/officelab-cli/SKILL.md`,
   version-matched operational Skills, CLI-based reference reading and review handoff.
   This repository owns the discovery source; operational Skills remain in the CLI artifact.
   See the [CLI README](apps/cli/README.md).

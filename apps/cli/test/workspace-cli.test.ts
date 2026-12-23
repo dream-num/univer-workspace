@@ -55,6 +55,22 @@ describe("Workspace CLI", () => {
     });
   }, 30_000);
 
+  it("rejects unknown commands with --help across all dispatch branches while preserving api argument help", async () => {
+    for (const [args, unknown] of [
+      [["unknown-cmd", "create", "--help"], "unknown-cmd"],
+      [["fork", "unknown-sub", "--help"], "unknown-sub"],
+      [["config", "unknown-sub", "--help"], "unknown-sub"],
+    ] as const) {
+      await expect(runCli(args, process.env), args.join(" ")).rejects.toThrow(
+        `Workspace CLI exited 1: error: unknown command '${unknown}'`,
+      );
+    }
+
+    const apiHelp = await runCli(["api", "FWorkbook", "--help"], process.env);
+    expect(apiHelp.stderr).toBe("");
+    expect(apiHelp.stdout).toContain("Usage: officelab api [options] [command] [symbols...]");
+  }, 30_000);
+
   it("exposes current inspection targets through the built entrypoint", async () => {
     const inspectionHelp = (await runCli(["inspect", "--help"], process.env)).stdout;
     for (const target of ["base", "board", "board-element"]) {

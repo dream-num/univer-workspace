@@ -13,12 +13,12 @@ import { toast } from "../../shared/ui/toaster";
 import { cn } from "../../shared/utils/cn";
 
 export const MCP_GUIDE_URL =
-  "https://github.com/dream-num/univer-workspace#connect-an-ai-assistant-mcp";
+  "https://github.com/dream-num/officelab#connect-an-ai-assistant-mcp";
 export const CLI_GUIDE_URL =
-  "https://github.com/dream-num/univer-workspace/blob/main/apps/cli/README.md#install";
+  "https://github.com/dream-num/officelab/blob/main/apps/cli/README.md#install";
 const INSTALL_COMMANDS = [
-  "npm install --global univer-workspace-cli@latest",
-  "npx skills add dream-num/univer-workspace --skill univer-workspace-cli -g",
+  "npm install --global officelab-cli@latest",
+  "npx skills add dream-num/officelab --skill officelab-cli -g",
 ].join("\n");
 
 export function WorktreeOnboarding({

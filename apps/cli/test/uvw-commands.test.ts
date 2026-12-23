@@ -20,6 +20,7 @@ import { createPullRequestCommands } from "../src/features/pr/command.js";
 import { createRepoCommand } from "../src/features/repo/command.js";
 import { createSearchCommand } from "../src/features/search/command.js";
 import { createClaimCommand, createShareCommand } from "../src/features/share/command.js";
+import { createProductProgram } from "../src/product-commands.js";
 import { RepoContext } from "../src/repo-context.js";
 
 const ORIGIN = "https://workspace.test";
@@ -1604,6 +1605,65 @@ describe("uvw startup", () => {
     for (const file of files) {
       const source = await readFile(new URL(`../src/${file}`, import.meta.url), "utf8");
       expect(source, file).not.toMatch(/from "@univerjs\/univer-workspace-client-core"/u);
+    }
+  });
+});
+
+describe("product program help", () => {
+  function createHelpProgram() {
+    const output = { stderr: "", stdout: "" };
+    const env = { UNIVER_HOME: join(tmpdir(), "officelab-help-test") };
+    const program = createProductProgram({
+      config: createWorkspaceConfig(env),
+      env,
+      write: (text) => {
+        output.stdout += text;
+      },
+      writeError: (text) => {
+        output.stderr += text;
+      },
+    });
+    const applyExitOverride = (command: Command) => {
+      command.exitOverride();
+      for (const child of command.commands) applyExitOverride(child);
+    };
+    applyExitOverride(program);
+    return { output, program };
+  }
+
+  it("rejects unknown commands when --help is passed while preserving valid help", async () => {
+    for (const [args, unknown] of [
+      [["unknown-cmd", "create", "--help"], "unknown-cmd"],
+      [["fork", "unknown-sub", "--help"], "unknown-sub"],
+    ] as const) {
+      const { output, program } = createHelpProgram();
+      const error: unknown = await program
+        .parseAsync([...args], { from: "user" })
+        .catch((caught: unknown) => caught);
+      expect(error, args.join(" ")).toMatchObject({
+        code: "commander.unknownCommand",
+        exitCode: 1,
+      });
+      expect(output.stderr, args.join(" ")).toContain(`error: unknown command '${unknown}'`);
+      expect(output.stdout, args.join(" ")).toBe("");
+    }
+
+    for (const args of [
+      ["--help"],
+      ["help"],
+      ["fork", "--help"],
+      ["fork", "create", "acme/docs", "--help"],
+    ] as const) {
+      const { output, program } = createHelpProgram();
+      const error: unknown = await program
+        .parseAsync([...args], { from: "user" })
+        .catch((caught: unknown) => caught);
+      expect(error, args.join(" ")).toMatchObject({
+        code: expect.stringMatching(/^commander\.help(?:Displayed)?$/u),
+        exitCode: 0,
+      });
+      expect(output.stderr, args.join(" ")).toBe("");
+      expect(output.stdout, args.join(" ")).toContain("Usage: officelab");
     }
   });
 });
