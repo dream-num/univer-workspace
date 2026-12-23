@@ -138,6 +138,8 @@ UNIVER_LICENSE_KEY=<licenseKey.txt 的内容>
 
 停旧实例、备份和回退步骤见[SQLite 升级与恢复](docs/storage-migration.zh-CN.md#sqlite-升级与恢复)。
 
+当前产品数据库版本为 V37。V36→V37 新增四个每日指标查询索引，不改写已有行；PostgreSQL 产品 schema 对应从版本 16 升级到版本 17。
+
 将 `univer-workspace-cli` 升级到按 `owner/slug` 寻址仓库的版本前，先部署新版 Workspace 服务端。
 
 ### Space 列表与侧栏置顶

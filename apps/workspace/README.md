@@ -995,3 +995,18 @@ instance, start one V36 instance, and wait for its backup, migration and health 
 Back up PostgreSQL before the upgrade. Failed migration rolls back; successful restarts do not repeat migration or
 backup. V35 code refuses a V36 database, so a code rollback needs the backup taken before the upgrade: stop V36 and
 restore it, which loses what was written since. Never run V35 and V36 writers on the same SQLite file.
+
+### Metric indexes in the product database, and product database V37
+
+The daily metrics queries read registrations, file creation and Blob replacement by time, and Univer edits through
+the collaboration history and Worktree changeset timestamps. V36→V37 adds the four product indexes
+`users_kind_created`, `resources_created`, `worktree_node_intents_created` and `operations_kind_state_created`.
+It changes no row and copies no data. On PostgreSQL the same step moves `workspace_product_schema` from version 16
+to 17 and adds the same indexes. Workspace also idempotently ensures the two collaboration timestamp indexes
+`collaboration_history_records_created_at` and `collaboration_worktree_changesets_created_at` when it opens the
+collaboration database; SDK table structure and component versions are unchanged.
+
+Stop every old instance, start one V37 instance, and wait for its backup, migration and health checks before restoring
+service. Back up PostgreSQL before the upgrade. Failed migration rolls back; successful restarts do not repeat
+migration or backup. V36 code refuses a V37 database, so a code rollback needs the backup taken before the upgrade:
+stop V37 and restore it, which loses what was written since. Never run V36 and V37 writers on the same SQLite file.

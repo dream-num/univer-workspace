@@ -179,6 +179,7 @@ OfficeLab defaults to SQLite and local disk storage under `.data/`. For PostgreS
 | `apps/workspace`                 | Web application, HTTP API, collaboration server, and database migrations       |
 | `apps/cli`                       | `univer-workspace-cli` (`uvw`) binary and version-matched agent Skills         |
 | `apps/mcp`                       | Streamable HTTP MCP gateway, headless execution pool, and Chromium renderer    |
+| `apps/metrics-api`               | Read-only metrics API over the Workspace product and collaboration databases   |
 | `packages/client-core`           | Shared HTTP client, authentication protocol, and worker-backed content runtime |
 | `packages/workspace-html-viewer` | Sandboxed HTML View host and live Sheet binding lifecycle                      |
 

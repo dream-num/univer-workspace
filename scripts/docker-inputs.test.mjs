@@ -114,6 +114,7 @@ COPY packages ./packages`),
 for (const name of [
   "@univerjs/univer-workspace",
   "@univerjs/univer-workspace-mcp",
+  "@univerjs/univer-workspace-metrics-api",
   "@univerjs/workspace-agent",
 ]) {
   const dockerfile = `${packages.get(name).directory}/Dockerfile`;

@@ -13,6 +13,8 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE UNIQUE INDEX IF NOT EXISTS users_email
   ON users(email)
   WHERE email IS NOT NULL;
+CREATE INDEX IF NOT EXISTS users_kind_created
+  ON users(kind, created_at);
 
 CREATE TABLE IF NOT EXISTS password_credentials (
   user_id TEXT PRIMARY KEY,
@@ -144,6 +146,8 @@ CREATE TABLE IF NOT EXISTS resources (
   updated_at INTEGER NOT NULL,
   FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE
 );
+CREATE INDEX IF NOT EXISTS resources_created
+  ON resources(created_at);
 
 CREATE TABLE IF NOT EXISTS univer_resources (
   resource_id TEXT PRIMARY KEY,
@@ -299,6 +303,8 @@ CREATE TABLE IF NOT EXISTS worktree_node_intents (
   FOREIGN KEY (target_parent_node_id) REFERENCES nodes(id) ON DELETE RESTRICT,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
 );
+CREATE INDEX IF NOT EXISTS worktree_node_intents_created
+  ON worktree_node_intents(created_at);
 
 CREATE TABLE IF NOT EXISTS operations (
   id TEXT PRIMARY KEY,
@@ -337,6 +343,8 @@ CREATE INDEX IF NOT EXISTS operations_due
   ON operations(state, next_attempt_at, lease_expires_at);
 CREATE INDEX IF NOT EXISTS operations_actor
   ON operations(actor_user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS operations_kind_state_created
+  ON operations(kind, state, created_at);
 
 CREATE TABLE IF NOT EXISTS blob_upload_sessions (
   id TEXT PRIMARY KEY,
@@ -809,7 +817,7 @@ CREATE INDEX IF NOT EXISTS login_sessions_pat
 CREATE INDEX IF NOT EXISTS login_sessions_grant
   ON login_sessions(issued_for_grant_id) WHERE issued_for_grant_id IS NOT NULL;
 
-PRAGMA user_version = 36;
+PRAGMA user_version = 37;
 
 CREATE TABLE IF NOT EXISTS html_view_drafts (
   id TEXT PRIMARY KEY,                       -- randomUUID; appears in /drafts/<id>

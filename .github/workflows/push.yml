@@ -96,6 +96,12 @@ jobs:
         run: |
           make push_image "IMAGE_TAG=$IMAGE_TAG" "CR=$CR"
 
+      - name: Build and Push Metrics API Image
+        env:
+          IMAGE_TAG: ${{ steps.release.outputs.image_tag }}
+        run: |
+          make push_image "IMAGE_TAG=$IMAGE_TAG" "CR=$CR" REPOSITORY=colla-workspace-metrics-api IMAGE_DIR=./apps/metrics-api
+
       - name: Build and Push MCP Image
         env:
           IMAGE_TAG: ${{ steps.release.outputs.image_tag }}

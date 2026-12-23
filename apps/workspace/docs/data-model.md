@@ -1,7 +1,7 @@
 # Univer Workspace 数据模型
 
 产品库支持 SQLite 和 PostgreSQL，两个后端分别维护 schema 版本和外键约束。
-SQLite 由 `server/src/db/sqlite/schema.sql` 定义，`PRAGMA user_version = 36`。
+SQLite 由 `server/src/db/sqlite/schema.sql` 定义，`PRAGMA user_version = 37`。
 PostgreSQL 由 `server/src/db/postgres/schema.sql` 定义，`workspace_product_schema` 记录版本 16 和结构指纹。本模型以 Node 表达树，以 Resource 表达稳定内容身份；
 Univer Unit 与 Blob 是 Resource 的两种互斥类型扩展，Unit 内嵌 Asset 不进入 Tree。
 
@@ -27,7 +27,7 @@ History 只保存 `collaboration_history_records` 分段索引，从 Core 权威
 旧逐 revision 索引或启动 backfill。History 读取遵循 Unit 打开权限，恢复仍遵循内容编辑权限；
 Worktree 和 Merge Preview 不读取或写入 Trunk History。
 
-SQLite 启动入口先将产品数据库准备到 V36，再在构造 Service/Adapter 前集中调用已发布 SDK 的
+SQLite 启动入口先将产品数据库准备到 V37，再在构造 Service/Adapter 前集中调用已发布 SDK 的
 Core V1→V4、Worktree V1→V4、History V1→V2 与 Comment V1→V2 迁移。部署先停止全部写入者；启动时对协同
 文件读取组件版本；仅需迁移时取得排他锁并一直持有到替换完成，其他进程仍打开 WAL 文件或持有锁时在备份前失败。迁移前检查源库完整性和外键，随后生成
 一致性备份。在暂存副本上依次调用 SDK 的 Core、Worktree、History、Comment 迁移入口，各入口按组件现有版本执行所需步骤。History 在 Core/Worktree 之后迁移，以便前两个组件读取旧创建记录。
@@ -35,7 +35,7 @@ Core V1→V4、Worktree V1→V4、History V1→V2 与 Comment V1→V2 迁移。�
 不发布副本，原文件和备份保留，启动失败。当前版本只读取组件版本，不重复执行完整性与外键全库扫描、迁移或备份。Unit 创建者与创建时间依次
 取自 History V1 revision 1、产品 Trunk Node（`univer_resources` → `nodes`）或 Worktree 新建
 Unit 的 `worktree_node_intents`；都缺失时才使用 SDK 的 `anonymous`/迁移时刻回退值，不能将其
-当作原始事实。changeset 时间沿用 SDK 默认规则。产品数据库为 V36，Blob/Asset 字节与产品恢复状态不参与协同 Schema 改写。
+当作原始事实。changeset 时间沿用 SDK 默认规则。产品数据库为 V37，Blob/Asset 字节与产品恢复状态不参与协同 Schema 改写。
 回退必须停新实例并恢复配套升级前备份；不得让新旧 SDK 同时写同一文件。
 
 迁移阶段同步输出 `workspace.startup` 诊断日志（耗时与内存字节数），不记录数据内容，也不新增持久化状态或改变 Schema。阶段完成只表示该步骤返回；整体迁移成功仍以准备函数成功返回为准。
@@ -900,11 +900,11 @@ Rename 只更新 `nodes.name`。Move 只更新 `nodes.parent_id`；目标必须�
 临时迁移入口位于 `server/src/db/sqlite/migrations/`，V0 读取器隔离在 `legacy-v0/`，业务模块不导入
 它们。应用打开磁盘数据库时：
 
-1. 不存在或空文件：创建 V36，不备份；
-2. 完整 V36：校验指纹后正常启动，不重复备份；
-3. 完整 V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5：先生成一致性备份，再迁移到 V36；V6 保留已有公开读取策略，V5 的旧 Space 默认关闭公开读取；
-4. 完整 V4/V3/V2/V1：备份后逐版本迁移到 V36；
-5. 完整 V0：先生成一致性备份，再直接迁移到 V36；
+1. 不存在或空文件：创建 V37，不备份；
+2. 完整 V37：校验指纹后正常启动，不重复备份；
+3. 完整 V36/V35/V34/V33/V32/V31/V30/V29/V28/V27/V26/V25/V24/V23/V22/V21/V20/V19/V18/V17/V16/V15/V14/V13/V12/V11/V10/V9/V8/V7/V6/V5：先生成一致性备份，再迁移到 V37；V6 保留已有公开读取策略，V5 的旧 Space 默认关闭公开读取；
+4. 完整 V4/V3/V2/V1：备份后逐版本迁移到 V37；
+5. 完整 V0：先生成一致性备份，再直接迁移到 V37；
 6. 未知版本、部分 Schema、完整性错误或不一致业务状态：拒绝启动。
 
 迁移器还识别合并前 Discord 开发分支产生的 V4 变体：若 Asset Upload 仍含
@@ -1347,3 +1347,22 @@ SQLite V35→V36 与 PostgreSQL 版本 15→16 只新增这张空表和两个索
 版本 15；服务器不替 PostgreSQL 创建备份。升级前停旧实例，启动单个 V36 实例完成迁移，再恢复服务。重启不重复迁移或备份。V35 的代码
 拒绝打开 V36 数据库，代码回退必须先停 V36，再恢复升级前的备份；备份之后写入的数据会丢失。禁止新旧进程同时写同一库。离线
 SQLite → PostgreSQL 迁移原样复制这张表。
+
+## 每日指标索引（V37）
+
+V36 → V37 为指标查询新增四个索引，不复制、删除或改写任何行：
+
+| 索引 | 表与列 |
+| --- | --- |
+| `users_kind_created` | `users(kind, created_at)` |
+| `resources_created` | `resources(created_at)` |
+| `worktree_node_intents_created` | `worktree_node_intents(created_at)` |
+| `operations_kind_state_created` | `operations(kind, state, created_at)` |
+
+PostgreSQL 产品 schema 对应从版本 16 升级到版本 17，新增同样的四个索引。SQLite 沿用一致性备份、版本化迁移、
+指纹、外键和完整性校验，失败事务回滚至 V36，备份保留，启动失败。升级前停旧实例，启动单个 V37 实例完成迁移后
+再恢复服务；重启不重复迁移或备份。V36 的代码拒绝打开 V37 数据库，回退必须先停 V37 并恢复升级前备份。
+
+Workspace 打开协同库时还会幂等确保 `collaboration_history_records_created_at` 和
+`collaboration_worktree_changesets_created_at` 两个索引存在，指标 API 用它按时间读取编辑记录。
+这两个索引不改变 SDK 的表结构或组件版本，SDK 迁移重建表后会在下一次启动时重新创建。

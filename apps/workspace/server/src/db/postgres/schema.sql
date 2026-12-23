@@ -12,6 +12,8 @@ CREATE UNIQUE INDEX users_username ON users(lower(username COLLATE "C"));
 CREATE UNIQUE INDEX users_email
   ON users(lower(email COLLATE "C"))
   WHERE email IS NOT NULL;
+CREATE INDEX users_kind_created
+  ON users(kind, created_at);
 
 CREATE TABLE password_credentials (
   user_id TEXT PRIMARY KEY,
@@ -126,6 +128,8 @@ CREATE TABLE resources (
   updated_at BIGINT NOT NULL,
   FOREIGN KEY (node_id) REFERENCES nodes(id) ON DELETE CASCADE
 );
+CREATE INDEX resources_created
+  ON resources(created_at);
 
 CREATE TABLE univer_resources (
   resource_id TEXT PRIMARY KEY,
@@ -284,6 +288,8 @@ CREATE TABLE worktree_node_intents (
   FOREIGN KEY (target_parent_node_id) REFERENCES nodes(id) ON DELETE RESTRICT,
   FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE RESTRICT
 );
+CREATE INDEX worktree_node_intents_created
+  ON worktree_node_intents(created_at);
 
 CREATE TABLE operations (
   id TEXT PRIMARY KEY,
@@ -322,6 +328,8 @@ CREATE INDEX operations_due
   ON operations(state, next_attempt_at, lease_expires_at);
 CREATE INDEX operations_actor
   ON operations(actor_user_id, created_at DESC);
+CREATE INDEX operations_kind_state_created
+  ON operations(kind, state, created_at);
 
 CREATE TABLE blob_upload_sessions (
   id TEXT PRIMARY KEY,
