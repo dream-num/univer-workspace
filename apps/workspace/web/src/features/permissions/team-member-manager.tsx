@@ -137,9 +137,11 @@ export function TeamMemberManager(props: {
   ];
 
   const openAddDialog = () => {
-    if (!compact && roleFilter !== "all" && roleOptions.some((o) => o.value === roleFilter)) {
-      setRole(roleFilter);
-    }
+    const defaultRole =
+      !compact && roleFilter !== "all" && roleOptions.some((o) => o.value === roleFilter)
+        ? roleFilter
+        : "viewer";
+    setRole(defaultRole);
     setAdding(true);
   };
 
