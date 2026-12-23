@@ -11,16 +11,15 @@ manually run **Release CLI to Insider NPM** (`release.yml`) and enter a single e
 SemVer `version`. The workflow infers the channel from the version and validates the branch:
 
 - `candidate`: run on `main` or a `release/*` branch with `X.Y.Z` or
-  `X.Y.Z-(alpha|beta|rc).<suffix>` (e.g. `0.1.0` or `0.1.0-rc.1`).
+  `X.Y.Z-(alpha|beta|rc).<n>` (e.g. `0.1.0` or `0.1.0-rc.1`).
 - `insiders`: run on `main` with `X.Y.Z-insiders.<suffix>`.
 - `dev`: run on a non-`main` branch with `X.Y.Z-dev.<suffix>`.
 
-`candidate` and `insiders` releases run only in GitHub Actions and verify the single SDK
-baseline of the whole workspace first. `dev` releases skip the SDK baseline check.
-`scripts/release/policy.mjs` enforces the package name (`officelab-cli`) and channel/branch
-rules. The source manifest `apps/cli/package.json` keeps the sentinel version `0.0.0`.
-`publish-npm-insider@v1` authenticates to Insider NPM through GitHub Actions OIDC
-(`id-token: write`) and uploads the signed receipt artifact `insider-release-v1-<version>`.
+`candidate` and `insiders` releases verify the single SDK baseline of the whole workspace
+first. `dev` releases skip the SDK baseline check. The source manifest `apps/cli/package.json`
+keeps the sentinel version `0.0.0`. `publish-npm-insider@v1` infers the release channel from
+`version`, enforces branch gates, authenticates to Insider NPM through GitHub Actions OIDC
+(`id-token: write`), and uploads the signed receipt artifact `insider-release-v1-<version>`.
 
 ## Bootstrap a new public npm package for OIDC promotion
 
