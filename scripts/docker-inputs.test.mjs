@@ -170,7 +170,7 @@ test("reports missing plain paths and unmatched globs in the repository", () => 
         ".",
         "package.json",
         "apps/mcp",
-        ".npmrc",
+        "missing-file.npmrc",
         "tsconfig*.json",
         "tsconfig.bas?.json",
         "missing*.json",
@@ -178,7 +178,7 @@ test("reports missing plain paths and unmatched globs in the repository", () => 
       ],
       root,
     ),
-    [".npmrc", "missing*.json", "missing-dir/*.json"],
+    ["missing-file.npmrc", "missing*.json", "missing-dir/*.json"],
   );
 });
 
