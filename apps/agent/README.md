@@ -238,8 +238,7 @@ cd univer-workspace
 pnpm install --frozen-lockfile
 ```
 
-The checked-in `.npmrc` selects the registry for the pinned Univer SDK release.
-The installation also needs access to the public npm registry for DSH packages.
+The installation needs access to the public npm registry for Univer SDK and DSH packages.
 
 The Workspace Agent is a local Web page, not a desktop application. The DSH runtime
 cohort is declared by `packages/dsh-runtime`, a standalone nested workspace whose
@@ -274,7 +273,7 @@ pnpm --filter dsh-univer-workspace-skin-plugin pack \
   --pack-destination "$UWA_PACKAGES"
 
 export DSH_PLUGINS="file:$UWA_PACKAGES/univerjs-workspace-agent-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-plugin-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-skin-plugin-0.1.0.tgz"
-NPM_CONFIG_USERCONFIG="$PWD/.npmrc" ./apps/agent/scripts/build-profile.sh
+./apps/agent/scripts/build-profile.sh
 
 # Optional but required for univer_lint and univer_screenshot.
 export UWH_RENDER_PAGE_ROOT="$PWD/packages/client-core/dist/render-runtime"
