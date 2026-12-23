@@ -84,7 +84,7 @@ export function WorktreeOnboarding({
                 {t("onboardingExistingAgent")}
               </span>
             </div>
-            <h3 className="text-xl font-semibold text-foreground">Workspace CLI</h3>
+            <h3 className="text-xl font-semibold text-foreground">OfficeLab CLI</h3>
             <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
               {t("onboardingCliDescription")}
             </p>
@@ -121,7 +121,7 @@ export function WorktreeOnboarding({
               </span>
               <span className="text-xs text-muted-foreground">{t("onboardingMcpBadge")}</span>
             </div>
-            <h3 className="text-xl font-semibold text-foreground">Workspace MCP</h3>
+            <h3 className="text-xl font-semibold text-foreground">OfficeLab MCP</h3>
             <p className="mt-2 text-[13px] leading-6 text-muted-foreground">
               {t("onboardingMcpDescription")}
             </p>

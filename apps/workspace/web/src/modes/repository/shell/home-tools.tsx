@@ -21,7 +21,7 @@ export function HomeTools() {
   return <section className="rd-home-tools" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t("repositoryHomeTools")}</h2>
     <div className="rd-tool">
-      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>Workspace CLI</h3>
+      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>OfficeLab CLI</h3>
       <p>{t("repositoryHomeCliDescription")}</p>
       <CopyCode value={CLI_INSTALL} />
       <a className="rd-tool-link" href={CLI_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("onboardingCliLink")}<ExternalLink aria-hidden="true" /></a>
