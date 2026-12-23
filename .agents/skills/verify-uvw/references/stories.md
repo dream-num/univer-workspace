@@ -92,7 +92,7 @@ are copied. A missing file credential fails the story; keyring-only login is not
   and [configuration docs](https://developers.openai.com/codex/config-reference/).
   Codex supports the run user's PAT and principal tokens; `--oauth` remains specific to opencode.
 - `uvw`: no MCP server. Shell and file tools are allowed, `uvw` is first on PATH, and the
-  checkout's `skills/univer-workspace-cli` is installed as an opencode Skill. Denied: webfetch,
+  checkout's `skills/officelab-cli` is installed as an opencode Skill. Denied: webfetch,
   websearch, question, task and subagent, opencode's `execute` wrapper, and file tools outside the
   working directory and the story's `TMPDIR`. Inside `execute`, `tools.opencode.session_move` moves
   the working directory anywhere, after which `read` and `glob` returned the run's credential export

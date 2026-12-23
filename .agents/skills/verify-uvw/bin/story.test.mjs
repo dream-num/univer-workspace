@@ -106,7 +106,7 @@ test('trajectory lists MCP calls inside the execute wrapper, shell commands by e
     use('shell', { status: 'completed', input: { command: 'uvw unit create' }, metadata: { metadata: { exit: 1 } } }),
     use('read', { status: 'error', input: { path: '/tmp/x.png' }, error: 'Permission denied: external_directory' }),
     text('Draft answer before the last call.'),
-    use('skill', { status: 'completed', input: { id: 'univer-workspace-cli' } }),
+    use('skill', { status: 'completed', input: { id: 'officelab-cli' } }),
     text('The sheet is ready:'),
     text('http://127.0.0.1:5973/nodes/abc'),
     { type: 'step_finish' },
@@ -119,7 +119,7 @@ test('trajectory lists MCP calls inside the execute wrapper, shell commands by e
     'ok     shell [exit 0]  uvw auth guest --json; echo "exit=$?"',
     'error  shell [exit 1]  uvw unit create',
     'error  read  {"path":"/tmp/x.png"} -> Permission denied: external_directory',
-    'ok     skill  {"id":"univer-workspace-cli"}',
+    'ok     skill  {"id":"officelab-cli"}',
   ]);
   assert.equal(answer, 'The sheet is ready:\nhttp://127.0.0.1:5973/nodes/abc');
 });

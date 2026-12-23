@@ -15,8 +15,8 @@ claimed, the agent's files carry an `Unverified agent` label, and the agent expi
   `Copy MCP server URL`, then an English prompt that reads the file with `read` or `inspect` and `trunk: true`,
   and falls back to a copy (`pr_create`, `unit_create` with `from`, `pr_ready`, `pr_merge`, `claim`) when those
   tools are missing. A signed-out reader also sees that the agent's page may offer `Try without signing in`.
-- AH3 switches to `Command line (uvw)`: the prompt installs `univer-workspace-cli`, sets the origin, runs
-  `uvw auth guest`, then `uvw read A1:J50 --unit <link> --trunk`. `Copy prompt` shows
+- AH3 switches to `Command line (officelab)`: the prompt installs `officelab-cli`, sets the origin, runs
+  `officelab auth guest`, then `officelab read A1:J50 --unit <link> --trunk`. `Copy prompt` shows
   `Prompt copied. Paste it into your agent.`
 - AH4 creates a guest agent. An MCP client opens the connect page through OAuth, and a browser with no person
   signed in, also one that holds only an agent's cookie, sees `Sign in to connect` and `Try without signing in`.
@@ -121,7 +121,7 @@ In a separate agent-browser session (`AGENT_BROWSER_SESSION=<run>-anon`), pin th
 session holds the preview, then open `$ORIGIN/nodes/$AN` and wait for `canvas`. The bar shows `Read only`,
 `By agent` and `Unverified agent`. Click `More actions`, then the menu item `Hand to my agent`
 (`find role menuitem click --name "Hand to my agent" --exact`; the dialog has the same title). Read the MCP tab,
-click `Command line (uvw)`, then `Copy prompt`. Screenshot both tabs and close with `Close`.
+click `Command line (officelab)`, then `Copy prompt`. Screenshot both tabs and close with `Close`.
 
 ### HO4. Preview and take (AH6, AH14)
 

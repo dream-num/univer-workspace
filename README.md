@@ -9,7 +9,7 @@
 </p>
 
 <p>
-  <a href="https://space.univer.ai">Try Hosted</a> ·
+  <a href="https://officelab.univer.ai">Try Hosted</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#connect-an-ai-assistant-mcp">MCP setup</a> ·
   <a href="apps/cli/README.md">CLI docs</a> ·
@@ -19,8 +19,8 @@
 
 <p>
   <a href="https://github.com/dream-num/officelab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License Apache-2.0"></a>
-  <a href="https://www.npmjs.com/package/univer-workspace-cli"><img src="https://img.shields.io/npm/v/univer-workspace-cli?label=uvw%20cli" alt="uvw CLI npm version"></a>
-  <a href="https://space.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-space.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
+  <a href="https://www.npmjs.com/package/officelab-cli"><img src="https://img.shields.io/npm/v/officelab-cli?label=officelab%20cli" alt="officelab CLI npm version"></a>
+  <a href="https://officelab.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-officelab.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
   <a href="https://discord.gg/z3NKNT6D2f"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
@@ -37,13 +37,13 @@
 
 Most AI office workflows break in one of two ways. Either the agent dumps static `.xlsx` and `.pptx` files into chat that immediately go stale, or it writes directly into shared documents with no review gate.
 
-OfficeLab is an open-source collaborative office workspace built on [Univer](https://github.com/dream-num/univer). Teams organize Sheets, Docs, Slides, Bases, Boards, and live HTML pages inside GitHub-style repositories. AI agents connect over MCP or the `uvw` CLI, edit files in isolated Worktrees backed by the real formula and document engine, and submit pull requests for people to diff and merge.
+OfficeLab is an open-source collaborative office workspace built on [Univer](https://github.com/dream-num/univer). Teams organize Sheets, Docs, Slides, Bases, Boards, and live HTML pages inside GitHub-style repositories. AI agents connect over MCP or the `officelab` CLI, edit files in isolated Worktrees backed by the real formula and document engine, and submit pull requests for people to diff and merge.
 
 ## How the agent loop works
 
 ```mermaid
 flowchart LR
-    Human(["Person or Issue"]) -->|"Assigns task"| Agent["AI Agent (MCP or uvw CLI)"]
+    Human(["Person or Issue"]) -->|"Assigns task"| Agent["AI Agent (MCP or officelab CLI)"]
     Agent -->|"1. Open Worktree PR"| WT["Isolated Worktree"]
     WT -->|"2. Execute Facade API and render"| Verify["Read back data and PNG or PDF"]
     Verify -->|"3. Mark Ready or Claim"| Review["Side-by-side Structural Diff"]
@@ -119,35 +119,35 @@ Every repository pairs a file tree and active pull request badges with native co
 Add the hosted Streamable HTTP MCP server to Claude Code, Codex, Cursor, or any MCP client:
 
 ```text
-https://space.univer.ai/mcp
+https://officelab.univer.ai/mcp
 ```
 
 Quick setup commands for common clients:
 
 ```bash
 # Claude Code
-claude mcp add --transport http univer-workspace https://space.univer.ai/mcp
+claude mcp add --transport http univer-workspace https://officelab.univer.ai/mcp
 
 # Codex
-codex mcp add univer-workspace --url https://space.univer.ai/mcp
+codex mcp add univer-workspace --url https://officelab.univer.ai/mcp
 ```
 
 Sign in with your account on the connect page, or click **Try without signing in** to let a temporary guest agent create files and return a live handoff link. See [How an AI agent signs in](docs/agent-sign-in.md) for the full OAuth and client authorization flow.
 
-### Install the `uvw` CLI for coding agents
+### Install the `officelab` CLI for coding agents
 
 Give terminal agents direct access to repositories, issues, pull requests, formulas, rendering, and Office conversion:
 
 ```bash
-npm install --global univer-workspace-cli@latest
-npx skills add dream-num/officelab --skill univer-workspace-cli -g
+npm install --global officelab-cli@latest
+npx skills add dream-num/officelab --skill officelab-cli -g
 ```
 
 Authenticate with browser approval (no passwords stored by the agent) or start as a guest:
 
 ```bash
-uvw auth login          # Browser approval for your repositories
-uvw auth guest          # Zero-account workspace with a shareable claim link
+officelab auth login    # Browser approval for your repositories
+officelab auth guest    # Zero-account workspace with a shareable claim link
 ```
 
 ### Self-host locally
@@ -177,7 +177,7 @@ OfficeLab defaults to SQLite and local disk storage under `.data/`. For PostgreS
 | Path                             | Role                                                                           |
 | -------------------------------- | ------------------------------------------------------------------------------ |
 | `apps/workspace`                 | Web application, HTTP API, collaboration server, and database migrations       |
-| `apps/cli`                       | `univer-workspace-cli` (`uvw`) binary and version-matched agent Skills         |
+| `apps/cli`                       | `officelab-cli` (`officelab`) binary and version-matched agent Skills          |
 | `apps/mcp`                       | Streamable HTTP MCP gateway, headless execution pool, and Chromium renderer    |
 | `packages/client-core`           | Shared HTTP client, authentication protocol, and worker-backed content runtime |
 | `packages/workspace-html-viewer` | Sandboxed HTML View host and live Sheet binding lifecycle                      |

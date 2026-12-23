@@ -123,7 +123,7 @@ describe("Remix", () => {
     expect(document.querySelector("pre")?.textContent).toBe(mcp);
     await act(async () => button("Hand to my agent").click());
     expect(mocks.writeText).toHaveBeenLastCalledWith(mcp);
-    await act(async () => button("Command line (uvw)").click());
+    await act(async () => button("Command line (officelab)").click());
     await act(async () => button("Hand to my agent").click());
     expect(mocks.writeText).toHaveBeenLastCalledWith(handToAgentPrompt(window.location.origin, "sheet", "copy", "cli"));
 

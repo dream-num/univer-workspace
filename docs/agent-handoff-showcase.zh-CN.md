@@ -2,7 +2,7 @@
 
 [English](agent-handoff-showcase.md)
 
-在 Univer Workspace 里，AI Agent 制作 office 文件，再交给人和其他 Agent。Agent 通过 MCP 或 `uvw` CLI 接入，在 Pull request 里创建 Sheet、Doc 或 Slide，再用一个链接把结果交出去。
+在 Univer Workspace 里，AI Agent 制作 office 文件，再交给人和其他 Agent。Agent 通过 MCP 或 `officelab` CLI 接入，在 Pull request 里创建 Sheet、Doc 或 Slide，再用一个链接把结果交出去。
 
 🤖 Agent 做文件，🧑 人在节点上做决定，链接把文件带到下一个人或 Agent 手里。
 
@@ -16,16 +16,16 @@ flowchart TB
     Other -. 新文件的链接 .-> Next(["🧑 下一个人"])
 ```
 
-下面的内容都已在 `main` 上可用。截图来自一个带示例数据的本地 Workspace，图中的访客 Agent 用 Claude Code 的客户端 ID 登录；交接页上的那个例外，它由 `uvw auth guest --label "Claude Code"` 创建。
+下面的内容都已在 `main` 上可用。截图来自一个带示例数据的本地 Workspace，图中的访客 Agent 用 Claude Code 的客户端 ID 登录；交接页上的那个例外，它由 `officelab auth guest --label "Claude Code"` 创建。
 
 ## 开始之前
 
-- MCP 无需安装。把 `https://space.univer.ai/mcp` 添加到你的 AI 助手，自己部署时用 `https://<你的 Workspace>/mcp`。各客户端的步骤见[连接 AI 助手](../README.zh-CN.md#连接-ai-助手mcp)。
+- MCP 无需安装。把 `https://officelab.univer.ai/mcp` 添加到你的 AI 助手，自己部署时用 `https://<你的 Workspace>/mcp`。各客户端的步骤见[连接 AI 助手](../README.zh-CN.md#连接-ai-助手mcp)。
 - 你已登录时，连接页的主按钮让助手以一个归你所有的 Agent 连接：它之前用过的那个，或者一个新的。它一开始就是已认领的，和本文里已认领的 Agent 一样工作。**Connect as myself** 则让它以你的身份连接，本文把这种连接叫作你的 AI 助手。
-- 文中的 `uvw` 命令需要 `univer-workspace-cli` 0.7.0 或更高版本，安装方法见 [Install](../apps/cli/README.md#install)（英文）。
+- 文中的 `officelab` 命令需要 `officelab-cli` 0.8.0 或更高版本，安装方法见 [Install](../apps/cli/README.md#install)（英文）。
 
 > [!NOTE]
-> 在 `space.univer.ai` 上，`read`、`execute` 等读取或编辑文件内容的工具目前只对受邀账号开放。所有账号都可以复制、分享和认领文件。自己部署时由你决定谁能使用这些工具，方法见 [Executor access](../apps/mcp/README.md#executor-access)（英文）。
+> 在 `officelab.univer.ai` 上，`read`、`execute` 等读取或编辑文件内容的工具目前只对受邀账号开放。所有账号都可以复制、分享和认领文件。自己部署时由你决定谁能使用这些工具，方法见 [Executor access](../apps/mcp/README.md#executor-access)（英文）。
 
 ## 人和 Agent 怎样协作
 
@@ -57,11 +57,11 @@ sequenceDiagram
 
 | 决定                    | 谁，在哪里                                           | Agent 能不能做                                             |
 | ----------------------- | ---------------------------------------------------- | ---------------------------------------------------------- |
-| 让 Agent 不用账号开始   | 在连接页上点 **Try without signing in** 的人，在浏览器里 | Agent 也可以自己运行 `uvw auth guest`                      |
+| 让 Agent 不用账号开始   | 在连接页上点 **Try without signing in** 的人，在浏览器里 | Agent 也可以自己运行 `officelab auth guest`                |
 | 收下 Agent              | 打开交接链接并登录的人，在浏览器里                   | 不能                                                       |
-| 审阅并合入 Pull request | 作者或认领人，在 Team Space 里还有能编辑的成员，在浏览器里或用 `uvw pr merge` | 访客 Agent 和已认领的 Agent 合入自己的。你的 AI 助手留给你 |
-| 打开链接分享            | 文件的所有者，在浏览器里。`uvw share` 和 `share` 返回一个确认链接，要在浏览器里打开 | 不能。已认领的 Agent 和你的 AI 助手把确认链接交给你，访客 Agent 改给交接链接 |
-| 公开一个空间            | 空间的所有者或管理员，在浏览器里或用 `uvw repo edit` | 不能。你的 AI 助手通过 MCP 也不能                          |
+| 审阅并合入 Pull request | 作者或认领人，在 Team Space 里还有能编辑的成员，在浏览器里或用 `officelab pr merge` | 访客 Agent 和已认领的 Agent 合入自己的。你的 AI 助手留给你 |
+| 打开链接分享            | 文件的所有者，在浏览器里。`officelab share` 和 `share` 返回一个确认链接，要在浏览器里打开 | 不能。已认领的 Agent 和你的 AI 助手把确认链接交给你，访客 Agent 改给交接链接 |
+| 公开一个空间            | 空间的所有者或管理员，在浏览器里或用 `officelab repo edit` | 不能。你的 AI 助手通过 MCP 也不能                          |
 | Remix 一份副本          | 已登录的人，在分享页                                 | Agent 用 `unit_create` 带 `from` 复制                      |
 | 把文件交给自己的 Agent  | 打开分享页的人，点 **交给我的 Agent**                | 拿到链接的 Agent 可以直接读取或复制                        |
 | 停用认领的 Agent        | 认领人，在浏览器的 **我的 Agent** 里                 | 不能                                                       |
@@ -70,14 +70,14 @@ sequenceDiagram
 
 **任何打开分享文件的人，都能把它交给自己的 AI Agent。**
 
-分享页上有 **交给我的 Agent** 按钮。它给出 MCP 服务器地址和一段可粘贴的提示词。对能运行命令的 Agent，也可以改用 `uvw` 的步骤。随后你的 Agent 读取这个文件已合入的版本：
+分享页上有 **交给我的 Agent** 按钮。它给出 MCP 服务器地址和一段可粘贴的提示词。对能运行命令的 Agent，也可以改用 `officelab` 的步骤。随后你的 Agent 读取这个文件已合入的版本：
 
 ```text
-read { "unit": "https://space.univer.ai/nodes/<nodeId>", "trunk": true, "range": "A1:J50" }
+read { "unit": "https://officelab.univer.ai/nodes/<nodeId>", "trunk": true, "range": "A1:J50" }
 ```
 
 ```bash
-uvw read A1:J50 --unit https://space.univer.ai/nodes/<nodeId> --trunk
+officelab read A1:J50 --unit https://officelab.univer.ai/nodes/<nodeId> --trunk
 ```
 
 Doc 或 Slide 用 `inspect`，并把 `target` 设为 `document` 或 `presentation`。
@@ -103,19 +103,19 @@ pr_merge    { "repo": "<agent>/personal", "number": 1 }
 claim       {}
 ```
 
-用 CLI 时，`uvw auth guest` 创建 Agent 并打印它的仓库：
+用 CLI 时，`officelab auth guest` 创建 Agent 并打印它的仓库：
 
 ```bash
-uvw auth guest
-uvw pr create -R <agent>/personal -t "Q3 team budget" --json id
-uvw unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "Q3 team budget"
-uvw execute --worktree <worktree id> --unit <unitId> --script budget.js
-uvw pr ready 1 -R <agent>/personal
-uvw pr merge 1 -R <agent>/personal
-uvw claim
+officelab auth guest
+officelab pr create -R <agent>/personal -t "Q3 team budget" --json id
+officelab unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "Q3 team budget"
+officelab execute --worktree <worktree id> --unit <unitId> --script budget.js
+officelab pr ready 1 -R <agent>/personal
+officelab pr merge 1 -R <agent>/personal
+officelab claim
 ```
 
-`claim` 返回交接链接，`{ "claimUrl": "https://space.univer.ai/claim/<code>", "expiresAt": "<7 天后>" }`，`uvw claim` 打印同一个链接。链接 7 天内有效，有人收下 Agent 后也随之结束，所以 Agent 再次给出的是同一个链接，只有链接丢了或过期了才重新生成。
+`claim` 返回交接链接，`{ "claimUrl": "https://officelab.univer.ai/claim/<code>", "expiresAt": "<7 天后>" }`，`officelab claim` 打印同一个链接。链接 7 天内有效，有人收下 Agent 后也随之结束，所以 Agent 再次给出的是同一个链接，只有链接丢了或过期了才重新生成。
 
 交接链接是访客 Agent 展示成果的唯一方式。它不能打开链接分享、公开仓库或添加成员：服务端会拒绝，并告诉它把交接链接交给用户。
 
@@ -157,11 +157,11 @@ flowchart TB
 
 ```text
 pr_create   { "repo": "<agent>/personal", "title": "My Q4 budget" }
-unit_create { "worktree": "<worktree id>", "space": "<agent>/personal", "type": "sheet", "name": "My Q4 budget", "from": "https://space.univer.ai/nodes/<nodeId>" }
+unit_create { "worktree": "<worktree id>", "space": "<agent>/personal", "type": "sheet", "name": "My Q4 budget", "from": "https://officelab.univer.ai/nodes/<nodeId>" }
 ```
 
 ```bash
-uvw unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "My Q4 budget" --from https://space.univer.ai/nodes/<nodeId>
+officelab unit create --worktree <worktree id> --space <agent>/personal --type sheet --name "My Q4 budget" --from https://officelab.univer.ai/nodes/<nodeId>
 ```
 
 已登录的人可以在分享页点 **Remix**，做一份自己的副本。
@@ -188,8 +188,8 @@ flowchart LR
 认领了 Agent 的人可以在浏览器里合入它的工作，也可以用 CLI：
 
 ```bash
-uvw pr list -R <agent>/personal
-uvw pr merge 2 -R <agent>/personal
+officelab pr list -R <agent>/personal
+officelab pr merge 2 -R <agent>/personal
 ```
 
 合入中途停下时，再调用一次 `pr_merge` 即可完成。
@@ -200,6 +200,6 @@ uvw pr merge 2 -R <agent>/personal
 
 - [AI agent 如何接入 Workspace](agent-sign-in.zh-CN.md)：OAuth、CIMD，以及第一次调用工具之前发生的事。
 - [Workspace MCP 服务](../apps/mcp/README.md)：所有工具及其参数和结果（英文）。
-- [Workspace CLI](../apps/cli/README.md)：访客 Agent、交接链接、分享和 Pull request（英文）。
-- [Workspace CLI Skill](../skills/univer-workspace-cli/SKILL.md)：Agent 开始工作前读取的内容（英文）。
+- [OfficeLab CLI](../apps/cli/README.md)：访客 Agent、交接链接、分享和 Pull request（英文）。
+- [OfficeLab CLI Skill](../skills/officelab-cli/SKILL.md)：Agent 开始工作前读取的内容（英文）。
 - [HTML View 效果展示](html-view-showcase.zh-CN.md)：Agent 基于实时 Sheet 数据构建的页面。
