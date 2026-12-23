@@ -1,4 +1,4 @@
-# Univer Workspace CLI
+# OfficeLab CLI
 
 `README.md` beside this file is the user contract for commands, flags, JSON output, exit codes,
 and license overrides. Keep it in sync with any behavior change.
@@ -28,10 +28,11 @@ concerns:
   imports but not `src/lifecycle-commands.ts`.
 - `pr` and `worktree` are built from the same handlers and must stay equivalent. The same test file
   checks this.
-- The repository comes from `-R` or `UVW_REPO` only. Do not add a stored default.
-- The npm package name, both bins (`uvw`, `univer-workspace-cli`), `~/.univer-workspace-cli`, the
-  session file, the daemon socket and identity, and the `UNIVER_HOME`, `UNIVER_LICENSE`, and
-  `UNIVER_WORKSPACE_CLI_BUILD_ID` variables keep their old names. Do not rename them.
+- The repository comes from `-R` or `OFFICELAB_REPO` only. Do not add a stored default.
+- The npm package is `officelab-cli` with both bins (`officelab` and `officelab-cli`), home
+  `~/.officelab-cli`, session file `~/.officelab-cli/session.json`, daemon identity `officelab-cli`,
+  and `OFFICELAB_CLI_BUILD_ID`. `UNIVER_HOME`, `UNIVER_LICENSE`, and `UNIVER_DEBUG` stay on the
+  upstream Univer SDK names.
 - CLI JSON output on stdout and stderr (including `--json`, `present()`, `emit()`, and `execute`
   return values) must use compact single-line `JSON.stringify(value)` with a trailing newline,
   never pretty-printed indentation such as `JSON.stringify(value, null, 2)`. Indentation bloats

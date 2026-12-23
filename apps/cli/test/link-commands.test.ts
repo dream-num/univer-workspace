@@ -22,7 +22,7 @@ describe("Workspace CLI global link commands", () => {
     ) as { readonly scripts: Record<string, string> };
 
     expect(packageJson.scripts["link:workspace-cli"]).toBe(
-      "pnpm --filter univer-workspace-cli build && pnpm link --global ./apps/cli",
+      "pnpm --filter officelab-cli build && pnpm link --global ./apps/cli",
     );
     expect(packageJson.scripts["unlink:workspace-cli"]).toBe(
       "node scripts/unlink-workspace-cli.mjs",
@@ -47,7 +47,7 @@ describe("Workspace CLI global link commands", () => {
     ).toBe(0);
     expect(removeGlobalPackage).not.toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith(
-      "univer-workspace-cli is not globally linked; nothing to unlink.",
+      "officelab-cli is not globally linked; nothing to unlink.",
     );
   });
 
@@ -57,7 +57,7 @@ describe("Workspace CLI global link commands", () => {
       join(directory, "package.json"),
       JSON.stringify({
         dependencies: {
-          "univer-workspace-cli": "link:../../apps/cli",
+          "officelab-cli": "link:../../apps/cli",
         },
       }),
     );
@@ -71,13 +71,13 @@ describe("Workspace CLI global link commands", () => {
       }),
     ).toBe(0);
     expect(removeGlobalPackage).toHaveBeenCalledOnce();
-    expect(removeGlobalPackage).toHaveBeenCalledWith("univer-workspace-cli");
+    expect(removeGlobalPackage).toHaveBeenCalledWith("officelab-cli");
   });
 
 });
 
 async function createTemporaryDirectory(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), "univer-workspace-cli-link-"));
+  const directory = await mkdtemp(join(tmpdir(), "officelab-cli-link-"));
   temporaryDirectories.push(directory);
   return directory;
 }

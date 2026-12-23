@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const PACKAGE_NAME = "univer-workspace-cli";
+const PACKAGE_NAME = "officelab-cli";
 
 export function runUnlinkWorkspaceCli({
   console = globalThis.console,

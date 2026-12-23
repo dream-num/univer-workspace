@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 const skillRoot = fileURLToPath(new URL("../skill-data/", import.meta.url));
-const clientSyntax =
-  /\buvw\b|UNIVER_HOME|^\s*(?:`{3,}|~{3,})(?:bash|sh|shell)\b|--(?:worktree|unit|json|out|file|space|apply|full|force)\b/im;
+const clientSyntax = [
+  /\b(?:officelab-cli|uvw)\b|UNIVER_HOME|^\s*(?:`{3,}|~{3,})(?:bash|sh|shell)\b|--(?:worktree|unit|json|out|file|space|apply|full|force)\b/im,
+  /(?:^|[\s`('"])officelab[ \t]+(?:--?[a-z]|[a-z][a-z-]*\b)/m,
+];
 
 async function checkSharedSkills(root: string): Promise<void> {
   for (const file of await readdir(root, { recursive: true, withFileTypes: true })) {
@@ -17,7 +19,9 @@ async function checkSharedSkills(root: string): Promise<void> {
     const sharedContent = path === join(root, "html-view", "SKILL.md")
       ? content.replaceAll("`html-view validate --worktree <id>`", "the HTML View validation operation")
       : content;
-    expect(sharedContent, path).not.toMatch(clientSyntax);
+    for (const pattern of clientSyntax) {
+      expect(sharedContent, path).not.toMatch(pattern);
+    }
   }
 }
 
@@ -26,6 +30,8 @@ it("keeps every shared Skill file free of client syntax", async () => {
 });
 
 it.each([
+  "officelab inspect",
+  "officelab-cli inspect",
   "uvw inspect",
   "UNIVER_HOME",
   "```bash",
@@ -39,7 +45,7 @@ it.each([
   const root = await mkdtemp(join(tmpdir(), "shared-skills-"));
   try {
     await mkdir(join(root, "core"), { recursive: true });
-    await writeFile(join(root, "core", "SKILL.md"), "uvw --json");
+    await writeFile(join(root, "core", "SKILL.md"), "officelab --json");
     await mkdir(join(root, "future", "templates"), { recursive: true });
     await writeFile(join(root, "future", "templates", "example.txt"), violation);
     await expect(checkSharedSkills(root)).rejects.toThrow("example.txt");

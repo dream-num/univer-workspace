@@ -3,12 +3,12 @@ import { join, resolve } from "node:path";
 import { configCodecs, createFileConfig, defineConfig, type Config } from "@univer-cli/config";
 import { UNIVER_LICENSE } from "./license.js";
 
-export const DEFAULT_ORIGIN = "https://space.univer.ai/";
+export const DEFAULT_ORIGIN = "https://officelab.univer.ai/";
 export const UNIVER_LICENSE_ENV = "UNIVER_LICENSE";
 export const UNIVER_HOME_ENV = "UNIVER_HOME";
 export const WORKSPACE_ORIGIN_CONFIG_KEY = "workspace.origin";
 
-const WORKSPACE_CLI_DISTRIBUTION_ID = "univer-workspace-cli";
+const WORKSPACE_CLI_DISTRIBUTION_ID = "officelab-cli";
 const MAX_PREFERRED_SOCKET_PATH_LENGTH = 70;
 const WINDOWS_NAMED_PIPE_PREFIX = "\\\\.\\pipe\\";
 
@@ -47,7 +47,7 @@ export function workspaceCliHome(env: NodeJS.ProcessEnv): string {
 }
 
 export function workspaceSessionPath(env: NodeJS.ProcessEnv): string {
-  return join(workspaceCliHome(env), "workspace-cli", "session.json");
+  return join(workspaceCliHome(env), "session.json");
 }
 
 export function workspaceResourceCacheRoot(env: NodeJS.ProcessEnv): string {

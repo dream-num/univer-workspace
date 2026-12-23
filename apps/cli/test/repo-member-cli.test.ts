@@ -54,7 +54,7 @@ function workspace(caller: "agent_claimed" | "agent_unclaimed" | "human" = "agen
   return { command, writes };
 }
 
-describe("uvw repo member", () => {
+describe("officelab repo member", () => {
   it("adds a claimed agent by username, lists it, changes its role and removes it", async () => {
     const { command, writes } = workspace();
     const repo = ["-R", "agent-a/notes"];
@@ -72,7 +72,7 @@ describe("uvw repo member", () => {
   });
 
   it.each([
-    ["agent_unclaimed", ["add", "agent-b", "--role", "viewer"], "AGENT_NOT_ALLOWED: An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (uvw claim in the CLI). Once they take you, try again."],
+    ["agent_unclaimed", ["add", "agent-b", "--role", "viewer"], "AGENT_NOT_ALLOWED: An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (officelab claim in the CLI). Once they take you, try again."],
     ["human", ["add", "agent-b", "--role", "admin"], `AGENT_NOT_ALLOWED: ${CEILING}`],
     ["human", ["add", "agent-b", "--role", "editor"],
       `INTERACTIVE_SESSION_REQUIRED: A person confirms it. Give the user this link so they can confirm it in the browser: ${ORIGIN}${CONFIRM}`],
@@ -103,7 +103,7 @@ async function run(command: Command, args: readonly string[]): Promise<string> {
     target.commands.forEach(configure);
   };
   configure(command);
-  const program = new Command("uvw");
+  const program = new Command("officelab");
   configure(program);
   program.addCommand(command);
   await program.parseAsync([command.name(), ...args], { from: "user" });

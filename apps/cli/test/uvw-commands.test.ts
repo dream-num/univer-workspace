@@ -81,9 +81,9 @@ function context(env: NodeJS.ProcessEnv = {}) {
   return { lookup, repoContext: new RepoContext({ lookup, get: async (id) => ({ ...teamSpace, id }), list: async () => [teamSpace] }, NO_FORKS, async () => ORIGIN, env) };
 }
 
-describe("uvw repository and Issue commands", () => {
-  it("resolves -R and UVW_REPO to a Space and numbers like 12, #12 and URLs", async () => {
-    const { lookup, repoContext } = context({ UVW_REPO: "alice/docs" });
+describe("officelab repository and Issue commands", () => {
+  it("resolves -R and OFFICELAB_REPO to a Space and numbers like 12, #12 and URLs", async () => {
+    const { lookup, repoContext } = context({ OFFICELAB_REPO: "alice/docs" });
     const get = vi.fn(async () => issue());
     const feature = { get, timeline: vi.fn(async () => []) } as unknown as WorkspaceIssueFeature;
     const command = createIssueCommand({ context: repoContext, feature, origin: async () => ORIGIN });
@@ -130,7 +130,7 @@ describe("uvw repository and Issue commands", () => {
     expect(spaces.list).toHaveBeenCalledTimes(1);
   });
 
-  it("exits 4 and points at `uvw auth login` and `uvw auth guest` when sign-in is required", async () => {
+  it("exits 4 and points at `officelab auth login` and `officelab auth guest` when sign-in is required", async () => {
     const { repoContext } = context();
     const command = createIssueCommand({
       context: repoContext,
@@ -144,11 +144,11 @@ describe("uvw repository and Issue commands", () => {
     const error = await run(command, ["list", "-R", "alice/docs"]).catch((caught: unknown) => caught);
     expect(error).toMatchObject({
       exitCode: 4,
-      message: expect.stringMatching(/uvw auth login.*uvw auth guest/u),
+      message: expect.stringMatching(/officelab auth login.*officelab auth guest/u),
     });
   });
 
-  it("requires a repository when neither -R nor UVW_REPO is set", async () => {
+  it("requires a repository when neither -R nor OFFICELAB_REPO is set", async () => {
     const { repoContext } = context();
     const list = vi.fn();
     const command = createIssueCommand({
@@ -157,7 +157,7 @@ describe("uvw repository and Issue commands", () => {
       origin: async () => ORIGIN,
     });
     const error = await run(command, ["list"]).catch((caught: unknown) => caught);
-    expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("UVW_REPO") });
+    expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("OFFICELAB_REPO") });
     expect(list).not.toHaveBeenCalled();
   });
 
@@ -526,7 +526,7 @@ describe("uvw pr and the worktree alias", () => {
     ["full name", ["-R", "alice/personal"], {}],
     ["Space ID", ["-R", "personal-1"], {}],
     ["Browser URL", ["-R", `${ORIGIN}/spaces/personal-1`], {}],
-    ["environment", [], { UVW_REPO: "alice/personal" }],
+    ["environment", [], { OFFICELAB_REPO: "alice/personal" }],
   ];
 
   it.each([
@@ -582,7 +582,7 @@ describe("uvw pr and the worktree alias", () => {
     const { alias, calls, pr } = pullRequestCommands();
     for (const verb of ["close", "reopen"]) {
       const error = await run(pr, [verb, "12", "--whatever"]).catch((caught: unknown) => caught);
-      expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("uvw pr discard") });
+      expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("officelab pr discard") });
     }
     expect(calls).toEqual([]);
     expect(pr.commands.filter((command) => command.name() === "close" || command.name() === "reopen")).toHaveLength(2);
@@ -976,7 +976,7 @@ describe("uvw JSON validation before product writes", () => {
       });
       command.commands.forEach(configure);
     };
-    const program = new Command("uvw");
+    const program = new Command("officelab");
     for (const command of [
       createRepoCommand(spaces, repoContext),
       createIssueCommand({ context: repoContext, feature: issues, origin: async () => ORIGIN }),
@@ -1069,7 +1069,7 @@ describe("uvw read command JSON field contracts", () => {
       list: read("pr.list", emptyLists ? [] : [worktree(), personalPr]),
     } as unknown as WorkspaceWorktreeFeature;
     const userId = read("auth.whoami", "u1") as () => Promise<string>;
-    const program = new Command("uvw");
+    const program = new Command("officelab");
     for (const command of [
       createRepoCommand(spaces, repoContext),
       createIssueCommand({ context: repoContext, feature: issues, origin: async () => ORIGIN }),
@@ -1240,7 +1240,7 @@ describe("uvw auth guest", () => {
     await home.guest();
     const stored = await home.session();
     const error = await home.guest().catch((caught: unknown) => caught);
-    expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("uvw auth logout") });
+    expect(error).toMatchObject({ exitCode: 1, message: expect.stringContaining("officelab auth logout") });
     expect(home.requests).toHaveLength(1);
     expect(await home.session()).toEqual(stored);
   });
@@ -1396,7 +1396,7 @@ describe("uvw share", () => {
     expect(text.trimEnd()).toBe([
       `Budget  ${url}`,
       "Link Sharing: off. Only people with access to the repository can open the link. "
-        + `Only if the user asks, run \`uvw share ${url} --link viewer\` to let anyone with the link read it.`,
+        + `Only if the user asks, run \`officelab share ${url} --link viewer\` to let anyone with the link read it.`,
     ].join("\n"));
   });
 
@@ -1459,7 +1459,7 @@ describe("uvw share", () => {
   });
 
   it("exits 1 with the server's refusal when an unclaimed agent turns the link on", async () => {
-    const refusal = "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user.";
+    const refusal = "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user.";
     const { command } = share(async () => {
       throw workspaceError("AGENT_NOT_ALLOWED", refusal, { status: 403 });
     });
@@ -1555,7 +1555,7 @@ describe("malformed Browser URL errors", () => {
     const spaces = { get: request, getStar: request } as unknown as WorkspaceSpaceFeature;
     const issues = { get: request, list: request } as unknown as WorkspaceIssueFeature;
     const worktrees = { get: request, getByNumber: request } as unknown as WorkspaceWorktreeFeature;
-    const program = new Command("uvw");
+    const program = new Command("officelab");
     for (const command of [
       createRepoCommand(spaces, repoContext),
       createIssueCommand({ context: repoContext, feature: issues, origin: async () => ORIGIN }),

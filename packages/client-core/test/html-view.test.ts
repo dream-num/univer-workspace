@@ -568,7 +568,7 @@ it("describes HTML View access across caller, visibility, private source, and sp
     "shareUrl is a 7-day handoff link for this temporary agent. Give it to the user so they can open the page live right away and claim this agent.",
   );
   expect(describeHtmlViewAccess({ caller: unclaimed, repositoryVisibility: "public" })).toBe(
-    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / uvw claim) so they can open it live and claim this agent.",
+    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / officelab claim) so they can open it live and claim this agent.",
   );
   for (const caller of [undefined, person, claimed]) {
     expect(describeHtmlViewAccess({ caller, repositoryVisibility: "public", privateSourceUnitIds: [] })).toBe(
@@ -728,7 +728,7 @@ it("adds handoffUrl and unclaimed-agent guidance on create and replace, and guid
   expect(drafted).not.toHaveProperty("handoffUrl");
   expect(drafted).not.toHaveProperty("handoffExpiresAt");
   expect(drafted.access).toBe(
-    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / uvw claim) so they can open it live and claim this agent.",
+    "Only this temporary agent can open the page directly. Once published, give the user its handoff link (or run claim / officelab claim) so they can open it live and claim this agent.",
   );
   expect(requests.filter((entry) => entry === "POST /api/agents/claim-codes")).toHaveLength(2);
 

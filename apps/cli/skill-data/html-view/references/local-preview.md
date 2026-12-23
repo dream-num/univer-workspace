@@ -21,7 +21,7 @@ or use the existing local file.
    For pull-request data, pass the same `--repo` as the save and the pull request number as `--pr`
    (not a Worktree id).
    For another Workspace deployment, add `--workspace <origin>`.
-   The default origin is https://space.univer.ai. Keep the process running while you edit.
+   The default origin is https://officelab.univer.ai. Keep the process running while you edit.
 4. Tell the user the preview opened in their browser: click Load page, allow local network
    access if Chrome asks, review the listed sources, and confirm trust. Also give the `url`
    from the `ready` line in case the browser did not open.

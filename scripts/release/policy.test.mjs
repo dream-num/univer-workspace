@@ -138,7 +138,7 @@ test("validates the reviewed release manifest", () => {
     schemaVersion: 1,
     sdkVersion: "1.0.0-insiders.sdk",
     sourceSha: "a".repeat(40),
-    tarball: "univer-workspace-cli-0.4.0-insiders.test.tgz",
+    tarball: "officelab-cli-0.4.0-insiders.test.tgz",
     version: "0.4.0-insiders.test",
   };
   assert.equal(validateReleaseManifest(manifest), manifest);

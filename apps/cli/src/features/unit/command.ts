@@ -91,7 +91,7 @@ export function createUnitCommand(
             if (options.from !== undefined) {
               throw workspaceError(
                 "workspace-argument-invalid",
-                "--from needs a Worktree ID: write once through the fork, then pass the `worktree.id` from `uvw fork view --json worktree`.",
+                "--from needs a Worktree ID: write once through the fork, then pass the `worktree.id` from `officelab fork view --json worktree`.",
               );
             }
             return await forks.createUnit(options.worktree, input);

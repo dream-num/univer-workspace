@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: univer-workspace-cli-release
+  group: officelab-cli-release
   cancel-in-progress: false
 
 jobs:
@@ -73,7 +73,7 @@ jobs:
           {
             echo "channel=$CHANNEL"
             echo "version=$VERSION"
-            echo "artifact_name=univer-workspace-cli-$VERSION"
+            echo "artifact_name=officelab-cli-$VERSION"
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Release CLI to insider-npm $VERSION"
@@ -148,7 +148,7 @@ jobs:
         with:
           event: insider-publish
           status: ${{ job.status }}
-          product: univer-workspace-cli
+          product: officelab-cli
           version: ${{ needs.prepare.outputs.version }}
           channel: ${{ needs.prepare.outputs.channel }}
           package-count: "1"

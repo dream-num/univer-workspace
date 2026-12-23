@@ -109,7 +109,7 @@ Preconditions:
 As the guest: `gu pr create -R $A/personal -t Handoff --json`, then
 `gu unit create --worktree <id> --space $A/personal --type sheet --name "Handoff sheet" --json` (Node ID `AN`),
 `gu pr ready 1 -R $A/personal` and `gu pr merge 1 -R $A/personal`. `gu share $AN --link viewer` exits 1 with
-`AGENT_NOT_ALLOWED: An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`
+`AGENT_NOT_ALLOWED: An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`
 `gu share $AN` returns a wrapped `/claim/<code>?to=%2Fnodes%2F$AN` URL and prints `Link Sharing: off. This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.`.
 `$V open-anon ah-private "$ORIGIN/nodes/$AN"` reports 404. `gu claim --json` returns `claimUrl` (same code as `share`) and an `expiresAt`
 7 days ahead; save `claimUrl` outside `$EVIDENCE` as `CLAIM`. `gu claim` prints `Handoff link: <url>` and says the
@@ -543,7 +543,7 @@ with the PAT fails with `INTERACTIVE_SESSION_REQUIRED`, a message that ends with
 as the run user who claimed it: the page reads `Make <bot1>/personal public?` with `Now` `Private` and
 `After you confirm` `Public`. Click `Confirm`, and bot1's `repo_view` has `publicRead: true`. `"visibility":"private"`
 with `--as bot1` sets it back with no link. MH3's bot2, unclaimed, gets `AGENT_NOT_ALLOWED` on `<bot2>/personal` with
-no `detail.url` (`An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`).
+no `detail.url` (`An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`).
 A uvw password session gets a confirm link too ([LS7](./link-sharing.md#ls7-public-space) uses the browser session).
 
 ### MH5. Copy a shared file

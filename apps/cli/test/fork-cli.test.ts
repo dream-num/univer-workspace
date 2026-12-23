@@ -67,7 +67,7 @@ function setup() {
   };
 }
 
-describe("uvw forks", () => {
+describe("officelab forks", () => {
   it("refuses a fork address where a repository's Trunk would change", async () => {
     const { repoCommand, spaceCommand, spaces } = setup();
     for (const [command, args] of [
@@ -77,7 +77,7 @@ describe("uvw forks", () => {
       await expect(run(command, args)).rejects.toMatchObject({
         exitCode: 1,
         message: expect.stringContaining(
-          "agent/fix is a fork of hana/team, not a repository. Pass it as --worktree to read and write its files and list them with `uvw space browse agent/fix`, and its pull request is #7 in hana/team.",
+          "agent/fix is a fork of hana/team, not a repository. Pass it as --worktree to read and write its files and list them with `officelab space browse agent/fix`, and its pull request is #7 in hana/team.",
         ),
       });
     }
@@ -157,7 +157,7 @@ describe("uvw forks", () => {
         "agent/fix  fork of hana/team",
         "state: drafting",
         "id: fork-1",
-        "pull request: #7 in hana/team (uvw pr view 7 -R hana/team)",
+        "pull request: #7 in hana/team (officelab pr view 7 -R hana/team)",
         "",
       ].join("\n"),
     );
@@ -184,7 +184,7 @@ async function run(command: Command, args: readonly string[]): Promise<string> {
     target.commands.forEach(configure);
   };
   configure(command);
-  const program = new Command("uvw");
+  const program = new Command("officelab");
   configure(program);
   program.addCommand(command);
   await program.parseAsync([command.name(), ...args], { from: "user" });

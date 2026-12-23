@@ -342,7 +342,7 @@ describe("gateway authentication", () => {
     const client = await gateway.connect("uvw_pat_agent");
     const names = async () => (await client.listTools()).tools.map(({ name }) => name);
     const share = async () => toolError(await client.callTool({ name: "share", arguments: { node: "n1", link: "viewer" } }));
-    const inTeam = `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository budget-x7k2/docs. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`;
+    const inTeam = `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository budget-x7k2/docs. To let more people open it, add them as members with repo_member_write (officelab repo member add in the CLI), or make the repository public with repo_edit (officelab repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`;
     expect(await names()).toContain("claim");
     expect(await names(), "an unclaimed agent shows its work with claim, and never turns Link Sharing on").not.toContain("share");
     agent.claimed = true;

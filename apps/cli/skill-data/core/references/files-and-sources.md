@@ -1,46 +1,46 @@
 # CLI files and sources
 
-Shared Skills describe operations and parameters by meaning. This reference binds their inputs and outputs to local CLI files. Use `uvw <command> --help` for exact options. Request structured results with `--json`; display-only output is not stored-value evidence. Content operations target `--worktree <id>` and `--unit <id>`, except creation, which takes a destination Space and returns a new Unit ID.
+Shared Skills describe operations and parameters by meaning. This reference binds their inputs and outputs to local CLI files. Use `officelab <command> --help` for exact options. Request structured results with `--json`; display-only output is not stored-value evidence. Content operations target `--worktree <id>` and `--unit <id>`, except creation, which takes a destination Space and returns a new Unit ID.
 
 ## Office import and export
 
 `unit create` takes `--worktree`, `--space`, `--type`, and `--name`; add `--from <share-link>` to start from a copy of a file you can open, of the same type, that records it as its source. `import --file` converts an existing Office file into an editable Worktree-local Unit. Both return server-owned `unitId`, `resourceId`, and `nodeId`. Use the returned Unit ID, never an imported internal ID. Blob upload preserves original bytes instead.
 
 ```bash
-uvw unit create --worktree <worktree-id> --space <space-id> --type sheet --name <name> --json
-uvw import --file source.xlsx --worktree <worktree-id> --space <space-id> --type sheet --json
+officelab unit create --worktree <worktree-id> --space <space-id> --type sheet --name <name> --json
+officelab import --file source.xlsx --worktree <worktree-id> --space <space-id> --type sheet --json
 ```
 
 ```bash
-uvw unit create --worktree <worktree-id> --space <space-id> --type doc --name <name> --json
-uvw import --file source.docx --worktree <worktree-id> --space <space-id> --type doc --json
+officelab unit create --worktree <worktree-id> --space <space-id> --type doc --name <name> --json
+officelab import --file source.docx --worktree <worktree-id> --space <space-id> --type doc --json
 ```
 
 ```bash
-uvw unit create --worktree <worktree-id> --space <space-id> --type slide --name <name> --json
-uvw import --file source.pptx --worktree <worktree-id> --space <space-id> --type slide --json
+officelab unit create --worktree <worktree-id> --space <space-id> --type slide --name <name> --json
+officelab import --file source.pptx --worktree <worktree-id> --space <space-id> --type slide --json
 ```
 
 `export <output>` writes the selected Unit head to an Office file. Verify values, formulas, styles, and rendering first. Base participates in the existing Office exchange matrix; Board has no supported Office import/export format.
 
 ```bash
-uvw screenshot --worktree <id> --unit <id> --sheet <name> --range A1:H40
-uvw export output.xlsx --worktree <id> --unit <id>
+officelab screenshot --worktree <id> --unit <id> --sheet <name> --range A1:H40
+officelab export output.xlsx --worktree <id> --unit <id>
 ```
 
 ```bash
-uvw screenshot --worktree <id> --unit <id>
-uvw export output.docx --worktree <id> --unit <id>
+officelab screenshot --worktree <id> --unit <id>
+officelab export output.docx --worktree <id> --unit <id>
 ```
 
 ```bash
-uvw screenshot --worktree <id> --unit <id> --pages all
-uvw export output.pptx --worktree <id> --unit <id>
+officelab screenshot --worktree <id> --unit <id> --pages all
+officelab export output.pptx --worktree <id> --unit <id>
 ```
 
 ## Screenshots, PDFs, and review evidence
 
-Run `uvw screenshot setup` once before the first SVG compile or screenshot so the browser and real fonts are available. Screenshots accept `--out <directory>` and return structured outputs with `--json`. Preserve semantic specs, realization scripts, persisted readbacks, full screenshots, and raw layout diagnostics together in a local output directory. Do not add generated user artifacts to repository history unless requested.
+Run `officelab screenshot setup` once before the first SVG compile or screenshot so the browser and real fonts are available. Screenshots accept `--out <directory>` and return structured outputs with `--json`. Preserve semantic specs, realization scripts, persisted readbacks, full screenshots, and raw layout diagnostics together in a local output directory. Do not add generated user artifacts to repository history unless requested.
 
 For Sheets, select the worksheet with `--sheet` and a range with `--range`. Structured inspection instead requires `--worksheet name:<sheet-name>`, `id:<sheet-id>`, or a 1-based `index:<N>` and accepts multiple A1 ranges in that worksheet. Use `--json` for stored values and types; text output shows display values only. Base accepts common screenshot options only, without Sheet ranges or Slide pages.
 
@@ -49,26 +49,26 @@ Slide screenshot and lint page selections use `--pages`, accepting `all` or list
 Board captures can include a full overview and a scaled detail:
 
 ```bash
-uvw screenshot --worktree <id> --unit <board-id> --out ./board-overview --json
-uvw screenshot --worktree <id> --unit <board-id> \
+officelab screenshot --worktree <id> --unit <board-id> --out ./board-overview --json
+officelab screenshot --worktree <id> --unit <board-id> \
   --region <left,top,width,height> --scale 2 --out ./board-detail --json
 ```
 
 Inspect `outputs[0].layoutAnalysis` in the JSON result. A static screenshot proves neither interactive behavior nor animation. HTML Views are not rendered by Unit screenshot commands.
 
-`uvw print-pdf <output.pdf>` prints Sheet, Doc, Slide, or Board from explicit `--trunk --unit <id>` or `--worktree <id> --unit <id>` scope. Base is not printable. An existing PDF output is never replaced. Use `uvw browse <n> -R <repo> --unit <id>` for the Workspace review URL.
+`officelab print-pdf <output.pdf>` prints Sheet, Doc, Slide, or Board from explicit `--trunk --unit <id>` or `--worktree <id> --unit <id>` scope. Base is not printable. An existing PDF output is never replaced. Use `officelab browse <n> -R <repo> --unit <id>` for the Workspace review URL.
 
 ### Board layout diagnostics
 
 Use model mode for browser-free checks and both mode for model and rendered diagnostics. Use `--trunk` in place of `--worktree <id>` to inspect shared content.
 
 ```bash
-uvw lint --worktree <id> --unit <board-id> --mode model --json
-uvw lint --worktree <id> --unit <board-id> --mode both --json
-uvw lint --worktree <id> --unit <board-id> --mode rendered --pages <page-id> --plan routes --plan-ids edge-a edge-b --json
+officelab lint --worktree <id> --unit <board-id> --mode model --json
+officelab lint --worktree <id> --unit <board-id> --mode both --json
+officelab lint --worktree <id> --unit <board-id> --mode rendered --pages <page-id> --plan routes --plan-ids edge-a edge-b --json
 ```
 
-Check `uvw lint --help` for the available planners. For automatic label distance diagnostics, add `--maximum-automatic-label-distance 12` in rendered or both mode. When supported, `--plan-labels`, `--plan-ports`, and `--plan-text <element-id...>` request read-only plans. Add `--text-width-growth 1.25` to text planning when that option is available.
+Check `officelab lint --help` for the available planners. For automatic label distance diagnostics, add `--maximum-automatic-label-distance 12` in rendered or both mode. When supported, `--plan-labels`, `--plan-ports`, and `--plan-text <element-id...>` request read-only plans. Add `--text-width-growth 1.25` to text planning when that option is available.
 
 ## Slide SVG pages and assets
 
@@ -83,13 +83,13 @@ Reference local PNG, JPEG, GIF, WebP, or SVG assets with explicit width and heig
 The compiler validates local files early and embeds them into the generated program applied to the remote Unit. Prefer local assets over HTTP URLs, whose bytes cannot be validated until rendering. Never put a full-page reference screenshot behind editable elements.
 
 ```bash
-uvw compile-svg page-NN.svg --page N --apply \
+officelab compile-svg page-NN.svg --page N --apply \
   --worktree <id> --unit <id> --json
 ```
 
 ```bash
-uvw lint --worktree <id> --unit <id> --pages N --json
-uvw inspect slide index:N --worktree <id> --unit <id> --json
+officelab lint --worktree <id> --unit <id> --pages N --json
+officelab inspect slide index:N --worktree <id> --unit <id> --json
 ```
 
 `--page N` is declarative and 1-based. It clears and replaces an existing page, appends at `pageCount + 1`, and rejects larger numbers. Reapplying a replacement is idempotent. Without `--apply`, compilation is read-only; `--out <script.js>` writes its generated script.
@@ -101,9 +101,9 @@ uvw inspect slide index:N --worktree <id> --unit <id> --json
 ## SVG resource catalog
 
 ```bash
-uvw resources registries
-uvw resources find <query> [<query>...] [--registry <id>]... [--limit <n>]
-uvw resources export <registry>/<resource> [<handle>...] --out ./resources/
+officelab resources registries
+officelab resources find <query> [<query>...] [--registry <id>]... [--limit <n>]
+officelab resources export <registry>/<resource> [<handle>...] --out ./resources/
 ```
 
 Copy canonical handles exactly. Resource export downloads uncached resources once, then reuses `UNIVER_HOME/cache/resources`. Exported files are named `<registryId>--<resourceId>.svg`; preserve the registry in filenames. Keep one registry/style baseline across the deck.
@@ -117,9 +117,9 @@ Preview external sprite sheets over HTTP. `file://` blocks cross-file references
 For `compile-typst` (deprecated), pass the bundle directory or `typst.json`. See the `doc` Skill for the manifest and image layout.
 
 ```bash
-uvw compile-typst paper/typst.json --out review/doc.js \
+officelab compile-typst paper/typst.json --out review/doc.js \
   --diagnostics-out review/diagnostics.json --preview-dir review/png --json
-uvw compile-typst paper/typst.json --apply --worktree <id> --space <space-id> \
+officelab compile-typst paper/typst.json --apply --worktree <id> --space <space-id> \
   --out review/doc.js --diagnostics-out review/diagnostics.json --json
 ```
 
@@ -144,16 +144,16 @@ File-backed directives in the Markdown source look like this:
 The `markdown.md` reference of the `doc` Skill defines chart and shape JSON, image dimensions, supported syntax, and lossless-conversion boundaries. Create a new draft Doc directly, without a placeholder:
 
 ```bash
-uvw compile-markdown report.md --apply --worktree <worktree-id> --space <space-id> \
+officelab compile-markdown report.md --apply --worktree <worktree-id> --space <space-id> \
   --source-map-out review/doc-map.json --json
 ```
 
-Creation can use `--parent <node-id>` for the destination Node. `--unit` is reserved for updates. Compile-only diagnostics use `uvw compile-markdown report.md --out review/report.js --json`, with no Worktree, Unit, or Space options. Save the execution source map from apply; compile-only maps lack materialized native IDs.
+Creation can use `--parent <node-id>` for the destination Node. `--unit` is reserved for updates. Compile-only diagnostics use `officelab compile-markdown report.md --out review/report.js --json`, with no Worktree, Unit, or Space options. Save the execution source map from apply; compile-only maps lack materialized native IDs.
 
 Before updating, export selected current native blocks and assets:
 
 ```bash
-uvw export-markdown --worktree <worktree-id> --unit <doc-id> \
+officelab export-markdown --worktree <worktree-id> --unit <doc-id> \
   --source-map review/doc-map.json --blocks overview,readiness \
   --out review/edit.md --source-map-out review/current-map.json --json
 ```
@@ -161,7 +161,7 @@ uvw export-markdown --worktree <worktree-id> --unit <doc-id> \
 Edit `review/edit.md`, preserve selected root IDs and exported assets, then pass the refreshed map to the block update:
 
 ```bash
-uvw compile-markdown review/edit.md --apply --worktree <worktree-id> --unit <doc-id> \
+officelab compile-markdown review/edit.md --apply --worktree <worktree-id> --unit <doc-id> \
   --source-map review/current-map.json \
   --blocks overview,readiness --source-map-out review/updated-map.json --json
 ```
@@ -171,12 +171,12 @@ uvw compile-markdown review/edit.md --apply --worktree <worktree-id> --unit <doc
 ## Blob transfer and recovery
 
 ```bash
-uvw blob upload \
+officelab blob upload \
   --file <source> --space <space-id> [--parent <node-id>] \
   [--name <node-name>] [--media-type <mime>] [--idempotency-key <key>] --json
-uvw blob get <resource-id> --json
-uvw blob download <output> --resource <resource-id> [--force] [--worktree <you>/<fork>] --json
-uvw blob replace --resource <resource-id> --file <edited-source> \
+officelab blob get <resource-id> --json
+officelab blob download <output> --resource <resource-id> [--force] [--worktree <you>/<fork>] --json
+officelab blob replace --resource <resource-id> --file <edited-source> \
   --etag '"<downloaded-etag>"' --idempotency-key <key> [--worktree <you>/<fork>] --json
 ```
 
@@ -191,8 +191,8 @@ After a lost response, the CLI checks the same Operation once. `workspace-result
 Create a complete local `.univer.html` file. Sibling scripts and assets are not uploaded automatically. Opening the file locally does not provide `window.univerBinding`; use the published Workspace URL.
 
 ```bash
-uvw html-view validate --file ./dashboard.univer.html --json
-uvw html-view create --file ./dashboard.univer.html \
+officelab html-view validate --file ./dashboard.univer.html --json
+officelab html-view create --file ./dashboard.univer.html \
   --space <space-id> --name Dashboard --idempotency-key <key> [--parent <node-id>] --json
 ```
 

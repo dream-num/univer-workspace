@@ -66,8 +66,7 @@ export function runSecrets(run) {
   const json = path => { try { return credentialSecrets(JSON.parse(read(path))); } catch { return []; } };
   const values = path => { try { return Object.values(JSON.parse(read(path))); } catch { return []; } };
   const home = join(run, 'home');
-  // uvw keeps its session cookie here, for the run's user and for every story identity.
-  const univerHomes = [home, ...names(join(home, 'stories')).map(name => join(home, 'stories', name, '.univer-workspace-cli'))];
+  const univerHomes = [home, ...names(join(home, 'stories')).map(name => join(home, 'stories', name, '.officelab-cli'))];
   return [
     read(join(run, 'user.pw')),
     ...['mcp-session', 'browser-session', 'mcp-token', 'mcp-oauth-access', 'mcp-oauth-refresh', 'mcp-oauth-refresh-previous', 'mcp-oauth-secret', 'metrics-token', 'workspace-metrics-token', 'executor-token', 'renderer-token']
@@ -78,7 +77,7 @@ export function runSecrets(run) {
     ...values(join(home, 'story-env.json')),
     ...json(join(home, 'codex-credential.json')),
     ...names(join(home, 'stories')).flatMap(name => json(join(home, 'stories', name, '.codex/auth.json'))),
-    ...univerHomes.flatMap(directory => json(join(directory, 'distributions/univer-workspace-cli/workspace-cli/session.json'))),
+    ...univerHomes.flatMap(directory => json(join(directory, 'distributions/officelab-cli/session.json'))),
   ].filter(Boolean);
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { basename, dirname, join, resolve } from "node:path";
 import {
+  DEFAULT_ORIGIN,
   resolveUniverLicense,
   UNIVER_LICENSE_ENV,
   workspaceCliHome,
@@ -10,16 +11,22 @@ import {
   workspaceUniverLicenseCachePath,
 } from "../src/config.js";
 import { UNIVER_LICENSE } from "../src/license.js";
+import { workspaceDaemonIdentity } from "../src/runtime/daemon-identity.js";
 
 describe("Workspace CLI application paths", () => {
-  it("uses the production Workspace CLI home by default", () => {
+  it("uses the production OfficeLab CLI home and default origin", () => {
     const env = { HOME: resolve("/users/alice") };
-    const home = join(env.HOME, ".univer-workspace-cli");
+    const home = join(env.HOME, ".officelab-cli");
 
+    expect(DEFAULT_ORIGIN).toBe("https://officelab.univer.ai/");
     expect(workspaceCliHome(env)).toBe(home);
     expect(workspaceDaemonSocketPath(env, "linux")).toBe(join(home, "daemon/daemon.sock"));
-    expect(workspaceSessionPath(env)).toBe(join(home, "workspace-cli/session.json"));
+    expect(workspaceSessionPath(env)).toBe(join(home, "session.json"));
     expect(workspaceResourceCacheRoot(env)).toBe(join(home, "cache/resources"));
+    expect(workspaceDaemonIdentity({ OFFICELAB_CLI_BUILD_ID: "build-1" })).toMatchObject({
+      buildId: "build-1",
+      id: "officelab-cli",
+    });
   });
 
   it("keeps a separate runtime license cache for each Workspace origin", () => {
@@ -33,10 +40,10 @@ describe("Workspace CLI application paths", () => {
     expect(workspaceUniverLicenseCachePath(env, "https://first.example")).toBe(first);
   });
 
-  it("isolates an explicit UNIVER_HOME as the Workspace CLI distribution", () => {
+  it("isolates an explicit UNIVER_HOME as the OfficeLab CLI distribution", () => {
     const env = { HOME: "/unused", UNIVER_HOME: "/runtime-base" };
 
-    const home = join(resolve("/runtime-base"), "distributions/univer-workspace-cli");
+    const home = join(resolve("/runtime-base"), "distributions/officelab-cli");
     expect(workspaceCliHome(env)).toBe(home);
     expect(workspaceDaemonSocketPath(env, "linux")).toBe(join(home, "daemon/daemon.sock"));
   });

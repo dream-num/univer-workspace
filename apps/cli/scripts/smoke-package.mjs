@@ -27,7 +27,7 @@ if (typeof publishRegistry !== "string" || publishRegistry === "") {
   throw new Error("Package manifest must declare publishConfig.registry");
 }
 const installRegistry = "https://registry.npmjs.org/";
-const temporaryRoot = await mkdtemp(join(tmpdir(), "univer-workspace-cli-package-"));
+const temporaryRoot = await mkdtemp(join(tmpdir(), "officelab-cli-package-"));
 const workspaceFixture = await startWorkspaceFixture();
 let executable;
 let smokeEnv;
@@ -79,14 +79,14 @@ try {
     installRoot,
     "node_modules",
     ".bin",
-    process.platform === "win32" ? "univer-workspace-cli.cmd" : "univer-workspace-cli",
+    process.platform === "win32" ? "officelab-cli.cmd" : "officelab-cli",
   );
   smokeEnv = { ...process.env, UNIVER_HOME: univerHome };
   const version = await run(executable, ["--version"], installRoot, smokeEnv);
-  const expectedVersion = `univer-workspace-cli ${packageManifest.version}`;
-  const uvwExecutable = executable.replace(/univer-workspace-cli(\.cmd)?$/u, "uvw$1");
+  const expectedVersion = `officelab-cli ${packageManifest.version}`;
+  const officelabExecutable = executable.replace(/officelab-cli(\.cmd)?$/u, "officelab$1");
   if (process.platform === "win32") {
-    for (const shim of [executable, uvwExecutable]) {
+    for (const shim of [executable, officelabExecutable]) {
       const launched = spawnSync(shim, ["--version"], {
         cwd: installRoot,
         env: smokeEnv,
@@ -104,10 +104,9 @@ try {
       `Installed CLI version mismatch: expected ${expectedVersion}, got ${version.stdout.trim()}`,
     );
   }
-  // The package installs the same program under both names.
-  const uvwVersion = await run(uvwExecutable, ["--version"], installRoot, smokeEnv);
-  if (uvwVersion.stdout.trim() !== expectedVersion) {
-    throw new Error(`Installed uvw version mismatch: got ${uvwVersion.stdout.trim()}`);
+  const officelabVersion = await run(officelabExecutable, ["--version"], installRoot, smokeEnv);
+  if (officelabVersion.stdout.trim() !== expectedVersion) {
+    throw new Error(`Installed officelab version mismatch: got ${officelabVersion.stdout.trim()}`);
   }
   await run(executable, ["--help"], installRoot, smokeEnv);
   await run(executable, ["skills", "list", "--json"], installRoot, smokeEnv);
@@ -164,7 +163,7 @@ try {
     if (!htmlEntryText.includes(resource.readCommand))
       throw new Error("Missing reference read command");
     const args = resource.readCommand.split(" ");
-    if (args.shift() !== "uvw") throw new Error("Invalid reference read command");
+    if (args.shift() !== "officelab") throw new Error("Invalid reference read command");
     const loaded = JSON.parse(
       (await run(executable, [...args, "--json"], installRoot, smokeEnv)).stdout,
     ).data;
@@ -204,7 +203,7 @@ try {
 
   await run(executable, ["api", "--help"], installRoot, smokeEnv);
   await run(executable, ["space", "--help"], installRoot, smokeEnv);
-  const installedPackageRoot = join(installRoot, "node_modules", "univer-workspace-cli");
+  const installedPackageRoot = join(installRoot, "node_modules", "officelab-cli");
   await assertInstalledRenderPage(installedPackageRoot);
   const installedRequire = createRequire(join(installedPackageRoot, "package.json"));
   installedRequire.resolve("puppeteer-core");
@@ -297,7 +296,7 @@ try {
     installRoot,
     smokeEnv,
   );
-  const authorization = await run(uvwExecutable, ["auth", "login", "--json"], installRoot, smokeEnv);
+  const authorization = await run(officelabExecutable, ["auth", "login", "--json"], installRoot, smokeEnv);
   const pending = await run(
     executable,
     ["auth", "login", "--complete", "--json"],
@@ -648,13 +647,13 @@ try {
 async function run(command, args, cwd, env = process.env, input) {
   const installedCli =
     process.platform === "win32"
-      ? /^(univer-workspace-cli|uvw)\.cmd$/u.exec(basename(command))?.[1]
+      ? /^(officelab-cli|officelab)\.cmd$/u.exec(basename(command))?.[1]
       : undefined;
   // Exercise the installed Node entry with literal argv; cmd.exe strips quoted ETags and JSON.
   const executable = installedCli ? process.execPath : command;
   const executableArgs = installedCli
     ? [
-        join(dirname(dirname(command)), "univer-workspace-cli", "bin", `${installedCli}.js`),
+        join(dirname(dirname(command)), "officelab-cli", "bin", `${installedCli}.js`),
         ...args,
       ]
     : args;

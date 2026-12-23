@@ -170,7 +170,7 @@ function continuation(
     values["at"] = next.at;
     values["from"] = next.from;
   } else if (next.op === "find") values["from"] = next.from;
-  const args = ["uvw", command.name()];
+  const args = ["officelab", command.name()];
   for (const option of command.options) {
     const value = values[option.attributeName()];
     if (value === undefined || value === false || !option.long) continue;

@@ -62,7 +62,7 @@ it("tells a temporary agent to hand over its handoff link, with no confirm page,
     const response = await request;
     expect({ status: response.status, body: await response.json() }).toEqual({ status: 403, body: { error: {
       code: "AGENT_NOT_ALLOWED",
-      message: expect.stringContaining("Get a handoff link with claim (uvw claim in the CLI) and give it to the user."),
+      message: expect.stringContaining("Get a handoff link with claim (officelab claim in the CLI) and give it to the user."),
     } } });
   }
   expect(await exposure(w.origin, target)).toEqual(PRIVATE);

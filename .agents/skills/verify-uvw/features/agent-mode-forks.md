@@ -353,7 +353,7 @@ b2 fk-cut-read-id "$W2" "$NORTH"
 test $? -eq 1
 put fk-cut-write-id "$W2" "$NORTH" 50
 test $? -eq 1
-CUT="You no longer have the access that fork $F2 needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (uvw fork delete in the CLI)."
+CUT="You no longer have the access that fork $F2 needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (officelab fork delete in the CLI)."
 cut_off(){ jq -e --arg m "$CUT" --arg f "$F2" '.code == "FORBIDDEN" and .message == $m and .detail.fork == $f' "$EVIDENCE/$1.out"; }
 for label in fk-cut-browse fk-cut-read-changed fk-cut-read-unchanged fk-cut-write fk-cut-units fk-cut-read-id fk-cut-write-id; do
   cut_off "$label"
@@ -415,7 +415,7 @@ jq -e --arg f "$O/mine" '[.[] | {fullName, state}] == [{fullName: $f, state: "dr
 $V cli fk-cli-list-text fork list
 grep -E "^$O/mine +$S +drafting +#$N *$" "$EVIDENCE/fk-cli-list-text.out"
 $V cli fk-cli-view fork view "$O/mine"
-grep -Fx "pull request: #$N in $S (uvw pr view $N -R $S)" "$EVIDENCE/fk-cli-view.out"
+grep -Fx "pull request: #$N in $S (officelab pr view $N -R $S)" "$EVIDENCE/fk-cli-view.out"
 $V cli fk-cli-view-id fork view "$(jq -r .id "$EVIDENCE/fk-cli-create.out")" --json fullName,state
 jq -e --arg f "$O/mine" '. == {fullName: $f, state: "drafting"}' "$EVIDENCE/fk-cli-view-id.out"
 $V cli fk-cli-delete fork delete "$O/mine"
@@ -431,7 +431,7 @@ jq -e --arg o "$O" '.state == "draft" and .creator.username == $o' "$EVIDENCE/fk
 
 Pass when the fork is created `clean` and listed as `<O>/mine  <S>  clean`, `uvw repo view` refuses it as a
 repository, the write opens pull request N, which `fork list` shows as `drafting  #N` and `fork view` names with its
-`uvw pr view` command, the view by ID matches, `fork delete` prints `Deleted <O>/mine; pull request #N stays in <S>`,
+`officelab pr view` command, the view by ID matches, `fork delete` prints `Deleted <O>/mine; pull request #N stays in <S>`,
 after which the fork is not found and not listed, and pull request N is still a draft by O.
 
 ## Gotchas

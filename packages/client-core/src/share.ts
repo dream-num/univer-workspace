@@ -135,7 +135,7 @@ export async function shareNode(
     readonly link?: WorkspaceShareLink;
     /** Who this session signs in as. An agent takes the next step itself; a person's client waits for the user to ask. */
     readonly caller: WorkspaceSubject;
-    /** What this session does to let anyone with the link read the file, such as "run `uvw share <file> --link viewer`". */
+    /** What this session does to let anyone with the link read the file, such as "run `officelab share <file> --link viewer`". */
     readonly turnOn: string;
     /** Reuses an existing unclaimed-agent handoff link instead of minting a new claim code on every call. */
     readonly handoffClaim?: () => Promise<WorkspaceClaimLink>;
@@ -231,7 +231,7 @@ export function formatShare(shared: WorkspaceShare): string {
 function teamSpaceRefusal(url: string, name: string, space: WorkspaceSpace): WorkspaceApplicationError {
   return workspaceError(
     "workspace-argument-invalid",
-    `Link Sharing works only for files in a Personal Space, and "${name}" is in the repository ${space.fullName ?? space.name}. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
+    `Link Sharing works only for files in a Personal Space, and "${name}" is in the repository ${space.fullName ?? space.name}. To let more people open it, add them as members with repo_member_write (officelab repo member add in the CLI), or make the repository public with repo_edit (officelab repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
     { url },
   );
 }

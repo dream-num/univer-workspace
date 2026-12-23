@@ -225,7 +225,7 @@ describe("unclaimed agent quotas", () => {
     const refused = await send(origin, "POST", "/api/team-spaces", { name: "Public", publicRead: true }, unclaimed.cookie);
     expect({ status: refused.status, body: await refused.json() }).toMatchObject({ status: 403, body: { error: {
       code: "AGENT_NOT_ALLOWED",
-      message: "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.",
+      message: "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.",
     } } });
 
     for (const spaceId of [repo, unclaimed.spaceId]) {

@@ -47,7 +47,7 @@ export async function executeCommand<Result>(
           : "";
       const authenticationRequired = error.code === "workspace-authentication-required";
       const hint = authenticationRequired
-        ? "\nHint: run uvw auth login, or uvw auth guest to continue as a guest agent"
+        ? "\nHint: run officelab auth login, or officelab auth guest to continue as a guest agent"
         : "";
       command.error(`${error.code}: ${error.message}${detail}${hint}`, {
         code: "workspace.command.failed",

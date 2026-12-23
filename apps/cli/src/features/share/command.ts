@@ -37,7 +37,7 @@ export function createShareCommand(
           node: target,
           ...(link === undefined ? {} : { link }),
           caller: await caller(),
-          turnOn: `run \`uvw share ${target} --link viewer\``,
+          turnOn: `run \`officelab share ${target} --link viewer\``,
           ...(handoffClaim === undefined ? {} : { handoffClaim }),
         });
       });

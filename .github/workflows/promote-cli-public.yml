@@ -1,5 +1,5 @@
 name: Promote insider package to public npm (manual)
-run-name: Promote univer-workspace-cli@${{ inputs.version }}
+run-name: Promote officelab-cli@${{ inputs.version }}
 
 on:
   workflow_dispatch:
@@ -67,7 +67,7 @@ jobs:
         with:
           event: public-promote
           status: ${{ job.status }}
-          product: univer-workspace-cli (submitted)
+          product: officelab-cli (submitted)
           version: ${{ steps.promote.outputs.version || inputs.version }}
           channel: ${{ steps.promote.outputs.dist-tag }}
           package-count: "1"
@@ -107,7 +107,7 @@ jobs:
         with:
           event: public-promote
           status: ${{ job.status }}
-          product: ${{ job.status == 'success' && 'univer-workspace-cli (public available)' || 'univer-workspace-cli (finalize)' }}
+          product: ${{ job.status == 'success' && 'officelab-cli (public available)' || 'officelab-cli (finalize)' }}
           version: ${{ needs.promote.outputs.version || inputs.version }}
           channel: ${{ needs.promote.outputs.dist_tag }}
           summary: "${{ job.status == 'success' && format('Confirmed visible on public npm ({0} packages); retired {1} Insider packages ({2} already retired).', steps.finalize.outputs.verified-count || '0', steps.finalize.outputs.retired-count || '0', steps.finalize.outputs.already-retired-count || '0') || '' }}"

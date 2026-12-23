@@ -51,7 +51,7 @@ describe("Workspace CLI", () => {
 
     expect(version).toMatchObject({
       stderr: "",
-      stdout: `univer-workspace-cli ${manifest.version}\n`,
+      stdout: `officelab-cli ${manifest.version}\n`,
     });
   }, 30_000);
 
@@ -161,7 +161,7 @@ describe("Workspace CLI", () => {
     const address = server.address();
     if (address === null || typeof address === "string") throw new Error("missing HTTP address");
     const origin = `http://127.0.0.1:${address.port}`;
-    const directory = await mkdtemp(join(tmpdir(), "univer-workspace-cli-"));
+    const directory = await mkdtemp(join(tmpdir(), "officelab-cli-"));
     temporaryDirectories.push(directory);
     const env: NodeJS.ProcessEnv = {
       ...process.env,
@@ -238,7 +238,7 @@ describe("Workspace CLI", () => {
       expect(loginInstructions.stdout).toContain(
         `${origin}/cli-login?userCode=ABCD-EFGH`,
       );
-      expect(loginInstructions.stdout).toContain("uvw auth login --complete");
+      expect(loginInstructions.stdout).toContain("officelab auth login --complete");
 
       const authorization = await runCli(["auth", "login", "--json"], env);
       expect(JSON.parse(authorization.stdout)).toMatchObject({
@@ -246,7 +246,7 @@ describe("Workspace CLI", () => {
         origin,
         userCode: "ABCD-EFGH",
         verificationUrl: `${origin}/cli-login?userCode=ABCD-EFGH`,
-        nextCommand: "uvw auth login --complete",
+        nextCommand: "officelab auth login --complete",
       });
       const sessionPath = workspaceSessionPath(env);
       expect((await stat(sessionPath)).mode & 0o777).toBe(0o600);

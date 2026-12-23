@@ -101,7 +101,7 @@ for (let i = 0; i < args.length; i++) {
   else if (['--workspace', '--wait', '--repo', '--pr'].includes(args[i])) opts[args[i]] = args[++i];
   else rest.push(args[i]);
 }
-const workspace = opts['--workspace'] || 'https://space.univer.ai';
+const workspace = opts['--workspace'] || 'https://officelab.univer.ai';
 const wait = Number(opts['--wait'] ?? 30);
 if (opts['--self-check']) await selfCheck();
 else {

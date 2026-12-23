@@ -596,7 +596,7 @@ describe("API reference, Skills, resources and server instructions", () => {
     expect(skill.resources[0].readCommand).toBe(
       `Call skills_read with name "html-view" and resource "${skill.resources[0].path}".`,
     );
-    expect(JSON.stringify(skill.resources)).not.toContain("uvw skills");
+    expect(JSON.stringify(skill.resources)).not.toMatch(/(?:officelab(?:-cli)?|uvw) skills/u);
     expect(skill.files).toBeUndefined();
 
     const full = await call(client, "skills_read", { name: "core", full: true });

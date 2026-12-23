@@ -1,6 +1,6 @@
 ---
 name: verify-uvw
-description: Verify Univer Workspace changes end to end in a disposable local instance, covering the web app and server (apps/workspace), the uvw CLI (apps/cli), the MCP gateway, the browser Agent and real-model stories. Starts an isolated server and web app with a throwaway user, drives them with agent-browser and the source-built uvw, records evidence, and tears down without touching the developer's own instance, .data/ files or ~/.univer-workspace-cli. Use when you need to prove a Workspace, CLI or MCP change works in the real app, not just in tests.
+description: Verify Univer Workspace changes end to end in a disposable local instance, covering the web app and server (apps/workspace), the uvw CLI (apps/cli), the MCP gateway, the browser Agent and real-model stories. Starts an isolated server and web app with a throwaway user, drives them with agent-browser and the source-built uvw, records evidence, and tears down without touching the developer's own instance, .data/ files or ~/.officelab-cli. Use when you need to prove a Workspace, CLI or MCP change works in the real app, not just in tests.
 ---
 
 # verify-uvw
@@ -71,7 +71,7 @@ starts the default mode, or the mode your flags choose.
 
 `up` and `doctor` check the prerequisites and print the fix for each. `node_modules` must match
 `pnpm-lock.yaml` (`pnpm install --frozen-lockfile`), and `apps/cli/dist` and
-`packages/client-core/dist` must be newer than their `src` (`pnpm --filter 'univer-workspace-cli...' build`).
+`packages/client-core/dist` must be newer than their `src` (`pnpm --filter 'officelab-cli...' build`).
 `up` refuses ports that are already in use, and never touches your dev servers on 3020/5173.
 
 `up` starts the server under `env -i` with its data in `data/`, so `apps/workspace/.env` and your
@@ -132,8 +132,8 @@ agent-browser screenshot "$EVIDENCE/<feature>-<step>.png"
   `wiki`). Each journey states the view it expects and pins it first.
 
 **CLI (uvw).** `$V uvw` and `$V cli` run `apps/cli/dist/main.js` with the run's `UNIVER_HOME`, and
-refuse when it does not resolve this run's origin. Never call a global `uvw`: it targets
-`~/.univer-workspace-cli` and `https://space.univer.ai/`. Use `--json` and IDs returned by earlier
+refuse when it does not resolve this run's origin. Never call a global `officelab` or legacy `uvw`: they target
+`~/.officelab-cli` and `https://officelab.univer.ai/` (or `~/.univer-workspace-cli` and `https://space.univer.ai/`). Use `--json` and IDs returned by earlier
 commands.
 
 ```bash

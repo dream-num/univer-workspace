@@ -155,7 +155,7 @@ jq -e '.users == []' "$EVIDENCE/ce1-search-u.json"
 $V mcp --as ce-unclaimed ce1-u-repo repo_create '{"slug":"own","name":"Own"}'
 $V mcp --as ce-unclaimed ce1-u-add-o repo_member_write "{\"repo\":\"$U/own\",\"action\":\"add\",\"user\":\"$O\",\"role\":\"viewer\"}"
 test $? -eq 1
-jq -e '.code == "AGENT_NOT_ALLOWED" and .message == "An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (uvw claim in the CLI). Once they take you, try again."' "$EVIDENCE/ce1-u-add-o.out"
+jq -e '.code == "AGENT_NOT_ALLOWED" and .message == "An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (officelab claim in the CLI). Once they take you, try again."' "$EVIDENCE/ce1-u-add-o.out"
 claim_agent ce-unclaimed ce1-u-claim
 $V person ce1-add-u-claimed repo member add "$U" --role viewer -R "$R" --json role
 jq -e '.role == "viewer"' "$EVIDENCE/ce1-add-u-claimed.out"
@@ -195,7 +195,7 @@ done
 jq -s -e 'map(.fullName) == ["'"$Q/q1"'", "'"$Q/q2"'", "'"$Q/q3"'"]' "$EVIDENCE"/ce2-repo-[123].out
 $V mcp --as ce-quota ce2-public repo_edit "{\"repo\":\"$Q/q1\",\"visibility\":\"public\"}"
 test $? -eq 1
-jq -e '.code == "AGENT_NOT_ALLOWED" and (.detail.url == null) and .message == "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again."' "$EVIDENCE/ce2-public.out"
+jq -e '.code == "AGENT_NOT_ALLOWED" and (.detail.url == null) and .message == "An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again."' "$EVIDENCE/ce2-public.out"
 $V mcp --as ce-quota ce2-repo-4 repo_create '{"slug":"q4"}'
 test $? -eq 1
 jq -e '.code == "AGENT_QUOTA_EXCEEDED" and .message == "An unclaimed agent can own at most 3 Team Spaces. Work in one you already own, or give a person a handoff link so they can take you, which lifts this limit."' "$EVIDENCE/ce2-repo-4.out"

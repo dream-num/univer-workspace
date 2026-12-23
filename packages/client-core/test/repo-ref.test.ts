@@ -60,7 +60,7 @@ const sharing = (overrides: Record<string, unknown> = {}) => ({
 
 describe("file links", () => {
   const origin = "https://workspace.test";
-  const turnOn = "run `uvw share n1 --link viewer`";
+  const turnOn = "run `officelab share n1 --link viewer`";
   const agent = { id: "a1", name: "budget-x7k2", kind: "agent", claimed: false } as const;
   const person = { id: "u1", name: "me" };
 
@@ -166,7 +166,7 @@ describe("file links", () => {
 
   it.each([
     ["off", { enabled: false, role: "viewer" },
-      "Only people with access to the repository can open the link. Only if the user asks, run `uvw share n1 --link viewer` to let anyone with the link read it."],
+      "Only people with access to the repository can open the link. Only if the user asks, run `officelab share n1 --link viewer` to let anyone with the link read it."],
     ["viewer", { enabled: true, role: "viewer" }, "Anyone with the link can read the file without signing in."],
     ["editor", { enabled: true, role: "editor" }, "Anyone with the link can read the file, and signed-in people can edit it. Through the link, an agent can edit only after a person claims that agent."],
   ] as const)("sets Link Sharing to %s and reports what the server stored and who can open the link", async (link, settings, access) => {
@@ -187,9 +187,9 @@ describe("file links", () => {
       "call share with node n1 and link viewer",
       "Only people with access to the repository can open the link. To let anyone with the link read it, call share with node n1 and link viewer."],
     ["a person who signed in", { username: "me", kind: "human" }, person, turnOn,
-      "Only people with access to the repository can open the link. Only if the user asks, run `uvw share n1 --link viewer` to let anyone with the link read it."],
+      "Only people with access to the repository can open the link. Only if the user asks, run `officelab share n1 --link viewer` to let anyone with the link read it."],
     ["a person reading the file of an agent they claimed", { username: "budget-x7k2", kind: "agent", claimed: true }, person, turnOn,
-      "Only people with access to the repository can open the link. Only if the user asks, run `uvw share n1 --link viewer` to let anyone with the link read it."],
+      "Only people with access to the repository can open the link. Only if the user asks, run `officelab share n1 --link viewer` to let anyone with the link read it."],
   ] as const)("gives %s a next step it can take for a link that is off", async (_caller, owner, caller, given, access) => {
     const { spaces } = clients((call) =>
       call.path === "/api/agents/claim-codes"
@@ -245,7 +245,7 @@ describe("file links", () => {
       for (const link of [undefined, "viewer"] as const) {
         await expect(shareNode(spaces, origin, { node: "n1", caller, turnOn, ...(link === undefined ? {} : { link }) })).rejects.toMatchObject({
           code: "workspace-argument-invalid",
-          message: `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository me/docs. To let more people open it, add them as members with repo_member_write (uvw repo member add in the CLI), or make the repository public with repo_edit (uvw repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
+          message: `Link Sharing works only for files in a Personal Space, and "Budget" is in the repository me/docs. To let more people open it, add them as members with repo_member_write (officelab repo member add in the CLI), or make the repository public with repo_edit (officelab repo edit --visibility public in the CLI). Either one needs the user, and the server's answer says what to give them.`,
           detail: { url: `${origin}/nodes/n1` },
         });
       }
