@@ -183,7 +183,7 @@ cd univer-workspace
 pnpm install --frozen-lockfile
 ```
 
-仓库的 `.npmrc` 为固定版本的 Univer SDK 选择 Registry，安装过程还需要访问公共 npm Registry 获取 DSH 包。
+安装过程需要访问公共 npm Registry 获取 Univer SDK 和 DSH 包。
 
 Agent 是本地 Web 页面，不是桌面应用。DSH 运行时依赖图由 `packages/dsh-runtime` 声明——
 独立嵌套 workspace，committed lockfile 锁定整张图；`pnpm deploy` 将其物化为 workspace 安装
@@ -216,7 +216,7 @@ pnpm --filter dsh-univer-workspace-skin-plugin pack \
   --pack-destination "$UWA_PACKAGES"
 
 export DSH_PLUGINS="file:$UWA_PACKAGES/univerjs-workspace-agent-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-plugin-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-skin-plugin-0.1.0.tgz"
-NPM_CONFIG_USERCONFIG="$PWD/.npmrc" ./apps/agent/scripts/build-profile.sh
+./apps/agent/scripts/build-profile.sh
 
 # Optional but required for univer_lint and univer_screenshot.
 export UWH_RENDER_PAGE_ROOT="$PWD/packages/client-core/dist/render-runtime"

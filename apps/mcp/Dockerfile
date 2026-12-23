@@ -9,7 +9,7 @@ ENV PATH=$PNPM_HOME:$PATH
 ENV NODE_EXTRA_CA_CERTS=${PROXY_SSL}
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY patches ./patches
 COPY apps/mcp/package.json ./apps/mcp/package.json
 COPY packages/client-core/package.json ./packages/client-core/package.json
