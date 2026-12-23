@@ -1,55 +1,74 @@
 name: Deploy Workspace
 
-run-name: "[${{ inputs.environment }}]: ${{ inputs.runner-name }} machine deploy ${{ inputs.acr-region }} image"
+run-name: "[${{ inputs.environment }}]: deploy ${{ inputs.release_tag || 'main' }}"
 
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Optional existing stable Workspace release tag in vX.Y.Z form
-        type: string
-        required: false
-
       environment:
-        description: 'Environment to run deploy'
+        description: "Target environment (staging/biaoda -> CN bridge; univer.ai -> US)"
         type: environment
         required: true
         default: staging
 
-      runner-name:
-        description: Runner
-        type: choice
-        default: 'github-runner'
-        options:
-          - 'github-runner'
-          - 'shenzhen'
-
-      acr-region:
-        description: ACR registry
-        type: choice
-        default: 'cn-shenzhen'
-        options:
-          - 'cn-shenzhen'
-          - 'us-east-1'
+      release_tag:
+        description: "Optional existing stable Workspace release tag in vX.Y.Z form"
+        type: string
+        required: false
 
 permissions:
   contents: read
 
 jobs:
+  dispatch-cn-bridge:
+    name: Dispatch CN Bridge
+    if: ${{ inputs.environment != 'univer.ai' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Dispatch Shenzhen Spot Runner bridge build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          TARGET_ENV: ${{ inputs.environment }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          DISPATCH_EVENT_TYPE: ${{ vars.DISPATCH_EVENT_TYPE }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RELEASE_TAG" && ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "release_tag must use stable vX.Y.Z form" >&2
+            exit 1
+          fi
+          PAYLOAD="$(jq -nc \
+            --arg environment "$TARGET_ENV" \
+            --arg release_tag "$RELEASE_TAG" \
+            --arg dispatch_event_type "$DISPATCH_EVENT_TYPE" \
+            '{event_type: "deploy-officelab-cn", client_payload: {environment: $environment, release_tag: $release_tag, dispatch_event_type: $dispatch_event_type, deploy_k8s: true}}')"
+          curl -fsSL \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/dream-num/release-standards/dispatches" \
+            -d "$PAYLOAD"
+          echo "Dispatched CN bridge deployment for environment=${TARGET_ENV} release_tag=${RELEASE_TAG:-main}."
+
   build-docker-image:
     name: BuildDockerImage
-    runs-on: ${{ inputs.runner-name == 'github-runner' && 'ubuntu-latest' || inputs.runner-name }}
+    if: ${{ inputs.environment == 'univer.ai' }}
+    runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     outputs:
       image_tag: ${{ steps.release.outputs.image_tag }}
     env:
       GH_ACCESS_TOKEN: ${{ secrets.GH_TOKEN }}
-      CR: univer-acr-registry.cn-shenzhen.cr.aliyuncs.com
-      ACR_REGION: ${{ inputs.acr-region }}
+      CR: univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com
+      ACR_REGION: us-east-1
       REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
       REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -86,7 +105,7 @@ jobs:
       - uses: ./.github/actions/setup
         id: setup
         with:
-          runner-name: ${{ inputs.runner-name }}
+          runner-name: github-runner
           environment: ${{ inputs.environment }}
 
       - name: Build and Push Image
@@ -104,25 +123,17 @@ jobs:
 
   deploy-k8s:
     name: DeployK8s
+    if: ${{ inputs.environment == 'univer.ai' }}
     runs-on: ubuntu-latest
     needs: build-docker-image
     environment: ${{ inputs.environment }}
     env:
-      CR: univer-acr-registry.cn-shenzhen.cr.aliyuncs.com
+      CR: univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com
       IMAGE_TAG: ${{ needs.build-docker-image.outputs.image_tag }}
     steps:
-      - name: Set FEATURE environment variable
-        if: ${{ startsWith(inputs.environment, 'feature') }}
-        run: echo "FEATURE=$(echo ${GITHUB_REF#refs/heads/feat/})" >> "$GITHUB_ENV"
-
-      - name: Set US ACR region
-        if: ${{ inputs.acr-region == 'us-east-1' || inputs.environment == 'prod' || inputs.environment == 'feature prod' }}
-        run: |
-          echo "CR=univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com" >> "$GITHUB_ENV"
-
       - uses: peter-evans/repository-dispatch@v2
         with:
           token: ${{ secrets.GH_TOKEN }}
           repository: dream-num/helm-chart-private
           event-type: ${{ vars.DISPATCH_EVENT_TYPE }}
-          client-payload: '{"service":"colla-workspace","tag":"${{ env.IMAGE_TAG }}","feature":"${{ env.FEATURE }}","registry":"${{ env.CR }}"}'
+          client-payload: '{"service":"colla-workspace","tag":"${{ env.IMAGE_TAG }}","feature":"","registry":"${{ env.CR }}"}'
