@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../dist/server/db/sqlite/initialize.js";
 import { createProductionTestApplication } from "./support/sqlite/production-application.js";
 import {
   createLegacyV0Schema,
@@ -39,7 +40,7 @@ try {
     const version = application.connection
       .prepare("PRAGMA user_version")
       .get() as { readonly user_version: number };
-    assert.equal(version.user_version, 36);
+    assert.equal(version.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
     const resource = (await application.nodes.get("alice", "doc-node")).node.resource;
     assert.equal(resource?.kind, "univer");
     assert.equal(resource?.kind === "univer" ? resource.unitType : null, "doc");

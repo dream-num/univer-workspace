@@ -10,7 +10,7 @@ import { copySheetBlocks } from "./sheet-blocks.js";
 import { copyObjects } from "./objects.js";
 import { importProduct } from "./product.js";
 import { identifier } from "./rows.js";
-import { prepareSource } from "./source.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, prepareSource } from "./source.js";
 
 async function requireEmptyTarget(client: PoolClient, schema: string, lockTables: boolean) {
   const { rows } = await client.query<{ schema: string; name: string }>(
@@ -46,7 +46,7 @@ async function migrate() {
       "Offline SQLite + local → PostgreSQL + S3 migration. Stop all Workspace writers first.",
     );
     console.log(
-      "Source: V36 SQLite product database required. DATABASE_FILE, COLLABORATION_DATABASE_FILE, BLOB_DIRECTORY (normal SQLite/local defaults).",
+      `Source: V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} SQLite product database required. DATABASE_FILE, COLLABORATION_DATABASE_FILE, BLOB_DIRECTORY (normal SQLite/local defaults).`,
     );
     console.log(
       "Target: DATABASE_PROVIDER=postgres, DATABASE_URL, BLOB_STORE=s3 and BLOB_S3_* settings.",

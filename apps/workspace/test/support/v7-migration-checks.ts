@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../../server/src/db/sqlite/schema-version.js";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -51,7 +52,7 @@ export function verifyV7Migration(
         ),
         before,
       );
-      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, 36);
+      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       assert.deepEqual(migrated.connection.prepare("PRAGMA foreign_key_check").all(), []);
       assert.equal(
         migrated.connection.prepare("PRAGMA integrity_check").get()?.integrity_check,

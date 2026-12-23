@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "./schema-version.js";
+
+export { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "./schema-version.js";
 
 type Synchronous<T> = T extends PromiseLike<unknown> ? never : T;
 
@@ -21,9 +24,9 @@ export class SqliteDatabase {
       const version = this.connection
         .prepare("PRAGMA user_version")
         .get() as { readonly user_version: number };
-      if (version.user_version !== 36) {
+      if (version.user_version !== CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION) {
         throw new Error(
-          `Unsupported product database version ${version.user_version}; expected 36.`
+          `Unsupported product database version ${version.user_version}; expected ${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION}.`
         );
       }
     } catch (error) {

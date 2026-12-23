@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, type SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
 import { DROP_V24_SQL, withoutV24Columns } from "./v24-downgrade.js";
 
 const SHA = "a".repeat(64);
@@ -66,7 +66,7 @@ export function verifyV23Migration(open: (filename: string) => SqliteDatabase): 
       const migrated = open(filename);
       const db = migrated.connection;
       assert.deepEqual(rows(db), before);
-      assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 36);
+      assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       assert.equal(columns(db, "nodes").at(-1), "copied_from_node_id");
       assert.equal(columns(db, "worktree_node_intents").at(-1), "copied_from_node_id");
       assert.deepEqual(columns(db, "node_link_sharing").slice(-2), ["unverified_role", "making_of_note"]);
@@ -117,7 +117,7 @@ export function verifyV23Migration(open: (filename: string) => SqliteDatabase): 
     );
     const before = rows(broken);
     broken.close();
-    assert.throws(() => open(filename), /V23 to V36 migration failed.*rolled back.*backup/);
+    assert.throws(() => open(filename), new RegExp(`V23 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`));
     for (const name of [
       "rollback.sqlite",
       readdirSync(root).find((name) => name.startsWith("rollback.sqlite.v23-backup-"))!,
