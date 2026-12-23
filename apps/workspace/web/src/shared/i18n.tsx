@@ -14,6 +14,8 @@ export const messages = {
   "zh-CN": {
     repositoryLastOpened: "最后打开于 {date}",
     repositoryUpdated: "更新于 {date}",
+    repositorySdkAttribution: "基于 Univer Office SDK 构建",
+    repositorySdkTooltip: "用 Univer Office SDK，构建属于自己的 AI 办公环境",
     repositoryActorPeople: "人",
     repositoryActorAgents: "Agent",
     repositoryActorAgent: "Agent",
@@ -1106,6 +1108,8 @@ export const messages = {
   "en-US": {
     repositoryLastOpened: "Last opened {date}",
     repositoryUpdated: "Updated {date}",
+    repositorySdkAttribution: "Built with Univer Office SDK",
+    repositorySdkTooltip: "Build your own AI office environment with Univer Office SDK",
     repositoryActorPeople: "People",
     repositoryActorAgents: "Agents",
     repositoryActorAgent: "Agent",
