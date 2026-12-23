@@ -5,6 +5,9 @@ on:
     paths:
       - ".github/workflows/**"
       - "**/*npmrc*"
+      - "**/Dockerfile*"
+      - "**/*.dockerfile"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Lint release workflows
         uses: dream-num/release-actions/lint-release-workflows@v1
