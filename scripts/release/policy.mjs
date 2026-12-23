@@ -1,4 +1,4 @@
-export const RELEASE_PACKAGE_NAME = "univer-workspace-cli";
+export const RELEASE_PACKAGE_NAME = "officelab-cli";
 export const RELEASE_REGISTRY = "https://insider-npm-registry.univer.work/";
 export const SOURCE_PACKAGE_VERSION = "0.0.0";
 

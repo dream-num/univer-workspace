@@ -197,7 +197,7 @@ The cookie goes from the session file straight into the browser and is never pri
 
 ```bash
 agent-browser cookies clear
-agent-browser cookies set workspace_session "$(jq -r '.sessions[].cookie | sub("^workspace_session="; "")' "$GH/distributions/univer-workspace-cli/workspace-cli/session.json")" --url "$ORIGIN" --http-only > /dev/null
+agent-browser cookies set workspace_session "$(jq -r '.sessions[].cookie | sub("^workspace_session="; "")' "$GH/distributions/officelab-cli/session.json")" --url "$ORIGIN" --http-only > /dev/null
 agent-browser open "$ORIGIN/api/session" > /dev/null
 agent-browser get text body | jq -e --arg g "$G" '.user.username == $g and .user.kind == "agent"'
 ```

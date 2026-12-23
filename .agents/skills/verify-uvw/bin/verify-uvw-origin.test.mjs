@@ -13,7 +13,7 @@ const helper = fileURLToPath(new URL('./verify-uvw', import.meta.url));
 const cliMain = fileURLToPath(new URL('../../../../apps/cli/dist/main.js', import.meta.url));
 const origin = 'http://127.0.0.1:1';
 
-test('uvw runs only against the run origin, never the CLI default', { skip: !existsSync(cliMain) && "needs a built CLI: pnpm --filter 'univer-workspace-cli...' build" }, () => {
+test('uvw runs only against the run origin, never the CLI default', { skip: !existsSync(cliMain) && "needs a built CLI: pnpm --filter 'officelab-cli...' build" }, () => {
   const root = mkdtempSync(join(process.env.VERIFY_UVW_TEST_ROOT ?? tmpdir(), 'verify-uvw-origin-'));
   const run = join(root, 'test');
   const call = (...args) => spawnSync('bash', [helper, ...args], {
@@ -27,9 +27,9 @@ test('uvw runs only against the run origin, never the CLI default', { skip: !exi
       const refused = call(...args);
       assert.notEqual(refused.status, 0, `${args[0]} ran with no workspace.origin`);
       assert.match(refused.stderr, /refusing uvw/);
-      assert.doesNotMatch(refused.stdout, /space\.univer\.ai/);
+      assert.doesNotMatch(refused.stdout, /officelab\.univer\.ai/);
     }
-    assert.doesNotMatch(readFileSync(join(run, 'evidence/unset.out'), 'utf8'), /space\.univer\.ai/);
+    assert.doesNotMatch(readFileSync(join(run, 'evidence/unset.out'), 'utf8'), /officelab\.univer\.ai/);
 
     execFileSync(process.execPath, [cliMain, 'config', 'set', 'workspace.origin', 'https://example.invalid'], { env: { ...process.env, UNIVER_HOME: join(run, 'home') } });
     assert.notEqual(call('cli', 'other', 'config', 'get', 'workspace.origin').status, 0, 'cli ran against another origin');
@@ -43,7 +43,7 @@ test('uvw runs only against the run origin, never the CLI default', { skip: !exi
   }
 });
 
-test('user signs the run user in as the browser does, and person runs uvw with that session', { skip: !existsSync(cliMain) && "needs a built CLI: pnpm --filter 'univer-workspace-cli...' build" }, async () => {
+test('user signs the run user in as the browser does, and person runs uvw with that session', { skip: !existsSync(cliMain) && "needs a built CLI: pnpm --filter 'officelab-cli...' build" }, async () => {
   const root = mkdtempSync(join(process.env.VERIFY_UVW_TEST_ROOT ?? tmpdir(), 'verify-uvw-person-'));
   const run = join(root, 'test');
   const cookies = [];
@@ -63,7 +63,7 @@ test('user signs the run user in as the browser does, and person runs uvw with t
   const web = `http://127.0.0.1:${server.address().port}`;
   const env = { ...process.env, VERIFY_UVW_ROOT: root, VERIFY_UVW_RUN: 'test' };
   const call = (...args) => promisify(execFile)('bash', [helper, ...args], { env, encoding: 'utf8' }).then(() => 0, (error) => error);
-  const stored = (home) => globSync(join(run, home, 'distributions/*/workspace-cli/session.json'))
+  const stored = (home) => globSync(join(run, home, 'distributions/*/session.json'))
     .flatMap((file) => Object.values(JSON.parse(readFileSync(file, 'utf8')).sessions).map((entry) => entry.cookie));
   try {
     mkdirSync(join(run, 'evidence'), { recursive: true });

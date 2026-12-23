@@ -362,7 +362,7 @@ async function upstreamResourceId(http: WorkspaceHttp, fork: WorkspaceFork, unit
 function forkCutOffError(fork: string): WorkspaceApplicationError {
   return workspaceError(
     "FORBIDDEN",
-    `You no longer have the access that fork ${fork} needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (uvw fork delete in the CLI).`,
+    `You no longer have the access that fork ${fork} needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (officelab fork delete in the CLI).`,
     { fork },
   );
 }

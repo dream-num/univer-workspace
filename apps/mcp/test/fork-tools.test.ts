@@ -261,7 +261,7 @@ describe("fork addresses in write tools", () => {
 
 const cutOff = {
   code: "FORBIDDEN",
-  message: "You no longer have the access that fork agent/fix needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (uvw fork delete in the CLI).",
+  message: "You no longer have the access that fork agent/fix needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (officelab fork delete in the CLI).",
 };
 const forkWrites: [string, Record<string, unknown>][] = [
   ["execute", { worktree: "agent/fix", unit: "u1", code: "return 1" }],

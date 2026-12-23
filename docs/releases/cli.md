@@ -6,69 +6,69 @@ This document is for release maintainers. Installation and usage belong in the
 ## Build and release to insider-npm
 
 Creating or pushing a tag never starts CI or publishes a package. In GitHub
-Actions, manually run **Build and release CLI (manual)**:
+Actions, manually run **Build and release CLI (manual)** (`release-cli-manual.yml`):
 
-- Stable: select the existing `vX.Y.Z` tag as the workflow ref
-  and enter the matching `X.Y.Z` version. The commit must be contained in `main`.
-- Insiders: select `main` and enter `X.Y.Z-insider.<suffix>`.
+- `candidate`: select `main` or a `release/*` branch and enter an exact `X.Y.Z` or
+  `X.Y.Z-(alpha|beta|rc).<suffix>` version.
+- `insiders`: select `main` and enter `X.Y.Z-insiders.<suffix>`.
+- `dev`: select a non-`main` branch in CI (or run locally through
+  `pnpm release:cli:dev`) and enter `X.Y.Z-dev.<suffix>`.
 
-The old `release-cli.yml` workflow is disabled in repository Actions settings;
-keep it disabled so historical tags cannot reactivate its tag-push release path.
-The replacement workflow is `release-cli-manual.yml`.
+`candidate` and `insiders` releases run only in GitHub Actions and verify the single
+SDK baseline of the whole workspace first. `dev` releases skip the SDK baseline check.
+`scripts/release/policy.mjs` enforces the package name (`officelab-cli`), channel/version
+rules, and release manifest schema. The source manifest `apps/cli/package.json` keeps the
+sentinel version `0.0.0`. `publish-npm-insider@v1` authenticates to
+`https://insider-npm-registry.univer.work/` through GitHub Actions OIDC (`id-token: write`)
+and uploads the signed receipt artifact `insider-release-v1-<version>`.
 
-The channel is derived from the version; there is no channel input.
-`latest` and `insiders` releases run only in GitHub Actions and check the single
-SDK baseline of the whole workspace first. `dev` releases (`X.Y.Z-dev.<suffix>`)
-run only locally through `pnpm release:cli:dev`, refuse CI environments, and
-skip the baseline check. `scripts/release/policy.mjs` enforces these rules.
-`dry_run` defaults to true. Explicitly set `dry_run=false` to publish the
-verified tarball to insider-npm. The source manifest remains `0.0.0`; public npm promotion
-and Workspace deployment are separate operations.
+## Bootstrap a new public npm package for OIDC promotion
+
+Before promoting a package that does not yet exist on `https://registry.npmjs.org/`
+(such as the initial `officelab-cli` cutover from `univer-workspace-cli`), npm OIDC token
+exchange returns HTTP 404 until the package exists and trusts the workflow. Run these
+one-time steps with a maintainer npm account before running `promote-cli-public.yml`:
+
+1. Reserve and create the initial package entry on public npm (for example, publishing a
+   bootstrap version with `--access public --tag bootstrap`).
+2. Bind GitHub Actions OIDC Trusted Publisher to this repository and workflow filename:
+
+   ```bash
+   npm trust github officelab-cli \
+     --file promote-cli-public.yml \
+     --repository dream-num/officelab \
+     --allow-publish \
+     --registry https://registry.npmjs.org/ \
+     --yes
+   ```
+
+Keep the workflow filename `promote-cli-public.yml` unchanged so the npm Trusted Publisher
+identity stays valid.
 
 ## Promote an Insider package to public npm
 
 Run **Promote insider package to public npm (manual)** (`promote-cli-public.yml`)
-on the default branch. Select `univer-workspace-cli` in **package**, enter an
-exact **version**, and leave **dry_run** enabled for read-only validation. Keep
-**latest** enabled for a stable public `latest`; disable it to use `promoted`
-for a new version. Validation and submission use the same inputs.
-
-Use the already-published exact Insider version. This caller permits only
-`univer-workspace-cli`; repositories with authority for other packages can reuse
-the same shared actions and pass multiple entries. Keep this workflow filename
-and repository unchanged for the existing npm Trusted Publisher identity.
+on the default branch (`main`) and enter the exact candidate `version` already published
+to `insider-npm` (for example `0.8.0` or `0.8.0-rc.1`).
 
 [release-actions](https://github.com/dream-num/release-actions) owns the promotion
-implementation. The first step reads exact Insider version metadata and passes its expected
-SHA-512 to `promote-npm` without downloading a package. The promotion Action
-validates the Insider cohort plan, downloads each original archive once, and
-checks the bytes and embedded package identity against those expected values. In submit mode it uploads those same bytes, without another download,
-rebuild or repack. No one copies a plan or hash between workflow runs. Archive
-downloads do not receive the Insider credential. This checks the package being
-promoted, not independent historical build provenance.
+implementation (`promote-npm@v1`, `tag-release@v1`, and `finalize-public-promotion@v1`).
+`promote-npm` locates the trusted `insider-release-v1-<version>` receipt produced by
+`release-cli-manual.yml`'s `publish` job, verifies the source commit and SHA-512 integrity
+of the original tarball, derives the public dist-tag (`latest` for non-regressing stable
+releases, `release-<x>` for maintenance branches, or `alpha`/`beta`/`rc`), and publishes
+those exact bytes to public npm via OIDC with provenance, without rebuilding or repacking.
+`tag-release` then creates and pushes the immutable `v<version>` Git tag at the verified
+commit.
 
-For `latest`, the exact stable version must match the current Insider `latest`.
-A missing public version is submitted with the requested tag; an existing
-version is only reused if its bytes match. For the `latest` target, an identical
-existing version can have its public `latest` moved, which also requires
-[OIDC dist-tag permission](https://docs.npmjs.com/adding-dist-tags-to-packages/).
-Reuse with other tags does not move those tags. Submit mode requires a separately
-authorized public release. Run the same input with `dry_run=false` to submit.
-The GitHub-hosted workflow
-pins npm and uses OIDC; only the Insider policy dry-run uses the Insider token.
-The public subprocess does not inherit that token. New public versions request
-provenance covering the submitted tarball and promotion workflow, not the earlier
-build. Reuse cannot add provenance to an existing version.
+## Submission and finalization are separate
 
-## Submission and public verification are separate
+`promote-cli-public.yml` passes `skip-retire: "true"` during submission and uploads
+`batch-result.json` as evidence (never the original tarball). The downstream `finalize`
+job polls `registry.npmjs.org` until `officelab-cli@<version>` is publicly visible with
+matching SHA-512 integrity, and only then retires the promoted Insider artifact.
 
-The workflow uploads `batch-result.json` with the checked digest, not the original tarballs. Submission
-records per-package results and does not claim public visibility. Verify the exact
-public version, tag, integrity and provenance independently. An upload error may
-have an unknown outcome; check npm instead of blindly retrying. There is no
-automatic retirement of the Insider artifact.
-
-Workspace's standard `test-cli` CI job checks the manual dispatch, default-branch
-guard, shared Action wiring, and Insider build/publisher scripts. The shared Action
-repository owns the no-write test that assembles and validates two synthetic
-packages and rejects a same-version change in the Insider tarball.
+An upload error may have an unknown outcome; inspect `registry.npmjs.org` before retrying.
+The `test-cli` CI stage checks `scripts/release/*.test.mjs` (policy, publisher integrity
+gates, and workflow wiring). After `officelab-cli` is publicly available on npm, deprecate
+the superseded `univer-workspace-cli` package rather than unpublishing it.

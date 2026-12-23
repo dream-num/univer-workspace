@@ -251,7 +251,7 @@ export class WorkspaceSpaceFeature {
       found = await findUser(http, user);
     } catch (error) {
       if (!(error instanceof WorkspaceApplicationError) || error.code !== "AGENT_NOT_ALLOWED") throw error;
-      throw workspaceError(error.code, "An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (uvw claim in the CLI). Once they take you, try again.");
+      throw workspaceError(error.code, "An unclaimed agent cannot add Team Space members. Give the user your handoff link from claim (officelab claim in the CLI). Once they take you, try again.");
     }
     if (found === undefined) {
       throw workspaceError(

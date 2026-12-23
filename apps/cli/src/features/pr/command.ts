@@ -86,14 +86,14 @@ export function createPullRequestCommands(deps: PullRequestDependencies): readon
     build(
       deps,
       "pr",
-      "Work with pull requests (Worktrees). `uvw worktree` is the same command group.",
+      "Work with pull requests (Worktrees). `officelab worktree` is the same command group.",
       PR_NAMES,
       true,
     ),
     build(
       deps,
       "worktree",
-      "Work with Worktrees (pull requests). `uvw pr` is the same command group.",
+      "Work with Worktrees (pull requests). `officelab pr` is the same command group.",
       WORKTREE_NAMES,
       false,
     ),
@@ -439,7 +439,7 @@ function build(
         .action(() => {
           guard.error(
             "workspace-argument-invalid: pull requests are not closed or reopened. " +
-              "Use `uvw pr discard <pr>` (irreversible) or `uvw pr ready <pr> --undo` (back to draft).",
+              "Use `officelab pr discard <pr>` (irreversible) or `officelab pr ready <pr> --undo` (back to draft).",
             { code: "workspace.command.failed", exitCode: 1 },
           );
         });

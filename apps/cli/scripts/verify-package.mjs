@@ -21,8 +21,8 @@ assertEqual(packageJson.engines?.node, ">=22.12.0", "Node engine");
 assertEqual(
   JSON.stringify(packageJson.bin),
   JSON.stringify({
-    uvw: "./bin/uvw.js",
-    "univer-workspace-cli": "./bin/univer-workspace-cli.js",
+    officelab: "./bin/officelab.js",
+    "officelab-cli": "./bin/officelab-cli.js",
   }),
   "bin",
 );
@@ -36,8 +36,8 @@ assertEqual(
 for (const path of [
   "LICENSE",
   "README.md",
-  "bin/univer-workspace-cli.js",
-  "bin/uvw.js",
+  "bin/officelab-cli.js",
+  "bin/officelab.js",
   "dist/main.js",
   "dist/runtime/daemon.js",
   "dist/runtime/worker.js",
@@ -74,7 +74,7 @@ for (const path of [
 assertDirectory("dist/render-runtime/assets");
 assertWorkerChildClosure();
 assertBundledCommonjsNodeGlobals();
-for (const launcher of ["bin/univer-workspace-cli.js", "bin/uvw.js"]) {
+for (const launcher of ["bin/officelab-cli.js", "bin/officelab.js"]) {
   const path = join(packageRoot, launcher);
   if (!readFileSync(path, "utf8").startsWith("#!/usr/bin/env node\n")) {
     throw new Error(`Package launcher ${launcher} must declare its Node interpreter`);

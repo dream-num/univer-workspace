@@ -30,7 +30,7 @@ export function createSpaceCommand(
     const resolved = await context.repoOrFork(reference);
     return "fork" in resolved ? await forks.listing(resolved.fork) : { spaceId: resolved.spaceId };
   };
-  const space = new Command("space").description("Browse and manage the files (Nodes) of a repository; list repositories with `uvw repo list`");
+  const space = new Command("space").description("Browse and manage the files (Nodes) of a repository; list repositories with `officelab repo list`");
   const browse = new Command("browse")
     .description("Browse a Space Node directory; a fork lists its upstream with the fork's changes")
     .argument("<repo>", LISTED_REPO)

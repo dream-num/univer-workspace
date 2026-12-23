@@ -10,7 +10,7 @@ import { publishPreparedRelease } from "./publisher.mjs";
 test("rejects a tarball changed after review before contacting the registry", async () => {
   const root = await mkdtemp(join(tmpdir(), "workspace-cli-publisher-"));
   try {
-    const tarball = "univer-workspace-cli-0.4.0-dev.test.tgz";
+    const tarball = "officelab-cli-0.4.0-dev.test.tgz";
     const manifestPath = join(root, "release-manifest.json");
     await writeFile(join(root, tarball), "changed tarball", "utf8");
     await writeFile(
@@ -40,7 +40,7 @@ test("rejects a tarball changed after review before contacting the registry", as
 test("rejects a reviewed CI artifact from a different workflow source", async () => {
   const root = await mkdtemp(join(tmpdir(), "workspace-cli-publisher-"));
   try {
-    const tarball = "univer-workspace-cli-0.4.0-insiders.test.tgz";
+    const tarball = "officelab-cli-0.4.0-insiders.test.tgz";
     const manifestPath = join(root, "release-manifest.json");
     const tarballContents = "reviewed tarball";
     await writeFile(join(root, tarball), tarballContents, "utf8");

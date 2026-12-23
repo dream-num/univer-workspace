@@ -379,7 +379,7 @@ async function main() {
       'set -e', "git config --global --add safe.directory '*'",
       `git init -q ~/repo && cd ~/repo && git fetch -q --depth 1 file:///hostgit ${sha} && git checkout -q FETCH_HEAD`,
       // The store volume is another device than ~/repo, and pnpm keeps a store it is not given on the project's device, so the volume went unused.
-      'pnpm install --frozen-lockfile --store-dir ~/.local/share/pnpm/store', "pnpm --filter 'univer-workspace-cli...' build",
+      'pnpm install --frozen-lockfile --store-dir ~/.local/share/pnpm/store', "pnpm --filter 'officelab-cli...' build",
       "pnpm --filter '@univerjs/univer-workspace-mcp...' build", ...needs.map((need) => NEEDS[need].setup)].join('\n')], { log }) === 0;
     if (!built) return console.error(`runner r${k + 1} setup failed; see ${log}`);
     setup[k] = seconds(since);

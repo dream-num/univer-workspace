@@ -65,7 +65,7 @@ test('the uvw story shell is denied your home and the run root, then given back 
     '(deny file-read-data file-write* (subpath "/Users/dev") (subpath "/private/tmp/root"))',
     `(allow file-read-data (subpath "/Users/dev/repo") (subpath "/Users/dev/.nvm/node") (subpath "${home}/.local/bin") (subpath "${home}/.local/lib"))`,
     '(deny file-read-data file-write* (subpath "/Users/dev/repo/.data"))',
-    `(allow file-read-data file-write* (subpath "${home}/work") (subpath "${home}/tmp") (subpath "${home}/.univer-workspace-cli"))`,
+    `(allow file-read-data file-write* (subpath "${home}/work") (subpath "${home}/tmp") (subpath "${home}/.officelab-cli"))`,
   ]);
   assert.match(shellSandbox({ root: '/r', realHome: '/h', home: '/r/a "b"', repo: '/x', node: '/n' }), /\(subpath "\/r\/a \\"b\\"\/work"\)/);
 });

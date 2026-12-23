@@ -45,17 +45,16 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
 - **Univer Workspace** — the deployable Browser and Server application, product HTTP API, authenticated and anonymous read-only
   collaboration entry points, and background recovery processes. Contract: [Workspace README](apps/workspace/README.md)
   and [OpenAPI source](apps/workspace/contracts/http/openapi.yaml).
-- **Univer Workspace CLI** — the internally packaged `univer-workspace-cli` application (executables `uvw` and
-  `univer-workspace-cli`, one program; gh-style `repo`/`issue`/`pr` commands addressing `owner/slug` and `#N`) for agent-driven remote
+- **OfficeLab CLI** — the internally packaged `officelab-cli` application (executables `officelab` and
+  `officelab-cli`, one program; gh-style `repo`/`issue`/`pr` commands addressing `owner/slug` and `#N`) for agent-driven remote
   Workspace authoring, inspection, Sheet `outline`/`read`/`find`, rendering, exchange, Worktree, and review workflows, including Blob
   download, ETag-guarded content replacement, and HTML View validation/publication, with browser-approved
   passwordless CLI session handoff for password, Email-code, and external-identity users. Contract:
   [CLI README](apps/cli/README.md) and [release workflow](.github/workflows/release-cli-manual.yml).
-  The separate [public promotion workflow](.github/workflows/promote-cli-public.yml) validates one exact
-  dropdown-selected insider package version by default (currently `univer-workspace-cli`); explicit default-branch
-  publication uploads the original tarball through npm OIDC. The optional latest intent is verified by readback,
-  with existing versions retagged only when requested; otherwise new versions use `promoted`. The source is retained
-  without rebuilding or promoting dependencies.
+  The separate [public promotion workflow](.github/workflows/promote-cli-public.yml) submits one verified
+  Insider candidate version of `officelab-cli` on the default branch through npm OIDC, tags `v<version>`,
+  and finalizes visibility verification and Insider retirement in a separate job without rebuilding or
+  promoting dependencies.
 
 - **Univer Workspace MCP** — the private remote gateway under `apps/mcp`, built on Client Core.
   It exposes identity, repository, repository member, fork, Issue, pull request, Space, Unit, Sheet `outline`/`read`/`find`, Blob, label, merge,

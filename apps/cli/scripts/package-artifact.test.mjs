@@ -18,7 +18,7 @@ const externalDependencies = Object.fromEntries(
 test("generates a publishable CLI-only manifest", () => {
   const result = createDistributionPackageJson(
     {
-      name: "univer-workspace-cli",
+      name: "officelab-cli",
       version: "0.0.0",
       private: true,
       license: "Apache-2.0",
@@ -35,8 +35,8 @@ test("generates a publishable CLI-only manifest", () => {
 
   assert.equal(result.private, false);
   assert.deepEqual(result.bin, {
-    uvw: "./bin/uvw.js",
-    "univer-workspace-cli": "./bin/univer-workspace-cli.js",
+    officelab: "./bin/officelab.js",
+    "officelab-cli": "./bin/officelab-cli.js",
   });
   assert.deepEqual(result.files, PACKAGE_FILES);
   assert.deepEqual(result.dependencies, externalDependencies);
@@ -55,7 +55,7 @@ test("rejects an undeclared external runtime dependency", () => {
     () =>
       createDistributionPackageJson(
         {
-          name: "univer-workspace-cli",
+          name: "officelab-cli",
           version: "0.0.0",
           engines: { node: ">=22.12.0" },
         },
@@ -71,7 +71,7 @@ test("rejects a workspace external runtime dependency", () => {
     () =>
       createDistributionPackageJson(
         {
-          name: "univer-workspace-cli",
+          name: "officelab-cli",
           version: "0.0.0",
           engines: { node: ">=22.12.0" },
         },
@@ -90,7 +90,7 @@ test("requires the source manifest to keep the sentinel version", () => {
     () =>
       createDistributionPackageJson(
         {
-          name: "univer-workspace-cli",
+          name: "officelab-cli",
           version: "0.4.0",
           engines: { node: ">=22.12.0" },
         },

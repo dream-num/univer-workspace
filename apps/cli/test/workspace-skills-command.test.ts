@@ -45,7 +45,7 @@ describe("Workspace CLI skills command", () => {
     const entry = await runSkills(["skills", "get", "core", "--json"]);
     expect(entry.data).toEqual([
       expect.objectContaining({
-        resources: [{ path, readCommand: `uvw skills read core ${path}` }],
+        resources: [{ path, readCommand: `officelab skills read core ${path}` }],
       }),
     ]);
     expect(await runSkills(["skills", "read", "core", path, "--json"])).toEqual({
@@ -112,7 +112,7 @@ describe("Workspace CLI skills command", () => {
     expect(data.resources).toHaveLength(16);
     expect(data.resources).toContainEqual({
       path: "references/local-preview.md",
-      readCommand: "uvw skills read html-view references/local-preview.md",
+      readCommand: "officelab skills read html-view references/local-preview.md",
     });
     const text = await runSkillsText(["skills", "get", "html-view"]);
     expect(text).not.toContain(skillRoot);
@@ -353,7 +353,7 @@ async function runSkillsText(args: readonly string[]): Promise<string> {
       output += text;
     },
   };
-  const program = new Command("univer-workspace-cli").configureOutput(outputConfiguration);
+  const program = new Command("officelab-cli").configureOutput(outputConfiguration);
   const command = createSkillsCommand(skillRoot);
   configureOutput(command, outputConfiguration);
   program.addCommand(command);

@@ -11,16 +11,11 @@ import {
   type WorkspaceWorktree,
 } from "@univerjs/univer-workspace-client-core/product";
 
-/** `-R, --repo <ref>` (shared by every repository-scoped command). */
 export const REPO_OPTION = [
   "-R, --repo <ref>",
-  "repository: owner/slug, owner/personal, a unique bare slug from repo list, a Space ID or a Workspace URL (default: $UVW_REPO)",
+  "repository: owner/slug, owner/personal, a unique bare slug from repo list, a Space ID or a Workspace URL (default: $OFFICELAB_REPO)",
 ] as const;
 
-/**
- * Resolves the repository context shared by the repository-scoped commands: `-R` first, then
- * `UVW_REPO`. There is deliberately no stored default, so concurrent agents cannot disturb each other.
- */
 export class RepoContext {
   public constructor(
     private readonly spaces: Pick<WorkspaceSpaceFeature, "lookup" | "get" | "list">,
@@ -38,7 +33,7 @@ export class RepoContext {
     const pull = fork.worktree?.number == null ? "" : `, and its pull request is #${String(fork.worktree.number)} in ${upstream}`;
     throw workspaceError(
       "workspace-argument-invalid",
-      `${fork.fullName} is a fork of ${upstream}, not a repository. Pass it as --worktree to read and write its files and list them with \`uvw space browse ${fork.fullName}\`${pull}.`,
+      `${fork.fullName} is a fork of ${upstream}, not a repository. Pass it as --worktree to read and write its files and list them with \`officelab space browse ${fork.fullName}\`${pull}.`,
       { fork: fork.fullName, upstream },
     );
   }
@@ -46,11 +41,11 @@ export class RepoContext {
   public async repoOrFork(
     option: string | undefined,
   ): Promise<ResolvedWorkspaceRepo | { readonly fork: WorkspaceFork }> {
-    const text = option ?? nonEmpty(this.env["UVW_REPO"]);
+    const text = option ?? nonEmpty(this.env["OFFICELAB_REPO"]);
     if (text === undefined) {
       throw workspaceError(
         "workspace-argument-invalid",
-        "A repository is required: pass -R owner/slug or set UVW_REPO.",
+        "A repository is required: pass -R owner/slug or set OFFICELAB_REPO.",
       );
     }
     return await resolveRepoOrFork(this.spaces, this.forks, text, await this.origin());

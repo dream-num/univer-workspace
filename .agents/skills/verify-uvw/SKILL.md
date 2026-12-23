@@ -1,6 +1,6 @@
 ---
 name: verify-uvw
-description: Verify Univer Workspace changes end to end in a disposable local instance, covering the web app and server (apps/workspace), the uvw CLI (apps/cli), the MCP gateway, the browser Agent and real-model stories. Starts an isolated server and web app with a throwaway user, drives them with agent-browser and the source-built uvw, records evidence, and tears down without touching the developer's own instance, .data/ files or ~/.univer-workspace-cli. Use when you need to prove a Workspace, CLI or MCP change works in the real app, not just in tests.
+description: Verify Univer Workspace changes end to end in a disposable local instance, covering the web app and server (apps/workspace), the uvw CLI (apps/cli), the MCP gateway, the browser Agent and real-model stories. Starts an isolated server and web app with a throwaway user, drives them with agent-browser and the source-built uvw, records evidence, and tears down without touching the developer's own instance, .data/ files or ~/.officelab-cli. Use when you need to prove a Workspace, CLI or MCP change works in the real app, not just in tests.
 ---
 
 # verify-uvw
@@ -71,7 +71,7 @@ starts the default mode, or the mode your flags choose.
 
 `up` and `doctor` check the prerequisites and print the fix for each. `node_modules` must match
 `pnpm-lock.yaml` (`pnpm install --frozen-lockfile`), and `apps/cli/dist` and
-`packages/client-core/dist` must be newer than their `src` (`pnpm --filter 'univer-workspace-cli...' build`).
+`packages/client-core/dist` must be newer than their `src` (`pnpm --filter 'officelab-cli...' build`).
 `up` refuses ports that are already in use, and never touches your dev servers on 3020/5173.
 
 `up` starts the server under `env -i` with its data in `data/`, so `apps/workspace/.env` and your

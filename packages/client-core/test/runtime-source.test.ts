@@ -104,7 +104,7 @@ describe("Workspace runtime source resolution", () => {
     });
     const refusal = {
       code: "FORBIDDEN",
-      message: "You no longer have the access that fork agent/race needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (uvw fork delete in the CLI).",
+      message: "You no longer have the access that fork agent/race needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (officelab fork delete in the CLI).",
       detail: { fork: "agent/race" },
     };
     await expect(cutOff(false).resolveRuntimeTarget({ unitId: "book-1", worktreeId: "wt-1" })).rejects.toMatchObject(refusal);

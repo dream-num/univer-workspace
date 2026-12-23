@@ -1,8 +1,8 @@
 # Univer Workspace
 
 This repository composes Univer, Univer Pro, the Univer Collaboration SDK, and the
-Univer CLI SDK into the Workspace product. It ships the Workspace Browser and Server,
-the `uvw` CLI, a remote MCP gateway, and the Workspace Agent. `README.md` describes
+Univer CLI SDK into the OfficeLab product. It ships the Workspace Browser and Server,
+the `officelab` CLI (`officelab-cli`), a remote MCP gateway, and the Workspace Agent. `README.md` describes
 the layout and how to run each application. `DREAMNUM.md` records cross-repository
 ownership and handoffs.
 
@@ -161,7 +161,7 @@ cause.
 
 Do not publish artifacts, push images, or trigger deployments unless the user asks. A tag push
 starts nothing. A source manifest's `private` flag does not mean the application is unreleased.
-`univer-workspace-cli` ships through the packaging workflow. `docs/releases/cli.md` describes CLI release and promotion, and
+`officelab-cli` ships through the packaging workflow. `docs/releases/cli.md` describes CLI release and promotion, and
 `apps/workspace/README.md` describes deployment. `scripts/release/policy.mjs` enforces the release
 channels and version formats.
 

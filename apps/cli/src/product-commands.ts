@@ -89,10 +89,10 @@ export function createProductCommands(services: ProductServices): readonly Comma
 }
 
 export function createRootCommand(output: OutputConfiguration): Command {
-  return new Command("uvw")
-    .description("Work with Univer Workspace repositories, Issues, pull requests and files")
+  return new Command("officelab")
+    .description("Work with OfficeLab repositories, Issues, pull requests and files")
     .version(
-      `univer-workspace-cli ${WORKSPACE_CLI_VERSION}`,
+      `officelab-cli ${WORKSPACE_CLI_VERSION}`,
       "-v, --version",
       "output the current version",
     )
