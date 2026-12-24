@@ -43,7 +43,7 @@ const link = "https://workspace.test/nodes/node-1";
 function programWith(run: (input: SheetLensInput) => Promise<SheetLensResult>) {
   const stdout: string[] = [],
     stderr: string[] = [];
-  const program = new Command("uvw").exitOverride();
+  const program = new Command("officelab").exitOverride();
   program.configureOutput({
     writeOut: (text) => stdout.push(text),
     writeErr: (text) => stderr.push(text),
@@ -57,7 +57,7 @@ function programWith(run: (input: SheetLensInput) => Promise<SheetLensResult>) {
 }
 
 function shellArgs(command: string): string[] {
-  const output = execFileSync("/bin/sh", ["-c", `uvw() { printf '%s\\0' "$@"; }; ${command}`], {
+  const output = execFileSync("/bin/sh", ["-c", `officelab() { printf '%s\\0' "$@"; }; ${command}`], {
     encoding: "utf8",
   });
   return output.split("\0").slice(0, -1);
@@ -163,7 +163,7 @@ describe("Sheet Lens commands", () => {
     });
     const lines = stdout.join("").trimEnd().split("\n");
     expect(lines.slice(0, 3)).toEqual(["unit book-1 [trunk, rev=7]", "body", "note: a warning"]);
-    expect(lines[3]).toMatch(/^… 2 more hits: uvw find /);
+    expect(lines[3]).toMatch(/^… 2 more hits: officelab find /);
     const command = lines[3]?.split("more hits: ")[1];
     expect(command).toBeDefined();
     expect(shellArgs(command ?? "")).toContain("Sheet1!B2");
@@ -177,7 +177,7 @@ describe("Sheet Lens commands", () => {
     expect(run).toHaveBeenCalledWith(expect.objectContaining({ unitId: "book-1", scope: { kind: "trunk" } }));
     const lines = stdout.join("").trimEnd().split("\n");
     expect(lines[0]).toBe("unit book-1 [trunk, rev=7]");
-    expect(lines.at(-1)).toContain("uvw read --unit book-1 --trunk");
+    expect(lines.at(-1)).toContain("officelab read --unit book-1 --trunk");
   });
 
   it("stamps a worktree read with its scope and revision", async () => {
@@ -392,7 +392,7 @@ describe("Sheet Lens daemon RPC", () => {
         { from: "user" },
       );
       const footer = stdout.join("").trimEnd().split("\n").at(-1) ?? "";
-      expect(footer).toMatch(/^… 1 more rows: uvw read /);
+      expect(footer).toMatch(/^… 1 more rows: officelab read /);
       const continued = programWith(run);
       await continued.program.parseAsync(shellArgs(footer.split("more rows: ")[1] ?? ""), {
         from: "user",

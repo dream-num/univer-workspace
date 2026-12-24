@@ -51,8 +51,24 @@ describe("Workspace CLI", () => {
 
     expect(version).toMatchObject({
       stderr: "",
-      stdout: `univer-workspace-cli ${manifest.version}\n`,
+      stdout: `officelab-cli ${manifest.version}\n`,
     });
+  }, 30_000);
+
+  it("rejects unknown commands with --help across all dispatch branches while preserving api argument help", async () => {
+    for (const [args, unknown] of [
+      [["unknown-cmd", "create", "--help"], "unknown-cmd"],
+      [["fork", "unknown-sub", "--help"], "unknown-sub"],
+      [["config", "unknown-sub", "--help"], "unknown-sub"],
+    ] as const) {
+      await expect(runCli(args, process.env), args.join(" ")).rejects.toThrow(
+        `Workspace CLI exited 1: error: unknown command '${unknown}'`,
+      );
+    }
+
+    const apiHelp = await runCli(["api", "FWorkbook", "--help"], process.env);
+    expect(apiHelp.stderr).toBe("");
+    expect(apiHelp.stdout).toContain("Usage: officelab api [options] [command] [symbols...]");
   }, 30_000);
 
   it("exposes current inspection targets through the built entrypoint", async () => {
@@ -161,7 +177,7 @@ describe("Workspace CLI", () => {
     const address = server.address();
     if (address === null || typeof address === "string") throw new Error("missing HTTP address");
     const origin = `http://127.0.0.1:${address.port}`;
-    const directory = await mkdtemp(join(tmpdir(), "univer-workspace-cli-"));
+    const directory = await mkdtemp(join(tmpdir(), "officelab-cli-"));
     temporaryDirectories.push(directory);
     const env: NodeJS.ProcessEnv = {
       ...process.env,
@@ -238,7 +254,7 @@ describe("Workspace CLI", () => {
       expect(loginInstructions.stdout).toContain(
         `${origin}/cli-login?userCode=ABCD-EFGH`,
       );
-      expect(loginInstructions.stdout).toContain("uvw auth login --complete");
+      expect(loginInstructions.stdout).toContain("officelab auth login --complete");
 
       const authorization = await runCli(["auth", "login", "--json"], env);
       expect(JSON.parse(authorization.stdout)).toMatchObject({
@@ -246,7 +262,7 @@ describe("Workspace CLI", () => {
         origin,
         userCode: "ABCD-EFGH",
         verificationUrl: `${origin}/cli-login?userCode=ABCD-EFGH`,
-        nextCommand: "uvw auth login --complete",
+        nextCommand: "officelab auth login --complete",
       });
       const sessionPath = workspaceSessionPath(env);
       expect((await stat(sessionPath)).mode & 0o777).toBe(0o600);

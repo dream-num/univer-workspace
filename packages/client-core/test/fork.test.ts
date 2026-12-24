@@ -343,7 +343,7 @@ describe("files through a fork", () => {
 describe("a fork cut off from its upstream", () => {
   const refusal = {
     code: "FORBIDDEN",
-    message: "You no longer have the access that fork agent/fix needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (uvw fork delete in the CLI).",
+    message: "You no longer have the access that fork agent/fix needs to its upstream. Ask the upstream's owner to give you access again, or delete the fork with fork_delete (officelab fork delete in the CLI).",
     detail: { fork: "agent/fix" },
   };
   const writesThrough = (forks: WorkspaceForkFeature) => [

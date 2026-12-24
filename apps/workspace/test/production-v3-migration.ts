@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../dist/server/db/sqlite/initialize.js";
 import { createProductionTestApplication } from "./support/sqlite/production-application.js";
 import { DROP_V12_SQL } from "./support/v12-downgrade.js";
 import { DROP_V14_SQL } from "./support/v14-downgrade.js";
@@ -149,7 +150,7 @@ try {
     const version = migrated.connection
       .prepare("PRAGMA user_version")
       .get() as { readonly user_version: number };
-    assert.equal(version.user_version, 37);
+    assert.equal(version.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
     const columns = migrated.connection
       .prepare("PRAGMA table_info(univer_asset_uploads)")
       .all() as unknown as Array<{ readonly name: string }>;

@@ -92,7 +92,7 @@ are copied. A missing file credential fails the story; keyring-only login is not
   and [configuration docs](https://developers.openai.com/codex/config-reference/).
   Codex supports the run user's PAT and principal tokens; `--oauth` remains specific to opencode.
 - `uvw`: no MCP server. Shell and file tools are allowed, `uvw` is first on PATH, and the
-  checkout's `skills/univer-workspace-cli` is installed as an opencode Skill. Denied: webfetch,
+  checkout's `skills/officelab-cli` is installed as an opencode Skill. Denied: webfetch,
   websearch, question, task and subagent, opencode's `execute` wrapper, and file tools outside the
   working directory and the story's `TMPDIR`. Inside `execute`, `tools.opencode.session_move` moves
   the working directory anywhere, after which `read` and `glob` returned the run's credential export
@@ -100,7 +100,7 @@ are copied. A missing file credential fails the story; keyring-only login is not
   `sandbox-exec` (`SHELL` names `.local/libexec/zsh` in the story HOME, profile
   `.local/libexec/shell.sb`). The profile denies reading and writing your home directory and the
   whole `VERIFY_UVW_ROOT`, then gives back only
-  the story's `work/`, `TMPDIR` and `.univer-workspace-cli`, read access to `.local/bin`,
+  the story's `work/`, `TMPDIR` and `.officelab-cli`, read access to `.local/bin`,
   `.local/lib`, the checkout without `.data/`, and node's install directory. Every process the
   shell starts, `uvw` included, inherits it. Without `/usr/bin/sandbox-exec`, a `uvw` story refuses
   to start.
@@ -135,7 +135,7 @@ Not contained, so read `trajectory.txt` for it and report it:
 - `uvw`: the shell cannot read the run's `home/` (the model credential export, principal tokens,
   `mcp-*`), `user.pw`, `run.env`, `user.env`, other story HOMEs, opencode's data in its own story
   HOME, or your home directory. What it can still read: its own uvw session in
-  `.univer-workspace-cli` (the identity's own credential), the whole checkout except `.data/`
+  `.officelab-cli` (the identity's own credential), the whole checkout except `.data/`
   (including any untracked files there), node's install directory, and anything outside your home
   and the run root, such as `/etc` and other `/tmp` directories. `uvw` can upload whatever the shell
   can read. The network is not restricted, so the shell reaches every local port, your own

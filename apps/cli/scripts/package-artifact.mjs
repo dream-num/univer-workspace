@@ -13,7 +13,6 @@ export const EXTERNAL_RUNTIME_DEPENDENCIES = [
 
 export const PACKAGE_FILES = ["LICENSE", "README.md", "bin", "dist", "skill-data"];
 export const SOURCE_PACKAGE_VERSION = "0.0.0";
-export const PUBLISH_REGISTRY = "https://insider-npm-registry.univer.work/";
 const EXACT_SEMVER_PATTERN =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/u;
 
@@ -43,8 +42,8 @@ export async function assemblePackageArtifact(options) {
     `${JSON.stringify(packageJson, null, 2)}\n`,
     "utf8",
   );
-  await writeLauncher(join(options.packageRoot, "bin", "univer-workspace-cli.js"));
-  await writeLauncher(join(options.packageRoot, "bin", "uvw.js"));
+  await writeLauncher(join(options.packageRoot, "bin", "officelab-cli.js"));
+  await writeLauncher(join(options.packageRoot, "bin", "officelab.js"));
 }
 
 async function copyCollaborationRuntimeWorkerChild(appRoot, packageRoot) {
@@ -84,13 +83,13 @@ export function createDistributionPackageJson(source, runtimeDependencies, versi
     type: "module",
     engines: source.engines,
     bin: {
-      uvw: "./bin/uvw.js",
-      "univer-workspace-cli": "./bin/univer-workspace-cli.js",
+      officelab: "./bin/officelab.js",
+      "officelab-cli": "./bin/officelab-cli.js",
     },
     files: PACKAGE_FILES,
     dependencies,
     publishConfig: {
-      registry: PUBLISH_REGISTRY,
+      access: "public",
     },
   };
 }

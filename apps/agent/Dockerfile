@@ -8,32 +8,15 @@
 # ── Build ───────────────────────────────────────────────────────────────────
 FROM node:24-bookworm-slim AS build
 
-# Registry used to resolve the exact @deepseek-ai/* versions and the Univer
-# SDK baseline. The insider proxy is anonymous in the staging cluster; the
-# optional BuildKit npm_token secret supports installations that require
-# authentication.
-ARG NPM_REGISTRY=https://insider-npm-registry.univer.work/
-ENV COREPACK_NPM_REGISTRY=https://registry.npmjs.org
-
 WORKDIR /src
 
 # Copy manifests first so the pnpm store/lockfile layer caches across rebuilds.
-COPY package.json pnpm-workspace.yaml pnpm-lock.yaml .npmrc tsconfig.base.json ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json ./
 # pnpm reads every configured patch before applying workspace filters.
 COPY patches ./patches
 COPY apps ./apps
 COPY packages ./packages
 COPY scripts ./scripts
-
-RUN --mount=type=secret,id=npm_token \
-    if [ -s /run/secrets/npm_token ]; then \
-      printf 'registry=%s\n//%s:_authToken=%s\n' \
-        "$NPM_REGISTRY" \
-        "$(printf '%s' "$NPM_REGISTRY" | sed -E 's#^[a-z]+://##; s#/$##')" \
-        "$(cat /run/secrets/npm_token)" > .npmrc; \
-    else \
-      printf 'registry=%s\n' "$NPM_REGISTRY" > .npmrc; \
-    fi
 
 RUN corepack enable && corepack install --global pnpm@11.24.0 && pnpm install --frozen-lockfile
 
@@ -62,8 +45,7 @@ ENV DSH_HOME=/opt/dsh/home \
     DSH_BIN=/opt/dsh/bootstrap/node_modules/@deepseek-ai/dsh/lib/bin.js \
     DSH_WEB_BUNDLE="@deepseek-ai/dsh-web-app@0.1.5-rc.1" \
     DSH_PLUGINS="file:/opt/dsh/home/internal-packages/univerjs-workspace-agent-0.1.0.tgz file:/opt/dsh/home/internal-packages/dsh-univer-workspace-plugin-0.1.0.tgz file:/opt/dsh/home/internal-packages/dsh-univer-workspace-skin-plugin-0.1.0.tgz"
-RUN NPM_CONFIG_USERCONFIG=/src/.npmrc ./apps/agent/scripts/build-profile.sh
-RUN printf 'registry=%s\n' "$NPM_REGISTRY" > /opt/dsh/home/profiles/univer-workspace-harness/.npmrc
+RUN ./apps/agent/scripts/build-profile.sh
 
 # ── Runtime ─────────────────────────────────────────────────────────────────
 FROM node:24-bookworm-slim AS runtime
@@ -101,9 +83,7 @@ RUN if ! getent passwd 1000 >/dev/null; then \
   && mkdir -p /opt/dsh/install /opt/dsh/home /workspace /home/dsh \
   && chown -R 1000:1000 /opt/dsh /workspace /home/dsh
 
-# The DSH installation (install anchor) and DSH_HOME profile tree. The build
-# .npmrc (with its token) is deliberately left in the build stage and not copied,
-# so no registry credential reaches runtime.
+# The DSH installation (install anchor) and DSH_HOME profile tree.
 COPY --from=build --chown=1000:1000 /opt/dsh/bootstrap/node_modules /opt/dsh/install/node_modules
 COPY --from=build --chown=1000:1000 /opt/dsh/home /opt/dsh/home
 COPY --from=build --chown=1000:1000 /src/apps/agent/scripts/start-local.mjs /opt/dsh/start-local.mjs

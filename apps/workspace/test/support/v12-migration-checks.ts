@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../../server/src/db/sqlite/schema-version.js";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -87,7 +88,7 @@ export function verifyV12Migration(
       assert.deepEqual(rows(migrated.connection), before);
       assert.equal(
         migrated.connection.prepare("PRAGMA user_version").get()?.user_version,
-        37,
+        CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
       );
       if (seeded) {
         migrated.connection
@@ -131,7 +132,7 @@ export function verifyV12Migration(
       const restarted = open(filename);
       assert.equal(
         restarted.connection.prepare("PRAGMA user_version").get()?.user_version,
-        37,
+        CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION,
       );
       restarted.close();
       assert.equal(backups().length, 1);
@@ -149,7 +150,7 @@ export function verifyV12Migration(
     broken.close();
     assert.throws(
       () => open(filename),
-      /V12 to V37 migration failed.*rolled back.*backup/,
+      new RegExp(`V12 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`),
     );
     for (const name of [
       "rollback.sqlite",

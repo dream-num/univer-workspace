@@ -78,7 +78,7 @@ export class WorkspaceAuth {
     if ((await this.cookie(origin)) !== undefined) {
       throw workspaceError(
         "workspace-session-exists",
-        `A session for ${origin} is already stored. Run \`uvw auth logout\` first.`,
+        `A session for ${origin} is already stored. Run \`officelab auth logout\` first.`,
       );
     }
     const result = await createGuestAgent(this.unauthenticatedHttp(origin), input);

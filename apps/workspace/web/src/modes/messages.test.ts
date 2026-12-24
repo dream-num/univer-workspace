@@ -68,6 +68,7 @@ vi.mock("./repository/pages/issues", () => ({
 
 it("provides both locales for Repository actor, figure and tool messages", () => {
   const keys = [
+    "repositorySdkAttribution", "repositorySdkTooltip",
     "repositoryActorPeople", "repositoryActorAgents", "repositoryActorAgent", "repositoryActorUnknown",
     "repositoryHomePullsFigure", "repositoryHomeAgentsFigure", "repositoryHomeOfPulls",
     "repositoryHomeIssuesFigure", "repositoryHomeTools",

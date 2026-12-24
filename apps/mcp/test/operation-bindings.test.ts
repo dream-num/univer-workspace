@@ -37,13 +37,13 @@ function operationName(command: string) {
 
 function mentionedOperations(content: string) {
   const operations = new Set<string>();
-  for (const match of content.matchAll(/\buvw[ \t]+([^`\n]+)/gu)) {
+  for (const match of content.matchAll(/\b(?:officelab(?:-cli)?|uvw)[ \t]+([^`\n]+)/gu)) {
     const operation = operationName(match[1]!);
     if (operation) operations.add(operation);
   }
   const prose = content.replace(/^```[^\n]*\n[\s\S]*?^```/gmu, "");
   for (const match of prose.matchAll(/`([^`\n]+)`/gu)) {
-    const command = match[1]!.replace(/^uvw\s+/u, "");
+    const command = match[1]!.replace(/^(?:officelab(?:-cli)?|uvw)\s+/u, "");
     const root = command.split(/\s+/u)[0]!;
     if (!groups.has(root) && !singles.has(root) && !/^(?:compile-|export-|print-)[a-z-]+$/u.test(root)) continue;
     const operation = operationName(command);
@@ -58,9 +58,9 @@ describe("shared Skill operation resolution", () => {
       "Use `pr create`, `worktree ready`, `space node move` and `compile-svg`.",
       "Run `repo edit <repo> --visibility public` or `html-view validate --worktree <id>`.",
       "Read `unitId`, `workbook.getSheets()` and `label` as data.",
-      "```bash\nuvw api show FWorkbook\nuvw invented --json\n```",
+      "```bash\nofficelab api show FWorkbook\nofficelab invented --json\n```",
       "```ts\nconst read = 'not a command';\n```",
-      "Use `uvw pr create --repo example`.",
+      "Use `officelab pr create --repo example`.",
     ].join("\n"))).toEqual([
       "api show", "compile-svg", "html-view validate", "invented", "pr create", "repo edit",
       "space node move", "worktree ready",

@@ -13,7 +13,7 @@ export const stages = {
     step("typecheck", "typecheck"),
   ],
   "test-workspace": [step("workspace-tests", "--filter", "@univerjs/univer-workspace", "test")],
-  "test-cli": [step("cli-tests", "--filter", "univer-workspace-cli", "test")],
+  "test-cli": [step("cli-tests", "--filter", "officelab-cli", "test")],
   "test-mcp": [
     step("mcp-tests", "--filter", "@univerjs/univer-workspace-mcp", "test", "--maxWorkers=2"),
   ],
@@ -32,7 +32,7 @@ export const stages = {
         "--filter",
         "!@univerjs/univer-workspace",
         "--filter",
-        "!univer-workspace-cli",
+        "!officelab-cli",
         "--filter",
         "!@univerjs/univer-workspace-mcp",
         "test",
@@ -43,7 +43,7 @@ export const stages = {
   package: [
     step("build", "build"),
     step("cli-package", "package:workspace-cli"),
-    step("cli-package-smoke", "--filter", "univer-workspace-cli", "package:smoke"),
+    step("cli-package-smoke", "--filter", "officelab-cli", "package:smoke"),
     step("production-import", "--filter", "@univerjs/univer-workspace", "test:production-import"),
   ],
 };

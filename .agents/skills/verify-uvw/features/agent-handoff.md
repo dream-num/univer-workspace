@@ -15,8 +15,8 @@ claimed, the agent's files carry an `Unverified agent` label, and the agent expi
   `Copy MCP server URL`, then an English prompt that reads the file with `read` or `inspect` and `trunk: true`,
   and falls back to a copy (`pr_create`, `unit_create` with `from`, `pr_ready`, `pr_merge`, `claim`) when those
   tools are missing. A signed-out reader also sees that the agent's page may offer `Try without signing in`.
-- AH3 switches to `Command line (uvw)`: the prompt installs `univer-workspace-cli`, sets the origin, runs
-  `uvw auth guest`, then `uvw read A1:J50 --unit <link> --trunk`. `Copy prompt` shows
+- AH3 switches to `Command line (officelab)`: the prompt installs `officelab-cli`, sets the origin, runs
+  `officelab auth guest`, then `officelab read A1:J50 --unit <link> --trunk`. `Copy prompt` shows
   `Prompt copied. Paste it into your agent.`
 - AH4 creates a guest agent. An MCP client opens the connect page through OAuth, and a browser with no person
   signed in, also one that holds only an agent's cookie, sees `Sign in to connect` and `Try without signing in`.
@@ -109,7 +109,7 @@ Preconditions:
 As the guest: `gu pr create -R $A/personal -t Handoff --json`, then
 `gu unit create --worktree <id> --space $A/personal --type sheet --name "Handoff sheet" --json` (Node ID `AN`),
 `gu pr ready 1 -R $A/personal` and `gu pr merge 1 -R $A/personal`. `gu share $AN --link viewer` exits 1 with
-`AGENT_NOT_ALLOWED: An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`
+`AGENT_NOT_ALLOWED: An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`
 `gu share $AN` returns a wrapped `/claim/<code>?to=%2Fnodes%2F$AN` URL and prints `Link Sharing: off. This 7-day handoff link lets the user open the file live right away (signed in or signed out) and claim this temporary agent.`.
 `$V open-anon ah-private "$ORIGIN/nodes/$AN"` reports 404. `gu claim --json` returns `claimUrl` (same code as `share`) and an `expiresAt`
 7 days ahead; save `claimUrl` outside `$EVIDENCE` as `CLAIM`. `gu claim` prints `Handoff link: <url>` and says the
@@ -121,7 +121,7 @@ In a separate agent-browser session (`AGENT_BROWSER_SESSION=<run>-anon`), pin th
 session holds the preview, then open `$ORIGIN/nodes/$AN` and wait for `canvas`. The bar shows `Read only`,
 `By agent` and `Unverified agent`. Click `More actions`, then the menu item `Hand to my agent`
 (`find role menuitem click --name "Hand to my agent" --exact`; the dialog has the same title). Read the MCP tab,
-click `Command line (uvw)`, then `Copy prompt`. Screenshot both tabs and close with `Close`.
+click `Command line (officelab)`, then `Copy prompt`. Screenshot both tabs and close with `Close`.
 
 ### HO4. Preview and take (AH6, AH14)
 
@@ -543,7 +543,7 @@ with the PAT fails with `INTERACTIVE_SESSION_REQUIRED`, a message that ends with
 as the run user who claimed it: the page reads `Make <bot1>/personal public?` with `Now` `Private` and
 `After you confirm` `Public`. Click `Confirm`, and bot1's `repo_view` has `publicRead: true`. `"visibility":"private"`
 with `--as bot1` sets it back with no link. MH3's bot2, unclaimed, gets `AGENT_NOT_ALLOWED` on `<bot2>/personal` with
-no `detail.url` (`An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (uvw claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`).
+no `detail.url` (`An unclaimed agent cannot let more people see its work, and no person can confirm it for you. Get a handoff link with claim (officelab claim in the CLI) and give it to the user. They can open it to see your work without signing in. Once they sign in and take you, try again.`).
 A uvw password session gets a confirm link too ([LS7](./link-sharing.md#ls7-public-space) uses the browser session).
 
 ### MH5. Copy a shared file

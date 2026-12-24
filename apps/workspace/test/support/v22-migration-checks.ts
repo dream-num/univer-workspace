@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import type { SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION, type SqliteDatabase } from "../../server/src/db/sqlite/connection.js";
 import { DROP_V24_SQL, withoutV24Columns } from "./v24-downgrade.js";
 
 export function verifyV22Migration(open: (filename: string) => SqliteDatabase): void {
@@ -48,7 +48,7 @@ export function verifyV22Migration(open: (filename: string) => SqliteDatabase): 
       const migrated = open(filename);
       const db = migrated.connection;
       assert.deepEqual(rows(db), before);
-      assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, 37);
+      assert.equal(db.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       assert.equal(db.prepare("SELECT count(*) AS n FROM executor_access").get()?.n, 0);
       if (seeded) {
         db.exec(`
@@ -89,7 +89,7 @@ export function verifyV22Migration(open: (filename: string) => SqliteDatabase): 
     );
     const before = rows(broken);
     broken.close();
-    assert.throws(() => open(filename), /V22 to V37 migration failed.*rolled back.*backup/);
+    assert.throws(() => open(filename), new RegExp(`V22 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`));
     for (const name of [
       "rollback.sqlite",
       readdirSync(root).find((name) => name.startsWith("rollback.sqlite.v22-backup-"))!,

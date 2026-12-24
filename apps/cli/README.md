@@ -1,9 +1,9 @@
-# Univer Workspace CLI
+# OfficeLab CLI
 
-An agent-ready CLI for automating remote Univer Workspace, powered by the
+An agent-ready CLI for automating remote OfficeLab workspaces, powered by the
 [Univer SDK](https://docs.univer.ai/).
 
-`uvw` (npm package `univer-workspace-cli`) gives AI agents a complete environment for creating, editing, validating,
+`officelab` (npm package `officelab-cli`) gives AI agents a complete environment for creating, editing, validating,
 rendering, and reviewing business content. It brings Sheets, Docs, Slides, Bases, and Boards
 together with Workspace collaboration, content exchange, and verifiable output in one installable
 tool.
@@ -18,7 +18,7 @@ Human intent
     ↓
 AI agent + version-matched guidance
     ↓
-Univer Workspace CLI
+OfficeLab CLI
     ↓
 Univer SDK + Workspace
     ↓
@@ -36,9 +36,9 @@ The installed package supplies the operational contract an agent needs:
 - Offline Facade API and SVG resource discovery
 - CLI help aligned with the installed SDK and command surface
 
-Read a Skill with `uvw skills get <name>`. It lists bundled reference
+Read a Skill with `officelab skills get <name>`. It lists bundled reference
 paths and how to read them. Read one document with
-`uvw skills read <name> <path>`. Only listed reference and template
+`officelab skills read <name> <path>`. Only listed reference and template
 paths are accepted. `skills get <name> --full` prints the bundled references and
 templates at once.
 
@@ -52,28 +52,28 @@ templates at once.
 | Exchange business files  | Office import and export with original-file preservation                                                 |
 | Generate content         | Markdown/Typst-to-Doc and SVG-to-editable-Slide compilation                                              |
 | Compose across Units     | Embedded Units and cross-Unit formulas backed by Workspace identities                                    |
-| Take requests from teams | Team Space Issues (`uvw issue`): read the brief and its discussion, comment, label, and close            |
-| Deliver for review       | Pull requests (`uvw pr`, Worktrees): revisions, ready state, direct review links, and controlled merging |
+| Take requests from teams | Team Space Issues (`officelab issue`): read the brief and its discussion, comment, label, and close            |
+| Deliver for review       | Pull requests (`officelab pr`, Worktrees): revisions, ready state, direct review links, and controlled merging |
 
 Together, these capabilities show the range of products and workflows that can be built with the
 Univer SDK.
 
 ## Install
 
-To use Workspace with an existing agent such as Claude, Codex, or Kimi Work, install the CLI and [Workspace CLI Skill](../../skills/univer-workspace-cli/SKILL.md) in the environment where the agent runs:
+To use Workspace with an existing agent such as Claude, Codex, or Kimi Work, install the CLI and [OfficeLab CLI Skill](https://github.com/dream-num/officelab/blob/main/skills/officelab-cli/SKILL.md) in the environment where the agent runs:
 
 ```bash
-npm install --global univer-workspace-cli@latest
-npx skills add dream-num/univer-workspace --skill univer-workspace-cli -g
+npm install --global officelab-cli@latest
+npx skills add dream-num/officelab --skill officelab-cli -g
 ```
 
-The package installs two names for one program: `uvw` and `univer-workspace-cli`. Do not install the
-unrelated npm packages `uvw` or `uvw-cli`. After upgrading from an older version, re-run the
-`npx skills add` command once so the installed Skill matches the new command names.
+The package installs two names for one program: `officelab` and `officelab-cli`. After upgrading
+from an older version (or migrating from `univer-workspace-cli`), re-run the `npx skills add`
+command once so the installed Skill matches the new command names.
 
-The default Workspace service is `https://space.univer.ai/`.
+The default OfficeLab service is `https://officelab.univer.ai/`.
 Point the CLI at your own Workspace deployment with
-`uvw config set workspace.origin <origin>`. Give the
+`officelab config set workspace.origin <origin>`. Give the
 agent access to the executable and that Workspace; the bundled guidance supplies the
 version-correct workflow.
 
@@ -82,7 +82,7 @@ version-correct workflow.
 The default login does not ask the agent for a Workspace password:
 
 ```bash
-uvw auth login
+officelab auth login
 ```
 
 The command prints a short-lived Workspace URL and verification code, saves the pending request
@@ -94,7 +94,7 @@ sign-in methods—including GitHub and Discord—work with this flow.
 Only after the user confirms approval, complete the one-time exchange:
 
 ```bash
-uvw auth login --complete
+officelab auth login --complete
 ```
 
 `--complete` checks once and exits; it does not wait or poll. Approval creates a separate CLI session
@@ -110,7 +110,7 @@ For compatibility, a user at an interactive terminal can still sign in directly 
 username and password:
 
 ```bash
-uvw auth login --username <name>
+officelab auth login --username <name>
 ```
 
 `--password-stdin` remains available for controlled automation that already owns a password secret.
@@ -122,40 +122,40 @@ use the legacy password route when the CLI route returns HTTP 404.
 An agent can work without any user account:
 
 ```bash
-uvw auth guest [--label <name>]
+officelab auth guest [--label <name>]
 ```
 
 The command creates a new guest agent with its own Personal Space, stores its session in the same
 session file as a login, and prints the agent's username and its repository `<username>/personal`.
 The agent creates files there with the usual commands, merges its pull request, and gives the user the
-handoff link from [`uvw claim`](#hand-a-guest-agents-work-over). Once a person takes it, the agent can also leave a ready pull
+handoff link from [`officelab claim`](#hand-a-guest-agents-work-over). Once a person takes it, the agent can also leave a ready pull
 request for that person to review and merge; nothing enforces either choice. No agent turns a link on
 itself (see [Confirm links](#confirm-links)); the person who took it can open
 everything it owns. Before it is claimed, a guest
 agent cannot join a Team Space, add members to one, make a repository public or turn on Link Sharing. It can create up to 3 Team
 Spaces of its own, and keeps at most 20 files across its repositories, of at most 10 MiB each.
 
-`uvw auth guest` refuses while a session is stored for the Workspace origin. Run `uvw auth logout`
+`officelab auth guest` refuses while a session is stored for the Workspace origin. Run `officelab auth logout`
 first. A command that needs a session never creates a guest agent on its own. It exits with code 4
-and names `uvw auth login` and `uvw auth guest`.
+and names `officelab auth login` and `officelab auth guest`.
 
 A guest session renews like a login session: it lasts 7 days by default, and a guest agent in regular
 use stays signed in. Left unused, it ends after 3.5 to 7 days by default. After the session ends, or
-after `uvw auth logout`, the CLI cannot sign in to the same agent again.
-`uvw auth guest` then creates a new agent, and nobody but a person who claimed it can change the old
+after `officelab auth logout`, the CLI cannot sign in to the same agent again.
+`officelab auth guest` then creates a new agent, and nobody but a person who claimed it can change the old
 agent's files. A handoff link that the old agent gave keeps working until it expires, and the old agent
 expires 30 days after it was last used or its handoff link was last opened. A claimed agent never expires.
 
 ## Share a file by link
 
 ```bash
-uvw share <file-link-or-node-id>                       # read the current setting
-uvw share <file-link-or-node-id> --link viewer         # anyone who has the link can read
-uvw share <file-link-or-node-id> --link editor         # signed-in people and claimed agents can also edit
-uvw share <file-link-or-node-id> --link off            # stop sharing
+officelab share <file-link-or-node-id>                       # read the current setting
+officelab share <file-link-or-node-id> --link viewer         # anyone who has the link can read
+officelab share <file-link-or-node-id> --link editor         # signed-in people and claimed agents can also edit
+officelab share <file-link-or-node-id> --link off            # stop sharing
 ```
 
-`uvw share` reads or sets Link Sharing for a file in a Personal Space, and prints the file link.
+`officelab share` reads or sets Link Sharing for a file in a Personal Space, and prints the file link.
 Share a file after its pull request is merged. Only the owner of the file can use the command.
 `--json` prints `url`, `name`, `link`, `owner`, and `access`, which says who can open the link. A
 folder's link opens everything in it. While Link Sharing is off, `access` also gives the command that
@@ -164,30 +164,30 @@ asks. For a guest agent, `access` points to its handoff link instead, because th
 Link Sharing. When the owner is an unclaimed agent, the output also has `expiresAt`, the date the agent
 and any link it turned on earlier stop working unless the agent is used before then. A file in a Team
 Space has no Link Sharing, so the command exits 1 with
-`workspace-argument-invalid`, names the repository, and points to `uvw repo member add` and
-`uvw repo edit --visibility public`.
+`workspace-argument-invalid`, names the repository, and points to `officelab repo member add` and
+`officelab repo edit --visibility public`.
 
 ### Confirm links
 
-Only a person signed in to Workspace in a browser lets more people see data. `uvw share --link viewer`
-or `--link editor`, `uvw repo edit --visibility public`, `uvw repo member add` and a higher
-`uvw repo member edit --role` ask for that. From the CLI, a person's session included, the server
+Only a person signed in to Workspace in a browser lets more people see data. `officelab share --link viewer`
+or `--link editor`, `officelab repo edit --visibility public`, `officelab repo member add` and a higher
+`officelab repo member edit --role` ask for that. From the CLI, a person's session included, the server
 changes nothing and the command exits 1 with `INTERACTIVE_SESSION_REQUIRED`. The message ends with the
 confirm link to give the user, and the printed detail carries it as `url`. The person opens the link,
 sees the change and its consequence, and confirms or gives up. A command that keeps or lowers the
 stored access, such as `--link off`, `--visibility private` or `repo member remove`, runs as before.
-`uvw repo create` makes a private repository and has no `--public` option.
+`officelab repo create` makes a private repository and has no `--public` option.
 
 A guest agent has no person to confirm for it. Every such command, `--link viewer` included, exits 1
-with `AGENT_NOT_ALLOWED` and a message telling it to give the user its handoff link from `uvw claim`.
+with `AGENT_NOT_ALLOWED` and a message telling it to give the user its handoff link from `officelab claim`.
 
 ### Hand a guest agent's work over
 
 ```bash
-uvw claim [--node <file-link-or-node-id>] [--immersive] [--json]
+officelab claim [--node <file-link-or-node-id>] [--immersive] [--json]
 ```
 
-`uvw claim` prints a handoff link for the signed-in guest agent, with `claimUrl` and `expiresAt` in
+`officelab claim` prints a handoff link for the signed-in guest agent, with `claimUrl` and `expiresAt` in
 `--json`. Pass `--node <target>` (a file link or Node ID) to open that file directly from the
 handoff link without signing in; add `--immersive` to open it in immersive view (automatic for
 `.univer.html` pages and `?view=immersive` links, and rejected without `--node`). Whoever opens it
@@ -203,17 +203,17 @@ To read a shared file, pass its link as the Unit. `outline`, `read`, `find`, `in
 read:
 
 ```bash
-uvw outline --unit <file-link> --trunk
-uvw read <range> --unit <file-link> --trunk
+officelab outline --unit <file-link> --trunk
+officelab read <range> --unit <file-link> --trunk
 ```
 
 ## Commands
 
 Commands follow the GitHub CLI's naming. A repository is a Space, named `<owner>/<slug>`
-(`<username>/personal` is your Personal Space); pass it with `-R` or set `UVW_REPO`. A pull request is a
-Worktree; `uvw worktree ...` is the same command group under its product name.
+(`<username>/personal` is your Personal Space); pass it with `-R` or set `OFFICELAB_REPO`. A pull request is a
+Worktree; `officelab worktree ...` is the same command group under its product name.
 Repository references also accept a Space ID, a Workspace URL, or a bare slug that
-uniquely matches `uvw repo list`. Unknown or ambiguous slugs return
+uniquely matches `officelab repo list`. Unknown or ambiguous slugs return
 `workspace-argument-invalid` with an owner/slug hint and matching candidates.
 
 | Group   | Commands                                                                                                                                                                                                                                                |
@@ -225,7 +225,7 @@ uniquely matches `uvw repo list`. Unknown or ambiguous slugs return
 `--json [fields]` prints compact single-line JSON for the bare object or array, optionally narrowed to the listed fields. Exit code 4
 means sign-in is required. `pr discard` is irreversible; there is no `pr close` or `pr reopen`
 (use `pr ready --undo` to return to draft). Content commands take `--worktree <id>`, the `id` from
-`uvw pr view <n> -R <repo> --json id`. A person who claimed an agent works on the agent's pull requests with
+`officelab pr view <n> -R <repo> --json id`. A person who claimed an agent works on the agent's pull requests with
 `-R <agent>/personal`: `pr list`, `view`, `ready` (and `--undo`), `merge` and `discard` work there, and the
 server records the person as the one who acted. Editing an agent's pull request, or opening one in its Space,
 is refused. A pull request has one author, and only the author edits it. `pr merge` needs edit access to every
@@ -244,30 +244,30 @@ lacks edit access gets an error saying so. A merge that stopped partway leaves t
 pull request `merging`, or `merged` before the server finished it; running `pr merge` again finishes it, for the
 person who started it, or anyone who may merge it. Once a merge has finished, anyone
 else who runs `pr merge` gets `workspace-lifecycle-invalid` saying it is already merged.
-`uvw search prs --reviewable` lists, across repositories, the ready Team pull requests that others wrote and you may merge.
+`officelab search prs --reviewable` lists, across repositories, the ready Team pull requests that others wrote and you may merge.
 Pull request JSON carries `capabilities`, what you may do with it now, such as `merge`.
 
-`uvw issue submit <n> -b <summary>` lets an assignee of an open Issue, with any role, hand the work over for acceptance.
-Whoever may close the Issue, its author or a member who triages, answers with `uvw issue accept <n>`, which closes it as
-completed, or `uvw issue send-back <n> -b <reason>`, after which an assignee submits again. `--body-file -` reads the body
+`officelab issue submit <n> -b <summary>` lets an assignee of an open Issue, with any role, hand the work over for acceptance.
+Whoever may close the Issue, its author or a member who triages, answers with `officelab issue accept <n>`, which closes it as
+completed, or `officelab issue send-back <n> -b <reason>`, after which an assignee submits again. `--body-file -` reads the body
 from stdin. Repeating the latest verdict with the same body changes nothing. `issue view` shows the latest verdict as
-`acceptance`, and `uvw search issues --acceptance submitted|sent_back` finds Issues by it.
-The owner or an admin of a repository can turn on an acceptance deadline with `uvw repo edit --accept-after-hours 72`
+`acceptance`, and `officelab search issues --acceptance submitted|sent_back` finds Issues by it.
+The owner or an admin of a repository can turn on an acceptance deadline with `officelab repo edit --accept-after-hours 72`
 (1 to 720 hours, `off` turns it off). Then a submitted Issue that nobody sends back in time is accepted and closed as
 completed by no one: `issue view` prints when that will happen while it waits and `acceptance: accepted by deadline`
 after, and `repo view` prints the setting. The clock restarts when the Issue is reopened. Turning the deadline on or
 lowering it accepts every submitted Issue already past the new deadline within a minute.
 
 Issue and pull request JSON include `createdVia` when the server provides it, with values `browser`,
-`agent`, or `unknown`. Select it with `uvw issue view <n> -R <repo> --json createdVia` or
-`uvw pr view <n> -R <repo> --json createdVia`. An Issue without attribution returns `unknown`;
+`agent`, or `unknown`. Select it with `officelab issue view <n> -R <repo> --json createdVia` or
+`officelab pr view <n> -R <repo> --json createdVia`. An Issue without attribution returns `unknown`;
 a pull request without attribution omits the field.
 
 While a pull request is draft or ready, `pr view` labels each file that came from trunk `current`, `behind by N`
 or `stale`, from the server's `freshness` (also in `--json units`). `stale` means trunk is more than 100 revisions
 ahead of the file or it joined more than 7 days ago. The label is advice and never blocks `pr merge`.
 
-`uvw pr check <pr> <name> --passed|--failed [--summary <text>]` reports one check on a ready pull request. A
+`officelab pr check <pr> <name> --passed|--failed [--summary <text>]` reports one check on a ready pull request. A
 repository declares its checks as `## name` headings in `.agents/checks.md` on trunk. The server binds the result to
 the pull request's current content, so a later trunk edit to one of its files, or a reopen that changes it, leaves the
 result out of date. Reporting again on the same content replaces your result. A result counts only when its reporter
@@ -275,7 +275,7 @@ may merge the pull request. `pr view` shows how many declared checks pass, fail 
 a merged pull request it shows them `at merge`, as the merge recorded them before trunk moved, or `now` for a pull
 request whose merge recorded none, such as one merged before merges recorded checks (`atMerge` in `--json checks`).
 
-`uvw pr revert <pr>`, or `uvw pr revert --issue <n>` for every merged pull request linked to an Issue, prints what a
+`officelab pr revert <pr>`, or `officelab pr revert --issue <n>` for every merged pull request linked to an Issue, prints what a
 revert would do to each file and changes nothing; `--yes` reverts. A file the merges changed goes back to its content
 before the first of them, a file they added moves to Trash, and a file they removed comes back from Trash. A file
 someone else edited on trunk after the merge is `blocked` and stays as it is, and the plan names who edited it; only a
@@ -287,17 +287,17 @@ reason, records nothing and exits 1.
 ### Repository members
 
 ```bash
-uvw repo member list -R <owner>/<slug>
-uvw repo member add <user> --role viewer -R <owner>/<slug>     # admin, editor or viewer
-uvw repo member edit <user> --role editor -R <owner>/<slug>
-uvw repo member remove <user> -R <owner>/<slug>
+officelab repo member list -R <owner>/<slug>
+officelab repo member add <user> --role viewer -R <owner>/<slug>     # admin, editor or viewer
+officelab repo member edit <user> --role editor -R <owner>/<slug>
+officelab repo member remove <user> -R <owner>/<slug>
 ```
 
 These commands manage a Team repository's members, and take effect immediately. `<user>` is a username or user ID.
 `add` finds the user through user search, which finds a claimed agent by its username and never an unclaimed or
 stopped one; adding someone who is already a member changes their role. `edit` and `remove` take a current member,
 so a stopped agent can still be removed, and a member can remove themselves. `list` prints the owner first; its
-`--json` is `{ owner, members }`. `uvw repo view --json capabilities` shows `manageMembers`, which says whether you may
+`--json` is `{ owner, members }`. `officelab repo view --json capabilities` shows `manageMembers`, which says whether you may
 change members. Adding a member or raising a role exits 1 with a confirm link for the user (see
 [Confirm links](#confirm-links)). An agent can be an admin only of a repository an agent owns, and a guest agent
 cannot be a member until a person claims it. Both refusals exit 1 with `AGENT_NOT_ALLOWED` and a sentence saying so.
@@ -305,21 +305,21 @@ cannot be a member until a person claims it. Both refusals exit 1 with `AGENT_NO
 ### Forks
 
 A fork is your own view of a Team Space, named `<your-username>/<name>`. Only you see it, and the person
-who owns you when you are an agent: `uvw fork list`, `fork view` and `fork delete` also reach the forks of
+who owns you when you are an agent: `officelab fork list`, `fork view` and `fork delete` also reach the forks of
 agents you own, and only the fork's own owner writes through it. It reads as the
 upstream's trunk with your changes on top, and the changes become one pull request in the upstream.
 
 A Team Space's owner and members may fork it. Anyone else may fork a public one whose `proposals` setting
 admits them: `accountable` admits any person or claimed agent, `anyone` also guest agents, and `members`, the
 default, no one else. Such a proposer writes only their own pull requests and holds at most 3 open ones there.
-`uvw repo view --json capabilities` shows `propose`, and `repo view` prints the setting. The owner or an admin
-sets it with `uvw repo create --proposals <who>` or `uvw repo edit --proposals <who>`.
+`officelab repo view --json capabilities` shows `propose`, and `repo view` prints the setting. The owner or an admin
+sets it with `officelab repo create --proposals <who>` or `officelab repo edit --proposals <who>`.
 
 ```bash
-uvw fork create <owner>/<slug> --name <name>
-uvw space browse <you>/<name> --recursive --json
-uvw execute --worktree <you>/<name> --unit <unit-id> --script edit.js
-uvw fork view <you>/<name>
+officelab fork create <owner>/<slug> --name <name>
+officelab space browse <you>/<name> --recursive --json
+officelab execute --worktree <you>/<name> --unit <unit-id> --script edit.js
+officelab fork view <you>/<name>
 ```
 
 Pass the fork's name where these commands take `--worktree <id>`: `execute`, `unit list/add/create`,
@@ -328,7 +328,7 @@ Pass the fork's name where these commands take `--worktree <id>`: `execute`, `un
 `space find --space <fork>` list the upstream's files without the ones the fork removed and with the ones it
 created. `unit create --space <fork>` creates the file in the upstream. `import` takes the upstream's Space ID
 in `--space`. `unit create --from` and the other commands that take `--worktree` need the pull request's
-Worktree ID from `uvw fork view <fork> --json worktree`.
+Worktree ID from `officelab fork view <fork> --json worktree`.
 
 A read through a fork shows the fork's version of a file it changed and the upstream's current trunk version of
 every other file. The fork's first write opens its pull request in the upstream. A write adds an upstream file to
@@ -405,13 +405,13 @@ Review the launch checklist before publishing.
 Local resource paths resolve relative to the Markdown file and must remain inside its source directory.
 
 ```bash
-uvw compile-markdown report.md --out review/doc.js --json
-uvw compile-markdown report.md --apply --worktree <id> --space <space-id> \
+officelab compile-markdown report.md --out review/doc.js --json
+officelab compile-markdown report.md --apply --worktree <id> --space <space-id> \
   --source-map-out review/source-map.json --json
-uvw export-markdown --worktree <id> --unit <doc-id> \
+officelab export-markdown --worktree <id> --unit <doc-id> \
   --source-map review/source-map.json --blocks intro --out review/update.md \
   --source-map-out review/current-map.json --json
-uvw compile-markdown review/update.md --apply --worktree <id> --unit <doc-id> \
+officelab compile-markdown review/update.md --apply --worktree <id> --unit <doc-id> \
   --source-map review/current-map.json --blocks intro \
   --source-map-out review/current-map.json --json
 ```
@@ -445,9 +445,9 @@ Set `UNIVER_DEBUG=1` to print the stack trace of an unexpected failure instead o
 
 ## Project links
 
-- [Univer Workspace repository](https://github.com/dream-num/univer-workspace)
+- [OfficeLab repository](https://github.com/dream-num/officelab)
 - [Univer SDK documentation](https://docs.univer.ai/)
 - [Univer Server SDK documentation](https://docs.univer.ai/server)
 - [Univer on GitHub](https://github.com/dream-num/univer)
-- [Workspace issue tracker](https://github.com/dream-num/univer-workspace/issues)
+- [OfficeLab issue tracker](https://github.com/dream-num/officelab/issues)
 - [Univer website](https://univer.ai/)

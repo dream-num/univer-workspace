@@ -19,7 +19,7 @@ const mcpCopySteps = (origin: string) => `1. Call \`repo_list\` to find your Per
 3. Call \`pr_ready\`, then \`pr_merge\`. If you have no \`pr_merge\` or it is refused, give me the pull request link to merge.
 4. If you have a \`claim\` tool, call it and give me the handoff link. ${HANDOFF_FIRST}
 5. Then give me the copy's link too: ${origin}/nodes/<nodeId>, with the \`nodeId\` that \`unit_create\` returned. I open it to edit the copy in the browser.
-You do not need \`read\` for this. If \`unit_create\` has no \`from\`, tell me to use the Command line (uvw) option of Hand to my agent.`;
+You do not need \`read\` for this. If \`unit_create\` has no \`from\`, tell me to use the Command line (officelab) option of Hand to my agent.`;
 
 const TASKS: Record<AgentTask, {
   readonly ask: string;
@@ -29,11 +29,11 @@ const TASKS: Record<AgentTask, {
 }> = {
   read: {
     ask: "Read this Univer Workspace file, then do what I ask",
-    cli: (link) => `uvw read A1:J50 --unit ${link} --trunk
+    cli: (link) => `officelab read A1:J50 --unit ${link} --trunk
 
 That reads a Sheet. For a Doc or a Slide, run one of these instead:
-uvw inspect document --unit ${link} --trunk
-uvw inspect presentation --unit ${link} --trunk`,
+officelab inspect document --unit ${link} --trunk
+officelab inspect presentation --unit ${link} --trunk`,
     mcp: "call `read` (`inspect` for a Doc or Slide) with the link as `unit` and `trunk: true`. If it has no `read` tool, use the CLI.",
     mcpSteps: (origin) => `Call \`read\` with the link as \`unit\`, \`trunk: true\` and the range A1:J50. That reads a Sheet. For a Doc or a Slide, call \`inspect\` with the link as \`unit\`, \`trunk: true\` and \`target\` set to \`document\` or \`presentation\`.
 If you have no \`read\` or \`inspect\` tool, this server does not let you read file contents. Tell me so, then make me a copy that I can open and change in the browser myself:
@@ -41,13 +41,13 @@ ${mcpCopySteps(origin)}`,
   },
   copy: {
     ask: "Make me a copy of this Univer Workspace file that I can edit",
-    cli: (link, origin) => `uvw pr create -R <repo> -t "My copy" --json
-uvw unit create --worktree <id> --space <repo> --type sheet --name "My copy" --from ${link} --json
-uvw pr ready <id> --json
-uvw pr merge <id> --json
-uvw claim
+    cli: (link, origin) => `officelab pr create -R <repo> -t "My copy" --json
+officelab unit create --worktree <id> --space <repo> --type sheet --name "My copy" --from ${link} --json
+officelab pr ready <id> --json
+officelab pr merge <id> --json
+officelab claim
 
-<repo> is the Personal Space repository that auth guest prints, and <id> is the id that pr create returns. That copies a Sheet. For a Doc or a Slide, use --type doc or --type slide. Then give me the handoff link that uvw claim prints. ${HANDOFF_FIRST}
+<repo> is the Personal Space repository that auth guest prints, and <id> is the id that pr create returns. That copies a Sheet. For a Doc or a Slide, use --type doc or --type slide. Then give me the handoff link that officelab claim prints. ${HANDOFF_FIRST}
 Then give me the copy's link too: ${origin}/nodes/<nodeId>, with the nodeId that unit create returns. I open it to edit the copy in the browser.`,
     mcp: "call `pr_create`, `unit_create` with the link as `from`, `pr_ready`, `pr_merge` and `claim`. If `unit_create` has no `from`, use the CLI.",
     mcpSteps: mcpCopySteps,
@@ -70,10 +70,10 @@ ${mcpSteps(origin)}`;
   }
   return `${ask}: ${link}
 
-Use the uvw CLI:
-npm install --global univer-workspace-cli@latest
-uvw config set workspace.origin ${origin}
-uvw auth guest
+Use the officelab CLI:
+npm install --global officelab-cli@latest
+officelab config set workspace.origin ${origin}
+officelab auth guest
 ${cli(link, origin)}
 
 With MCP, you can instead connect to ${mcpServerUrl(origin)} and ${mcp}`;

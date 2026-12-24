@@ -1,26 +1,28 @@
 {
-  "name": "univer-workspace-cli",
+  "name": "officelab-cli",
   "version": "0.0.0",
   "private": true,
   "license": "Apache-2.0",
-  "description": "Agent-ready Univer Workspace automation powered by the Univer SDK.",
+  "description": "Agent-ready OfficeLab automation powered by the Univer SDK.",
   "keywords": [
     "automation",
     "cli",
+    "officelab",
     "univer",
     "workspace"
   ],
-  "homepage": "https://github.com/dream-num/univer-workspace#readme",
+  "homepage": "https://github.com/dream-num/officelab#readme",
   "bugs": {
-    "url": "https://github.com/dream-num/univer-workspace/issues"
+    "url": "https://github.com/dream-num/officelab/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dream-num/univer-workspace.git"
+    "url": "git+https://github.com/dream-num/officelab.git",
+    "directory": "apps/cli"
   },
   "bin": {
-    "uvw": "./dist/main.js",
-    "univer-workspace-cli": "./dist/main.js"
+    "officelab": "./dist/main.js",
+    "officelab-cli": "./dist/main.js"
   },
   "type": "module",
   "engines": {
@@ -32,7 +34,7 @@
     "package": "node scripts/build-package.mjs",
     "package:smoke": "node scripts/smoke-package.mjs package-dist",
     "package:verify": "node scripts/verify-package.mjs package-dist",
-    "test": "pnpm --filter 'univer-workspace-cli^...' run build && pnpm build && pnpm test:package && node ../../scripts/test.mjs vitest run --config vitest.config.ts",
+    "test": "pnpm --filter 'officelab-cli^...' run build && pnpm build && pnpm test:package && node ../../scripts/test.mjs vitest run --config vitest.config.ts",
     "test:package": "node ../../scripts/test.mjs node scripts/package-artifact.test.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json --noEmit"
   },

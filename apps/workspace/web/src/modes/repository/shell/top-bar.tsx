@@ -5,10 +5,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { spaceQueryOptions } from "../../../features/spaces";
 import { useI18n } from "../../../shared/i18n";
 import { useTheme } from "../../../shared/theme";
+import { GitHubIcon } from "../../../shared/ui/icons";
+import { Tooltip } from "../../../shared/ui/tooltip";
 import type { WorkspaceShellProps } from "../../shell.types";
 import { WorkspaceHeaderActionsSlot, WorkspaceHeaderContentSlot } from "../../workspace-shell-context";
 import { CurrentLink } from "../current-link";
-import { BRAND, OfficeLabMark } from "../brand";
+import { BRAND, OFFICELAB_GITHUB_URL, OfficeLabMark, UNIVER_SDK_URLS } from "../brand";
 import { spaceDisplayName } from "../space-name";
 import type { Frame } from "./frame";
 
@@ -36,7 +38,7 @@ export function TopBar({
   headerContent,
   headerActions,
 }: TopBarProps) {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const { resolvedTheme, setTheme } = useTheme();
   const selected = useQuery(spaceQueryOptions(selectedSpaceId));
   const navigate = useNavigate();
@@ -86,10 +88,22 @@ export function TopBar({
 
   return (
     <header className={`rd-top${documentFrame ? " rd-top-document" : ""}`}>
-      <Link className="rd-brand" to="/home" aria-label={BRAND}>
-        <OfficeLabMark />
-        {BRAND}
-      </Link>
+      <div className="rd-brand-group">
+        <Link className="rd-brand" to="/home" aria-label={BRAND}>
+          <OfficeLabMark />
+          <span className="rd-brand-title">{BRAND}</span>
+        </Link>
+        <Tooltip side="bottom" align="start" content={t("repositorySdkTooltip")}>
+          <a
+            className="rd-brand-sdk"
+            href={UNIVER_SDK_URLS[language]}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t("repositorySdkAttribution")}
+          </a>
+        </Tooltip>
+      </div>
       {frame.kind !== "home" && (space || crumbs.length > 0 || crumbTitle) ? (
         <nav className="rd-crumbs" aria-label={t("repositoryBreadcrumbNavigation")}>
           {space && selectedSpaceId ? (
@@ -160,18 +174,30 @@ export function TopBar({
             <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"}</kbd>
             <kbd>K</kbd>
           </form>
-          <nav ref={nav} className="rd-nav" aria-label={t("mainNavigation")}>
-            {links.map((link) => (
-              <CurrentLink
-                key={link.view}
-                to={link.to}
-                search={{}}
-                current={view === link.view}
-              >
-                {t(link.label)}
-              </CurrentLink>
-            ))}
-          </nav>
+          <div className="rd-nav-bar">
+            <a
+              className="rd-github-pill"
+              href={OFFICELAB_GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <GitHubIcon />
+              <span>GitHub</span>
+            </a>
+            <span className="rd-nav-divider" aria-hidden="true" />
+            <nav ref={nav} className="rd-nav" aria-label={t("mainNavigation")}>
+              {links.map((link) => (
+                <CurrentLink
+                  key={link.view}
+                  to={link.to}
+                  search={{}}
+                  current={view === link.view}
+                >
+                  {t(link.label)}
+                </CurrentLink>
+              ))}
+            </nav>
+          </div>
         </>
       ) : null}
       <div className="rd-tools">

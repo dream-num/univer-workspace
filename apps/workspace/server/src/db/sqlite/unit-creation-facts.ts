@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "./schema-version.js";
 import type {
   ProductUnitCreation,
   ProductWorktreeUnitCreation,
@@ -8,8 +9,8 @@ import type {
 export function createSqliteUnitCreationFactsReader(database: DatabaseSync): UnitCreationFactsReader {
   return {
     async read() {
-      if (database.prepare("PRAGMA user_version").get()?.user_version !== 37) {
-        throw new Error("Prepare the product database to V37 before migrating the Collaboration database.");
+      if (database.prepare("PRAGMA user_version").get()?.user_version !== CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION) {
+        throw new Error(`Prepare the product database to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} before migrating the Collaboration database.`);
       }
       const units = database.prepare(`
         SELECT univer.unit_id AS unitId, node.created_by AS creatorId, node.created_at AS createdAt

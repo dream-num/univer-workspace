@@ -12,7 +12,7 @@ BIN="$REPO/.agents/skills/verify-uvw/bin"
 MCP_CALL="$BIN/mcp-call.mjs"
 MCP_PROCESSES="$REPO/.agents/skills/verify-uvw/runner/mcp-processes.mjs"
 OPENCODE_MODEL="${VERIFY_UVW_OPENCODE_MODEL:-console-deepseek/deepseek-flash#high}"
-MCP_BUILD_INPUTS=(package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc patches 'tsconfig*.json' apps/mcp packages/client-core apps/cli/skill-data)
+MCP_BUILD_INPUTS=(package.json pnpm-lock.yaml pnpm-workspace.yaml patches 'tsconfig*.json' apps/mcp packages/client-core apps/cli/skill-data)
 
 die() { echo "verify-uvw: $*" >&2; exit 1; }
 
@@ -258,11 +258,11 @@ if (!session) throw new Error(path+' returned no session cookie');
 writeFileSync(run+'/home/browser-session',session,{mode:0o600});
 for (const distribution of readdirSync(run+'/home/distributions')) {
   const from=run+'/home/distributions/'+distribution, to=run+'/home/person/distributions/'+distribution;
-  mkdirSync(to+'/workspace-cli',{recursive:true,mode:0o700});
+  mkdirSync(to,{recursive:true,mode:0o700});
   cpSync(from+'/config.json',to+'/config.json');
-  const stored=JSON.parse(readFileSync(from+'/workspace-cli/session.json','utf8'));
+  const stored=JSON.parse(readFileSync(from+'/session.json','utf8'));
   for (const entry of Object.values(stored.sessions)) entry.cookie='workspace_session='+session;
-  writeFileSync(to+'/workspace-cli/session.json',JSON.stringify(stored),{mode:0o600});
+  writeFileSync(to+'/session.json',JSON.stringify(stored),{mode:0o600});
 }
 JS
 }
@@ -522,7 +522,7 @@ cmd_agent_up() {
       pnpm --filter "$package" pack --pack-destination "$UWA_PACKAGES"
     done
     export DSH_PLUGINS="file:$UWA_PACKAGES/univerjs-workspace-agent-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-plugin-0.1.0.tgz file:$UWA_PACKAGES/dsh-univer-workspace-skin-plugin-0.1.0.tgz"
-    NPM_CONFIG_USERCONFIG="$REPO/.npmrc" ./apps/agent/scripts/build-profile.sh
+    ./apps/agent/scripts/build-profile.sh
   ) >"$RUN/logs/agent-install.log" 2>&1 || die "Agent installation failed; see $RUN/logs/agent-install.log; run down"
   # start-local clears the unconnected child's origin env; seed its configured origin without a session.
   (umask 077; mkdir -p "$RUN/home/agent/data"
@@ -590,7 +590,7 @@ cmd_up() {
   [[ "$mcp_from" == image || "$mcp_from" == dist ]] || die "VERIFY_UVW_MCP_FROM must be image or dist"
   [[ "$mcp_from" == image || "${VERIFY_UVW_RUNNER:-0}" == 1 ]] || die "the dist start mode runs only inside the verify runner"
   deps_fresh || die "node_modules is older than pnpm-lock.yaml; run: pnpm install --frozen-lockfile"
-  cli_fresh || die "CLI build is stale; run: pnpm --filter 'univer-workspace-cli...' build"
+  cli_fresh || die "CLI build is stale; run: pnpm --filter 'officelab-cli...' build"
   local server_port="${VERIFY_UVW_SERVER_PORT:-3920}" web_port="${VERIFY_UVW_WEB_PORT:-5973}"
   local port
   for port in "$server_port" "$web_port"; do
@@ -713,7 +713,7 @@ cmd_doctor() {
   deps_fresh && ok "node_modules matches pnpm-lock.yaml" \
     || bad "node_modules is stale: pnpm install --frozen-lockfile, then restart the run"
   cli_fresh && ok "CLI build is newer than apps/cli/src and packages/client-core/src" \
-    || bad "CLI build is stale: pnpm --filter 'univer-workspace-cli...' build"
+    || bad "CLI build is stale: pnpm --filter 'officelab-cli...' build"
   load_run
   ok "run $RUN_ID at $RUN"
   local name pid port
@@ -1056,8 +1056,7 @@ cmd_down() {
   done
   uvw_raw daemon stop >/dev/null 2>&1 || true
   local story_home
-  for story_home in "$RUN"/home/stories/uvw-*/.univer-workspace-cli; do
-    # uvw keys the daemon socket by the UNIVER_HOME string, and a story runs under the real path.
+  for story_home in "$RUN"/home/stories/uvw-*/.officelab-cli; do
     [[ ! -d "$story_home" ]] || UNIVER_HOME="$(cd -P "$story_home" && pwd)" uvw_raw daemon stop >/dev/null 2>&1 || true
   done
   stop_pid "$SERVER_PID" "server/src/main.ts"

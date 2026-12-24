@@ -15,7 +15,7 @@ WORKDIR /app
 
 RUN corepack enable && echo "$NODE_EXTRA_CA_CERTS"
 
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # pnpm reads every configured patch before applying workspace filters.
 COPY patches ./patches
 COPY apps/workspace/package.json ./apps/workspace/package.json

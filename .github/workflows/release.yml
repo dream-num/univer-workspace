@@ -1,0 +1,76 @@
+name: Release CLI to Insider NPM
+run-name: Release officelab-cli [${{ github.ref_name }}] ${{ inputs.version }}
+
+# Single-job Insider NPM release workflow for officelab-cli:
+# - Builds, smoke-tests, and packs apps/cli/package-dist via pnpm release:cli.
+# - publish-npm-insider@v1 infers channel (candidate/insiders/dev) from version and enforces branch gates.
+# - Never creates a Git tag; immutable cli-v<version> tags are created only after Promote Public NPM succeeds.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Exact SemVer (e.g. 0.1.0, 0.1.0-rc.1, 0.1.0-insiders.<id>)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: officelab-cli-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build, smoke-test, and pack exact tarball
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          pnpm release:cli -- --version="$RELEASE_VERSION"
+
+      - id: publish
+        name: Publish tarball to Insider NPM via OIDC and upload receipt
+        uses: dream-num/release-actions/publish-npm-insider@v1
+        with:
+          tarballs-dir: .release
+          version: ${{ inputs.version }}
+
+      - name: Notify Insider NPM release channel
+        if: always()
+        continue-on-error: true
+        uses: dream-num/release-actions/notify-release@v1
+        with:
+          event: insider-publish
+          status: ${{ job.status }}
+          product: officelab-cli
+          version: ${{ inputs.version }}
+          channel: ${{ steps.publish.outputs.channel }}
+          package-count: "1"

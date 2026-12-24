@@ -1,12 +1,12 @@
 import { createRequire } from "node:module";
 
-declare const __UNIVER_WORKSPACE_CLI_VERSION__: string | undefined;
+declare const __OFFICELAB_CLI_VERSION__: string | undefined;
 
 const require = createRequire(import.meta.url);
 
 export const WORKSPACE_CLI_VERSION =
-  typeof __UNIVER_WORKSPACE_CLI_VERSION__ === "string"
-    ? __UNIVER_WORKSPACE_CLI_VERSION__
+  typeof __OFFICELAB_CLI_VERSION__ === "string"
+    ? __OFFICELAB_CLI_VERSION__
     : readPackageVersion(require("../package.json") as unknown);
 
 function readPackageVersion(manifest: unknown): string {

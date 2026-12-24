@@ -57,7 +57,7 @@ export function createForkCommand(forks: WorkspaceForkFeature, context: RepoCont
           `id: ${fork.id}`,
           ...(number == null
             ? []
-            : [`pull request: #${String(number)} in ${upstreamOf(fork)} (uvw pr view ${String(number)} -R ${upstreamOf(fork)})`]),
+            : [`pull request: #${String(number)} in ${upstreamOf(fork)} (officelab pr view ${String(number)} -R ${upstreamOf(fork)})`]),
         ].join("\n"),
       );
     });

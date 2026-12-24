@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { cp, mkdir, readFile, readdir, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,10 +8,13 @@ import policy from "../src/policy.cjs";
 
 const desktop = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const repo = resolve(desktop, "../../..");
-// The isolated profile must retain the repository's scoped SDK registries.
-const userConfig = process.env.NPM_CONFIG_USERCONFIG ?? join(repo, ".npmrc");
-process.env.NPM_CONFIG_USERCONFIG = userConfig;
-process.env.npm_config_userconfig = userConfig;
+const repoNpmrc = join(repo, ".npmrc");
+const userConfig =
+  process.env.NPM_CONFIG_USERCONFIG || (existsSync(repoNpmrc) ? repoNpmrc : undefined);
+if (userConfig) {
+  process.env.NPM_CONFIG_USERCONFIG = userConfig;
+  process.env.npm_config_userconfig = userConfig;
+}
 const version = process.env.AGENT_DESKTOP_VERSION ?? "0.1.0";
 if (!policy.validVersion(version))
   throw new Error("AGENT_DESKTOP_VERSION must be X.Y.Z or X.Y.Z-{alpha,beta,rc}.N");

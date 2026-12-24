@@ -1,11 +1,17 @@
-name: Promote insider package to public npm (manual)
-run-name: Promote univer-workspace-cli@${{ inputs.version }}
+name: Promote Public NPM
+run-name: Promote officelab-cli@${{ inputs.version }}
+
+# Promotes an already verified Insider candidate of officelab-cli to public npmjs.org.
+# - Runs on GitHub-hosted public runner (ubuntu-latest) for npm OIDC Provenance.
+# - Resolves the latest valid insider-receipt.json on main or release/* without pre-tagging.
+# - Creates the immutable Git tag (cli-v<version>) via GitHub API ONLY AFTER public submission succeeds.
+# - Polls public npmjs.org edge visibility before retiring Insider artifacts in the finalize job.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Exact candidate SemVer already built on insider-npm (e.g. 0.5.0 or 0.5.0-rc.1)
+        description: "Candidate SemVer on Insider NPM (e.g. 0.1.0, 0.1.0-rc.1)"
         required: true
         type: string
 
@@ -13,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: cli-public-promotion-manual
+  group: promote-public-npm
   cancel-in-progress: false
 
 jobs:
@@ -44,19 +50,15 @@ jobs:
         with:
           version: ${{ inputs.version }}
           mode: submit
+          provenance: "true"
           skip-retire: "true"
-          source-workflow: release-cli-manual.yml
+          source-workflow: release.yml
           publish-job: publish
-
-      - name: Checkout repository for immutable release tagging
-        uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Create and push immutable release tag
         uses: dream-num/release-actions/tag-release@v1
         with:
-          tag: v${{ steps.promote.outputs.version }}
+          tag: cli-v${{ steps.promote.outputs.version }}
           commit: ${{ steps.promote.outputs.commit }}
           github-token: ${{ github.token }}
 
@@ -67,7 +69,7 @@ jobs:
         with:
           event: public-promote
           status: ${{ job.status }}
-          product: univer-workspace-cli (submitted)
+          product: officelab-cli (submitted)
           version: ${{ steps.promote.outputs.version || inputs.version }}
           channel: ${{ steps.promote.outputs.dist-tag }}
           package-count: "1"
@@ -107,7 +109,7 @@ jobs:
         with:
           event: public-promote
           status: ${{ job.status }}
-          product: ${{ job.status == 'success' && 'univer-workspace-cli (public available)' || 'univer-workspace-cli (finalize)' }}
+          product: ${{ job.status == 'success' && 'officelab-cli (public available)' || 'officelab-cli (finalize)' }}
           version: ${{ needs.promote.outputs.version || inputs.version }}
           channel: ${{ needs.promote.outputs.dist_tag }}
           summary: "${{ job.status == 'success' && format('Confirmed visible on public npm ({0} packages); retired {1} Insider packages ({2} already retired).', steps.finalize.outputs.verified-count || '0', steps.finalize.outputs.retired-count || '0', steps.finalize.outputs.already-retired-count || '0') || '' }}"

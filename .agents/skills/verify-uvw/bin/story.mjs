@@ -87,7 +87,7 @@ export function shellSandbox({ root, realHome, home, repo, node }) {
     `(deny file-read-data file-write* ${paths([realHome, root])})`,
     `(allow file-read-data ${paths([repo, node, join(home, '.local/bin'), join(home, '.local/lib')])})`,
     `(deny file-read-data file-write* ${paths([join(repo, '.data')])})`,
-    `(allow file-read-data file-write* ${paths([join(home, 'work'), join(home, 'tmp'), join(home, '.univer-workspace-cli')])})`,
+    `(allow file-read-data file-write* ${paths([join(home, 'work'), join(home, 'tmp'), join(home, '.officelab-cli')])})`,
   ].join('\n') + '\n';
 }
 
@@ -166,7 +166,7 @@ async function main() {
     PATH: `${join(home, '.local/bin')}:${process.env.PATH}`, HOME: home, TMPDIR: join(home, 'tmp'), TERM: 'dumb', LANG: process.env.LANG ?? 'en_US.UTF-8',
     XDG_CONFIG_HOME: join(home, '.config'), XDG_DATA_HOME: join(home, '.local/share'), XDG_STATE_HOME: join(home, '.local/state'), XDG_CACHE_HOME: join(home, '.cache'),
     // opencode runs its shell tool as `$SHELL -c <command>`.
-    ...(client === 'uvw' ? { UNIVER_HOME: join(home, '.univer-workspace-cli'), SHELL: join(home, '.local/libexec/zsh') } : {}),
+    ...(client === 'uvw' ? { UNIVER_HOME: join(home, '.officelab-cli'), SHELL: join(home, '.local/libexec/zsh') } : {}),
   };
   const opencode = (args, options = {}) => spawnSync('opencode', args, { cwd: home, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], ...options });
   let credential;
@@ -199,10 +199,12 @@ async function main() {
     for (const directory of ['.local/bin', '.local/lib', '.local/libexec']) mkdirSync(join(home, directory), { recursive: true });
     if (!existsSync(join(home, '.local/lib/uvw'))) symlinkSync(join(repo, 'apps/cli/dist'), join(home, '.local/lib/uvw'));
     const node = realpathSync(process.execPath);
-    writeFileSync(join(home, '.local/bin/uvw'), `#!/bin/sh\nexec "${node}" "${join(home, '.local/lib/uvw/main.js')}" "$@"\n`, { mode: 0o755 });
+    for (const bin of ['uvw', 'officelab', 'officelab-cli']) {
+      writeFileSync(join(home, '.local/bin', bin), `#!/bin/sh\nexec "${node}" "${join(home, '.local/lib/uvw/main.js')}" "$@"\n`, { mode: 0o755 });
+    }
     writeFileSync(join(home, '.local/libexec/shell.sb'), shellSandbox({ root: realpathSync(dirname(run)), realHome: realpathSync(homedir()), home, repo: realpathSync(repo), node: dirname(dirname(node)) }));
     writeFileSync(env.SHELL, `#!/bin/sh\nexec /usr/bin/sandbox-exec -f "${join(home, '.local/libexec/shell.sb')}" /bin/zsh "$@"\n`, { mode: 0o755 });
-    cpSync(join(repo, 'skills/univer-workspace-cli'), join(home, '.config/opencode/skills/univer-workspace-cli'), { recursive: true });
+    cpSync(join(repo, 'skills/officelab-cli'), join(home, '.config/opencode/skills/officelab-cli'), { recursive: true });
     const uvw = (args, input) => execFileSync(join(home, '.local/bin/uvw'), args, { env, input, stdio: ['pipe', 'ignore', 'inherit'] });
     const firstStory = !existsSync(env.UNIVER_HOME);
     // An earlier story's model can rewrite this home's config; without an origin uvw targets production.

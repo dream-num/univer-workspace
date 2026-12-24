@@ -11,10 +11,10 @@ const packageRoot = join(appRoot, "package-dist");
 const version = parseBuildVersion(process.argv.slice(2));
 const buildEnv = {
   ...process.env,
-  ...(version === undefined ? {} : { UNIVER_WORKSPACE_CLI_BUILD_VERSION: version }),
+  ...(version === undefined ? {} : { OFFICELAB_CLI_BUILD_VERSION: version }),
 };
 
-run("pnpm", ["--filter", "univer-workspace-cli^...", "run", "build"], repositoryRoot, buildEnv);
+run("pnpm", ["--filter", "officelab-cli^...", "run", "build"], repositoryRoot, buildEnv);
 run("pnpm", ["run", "build"], appRoot, buildEnv);
 await rm(packageRoot, { force: true, recursive: true });
 run("vite", ["build", "--config", "vite.package.config.ts"], appRoot, buildEnv);

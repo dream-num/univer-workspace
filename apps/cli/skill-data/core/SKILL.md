@@ -1,20 +1,20 @@
 ---
 name: core
-description: Operate remote Workspace Resources with uvw. Use for authentication, Space Node discovery and organization, per-task Worktree creation, existing-Univer-Resource staging, Unit authoring, verification, review handoff, rework, and export. Start every new editable-content task in a new Worktree; continue an existing Worktree only for rework on that same task.
+description: Operate remote Workspace Resources with officelab. Use for authentication, Space Node discovery and organization, per-task Worktree creation, existing-Univer-Resource staging, Unit authoring, verification, review handoff, rework, and export. Start every new editable-content task in a new Worktree; continue an existing Worktree only for rework on that same task.
 ---
 
-# Univer Workspace CLI Core
+# OfficeLab CLI Core
 
-Use `uvw` for remote Workspace content. If it is unavailable, stop and report that
+Use `officelab` for remote Workspace content. If it is unavailable, stop and report that
 the Workspace CLI is not installed. Do not substitute a local office writer because that bypasses
 the remote Worktree and review lifecycle.
 
 ## Read a Sheet
 
-To understand a Sheet Unit, run `uvw outline` first. Zoom into a region or table with
-`--at <ref>` from the map, locate values with `uvw find`, and read exact values with
-`uvw read --json`. Run every printed continuation until none is printed. Do not scan a
-Sheet with `execute` or treat one `read` page as the whole range. `uvw skills read sheet
+To understand a Sheet Unit, run `officelab outline` first. Zoom into a region or table with
+`--at <ref>` from the map, locate values with `officelab find`, and read exact values with
+`officelab read --json`. Run every printed continuation until none is printed. Do not scan a
+Sheet with `execute` or treat one `read` page as the whole range. `officelab skills read sheet
 references/reading.md` lists every option.
 
 ### Read a file from its link
@@ -23,19 +23,19 @@ When the user gives you a file link (`<origin>/nodes/<node-id>`), pass the link 
 `--trunk`. `outline`, `read`, `find`, `inspect`, and `screenshot` accept it and resolve it to the Unit:
 
 ```bash
-uvw outline --unit <file-link> --trunk
-uvw read <range> --unit <file-link> --trunk --json
+officelab outline --unit <file-link> --trunk
+officelab read <range> --unit <file-link> --trunk --json
 ```
 
 The output carries the Unit ID. This reads any file the session can read, including a file that
 another user or agent shared with Link Sharing. You do not need to own the file or know its
 repository. The commands still need a session, so sign in first, or continue as a guest agent when
-that path applies. `uvw share <file-link>` is for the owner only, so a `FORBIDDEN` answer there does
+that path applies. `officelab share <file-link>` is for the owner only, so a `FORBIDDEN` answer there does
 not mean the file cannot be read.
 
 ## Bind shared operations to the CLI
 
-Other Skills name operations without `uvw`. Each is the `uvw` command of the same name, with flags defined by `uvw <command> --help`. Load a Skill with `uvw skills get <name>` and a reference with `uvw skills read <name> <path>`. Use `uvw skills get <name> --full` only when all references are needed; `uvw skills path <name> --json` locates installed files.
+Other Skills name operations without `officelab`. Each is the `officelab` command of the same name, with flags defined by `officelab <command> --help`. Load a Skill with `officelab skills get <name>` and a reference with `officelab skills read <name> <path>`. Use `officelab skills get <name> --full` only when all references are needed; `officelab skills path <name> --json` locates installed files.
 
 For Sheet `read`, the shared content modes map to CLI options. Omit content flags for `both`, use `--values` for `display`, `--formulas` for `formula`, `--styles` for `style`, and `--formulas --styles` for `formula+style`. Request typed stored values with `--json`. For `find`, repeat `--sheet <name>` for multiple sheets.
 
@@ -46,12 +46,12 @@ For local inputs, output paths, structured JSON, overwrite controls, browser set
 Understand these identities before running a mutation:
 
 - **Workspace origin**: the remote Workspace service address of the user's own deployment.
-  Point the CLI at it with `uvw config set workspace.origin <origin>` before
+  Point the CLI at it with `officelab config set workspace.origin <origin>` before
   connecting.
 - **Space** (a _repository_): the container whose visible tree is made of Nodes. A Team Space is named
   `<owner>/<slug>`; every Personal Space is `<owner>/personal`. Pass that name as `-R <owner>/<slug>`
-  (or set `UVW_REPO`); a Space ID, a Workspace URL, or a bare slug that uniquely matches
-  `uvw repo list` is accepted wherever a repository is expected. Unknown or ambiguous slugs
+  (or set `OFFICELAB_REPO`); a Space ID, a Workspace URL, or a bare slug that uniquely matches
+  `officelab repo list` is accepted wherever a repository is expected. Unknown or ambiguous slugs
   require owner/slug; the error lists matching candidates.
   A Team Space created before slugs existed may have no name; use its Space ID.
 - **Personal Space**: the authenticated user's own Space. Files here are personal Workspace files.
@@ -71,7 +71,7 @@ Understand these identities before running a mutation:
   inspect, screenshot, export, snapshot, and changeset operations.
 - **Worktree**: one task's isolated Agent workspace and draft/review boundary. Changes remain
   isolated from the normal Space file until the Worktree is merged. The CLI calls it a **pull
-  request** (`uvw pr ...`); `uvw worktree ...` is an equivalent spelling with the same options and
+  request** (`officelab pr ...`); `officelab worktree ...` is an equivalent spelling with the same options and
   output. This Skill uses `pr`. A Team Worktree shares its `#N` number sequence with the Space's Issues;
   a Worktree created before numbering existed has `number: null` and is addressed by its `id`.
 - **User-scoped Worktree**: a private Worktree owned by the authenticated user, created with `-R <username>/personal`. It can contain Units
@@ -87,7 +87,7 @@ Understand these identities before running a mutation:
 
 Never interchange `spaceId`, `nodeId`, `resourceId`, `unitId`, Worktree `id`, pull request number, or
 display name. Content commands (`execute`, `inspect`, `screenshot`, `unit`, `import`, `export`, ...) take
-`--worktree <id>`: the `id` field of `uvw pr view <n> -R <repo> --json id`, not the `#N` number.
+`--worktree <id>`: the `id` field of `officelab pr view <n> -R <repo> --json id`, not the `#N` number.
 Use display names and `path` only for discovery and disambiguation; use stable ids for commands.
 
 `space browse` and `space find` discover Nodes and Resources before they enter a Worktree. `unit list` only lists
@@ -97,9 +97,9 @@ catalog, not Workspace file discovery.
 Filter discovery by Resource kind and, independently, Univer Unit type:
 
 ```bash
-uvw space browse <space-id> --resource-kind blob --json
-uvw space find <name> --space <space-id> --resource-kind univer --unit-type doc --json
-uvw space browse <space-id> --resource-kind none --json
+officelab space browse <space-id> --resource-kind blob --json
+officelab space find <name> --space <space-id> --resource-kind univer --unit-type doc --json
+officelab space browse <space-id> --resource-kind none --json
 ```
 
 `--unit-type` may be combined only with `--resource-kind univer`. Filters change returned results,
@@ -108,19 +108,19 @@ not recursive reachability; a Blob Resource Node may still have children.
 ## Blob files
 
 For original-file upload, download and replacement, read the [Blob Skill](../blob/SKILL.md)
-with `uvw skills get blob`.
+with `officelab skills get blob`.
 
 ## HTML Views
 
 For live HTML pages backed by Sheet data, read the [HTML View Skill](../html-view/SKILL.md)
-with `uvw skills get html-view`.
+with `officelab skills get html-view`.
 
 ## Manage Space Nodes
 
 Create a root organizational Node by naming the target Space:
 
 ```bash
-uvw space node create \
+officelab space node create \
   <space-id> --name <node-name> --json
 ```
 
@@ -128,7 +128,7 @@ Create a direct child by passing the stable Node ID returned by the first comman
 may also be the parent when its capabilities allow child creation:
 
 ```bash
-uvw space node create \
+officelab space node create \
   <space-id> --name <child-node-name> --parent <node-id> --json
 ```
 
@@ -145,7 +145,7 @@ an arbitrary same-name result is the Node created by the interrupted request.
 Rename an organizational or Resource Node by stable Node ID:
 
 ```bash
-uvw space node rename \
+officelab space node rename \
   <node-id> --name <new-name> --json
 ```
 
@@ -153,9 +153,9 @@ Move a Node by choosing exactly one destination form. Use `--root` only when the
 destination is the current Space root:
 
 ```bash
-uvw space node move \
+officelab space node move \
   <node-id> --parent <destination-node-id> --json
-uvw space node move <node-id> --root --json
+officelab space node move <node-id> --root --json
 ```
 
 Rename and move are direct desired-state Space writes. If their write response is interrupted, the
@@ -167,7 +167,7 @@ Trash is a user-authorized recursive lifecycle action. Run it only when the user
 remove that Node subtree from its Space location:
 
 ```bash
-uvw space node trash <node-id> --json
+officelab space node trash <node-id> --json
 ```
 
 Read and retain the returned `trashBatchId` and `nodeCount`. Trash creates a new batch and is not
@@ -199,29 +199,29 @@ two-command browser approval protocol below. Never ask the user for a password.
 
 ```bash
 # Point the CLI at the user's Workspace deployment:
-uvw config set workspace.origin https://workspace.example.com
+officelab config set workspace.origin https://workspace.example.com
 
 # Step 1: create an approval request. This command exits immediately.
-uvw auth login --json
+officelab auth login --json
 
 # Step 2: relay verificationUrl and userCode to the user, then STOP.
 # Do not poll, do not run --complete, and do not continue the Workspace task.
 # Wait until the user explicitly says that they approved the request.
 
 # Step 3: only after that user confirmation, exchange the approval once.
-uvw auth login --complete --json
+officelab auth login --complete --json
 
 # Compatibility only, when the caller already owns a password secret:
-printf '%s\n' "$WORKSPACE_PASSWORD" | uvw auth login --username <name> --password-stdin
+printf '%s\n' "$WORKSPACE_PASSWORD" | officelab auth login --username <name> --password-stdin
 
-uvw auth status --json
-uvw repo list --json
+officelab auth status --json
+officelab repo list --json
 ```
 
 `repo list` shows repositories you own or have joined. Open another public repository with
-`uvw repo view <owner>/<slug>`.
+`officelab repo view <owner>/<slug>`.
 
-Exit code 4 means sign-in is required. Run `uvw auth login`, or `uvw auth guest` when the guest path
+Exit code 4 means sign-in is required. Run `officelab auth login`, or `officelab auth guest` when the guest path
 below applies. Do not retry the failed command. No command creates a guest agent on its own.
 `--json` prints the bare object or array (no `{ issue }` or `{ worktree }` wrapper); `--json id,number`
 keeps only those top-level fields.
@@ -240,25 +240,25 @@ without signing in. When the work belongs in the user's own repositories, use th
 above.
 
 ```bash
-uvw auth guest --label "<short task name>" --json
+officelab auth guest --label "<short task name>" --json
 ```
 
 The command creates a new agent and stores its session. It returns `agent.username` and `repo`, the
 agent's Personal Space repository `<username>/personal`. Pass `repo` with `-R`. Until a person claims
 it, a guest agent works only in that Personal Space and in up to 3 Team Spaces it creates itself
 with `repo create`. It cannot join a Team Space, add members, make a repository public or turn on
-Link Sharing before the claim, and it keeps at most 20 files across its repositories, of at most 10 MiB each. `uvw auth status --json` reports `subject.kind: "agent"` for a guest session and
+Link Sharing before the claim, and it keeps at most 20 files across its repositories, of at most 10 MiB each. `officelab auth status --json` reports `subject.kind: "agent"` for a guest session and
 no `kind` for a person.
 
-`uvw auth guest` refuses while a session is stored for the origin, and creates nothing. Do not run
-`uvw auth logout` to get past the refusal unless the user asks. Logout discards the stored session,
+`officelab auth guest` refuses while a session is stored for the origin, and creates nothing. Do not run
+`officelab auth logout` to get past the refusal unless the user asks. Logout discards the stored session,
 and the CLI cannot sign in to the same agent again.
 
 A guest session renews like a login: it lasts 7 days by default, and regular use keeps it signed in.
-Left unused, it ends after 3.5 to 7 days. After it ends, commands exit with code 4. Run `uvw auth logout` and then `uvw auth guest`. That
+Left unused, it ends after 3.5 to 7 days. After it ends, commands exit with code 4. Run `officelab auth logout` and then `officelab auth guest`. That
 creates a new agent with an empty Personal Space, and only a person who claimed the old agent can
 still change its files. The old agent's handoff link shows its files until it expires, 7 days after
-`uvw claim` made it. The old agent itself expires 30 days after it was last used or its handoff link
+`officelab claim` made it. The old agent itself expires 30 days after it was last used or its handoff link
 was last opened. A claimed agent never expires.
 
 ## Find your work
@@ -266,10 +266,10 @@ was last opened. A claimed agent never expires.
 When the user asks you to check your work, or gives no task, find it yourself:
 
 ```bash
-uvw search issues -a @me --json         # open Issues assigned to you
-uvw search issues -a @me --acceptance sent_back --json  # sent back to you
-uvw search issues -A @me --acceptance submitted --json  # waiting for your verdict
-uvw search prs --reviewable --json      # ready pull requests others wrote that you may merge
+officelab search issues -a @me --json         # open Issues assigned to you
+officelab search issues -a @me --acceptance sent_back --json  # sent back to you
+officelab search issues -A @me --acceptance submitted --json  # waiting for your verdict
+officelab search prs --reviewable --json      # ready pull requests others wrote that you may merge
 ```
 
 Do each Issue as "Work from an Issue" says. Review each pull request with `pr view` and `read` or
@@ -284,10 +284,10 @@ When the user asks you to handle an Issue ("work on #12"), the Issue is the brie
 to restate it.
 
 1. Resolve an owned or joined repository with `repo list`, or a public repository with
-   `uvw repo view <owner>/<slug>`, and read the Issue with its whole discussion:
+   `officelab repo view <owner>/<slug>`, and read the Issue with its whole discussion:
 
    ```bash
-   uvw issue view 12 -R <owner>/<slug> -c --json
+   officelab issue view 12 -R <owner>/<slug> -c --json
    ```
 
    The newest comments may change or narrow the request; read them before acting.
@@ -297,12 +297,12 @@ to restate it.
    became unreadable; say so instead of guessing which file was meant.
 3. Follow "Start a new task" in a **new** Space-scoped pull request created with `--issue 12`, so the
    Issue lists it. Through a fork, link the pull request its first write opens with
-   `uvw pr edit <pr> -R <owner>/<slug> --issue 12`.
+   `officelab pr edit <pr> -R <owner>/<slug> --issue 12`.
 4. Verify and hand off as usual, then submit the Issue: what you changed, checked and assumed, and
    the review URL. Write multi-line Markdown through stdin so nothing needs shell escaping:
 
    ```bash
-   uvw issue submit 12 -R <owner>/<slug> -F - --json <<'MD'
+   officelab issue submit 12 -R <owner>/<slug> -F - --json <<'MD'
    Updated `Budget!B12` to include the East region.
 
    Review: <review-url>
@@ -322,7 +322,7 @@ working around it. Use `issue create` to record follow-up work you found but wer
 ### Modify an existing file
 
 1. Resolve an owned or joined repository with `repo list`, or a public repository with
-   `uvw repo view <owner>/<slug>`.
+   `officelab repo view <owner>/<slug>`.
 2. Find the Resource Node. Prefer `space find`; use `space browse` when tree context matters.
 3. If multiple candidates match, compare `path`, `spaceId`, `nodeId`, `resourceId`, and Unit type. Ask the user
    when the target remains ambiguous; never pick one by name alone.
@@ -332,11 +332,11 @@ working around it. Use `issue create` to record follow-up work you found but wer
 For a Personal Space file, use a new user-scoped Worktree:
 
 ```bash
-uvw space find <document-name> --space <username>/personal --unit-type doc --json
-uvw pr create -R <username>/personal -t <task-name> --json
-uvw unit add \
+officelab space find <document-name> --space <username>/personal --unit-type doc --json
+officelab pr create -R <username>/personal -t <task-name> --json
+officelab unit add \
   --worktree <new-worktree-id> --resource <resource-id> --json
-uvw unit list --worktree <new-worktree-id> --json
+officelab unit list --worktree <new-worktree-id> --json
 ```
 
 For a Team Space file, choose scope deliberately:
@@ -354,9 +354,9 @@ all subsequent content commands; do not continue with the Node or Resource ID.
 Create a new Worktree first, then create or import one Worktree-local Unit:
 
 ```bash
-uvw pr create -R <owner>/<slug> -t <task-name> --json
+officelab pr create -R <owner>/<slug> -t <task-name> --json
 
-uvw unit create \
+officelab unit create \
   --worktree <new-worktree-id> --space <owner>/<slug> \
   --type sheet --name <file-name> [--parent <node-id>] [--from <share-link>] \
   [--idempotency-key <key>] --json
@@ -377,19 +377,19 @@ logical operation; use a new or omitted key for an intentional second copy.
 ### Work through a fork
 
 Work through a fork when the user asks for one or gives you one. Before you fork, check
-`uvw repo view <owner>/<slug> --json capabilities`: `propose` says whether you may. Members may, and a
+`officelab repo view <owner>/<slug> --json capabilities`: `propose` says whether you may. Members may, and a
 public repository's `proposals` setting decides for anyone else. Pass the fork's name where a command
 takes `--worktree <id>`: `execute`, `unit list/add/create`, `import`, `inspect`, `outline`, `read`, `find`,
 `screenshot`, `lint`, `blob download` and `blob replace`. Other commands, and `unit create --from`, need the Worktree `id` from
-`uvw fork view <fork> --json worktree`, which exists after the fork's first write.
+`officelab fork view <fork> --json worktree`, which exists after the fork's first write.
 
 ```bash
-uvw fork create <owner>/<slug> --name <task-name> --json
-uvw space find <name> --space <you>/<task-name> --json
-uvw execute --worktree <you>/<task-name> --unit <unit-id> --script edit.js --json
-uvw unit create --worktree <you>/<task-name> --space <you>/<task-name> --type sheet --name <file-name> --json
-uvw read A1:D20 --unit <unit-id> --worktree <you>/<task-name> --json
-uvw fork view <you>/<task-name>
+officelab fork create <owner>/<slug> --name <task-name> --json
+officelab space find <name> --space <you>/<task-name> --json
+officelab execute --worktree <you>/<task-name> --unit <unit-id> --script edit.js --json
+officelab unit create --worktree <you>/<task-name> --space <you>/<task-name> --type sheet --name <file-name> --json
+officelab read A1:D20 --unit <unit-id> --worktree <you>/<task-name> --json
+officelab fork view <you>/<task-name>
 ```
 
 - `space browse <fork>` and `space find --space <fork>` list the upstream's files without the ones the fork
@@ -411,14 +411,14 @@ uvw fork view <you>/<task-name>
 Use only the already-known Worktree:
 
 ```bash
-uvw pr view <n|worktree-id> -R <owner>/<slug> --json
-uvw unit list --worktree <worktree-id> --json
+officelab pr view <n|worktree-id> -R <owner>/<slug> --json
+officelab unit list --worktree <worktree-id> --json
 ```
 
 If it is `ready`, reopen it before editing:
 
 ```bash
-uvw pr ready <n> -R <owner>/<slug> --undo --json
+officelab pr ready <n> -R <owner>/<slug> --undo --json
 ```
 
 If it is `merged` or `discarded`, start a new Worktree and stage the current Space file again.
@@ -427,20 +427,20 @@ If it is `merged` or `discarded`, start a new Worktree and stage the current Spa
 
 Before writing Facade code, load the matching versioned Skill:
 
-- Doc: `uvw skills get doc` (Modern Docs use `compile-markdown`; export selected current native
+- Doc: `officelab skills get doc` (Modern Docs use `compile-markdown`; export selected current native
   blocks with `export-markdown` before partial updates)
-- Sheet: `uvw skills get sheet`
-- Slide: `uvw skills get slide`
-- Base: `uvw skills get base`
-- Board: `uvw skills get board`
+- Sheet: `officelab skills get sheet`
+- Slide: `officelab skills get slide`
+- Base: `officelab skills get base`
+- Board: `officelab skills get board`
 
 For cross-Unit composition, also load the matching Topic Skill after the Host and Source Skills:
 
-- Embed: `uvw skills get embed`
+- Embed: `officelab skills get embed`
 - Cross-Unit formula in a Sheet cell or formula-driven Shape:
-  `uvw skills get cross-unit-formula`
+  `officelab skills get cross-unit-formula`
 - Chart backed by another Unit's Sheet or Base data:
-  `uvw skills get embed` (see "Referencing another Unit's data from a Chart")
+  `officelab skills get embed` (see "Referencing another Unit's data from a Chart")
 
 Both Topic Skills persist the stable Source `unitId` in Host metadata and load Source data on demand;
 they do not resolve identity from a display name or require staging a read-only Source into the task
@@ -449,16 +449,16 @@ Worktree.
 Every content command requires the full remote address:
 
 ```bash
-uvw execute \
+officelab execute \
   --worktree <worktree-id> --unit <unit-id> -e '…; return { ok: true };' --json
-uvw read 's1!A1:C9' \
+officelab read 's1!A1:C9' \
   --worktree <worktree-id> --unit <unit-id> --json
 ```
 
 For raw Sheet cell metadata such as `si` or `custom`:
 
 ```bash
-uvw inspect range A1:C9 \
+officelab inspect range A1:C9 \
   --worksheet name:<sheet-name> \
   --worktree <worktree-id> --unit <unit-id> --json
 ```
@@ -481,15 +481,15 @@ When Facade readback returns a UUID and the original asset bytes are needed, dow
 the managed CLI path:
 
 ```bash
-uvw asset download <output> --id <uuid> --worktree <worktree-id>
+officelab asset download <output> --id <uuid> --worktree <worktree-id>
 ```
 
 ### Facade API lookup
 
 Read the matching Unit Skill and any relevant module references first. For APIs not covered there:
 
-1. **Locate (`uvw api find`)** — Search with short, single-word noun stems (`border`, `merge`, `freeze`, `split`), one stem per query; `find` is case-insensitive, each query is searched independently (`queries are not combined as AND`), and `find` does not interpret intent. Filter by Unit type (`--unit sheet|slide|doc|base|board` — never pass a Unit ID) to retain target-Unit and shared APIs, and optionally narrow by `--kind <kind>`.
-2. **Inspect (`uvw api show`)** — Wait for `find` results, then pass useful returned symbols directly to `uvw api show <symbol...>` instead of searching for them again (or pass a known `<Class>` to browse its member outline). `show` accepts one or more exact symbols in one command for authoritative signatures, documentation, referenced types, and examples. Look up `univerAPI` methods under `FUniver.<member>`. Do not pass `--unit` to `show`.
+1. **Locate (`officelab api find`)** — Search with short, single-word noun stems (`border`, `merge`, `freeze`, `split`), one stem per query; `find` is case-insensitive, each query is searched independently (`queries are not combined as AND`), and `find` does not interpret intent. Filter by Unit type (`--unit sheet|slide|doc|base|board` — never pass a Unit ID) to retain target-Unit and shared APIs, and optionally narrow by `--kind <kind>`.
+2. **Inspect (`officelab api show`)** — Wait for `find` results, then pass useful returned symbols directly to `officelab api show <symbol...>` instead of searching for them again (or pass a known `<Class>` to browse its member outline). `show` accepts one or more exact symbols in one command for authoritative signatures, documentation, referenced types, and examples. Look up `univerAPI` methods under `FUniver.<member>`. Do not pass `--unit` to `show`.
 3. **Verify before calling** — Before running `execute`, verify unfamiliar Facade calls—for both writes and readback checks—against `show` output: method names, parameter shapes, index bases, and `univerAPI.Enum.*` values. Do not guess signatures, parameter shapes, or enum values.
 
 `execute` injects only the selected root: Sheet → `workbook` by explicit
@@ -508,9 +508,9 @@ After mutations:
 6. Return the review URL, pull request number, Worktree id, and Unit id to the user.
 
 ```bash
-uvw pr ready <n> -R <owner>/<slug> --json
-uvw pr view <n> -R <owner>/<slug> --json
-uvw browse <n> -R <owner>/<slug> --unit <unit-id>
+officelab pr ready <n> -R <owner>/<slug> --json
+officelab pr view <n> -R <owner>/<slug> --json
+officelab browse <n> -R <owner>/<slug> --unit <unit-id>
 ```
 
 Do not merge or discard unless the user explicitly requests that consequential action. `pr discard` is
@@ -531,7 +531,7 @@ what to verify. Once a pull request is ready, before you merge it and when you r
 file, verify each check, with `--trunk` reads when a file is `behind`, and report each declared name:
 
 ```bash
-uvw pr check <n> <name> -R <owner>/<slug> --passed --summary "B5 equals SUM(B2:B4)"
+officelab pr check <n> <name> -R <owner>/<slug> --passed --summary "B5 equals SUM(B2:B4)"
 ```
 
 Use `--failed` when it does not hold. `pr view` shows how many declared checks pass, fail or are
@@ -552,7 +552,7 @@ and the pull request stays `merging` or `merged`, run the same `pr merge` again 
 ### Hand off as a guest agent
 
 Until a person claims it, nobody else can open a guest agent's pull request, so a guest agent
-finishes the task itself. A claimed one (`uvw auth status --json` shows `"claimed": true`) hands
+finishes the task itself. A claimed one (`officelab auth status --json` shows `"claimed": true`) hands
 off as above instead when the person who claimed it asked to review the work or the change needs
 a person's decision; that person merges it. Otherwise, after step 4, merge the pull request. A claimed
 agent returns the review URL, which the person who claimed it can open. For an unclaimed agent,
@@ -560,18 +560,18 @@ its active 7-day handoff link is reused across `pr merge`, `share`, `browse`, `h
 and `claim`:
 
 ```bash
-uvw pr merge <n> -R <username>/personal --json
-uvw claim [--node <file-link-or-node-id>] [--immersive] --json
+officelab pr merge <n> -R <username>/personal --json
+officelab claim [--node <file-link-or-node-id>] [--immersive] --json
 ```
 
 Give the user that link (`url`, `shareUrl`, or `claimUrl`). It opens the file or HTML View live
 right away (signed out or signed in) so they can click `Take it` / `Sign in and take it` in place
-to own the agent's work. `uvw claim` without `--node` opens the Space; `--node <file-link-or-node-id>`
+to own the agent's work. `officelab claim` without `--node` opens the Space; `--node <file-link-or-node-id>`
 (`--immersive` is automatic for `.univer.html`) targets one file. Works for 7 days until claimed.
 
 ### Share a file by link
 
-`uvw share` takes the file link or the `nodeId` from `unit create`. `--link viewer` lets anyone who has
+`officelab share` takes the file link or the `nodeId` from `unit create`. `--link viewer` lets anyone who has
 the link read the file without signing in. `--link editor` also lets signed-in people edit it;
 through the link, an agent can edit only after a person claims that agent.
 `--link off` stops sharing. Without `--link`, the command only reads the current setting; for an
@@ -579,17 +579,17 @@ unclaimed guest agent's own file with Link Sharing off, it returns the reused 7-
 `url`. Only the owner of a file can read or change its Link Sharing, and only for a file in a
 Personal Space. Give the user `url` and tell them who can open it, from `access`.
 
-With a person's session, treat `uvw share --link` like a merge: run it only when the user asks.
+With a person's session, treat `officelab share --link` like a merge: run it only when the user asks.
 
-Only a person in a browser lets more people see data. `uvw share --link viewer` or `--link editor`,
-`uvw repo edit --visibility public`, `uvw repo member add` and a higher `uvw repo member edit --role`
+Only a person in a browser lets more people see data. `officelab share --link viewer` or `--link editor`,
+`officelab repo edit --visibility public`, `officelab repo member add` and a higher `officelab repo member edit --role`
 change nothing and exit 1 with `INTERACTIVE_SESSION_REQUIRED` and a confirm link. Give the link to
 the user, who opens it and confirms. An unclaimed agent has no person to confirm for it, so for it
 these commands exit 1 with `AGENT_NOT_ALLOWED`, which says to give the user its handoff link.
 
 ## Command map
 
-Use `uvw <command> --help` as the syntax authority. `-R <owner>/<slug>` (or `UVW_REPO`) selects the
+Use `officelab <command> --help` as the syntax authority. `-R <owner>/<slug>` (or `OFFICELAB_REPO`) selects the
 repository; there is no stored default repository.
 `outline`, `read`, and `find` accept only Sheet Units. They can use `--trunk` instead of `--worktree <id>` for shared content. Use `inspect` for other Unit types.
 `outline`, `read`, `find`, `inspect`, and `screenshot` accept a file link as `--unit`.
@@ -607,9 +607,9 @@ repository; there is no stored default repository.
 | Work through a fork       | `fork create/list/view/delete`, then the fork's name as `--worktree` and as the `space browse` repository |
 | Inspect a known task      | `pr view`, `pr list`, `unit list`                                                                    |
 | Continue same-task rework | `pr ready <n> --undo`                                                                                |
-| Map a Sheet Unit          | `uvw outline --unit <id> --worktree <id> [--at <ref>] [--from <ref>] [--depth <0\|1\|2>] [--budget <chars>]` (Sheet only) |
-| Read Sheet cells          | `uvw read <range> --unit <id> --worktree <id> [--json]` (Sheet only) |
-| Find Sheet cells          | `uvw find <terms...> --unit <id> --worktree <id> [--in values\|formulas] [--from <cell>] [--max <hits>]` (Sheet only) |
+| Map a Sheet Unit          | `officelab outline --unit <id> --worktree <id> [--at <ref>] [--from <ref>] [--depth <0\|1\|2>] [--budget <chars>]` (Sheet only) |
+| Read Sheet cells          | `officelab read <range> --unit <id> --worktree <id> [--json]` (Sheet only) |
+| Find Sheet cells          | `officelab find <terms...> --unit <id> --worktree <id> [--in values\|formulas] [--from <cell>] [--max <hits>]` (Sheet only) |
 | Write                     | `execute`, `compile-markdown`, `compile-svg`, `compile-typst`, import                                |
 | Verify                    | `inspect`, `screenshot`                                                                              |
 | Deliver output            | `export`, `print-pdf`                                                                                |

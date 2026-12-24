@@ -5,7 +5,7 @@ import { CLI_GUIDE_URL, MCP_GUIDE_URL } from "../../../features/worktrees/worktr
 import { useI18n } from "../../../shared/i18n";
 import { toast } from "../../../shared/ui";
 
-const CLI_INSTALL = "npm install --global univer-workspace-cli@latest";
+const CLI_INSTALL = "npm install --global officelab-cli@latest";
 
 export function HomeTools() {
   const { t } = useI18n();
@@ -21,7 +21,7 @@ export function HomeTools() {
   return <section className="rd-home-tools" aria-labelledby={`${id}-title`}>
     <h2 id={`${id}-title`}>{t("repositoryHomeTools")}</h2>
     <div className="rd-tool">
-      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>Workspace CLI</h3>
+      <h3><span className="rd-repo-ic"><Terminal aria-hidden="true" /></span>OfficeLab CLI</h3>
       <p>{t("repositoryHomeCliDescription")}</p>
       <CopyCode value={CLI_INSTALL} />
       <a className="rd-tool-link" href={CLI_GUIDE_URL} target="_blank" rel="noopener noreferrer">{t("onboardingCliLink")}<ExternalLink aria-hidden="true" /></a>

@@ -29,9 +29,9 @@ export function createAuthCommand(auth: WorkspaceAuth): Command {
       [
         "",
         "Agent browser-login workflow:",
-        "  1. Run `uvw auth login`; it prints an approval URL and exits.",
+        "  1. Run `officelab auth login`; it prints an approval URL and exits.",
         "  2. Send the URL and verification code to the user, then wait for their reply.",
-        "  3. Only after the user confirms approval, run `uvw auth login --complete`.",
+        "  3. Only after the user confirms approval, run `officelab auth login --complete`.",
         "  Do not ask the user for a password and do not poll --complete while waiting.",
         "",
       ].join("\n"),
@@ -74,7 +74,7 @@ export function createAuthCommand(auth: WorkspaceAuth): Command {
           if (pending === undefined) {
             throw workspaceError(
               "workspace-cli-authorization-missing",
-              "No pending browser login exists. Run `uvw auth login` first.",
+              "No pending browser login exists. Run `officelab auth login` first.",
             );
           }
           const completion = await auth.completeCliLogin(pending);
@@ -96,7 +96,7 @@ export function createAuthCommand(auth: WorkspaceAuth): Command {
             [
               "Browser approval has not completed.",
               "This command has exited and is not waiting.",
-              "Ask the user to finish the approval, then run `uvw auth login --complete` once more.",
+              "Ask the user to finish the approval, then run `officelab auth login --complete` once more.",
             ].join("\n"),
           );
           return;
@@ -117,7 +117,7 @@ export function createAuthCommand(auth: WorkspaceAuth): Command {
         userCode: pending.userCode,
         verificationUrl: pending.verificationUrl,
         expiresAt: new Date(pending.expiresAt).toISOString(),
-        nextCommand: "uvw auth login --complete",
+        nextCommand: "officelab auth login --complete",
       };
       present(
         login,
@@ -133,7 +133,7 @@ export function createAuthCommand(auth: WorkspaceAuth): Command {
           "This command has exited and is not waiting.",
           "Wait for the user to confirm approval. Do not poll in the meantime.",
           "After the user confirms, run:",
-          "  uvw auth login --complete",
+          "  officelab auth login --complete",
         ].join("\n"),
       );
     });

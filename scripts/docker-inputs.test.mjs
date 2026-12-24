@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { posix } from "node:path";
 import test from "node:test";
 
@@ -54,6 +54,44 @@ function copySources(dockerfile) {
     if (!installed) manifests.push(...paths);
   }
   return { manifests, sources };
+}
+
+function hostCopySources(dockerfile) {
+  const sources = [];
+  for (const instruction of dockerfile.split("\n")) {
+    const copy = /^COPY\s+(.+)/i.exec(instruction.trim());
+    if (!copy) continue;
+    const parts = copy[1].split(/\s+/);
+    if (parts.some((part) => /^--from=/i.test(part))) continue;
+    sources.push(
+      ...parts
+        .filter((part) => !part.startsWith("--"))
+        .slice(0, -1)
+        .map((source) => posix.normalize(source).replace(/\/$/, "") || "."),
+    );
+  }
+  return sources;
+}
+
+function globBasenameRegExp(pattern) {
+  const escaped = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`^${escaped.replace(/\*/g, ".*").replace(/\?/g, ".")}$`);
+}
+
+function repositorySourceExists(source, baseUrl) {
+  if (!source || source.startsWith("..") || posix.isAbsolute(source)) return false;
+  if (!/[*?]/.test(source)) return existsSync(new URL(source, baseUrl));
+  const directory = posix.dirname(source);
+  if (/[*?]/.test(directory)) return false;
+  const parentUrl = new URL(directory === "." ? "./" : `${directory}/`, baseUrl);
+  if (!existsSync(parentUrl)) return false;
+  const matcher = globBasenameRegExp(posix.basename(source));
+  return readdirSync(parentUrl).some((entry) => matcher.test(entry));
+}
+
+function missingRepositorySources(sources, rootUrl) {
+  const baseUrl = rootUrl.href.endsWith("/") ? rootUrl : new URL(`${rootUrl.href}/`);
+  return sources.filter((source) => !repositorySourceExists(source, baseUrl));
 }
 
 function missingInputs(directory, copies) {
@@ -111,6 +149,39 @@ COPY packages ./packages`),
   );
 });
 
+test("collects host COPY sources across all stages and ignores stage copies", () => {
+  assert.deepEqual(
+    hostCopySources(`FROM node AS build
+# COPY ignored ./ignored
+COPY package.json .npmrc ./
+COPY --chown=node:node ./apps/ ./apps/
+COPY ./ /context
+FROM node AS runtime
+COPY --from=build --chown=1000:1000 /app/dist ./dist
+COPY tsconfig*.json scripts/ ./`),
+    ["package.json", ".npmrc", "apps", ".", "tsconfig*.json", "scripts"],
+  );
+});
+
+test("reports missing plain paths and unmatched globs in the repository", () => {
+  assert.deepEqual(
+    missingRepositorySources(
+      [
+        ".",
+        "package.json",
+        "apps/mcp",
+        "missing-file.npmrc",
+        "tsconfig*.json",
+        "tsconfig.bas?.json",
+        "missing*.json",
+        "missing-dir/*.json",
+      ],
+      root,
+    ),
+    ["missing-file.npmrc", "missing*.json", "missing-dir/*.json"],
+  );
+});
+
 for (const name of [
   "@univerjs/univer-workspace",
   "@univerjs/univer-workspace-mcp",
@@ -124,5 +195,14 @@ for (const name of [
       missingInputs(packages.get(dependency).directory, sources),
     );
     assert.deepEqual(missing, [], `${dockerfile} is missing COPY inputs:\n${missing.join("\n")}`);
+  });
+  test(`${dockerfile} COPY inputs exist in the repository`, () => {
+    const dockerfileText = readFileSync(new URL(dockerfile, root), "utf8");
+    const missing = missingRepositorySources(hostCopySources(dockerfileText), root);
+    assert.deepEqual(
+      missing,
+      [],
+      `${dockerfile} copies missing repository paths:\n${missing.join("\n")}`,
+    );
   });
 }

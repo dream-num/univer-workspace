@@ -9,7 +9,7 @@
 </p>
 
 <p>
-  <a href="https://space.univer.ai">在线体验</a> ·
+  <a href="https://officelab.univer.ai">在线体验</a> ·
   <a href="#快速开始">快速开始</a> ·
   <a href="#连接-ai-助手mcp">MCP 接入</a> ·
   <a href="apps/cli/README.md">CLI 文档</a> ·
@@ -19,8 +19,8 @@
 
 <p>
   <a href="https://github.com/dream-num/officelab/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="License Apache-2.0"></a>
-  <a href="https://www.npmjs.com/package/univer-workspace-cli"><img src="https://img.shields.io/npm/v/univer-workspace-cli?label=uvw%20cli" alt="uvw CLI npm version"></a>
-  <a href="https://space.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-space.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
+  <a href="https://www.npmjs.com/package/officelab-cli"><img src="https://img.shields.io/npm/v/officelab-cli?label=officelab%20cli" alt="officelab CLI npm version"></a>
+  <a href="https://officelab.univer.ai/mcp"><img src="https://img.shields.io/badge/MCP-officelab.univer.ai%2Fmcp-black" alt="MCP Endpoint"></a>
   <a href="https://discord.gg/z3NKNT6D2f"><img src="https://img.shields.io/badge/Discord-Join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
@@ -37,13 +37,13 @@
 
 大多数 AI 办公流程会在两个极端里失效。要么 Agent 在聊天窗口里导出静态的 `.xlsx` 和 `.pptx` 文件，发出去那一刻就与数据源脱节；要么 Agent 直接覆盖共享文档，中间没有任何审阅关卡。
 
-OfficeLab 是基于 [Univer](https://github.com/dream-num/univer) 构建的开源协同办公工作空间。团队用类似 GitHub 仓库的方式管理 Sheet、Doc、Slide、Base、Board 和实时 HTML 页面。AI Agent 通过 MCP 或 `uvw` CLI 接入，在真实公式与文档引擎驱动的隔离 Worktree 中完成修改，并提交 Pull Request 供人工查看结构化差异后再合入。
+OfficeLab 是基于 [Univer](https://github.com/dream-num/univer) 构建的开源协同办公工作空间。团队用类似 GitHub 仓库的方式管理 Sheet、Doc、Slide、Base、Board 和实时 HTML 页面。AI Agent 通过 MCP 或 `officelab` CLI 接入，在真实公式与文档引擎驱动的隔离 Worktree 中完成修改，并提交 Pull Request 供人工查看结构化差异后再合入。
 
 ## Agent 协作闭环如何运转
 
 ```mermaid
 flowchart LR
-    Human(["人或 Issue"]) -->|"交办任务"| Agent["AI Agent (MCP 或 uvw CLI)"]
+    Human(["人或 Issue"]) -->|"交办任务"| Agent["AI Agent (MCP 或 officelab CLI)"]
     Agent -->|"1. 打开 Worktree PR"| WT["隔离 Worktree"]
     WT -->|"2. 执行 Facade API 并渲染"| Verify["读回数据与 PNG 或 PDF"]
     Verify -->|"3. 标记 Ready 或交接"| Review["并排结构化 Diff 审阅"]
@@ -119,35 +119,35 @@ Agent 不会静默覆盖正式文档。每次修改都会进入 Pull Request，�
 在 Claude Code、Codex、Cursor 或任意支持 Streamable HTTP 的 MCP 客户端中添加托管地址：
 
 ```text
-https://space.univer.ai/mcp
+https://officelab.univer.ai/mcp
 ```
 
 常用客户端的一行配置命令：
 
 ```bash
 # Claude Code
-claude mcp add --transport http univer-workspace https://space.univer.ai/mcp
+claude mcp add --transport http univer-workspace https://officelab.univer.ai/mcp
 
 # Codex
-codex mcp add univer-workspace --url https://space.univer.ai/mcp
+codex mcp add univer-workspace --url https://officelab.univer.ai/mcp
 ```
 
 在连接页登录你的账号完成授权，或点击 **Try without signing in** 启动免账号访客 Agent，待其完成文件创建后通过交接链接查看并认领。完整的 OAuth 与客户端授权说明见[AI Agent 登录机制](docs/agent-sign-in.zh-CN.md)。
 
-### 为终端 Agent 安装 `uvw` CLI
+### 为终端 Agent 安装 `officelab` CLI
 
 让终端里的 Coding Agent 直接操作仓库、Issue、Pull Request、公式计算、页面渲染与 Office 转换：
 
 ```bash
-npm install --global univer-workspace-cli@latest
-npx skills add dream-num/officelab --skill univer-workspace-cli -g
+npm install --global officelab-cli@latest
+npx skills add dream-num/officelab --skill officelab-cli -g
 ```
 
 使用浏览器确认码登录（Agent 不接触密码），或以访客 Agent 启动：
 
 ```bash
-uvw auth login          # 浏览器确认授权，访问你的仓库
-uvw auth guest          # 免账号临时空间，生成可认领的交接链接
+officelab auth login    # 浏览器确认授权，访问你的仓库
+officelab auth guest    # 免账号临时空间，生成可认领的交接链接
 ```
 
 ### 本地自托管运行
@@ -177,7 +177,7 @@ pnpm workspace:dev:web
 | 路径                             | 职责                                                               |
 | -------------------------------- | ------------------------------------------------------------------ |
 | `apps/workspace`                 | Web 应用、产品 HTTP API、协同服务与数据库迁移                      |
-| `apps/cli`                       | `univer-workspace-cli`（`uvw`）命令行程序及版本匹配的 Agent Skills |
+| `apps/cli`                       | `officelab-cli`（`officelab`）命令行程序及版本匹配的 Agent Skills  |
 | `apps/mcp`                       | Streamable HTTP MCP 网关、无头执行器池与 Chromium 渲染服务         |
 | `apps/metrics-api`               | 只读查询 Workspace 产品库与协同库的指标 API                        |
 | `packages/client-core`           | 共享 HTTP 客户端、认证协议与基于 Worker 的内容运行时               |

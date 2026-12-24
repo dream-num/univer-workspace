@@ -38,7 +38,7 @@ describe("Workspace application Commander adapters", () => {
     expect(startCliLogin).toHaveBeenCalledTimes(1);
     expect(JSON.parse(output)).toEqual({
       expiresAt: "2026-08-28T01:10:00.000Z",
-      nextCommand: "uvw auth login --complete",
+      nextCommand: "officelab auth login --complete",
       origin: "https://workspace.test",
       status: "authorization_required",
       userCode: "ABCD-EFGH",

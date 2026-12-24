@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../../server/src/db/sqlite/schema-version.js";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -58,7 +59,7 @@ export function verifyV11Migration(
       original.close();
       const migrated = open(filename);
       assert.deepEqual(rows(migrated.connection), before);
-      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, 37);
+      assert.equal(migrated.connection.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       // V12 adds NULL slug/number only; nothing is backfilled.
       assert.deepEqual(
         migrated.connection.prepare("SELECT slug FROM spaces").all().map((row) => row.slug),
@@ -99,7 +100,7 @@ export function verifyV11Migration(
       assert.equal(backup.prepare("PRAGMA integrity_check").get()?.integrity_check, "ok");
       backup.close();
       const restarted = open(filename);
-      assert.equal(restarted.connection.prepare("PRAGMA user_version").get()?.user_version, 37);
+      assert.equal(restarted.connection.prepare("PRAGMA user_version").get()?.user_version, CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION);
       restarted.close();
       assert.equal(backups().length, 1);
     }
@@ -110,7 +111,7 @@ export function verifyV11Migration(
       "PRAGMA foreign_keys = OFF; INSERT INTO spaces (id, type, name, owner_user_id, created_at, updated_at) VALUES ('orphan', 'team', 'Orphan', 'missing', 1, 1)",
     );
     broken.close();
-    assert.throws(() => open(filename), /V11 to V37 migration failed.*rolled back.*backup/);
+    assert.throws(() => open(filename), new RegExp(`V11 to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION} migration failed.*rolled back.*backup`));
     for (const name of [
       "rollback.sqlite",
       readdirSync(root).find((name) => name.startsWith("rollback.sqlite.v11-backup-"))!,

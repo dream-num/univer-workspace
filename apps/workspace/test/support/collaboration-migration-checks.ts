@@ -1,5 +1,6 @@
 import type { openSqliteCollaborationDatabase } from "../../server/src/integrations/univer/collaboration-database/sqlite/open.js";
 import assert from "node:assert/strict";
+import { CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION } from "../../server/src/db/sqlite/schema-version.js";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -295,7 +296,7 @@ export async function verifyCollaborationMigration(
     try {
       await assert.rejects(
         prepare(needsProduct.filename, createProductFactsReader(v6)),
-        /Prepare the product database to V37/,
+        new RegExp(`Prepare the product database to V${CURRENT_SQLITE_PRODUCT_SCHEMA_VERSION}`),
       );
     } finally {
       v6.close();
