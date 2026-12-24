@@ -179,6 +179,7 @@ pnpm workspace:dev:web
 | `apps/workspace`                 | Web 应用、产品 HTTP API、协同服务与数据库迁移                      |
 | `apps/cli`                       | `officelab-cli`（`officelab`）命令行程序及版本匹配的 Agent Skills  |
 | `apps/mcp`                       | Streamable HTTP MCP 网关、无头执行器池与 Chromium 渲染服务         |
+| `apps/metrics-api`               | 只读查询 Workspace 产品库与协同库的指标 API                        |
 | `packages/client-core`           | 共享 HTTP 客户端、认证协议与基于 Worker 的内容运行时               |
 | `packages/workspace-html-viewer` | 沙箱化 HTML View 宿主与实时表格数据绑定生命周期                    |
 

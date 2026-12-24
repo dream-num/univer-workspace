@@ -4,6 +4,7 @@ import { SQLiteHistoryDatabaseAdapter } from "@univerjs-pro/collaboration-histor
 import { SQLiteCommentDatabaseAdapter } from "@univerjs-pro/collaboration-comment-database-sqlite";
 import type { UnitCreationFactsReader } from "../../../../db/index.js";
 import type { CollaborationDatabase } from "../collaboration-database.js";
+import { ensureCollaborationMetricsIndexes } from "./migrations/ensure-metrics-indexes.js";
 import { prepareCollaborationDatabase } from "./migrations/prepare-collaboration-database.js";
 
 export async function openSqliteCollaborationDatabase(
@@ -21,6 +22,7 @@ export async function openSqliteCollaborationDatabase(
     resources.defer(() => history.dispose());
     const comment = new SQLiteCommentDatabaseAdapter({ filename });
     resources.defer(() => comment.dispose());
+    ensureCollaborationMetricsIndexes(filename);
     return { core, worktree, history, comment, close: () => resources.disposeAsync() };
   } catch (error) {
     await resources.disposeAsync();

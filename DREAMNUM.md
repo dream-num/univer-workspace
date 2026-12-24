@@ -69,6 +69,13 @@ Pro SDK dependencies, and artifact delivery retain their separately defined poli
   with HeaderField session affinity; the gateway finds the form through capability discovery.
   Contract: [MCP README](apps/mcp/README.md).
 
+- **Univer Workspace Metrics API** — the private read-only service under `apps/metrics-api`.
+  It serves `/metrics-api/...` queries over the Workspace product and collaboration databases for
+  daily human registrations, new document Resources, and new-user activation, and ships its own
+  Dockerfile. The `Deploy Workspace` workflow builds and pushes its
+  `colla-workspace-metrics-api` image. Contract:
+  [Metrics API README](apps/metrics-api/README.md).
+
 - **Univer Workspace Agent** — the local browser application for conversations, document references,
   and agent Worktree review, composed from published DSH packages. Each instance has
   one active account for its single operator; switching accounts applies to every open tab.

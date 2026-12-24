@@ -26,13 +26,21 @@ RUN NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}" pnpm --filter
 
 FROM ${BASE_IMAGE} AS runtime
 
+ARG PROXY_SSL=""
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 # The renderer role launches this Chromium. The Debian package is built for amd64 and arm64.
 # The CJK and Latin fonts keep Chinese and Latin text from rendering as boxes.
-RUN apt-get update \
+# The build proxy serves HTTPS; make apt trust the CA that the build stage already
+# received in the build context, without bypassing the proxy.
+COPY --from=build /app/patches /app/patches
+RUN if [ -n "${PROXY_SSL}" ] && [ -s "${PROXY_SSL}" ]; then \
+      printf 'Acquire::https::CaInfo "%s";\n' "${PROXY_SSL}" > /tmp/deps-apt.conf; \
+      export APT_CONFIG=/tmp/deps-apt.conf; \
+    fi \
+    && apt-get update \
     && apt-get install -y --no-install-recommends chromium fonts-noto-cjk fonts-liberation \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* /tmp/deps-apt.conf /app/patches
 ENV UNIVER_RENDER_BROWSER=/usr/bin/chromium
 ENV PORT=3000
 WORKDIR /app/univer-workspace-mcp

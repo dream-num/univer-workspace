@@ -41,9 +41,34 @@ export async function openPostgresCollaborationDatabase(
     }
     const comment = await PostgresCommentDatabaseAdapter.create({ pool });
     resources.defer(() => comment.dispose());
+    await ensureMetricsIndexes(pool);
     return { core, worktree, history, comment, close: () => resources.disposeAsync() };
   } catch (error) {
     await resources.disposeAsync();
     throw error;
+  }
+}
+
+// The SDK owns the collaboration tables. These indexes only accelerate the metrics service and are
+// recreated idempotently because SDK migrations may rebuild their tables.
+async function ensureMetricsIndexes(pool: Pool): Promise<void> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(
+      "SELECT pg_advisory_xact_lock(hashtext('univer-workspace-collaboration-indexes'), hashtext('collaboration'))",
+    );
+    await client.query(`
+CREATE INDEX IF NOT EXISTS collaboration_history_records_created_at
+  ON collaboration.history_records(created_at_ms);
+CREATE INDEX IF NOT EXISTS collaboration_worktree_changesets_created_at
+  ON collaboration.worktree_changesets(created_at_ms);
+`);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
   }
 }

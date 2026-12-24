@@ -1,4 +1,5 @@
 import { migrateV35ToV36 } from "./v35-to-v36/migrate.js";
+import { migrateV36ToV37 } from "./v36-to-v37/migrate.js";
 import { migrateV34ToV35 } from "./v34-to-v35/migrate.js";
 import { migrateV33ToV34 } from "./v33-to-v34/migrate.js";
 import { migrateV32ToV33 } from "./v32-to-v33/migrate.js";
@@ -179,6 +180,7 @@ const MIGRATION_STEPS: readonly ((database: DatabaseSync) => void)[] = [
   migrateV33ToV34,
   migrateV34ToV35,
   migrateV35ToV36,
+  migrateV36ToV37,
 ];
 
 /**
@@ -222,6 +224,7 @@ const VERSION_FINGERPRINTS: readonly ((database: DatabaseSync) => void)[] = [
   assertV34Fingerprint,
   assertV35Fingerprint,
   assertV36Fingerprint,
+  assertV37Fingerprint,
 ];
 
 export function assertCurrentProductFingerprint(database: DatabaseSync): void {
@@ -1039,4 +1042,14 @@ export function assertV36Fingerprint(database: DatabaseSync): void {
   assertColumns(database, "sign_in_codes", ["kind", "code_hash", "user_code_hash", "subject_user_id", "payload_json", "state", "grant_id", "created_at", "expires_at"], 36);
   if (!hasObject(database, "index", "sign_in_codes_expiry") || !hasObject(database, "index", "sign_in_codes_subject"))
     throw new Error("Product database V36 fingerprint mismatch (sign-in codes).");
+}
+
+export function assertV37Fingerprint(database: DatabaseSync): void {
+  assertV36Fingerprint(database);
+  if (
+    !["users_kind_created", "resources_created", "worktree_node_intents_created", "operations_kind_state_created"]
+      .every((name) => hasObject(database, "index", name))
+  ) {
+    throw new Error("Product database V37 fingerprint mismatch (metrics indexes).");
+  }
 }

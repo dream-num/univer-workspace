@@ -875,10 +875,10 @@ describe(`automatic product database migration to V${CURRENT_SQLITE_PRODUCT_SCHE
     const directory = temporaryDirectory();
     const filename = join(directory, "workspace.sqlite");
     const database = new DatabaseSync(filename);
-    database.exec("PRAGMA user_version = 37");
+    database.exec("PRAGMA user_version = 38");
     database.close();
     expect(() => openWorkspaceDatabase(filename)).toThrow(
-      /Unsupported product database version 37/
+      /Unsupported product database version 38/
     );
     expect(backups(directory)).toEqual([]);
   });
