@@ -256,3 +256,27 @@ describe("WorkspaceLayout header portal slots and lazy pages", () => {
     expect(resolveFrame(lastShellProps!)).toEqual({ kind: "home" });
   });
 });
+
+describe("WorkspaceLayout visitor branding", () => {
+  it("shows OfficeLab in the visitor header when headerTitle is omitted and keeps an explicit headerTitle", async () => {
+    client.setQueryData(sessionQueryKey, { authenticated: false });
+
+    await renderShell({ selectedSpaceId: "space-1" }, createElement("div", null, "Public space"));
+
+    expect(shellMounts).toBe(0);
+    const defaultHeader = container.querySelector("header");
+    expect(defaultHeader).not.toBeNull();
+    expect(defaultHeader?.textContent).toContain("OfficeLab");
+    expect(defaultHeader?.textContent).not.toContain("Univer Workspace");
+
+    await renderShell(
+      { selectedSpaceId: "space-1", headerTitle: "Quarterly Report" },
+      createElement("div", null, "Public document"),
+    );
+
+    const titledHeader = container.querySelector("header");
+    expect(titledHeader?.textContent).toContain("Quarterly Report");
+    expect(titledHeader?.textContent).not.toContain("OfficeLab");
+    expect(titledHeader?.textContent).not.toContain("Univer Workspace");
+  });
+});
