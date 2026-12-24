@@ -748,15 +748,13 @@ describe("Workspace content runtime owner", () => {
     expect(current.release).toHaveBeenCalledOnce();
   });
 
-  it("replaces a warm Sheet runtime that is behind the selected revision", async () => {
-    const behind = lease({ baseRevision: 8, unitData: { id: "stale formula values" } });
+  it("reuses a warm Sheet runtime that is behind the selected revision via pull", async () => {
+    const behind = lease({ baseRevision: 8, unitData: { id: "recalculated" } });
     behind.getState = lease().getState;
-    const reloaded = lease({ baseRevision: 8, unitData: { id: "recalculated" } });
     const acquire = vi
       .fn<UniverCollaborationRuntimePool<unknown>["acquire"]>()
       .mockResolvedValueOnce(lease())
-      .mockResolvedValueOnce(behind)
-      .mockResolvedValue(reloaded);
+      .mockResolvedValueOnce(behind);
     const runtime = createRuntime({ acquire });
     const observe = vi.fn();
 
@@ -764,10 +762,10 @@ describe("Workspace content runtime owner", () => {
     await expect(
       runtime.exportUnitData({ target: { ...target, revision: 8 }, observe }),
     ).resolves.toEqual({ id: "recalculated" });
-    expect(behind.invalidate).toHaveBeenCalledOnce();
-    expect(behind.pull).not.toHaveBeenCalled();
+    expect(behind.invalidate).not.toHaveBeenCalled();
+    expect(behind.pull).toHaveBeenCalledOnce();
     expect(observe).toHaveBeenCalledExactlyOnceWith({
-      coldStart: true,
+      coldStart: false,
       workerMs: expect.any(Number),
     });
   });

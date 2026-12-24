@@ -59,7 +59,7 @@ describe("editor integration assets", () => {
       "@univerjs/docs-ui/lib/index.css",
       "@univerjs-pro/chart-ui/lib/index.css",
       "@univerjs-pro/bases-ui/lib/index.css",
-      "../../workarounds/bases-dashboard-ui-styles.css",
+      "@univerjs-pro/bases-dashboard-ui/lib/index.css",
     ]);
     expectImportsInOrder(editorSources.slide, [
       "@univerjs/design/lib/index.css",
@@ -127,7 +127,7 @@ describe("editor integration assets", () => {
       "@univerjs/preset-sheets-table/lib/index.css",
       "@univerjs/preset-sheets-advanced/lib/index.css",
       "@univerjs-pro/bases-ui/lib/index.css",
-      "./workarounds/bases-dashboard-ui-styles.css",
+      "@univerjs-pro/bases-dashboard-ui/lib/index.css",
     ]);
     expect(embedProductRuntimeSource).toContain(
       'export { createEmbedProductRuntime } from "@univerjs/univer-workspace-editor-presets/embed-product-runtime";'

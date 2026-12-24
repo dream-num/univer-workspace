@@ -7,14 +7,12 @@ import { UnitAction } from "@univerjs/protocol";
 import { LOCALE_PACKS, localeKeyOf } from "./locales.ts";
 import { blockLocalEditingCommands, enforceSheetViewerReadOnlyPermissions } from "./readonly.ts";
 import { registerViewerRendering, ViewAssetIoOwner } from "./rendering.ts";
-import { installHistoryShapeFormulaCompatibility } from "./history-compatibility.ts";
 import { disposeViewerResources } from "./dispose.ts";
 
 
 /** The host supplies rendering; the shared viewer owns decoded Unit mounting. */
 export function comparisonUniverFactory(license: string): UnitComparisonUniverFactory {
   return async (options) => {
-    installHistoryShapeFormulaCompatibility();
     options.container.id ||= `uwh-comparison-${crypto.randomUUID()}`;
     const univer = new Univer({
       locale: options.locale,
