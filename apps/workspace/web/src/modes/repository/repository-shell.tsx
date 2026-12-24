@@ -7,6 +7,7 @@ import { spaceQueryOptions } from "../../features/spaces";
 import { useWorktreeChangeFeed } from "../../features/worktrees/worktree-change-feed";
 import { api } from "../../shared/api/client";
 import { apiError } from "../../shared/api/errors";
+import { BRAND } from "../../shared/brand";
 import { useI18n } from "../../shared/i18n";
 import { LoadingScreen, MenuItem } from "../../shared/ui";
 import {
@@ -19,7 +20,7 @@ import {
 } from "../../features/account";
 import { ModeSettings } from "../mode-settings";
 import type { WorkspaceShellProps } from "../shell.types";
-import { BRAND, OfficeLabMark } from "./brand";
+import { OfficeLabMark } from "./brand";
 import { spaceDisplayName } from "./space-name";
 import { resolveFrame } from "./shell/frame";
 import { TopBar } from "./shell/top-bar";

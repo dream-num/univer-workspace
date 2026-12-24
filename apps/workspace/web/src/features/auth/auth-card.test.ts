@@ -52,3 +52,11 @@ describe("AuthCard subtitle", () => {
     expect(renderAuthCard("/claim/abc")).toContain("Collaborative editing, permissions, and AI tasks in one workspace.");
   });
 });
+
+describe("AuthCard branding", () => {
+  it("renders OfficeLab in the sign-in heading", () => {
+    const container = document.createElement("div");
+    container.innerHTML = renderAuthCard();
+    expect(container.querySelector("h1")?.textContent?.trim()).toBe("OfficeLab");
+  });
+});
