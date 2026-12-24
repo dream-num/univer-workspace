@@ -780,7 +780,8 @@ The build includes Client Core and its runtime dependencies. Override `BASE_IMAG
 with `--build-arg` when needed. The default is `node:24-bookworm-slim`.
 As in the Workspace image, `HTTP_PROXY` is passed to `pnpm install`, `PROXY_SSL`
 sets `NODE_EXTRA_CA_CERTS` to a proxy CA certificate, and `NODE_MAX_OLD_SPACE_SIZE`
-(default `4096`) sizes the build heap.
+(default `4096`) sizes the build heap. The runtime `apt-get` install also trusts that
+certificate when the build proxy serves HTTPS.
 
 For Docker Desktop, start a development gateway against an existing Workspace server:
 
