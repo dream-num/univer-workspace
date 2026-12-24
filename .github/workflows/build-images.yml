@@ -1,0 +1,147 @@
+name: Build Workspace Images
+
+on:
+  workflow_call:
+    inputs:
+      runs_on:
+        description: "JSON array of runner labels"
+        type: string
+        required: false
+        default: '["ubuntu-latest"]'
+      registry:
+        description: "Target container registry host"
+        type: string
+        required: false
+        default: "univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com"
+      release_tag:
+        description: "Optional existing stable Workspace release tag in vX.Y.Z form"
+        type: string
+        required: false
+        default: ""
+      commit_sha:
+        description: "Optional 40-char commit SHA to check out when release_tag is empty (defaults to main)"
+        type: string
+        required: false
+        default: ""
+    outputs:
+      image_tag:
+        description: "Resolved image tag pushed to registry"
+        value: ${{ jobs.build-images.outputs.image_tag }}
+      commit_sha:
+        description: "Resolved 40-char commit SHA"
+        value: ${{ jobs.build-images.outputs.commit_sha }}
+
+permissions:
+  contents: read
+
+jobs:
+  build-images:
+    name: Build & Push Images
+    runs-on: ${{ fromJSON(inputs.runs_on) }}
+    timeout-minutes: 30
+    outputs:
+      image_tag: ${{ steps.source.outputs.image_tag }}
+      commit_sha: ${{ steps.source.outputs.commit_sha }}
+    steps:
+      - name: Validate requested ref
+        id: ref
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$RELEASE_TAG" ]]; then
+            if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+              echo "release_tag must use stable vX.Y.Z form" >&2
+              exit 1
+            fi
+            CHECKOUT_REF="refs/tags/$RELEASE_TAG"
+          elif [[ -n "$COMMIT_SHA" ]]; then
+            if [[ ! "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "commit_sha must be a 40-character lowercase hex SHA" >&2
+              exit 1
+            fi
+            CHECKOUT_REF="$COMMIT_SHA"
+          else
+            CHECKOUT_REF="main"
+          fi
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout dream-num/officelab
+        uses: actions/checkout@v7
+        with:
+          repository: dream-num/officelab
+          ref: ${{ steps.ref.outputs.checkout_ref }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Resolve and validate deployment source
+        id: source
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          if [[ -n "$RELEASE_TAG" || -n "$COMMIT_SHA" ]]; then
+            STATUS="$(curl -fsSL "https://api.github.com/repos/dream-num/officelab/compare/main...${HEAD_SHA}" | jq -r '.status')"
+            if [[ "$STATUS" != "behind" && "$STATUS" != "identical" ]]; then
+              echo "Target commit $HEAD_SHA must be contained in main (compare status: $STATUS)" >&2
+              exit 1
+            fi
+          fi
+          if [[ -n "$RELEASE_TAG" ]]; then
+            IMAGE_TAG="$RELEASE_TAG"
+          else
+            IMAGE_TAG="sha-$HEAD_SHA"
+          fi
+          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Login to container registry
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ inputs.registry }}
+          username: ${{ secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Set up Docker Buildx
+        id: buildx
+        uses: docker/setup-buildx-action@v4
+        with:
+          driver-opts: network=host
+
+      - name: Build and push colla-workspace image
+        uses: docker/build-push-action@v7
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          context: .
+          file: apps/workspace/Dockerfile
+          push: true
+          tags: ${{ inputs.registry }}/univer/colla-workspace:${{ steps.source.outputs.image_tag }}
+          cache-from: type=gha,scope=officelab-workspace
+          cache-to: type=gha,mode=max,scope=officelab-workspace
+
+      - name: Build and push colla-workspace-metrics-api image
+        uses: docker/build-push-action@v7
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          context: .
+          file: apps/metrics-api/Dockerfile
+          push: true
+          tags: ${{ inputs.registry }}/univer/colla-workspace-metrics-api:${{ steps.source.outputs.image_tag }}
+          cache-from: type=gha,scope=officelab-metrics-api
+          cache-to: type=gha,mode=max,scope=officelab-metrics-api
+
+      - name: Build and push colla-workspace-mcp image
+        uses: docker/build-push-action@v7
+        with:
+          builder: ${{ steps.buildx.outputs.name }}
+          context: .
+          file: apps/mcp/Dockerfile
+          push: true
+          tags: ${{ inputs.registry }}/univer/colla-workspace-mcp:${{ steps.source.outputs.image_tag }}
+          cache-from: type=gha,scope=officelab-mcp
+          cache-to: type=gha,mode=max,scope=officelab-mcp

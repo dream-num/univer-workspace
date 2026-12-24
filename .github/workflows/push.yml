@@ -33,6 +33,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           TARGET_ENV: ${{ inputs.environment }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          COMMIT_SHA: ${{ inputs.release_tag == '' && github.sha || '' }}
           DISPATCH_EVENT_TYPE: ${{ vars.DISPATCH_EVENT_TYPE }}
         run: |
           set -euo pipefail
@@ -43,8 +44,9 @@ jobs:
           PAYLOAD="$(jq -nc \
             --arg environment "$TARGET_ENV" \
             --arg release_tag "$RELEASE_TAG" \
+            --arg commit_sha "$COMMIT_SHA" \
             --arg dispatch_event_type "$DISPATCH_EVENT_TYPE" \
-            '{event_type: "deploy-officelab-cn", client_payload: {environment: $environment, release_tag: $release_tag, dispatch_event_type: $dispatch_event_type, deploy_k8s: true}}')"
+            '{event_type: "deploy-officelab-cn", client_payload: {environment: $environment, release_tag: $release_tag, commit_sha: $commit_sha, dispatch_event_type: $dispatch_event_type, deploy_k8s: true}}')"
           curl -fsSL \
             -X POST \
             -H "Accept: application/vnd.github+json" \
@@ -57,75 +59,12 @@ jobs:
   build-docker-image:
     name: BuildDockerImage
     if: ${{ inputs.environment == 'univer.ai' }}
-    runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
-    outputs:
-      image_tag: ${{ steps.release.outputs.image_tag }}
-    env:
-      GH_ACCESS_TOKEN: ${{ secrets.GH_TOKEN }}
-      CR: univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com
-      ACR_REGION: us-east-1
-      REGISTRY_USERNAME: ${{ secrets.REGISTRY_USERNAME }}
-      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-          ref: ${{ inputs.release_tag == '' && github.sha || format('refs/tags/{0}', inputs.release_tag) }}
-
-      - name: Resolve deployment source
-        id: release
-        shell: bash
-        env:
-          BASE_BRANCH: ${{ github.event.repository.default_branch }}
-          DISPATCH_SHA: ${{ github.sha }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          set -euo pipefail
-          if [[ -n "$RELEASE_TAG" ]]; then
-            if [[ ! "$RELEASE_TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-              echo "release_tag must use stable vX.Y.Z form" >&2
-              exit 1
-            fi
-            if [[ "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" != "$(git rev-parse HEAD)" ]]; then
-              echo "Checkout does not match release tag $RELEASE_TAG" >&2
-              exit 1
-            fi
-            if ! git merge-base --is-ancestor HEAD "refs/remotes/origin/$BASE_BRANCH"; then
-              echo "Release tag commit must be contained in origin/$BASE_BRANCH" >&2
-              exit 1
-            fi
-            IMAGE_TAG="$RELEASE_TAG"
-          else
-            IMAGE_TAG="sha-$DISPATCH_SHA"
-          fi
-          echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
-
-      - uses: ./.github/actions/setup
-        id: setup
-        with:
-          runner-name: github-runner
-          environment: ${{ inputs.environment }}
-
-      - name: Build and Push Image
-        env:
-          IMAGE_TAG: ${{ steps.release.outputs.image_tag }}
-          UNIVER_WORKSPACE_BROWSER_LICENSE: ${{ secrets.UNIVER_WORKSPACE_BROWSER_LICENSE }}
-        run: |
-          make push_image "IMAGE_TAG=$IMAGE_TAG" "CR=$CR"
-
-      - name: Build and Push Metrics API Image
-        env:
-          IMAGE_TAG: ${{ steps.release.outputs.image_tag }}
-        run: |
-          make push_image "IMAGE_TAG=$IMAGE_TAG" "CR=$CR" REPOSITORY=colla-workspace-metrics-api IMAGE_DIR=./apps/metrics-api
-
-      - name: Build and Push MCP Image
-        env:
-          IMAGE_TAG: ${{ steps.release.outputs.image_tag }}
-        run: |
-          make push_image "IMAGE_TAG=$IMAGE_TAG" "CR=$CR" REPOSITORY=colla-workspace-mcp IMAGE_DIR=./apps/mcp
+    uses: ./.github/workflows/build-images.yml
+    with:
+      registry: univer-acr-eastus-registry.us-east-1.cr.aliyuncs.com
+      release_tag: ${{ inputs.release_tag }}
+      commit_sha: ${{ inputs.release_tag == '' && github.sha || '' }}
+    secrets: inherit
 
   deploy-k8s:
     name: DeployK8s
