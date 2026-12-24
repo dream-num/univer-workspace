@@ -9,6 +9,7 @@ import { UniverCliIcon } from "@univerjs/icons";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../../shared/api/client";
 import { apiError, type ApiError } from "../../shared/api/errors";
+import { BRAND } from "../../shared/brand";
 import { useI18n } from "../../shared/i18n";
 import {
   Alert,
@@ -229,7 +230,7 @@ export function AuthCard(props: {
         />
         <div>
           <h1 className="m-0 text-xl font-bold tracking-tight">
-            Univer Workspace
+            {BRAND}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {t(

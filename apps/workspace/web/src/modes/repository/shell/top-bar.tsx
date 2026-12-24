@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { CircleDot, GitPullRequest, MessageCircle, Moon, Search, Sun } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { spaceQueryOptions } from "../../../features/spaces";
+import { BRAND } from "../../../shared/brand";
 import { useI18n } from "../../../shared/i18n";
 import { useTheme } from "../../../shared/theme";
 import { GitHubIcon } from "../../../shared/ui/icons";
@@ -10,7 +11,7 @@ import { Tooltip } from "../../../shared/ui/tooltip";
 import type { WorkspaceShellProps } from "../../shell.types";
 import { WorkspaceHeaderActionsSlot, WorkspaceHeaderContentSlot } from "../../workspace-shell-context";
 import { CurrentLink } from "../current-link";
-import { BRAND, OFFICELAB_GITHUB_URL, OfficeLabMark, UNIVER_SDK_URLS } from "../brand";
+import { OFFICELAB_GITHUB_URL, OfficeLabMark, UNIVER_SDK_URLS } from "../brand";
 import { spaceDisplayName } from "../space-name";
 import type { Frame } from "./frame";
 
