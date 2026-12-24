@@ -48,7 +48,6 @@ import {
   resolveViewerReadOnlyEnforcement,
   withReadOnlyPermissionLocale,
 } from "./readonly.ts";
-import { installHistoryShapeFormulaCompatibility } from "./history-compatibility.ts";
 import { ViewAssetIoOwner, registerViewerRendering } from "./rendering.ts";
 import { createSheetResourceRefDataProvider } from "./resource-ref.ts";
 import { buildViewerUrls } from "./proxy.ts";
@@ -56,10 +55,6 @@ import { comparisonUniverFactory, createComparisonUnit } from "./comparison.ts";
 import { loadComparison } from "../api/comparison-api.ts";
 import type { ViewerHandle, ViewerOptions } from "./contracts.ts";
 import { disposeViewerResources } from "./dispose.ts";
-
-// The history viewer creates a nested Univer composition. Install its formula
-// dependency compatibility before any runtime is constructed.
-installHistoryShapeFormulaCompatibility();
 
 /** Mount one trunk or editable Worktree Unit through the collaboration client. */
 export async function createViewerRuntime(opts: ViewerOptions): Promise<ViewerHandle> {

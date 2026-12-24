@@ -41,8 +41,7 @@ import "@univerjs/ui/lib/index.css";
 import "@univerjs/docs-ui/lib/index.css";
 import "@univerjs-pro/chart-ui/lib/index.css";
 import "@univerjs-pro/bases-ui/lib/index.css";
-// Workaround for @univerjs-pro/bases-dashboard-ui@1.7.0-alpha.1 missing lib/index.css.
-import "../../workarounds/bases-dashboard-ui-styles.css";
+import "@univerjs-pro/bases-dashboard-ui/lib/index.css";
 import "@univerjs/thread-comment-ui/lib/index.css";
 
 import {

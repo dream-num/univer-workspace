@@ -10,7 +10,6 @@ import {
   DocxCompatibilityMode,
   ExchangeError,
   ExchangeFormat,
-  FormulaCalculationMode,
   importBuffer,
   importBufferToSnapshot,
   type BufferImportOptions,
@@ -1147,9 +1146,6 @@ function exchangeImportOptions(
       ...(typeof sheet?.minSheetColumnCount === "number"
         ? { minSheetColumnCount: sheet.minSheetColumnCount }
         : {}),
-      ...(extname(filename).toLowerCase() === ".xlsx"
-        ? { formulaCalculation: FormulaCalculationMode.FORCED }
-        : {}),
     };
   }
   return {
@@ -1173,9 +1169,6 @@ function exchangeExportOptions(
     return {
       type: UniverInstanceType.UNIVER_SHEET,
       format,
-      // Recalculate formulas on export so dynamic array spill metadata/values and uncached
-      // formulas are written completely, and stay aligned with upstream collaboration snapshots.
-      formulaCalculation: FormulaCalculationMode.FORCED,
       ...(format === ExchangeFormat.XLSX
         ? {}
         : { csv: { worksheetId: requiredSelector(csv?.sheetId, "sheetId") } }),
@@ -1686,9 +1679,6 @@ function directOfficeImportOptions(
     ...base,
     unitId,
     ...(format === undefined ? {} : { format }),
-    ...(unitType === "sheet" && extension === ".xlsm"
-      ? { formulaCalculation: FormulaCalculationMode.FORCED }
-      : {}),
   } as BufferImportOptions;
 }
 
@@ -1731,14 +1721,12 @@ function directOfficeExportOptions(
       return {
         type: UniverInstanceType.UNIVER_SHEET,
         format,
-        formulaCalculation: FormulaCalculationMode.FORCED,
         csv: { worksheetId },
       } as ExportOptions;
     }
     return {
       type: UniverInstanceType.UNIVER_SHEET,
       format,
-      formulaCalculation: FormulaCalculationMode.FORCED,
     } as ExportOptions;
   }
   if (unitType === "base") {

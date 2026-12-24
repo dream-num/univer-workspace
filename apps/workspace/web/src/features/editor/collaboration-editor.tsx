@@ -82,7 +82,6 @@ import { isEditableDocSheetFocus } from "./editable-doc-sheet";
 import { withLiveSheetReferences } from "./live-sheet-references";
 import { createEmbedProductRuntime } from "./embed-product-runtime";
 import { subscribeWorkspaceCollaborators } from "./workarounds/collaboration-members";
-import { installHistoryShapeFormulaSdkWorkaround } from "./workarounds/history-shape-formula-model";
 import { loadUniverLicense } from "./features/univer-license";
 import {
   withWorkspaceSnapshotServerOverride,
@@ -95,8 +94,6 @@ import "@univerjs-pro/collaboration-client/facade";
 import "@univerjs-pro/embed/facade";
 import "@univerjs-pro/embed-ui/lib/index.css";
 import "@univerjs-pro/exchange-client/facade";
-
-installHistoryShapeFormulaSdkWorkaround();
 
 const CONTENT_PERMISSION_TYPES = [
   UnitObject.Worksheet, UnitObject.SelectRange,
