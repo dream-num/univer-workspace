@@ -186,7 +186,7 @@ SECURE_COOKIES=true
 
 例如，本地 API 改用 4020 端口时，从仓库根目录启动两个进程，分别在两个终端运行以下命令。
 
-未配置 `UNIVER_LICENSE` 凭据对且产品声明已签名时，服务端会向 License Derivatives 服务登记当前安装，将安装凭据保存在 `.data` 下，并在 `refreshAfter` 前自动续签共享 License。License 变化后，服务端会更新 Collaboration 和 Exchange，浏览器则在创建编辑器前从 `GET /api/univer-license` 获取当前 License。产品声明为空或服务不可达时，继续使用内置 License 作为兜底。衍生品 License 覆盖 `*.localhost` 和 `127.0.0.1`；部署在其他域名时仍需单独配置许可证。
+未配置 `UNIVER_LICENSE` 凭据对且产品声明已签名时，服务端会向 License Derivatives 服务登记当前安装，将安装凭据保存在 `.data` 下，并在 `refreshAfter` 前自动续签共享 License。License 变化后，服务端会更新 Collaboration 和 Exchange，浏览器则在创建编辑器前从 `GET /api/univer-license` 获取当前 License。产品声明为空或服务不可达时，继续使用内置 License 作为兜底。衍生品 License 覆盖 `*.localhost` 和 `127.0.0.1`；部署在其他域名时仍需单独配置许可证。条款见 [Univer Office SDK 指定产品免费许可证](https://univer.ai/legal/free-license-designated-products/)。
 
 ```bash
 PORT=4020 pnpm workspace:dev:server
