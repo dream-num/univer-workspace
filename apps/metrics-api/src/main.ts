@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { pino } from "pino";
 import { createMetricsApplication } from "./app.js";
 import { loadConfig } from "./config.js";
+import { checkMetricsStoreConnection } from "./startup.js";
 import { openMetricsStore } from "./store.js";
 
 async function main(): Promise<void> {
@@ -13,7 +14,7 @@ async function main(): Promise<void> {
     },
   });
   try {
-    await store.check();
+    await checkMetricsStoreConnection(store, logger);
     const app = createMetricsApplication({
       store,
       logger,
