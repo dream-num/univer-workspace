@@ -1,0 +1,21 @@
+/.github/                               @dream-num/engineering
+/CODE_REVIEW.md                         @dream-num/engineering
+/AGENTS.md                              @dream-num/engineering
+**/AGENTS.md                            @dream-num/engineering
+/scripts/verify.mjs                     @dream-num/engineering
+/scripts/pr-guard.mjs                   @dream-num/engineering
+/scripts/ci-docs-only.mjs               @dream-num/engineering
+/scripts/ai-review/                     @dream-num/engineering
+/scripts/check-agents-md.mjs            @dream-num/engineering
+/scripts/update-sdk-dependencies.mjs    @dream-num/engineering
+/scripts/update-univer-license.mjs      @dream-num/engineering
+/pnpm-workspace.yaml                    @dream-num/engineering
+/tsconfig.base.json                     @dream-num/engineering
+
+/apps/workspace/                        @dream-num/engineering
+/apps/mcp/                              @dream-num/engineering
+/apps/metrics-api/                      @dream-num/engineering
+/apps/agent/                            @dream-num/engineering
+/apps/space-plugin/                     @dream-num/engineering
+/packages/client-core/                  @dream-num/engineering
+/packages/dsh-univer-workspace-plugin/  @dream-num/engineering
