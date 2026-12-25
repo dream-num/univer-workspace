@@ -7,7 +7,10 @@ import { UniverBoardsChartPlugin } from "@univerjs-pro/boards-chart";
 import { UniverBoardsChartUIPlugin } from "@univerjs-pro/boards-chart-ui";
 import UniverBoardsChartUIEnUS from "@univerjs-pro/boards-chart-ui/locale/en-US";
 import UniverBoardsChartUIZhCN from "@univerjs-pro/boards-chart-ui/locale/zh-CN";
+import BoardsExchangeClientEnUS from "@univerjs-pro/boards-exchange-client/locale/en-US";
+import BoardsExchangeClientZhCN from "@univerjs-pro/boards-exchange-client/locale/zh-CN";
 import { UniverBoardsHistoryUIPlugin } from "@univerjs-pro/boards-history-ui";
+import { UniverBoardsLatexUIPlugin } from "@univerjs-pro/boards-latex-ui";
 import BoardsHistoryUIEnUS from "@univerjs-pro/boards-history-ui/locale/en-US";
 import BoardsHistoryUIZhCN from "@univerjs-pro/boards-history-ui/locale/zh-CN";
 import { UniverBoardsMindPlugin } from "@univerjs-pro/boards-mind";
@@ -80,6 +83,7 @@ export const boardEditorLocales: Readonly<
     UniverShapeEditorUIZhCN,
     UniverBoardsUIZhCN,
     UniverBoardsChartUIZhCN,
+    BoardsExchangeClientZhCN,
     UniverBoardsMindUIZhCN,
     UniverBoardsPrintZhCN,
     UniverBoardsTableUIZhCN,
@@ -98,6 +102,7 @@ export const boardEditorLocales: Readonly<
     UniverShapeEditorUIEnUS,
     UniverBoardsUIEnUS,
     UniverBoardsChartUIEnUS,
+    BoardsExchangeClientEnUS,
     UniverBoardsMindUIEnUS,
     UniverBoardsPrintEnUS,
     UniverBoardsTableUIEnUS,
@@ -138,6 +143,7 @@ export function createBoardEditorPresets(container: HTMLElement): IPreset[] {
         UniverInkPlugin,
         UniverInkUIPlugin,
         UniverBoardsUIPlugin,
+        UniverBoardsLatexUIPlugin,
         UniverBoardsChartPlugin,
         UniverBoardsChartUIPlugin,
         UniverBoardsMindPlugin,
@@ -183,6 +189,7 @@ export function createBoardComparisonPresets(
         UniverInkPlugin,
         UniverInkUIPlugin,
         UniverBoardsUIPlugin,
+        UniverBoardsLatexUIPlugin,
         UniverBoardsChartPlugin,
         UniverBoardsChartUIPlugin,
         UniverBoardsMindPlugin,

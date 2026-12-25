@@ -129,6 +129,44 @@ export class WorkspaceImportExportService extends Disposable {
     return unitId;
   }
 
+  /** Append a PDF file's pages to the end of the currently active PDF Unit. */
+  async appendFile(): Promise<boolean> {
+    if (!this.dependencies.exchange.appendFile) return false;
+    if (this.selectingFile || this.uploadInProgress()) {
+      this.showMessage(MessageType.Warning, "uploading");
+      return false;
+    }
+    const { definition } = this.dependencies;
+    let file: File | undefined;
+    this.selectingFile = true;
+    try {
+      file = await this.dependencies.pickFile(
+        definition.importExtensions.map((extension) => `.${extension}`).join(",")
+      );
+    } finally {
+      this.selectingFile = false;
+    }
+    if (!file) return false;
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    if (!extension || !definition.importExtensions.includes(extension)) {
+      this.showMessage(MessageType.Error, "fileTypeError", file.name);
+      return false;
+    }
+    this.showMessage(MessageType.Info, "uploading");
+    let appended = false;
+    try {
+      appended = await this.dependencies.exchange.appendFile(file);
+    } catch {
+      appended = false;
+    }
+    if (!appended) {
+      this.showMessage(MessageType.Error, "appendPdfFailed");
+      return false;
+    }
+    this.showMessage(MessageType.Success, "uploadSuccess");
+    return true;
+  }
+
   async retryImport(): Promise<string | undefined> {
     return this.canRetryImport ? this.importFile() : undefined;
   }

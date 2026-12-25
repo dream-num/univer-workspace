@@ -4,6 +4,9 @@ import ChartUIEnUS from "@univerjs-pro/chart-ui/locale/en-US";
 import ChartUIZhCN from "@univerjs-pro/chart-ui/locale/zh-CN";
 import EngineChartEnUS from "@univerjs-pro/engine-chart/locale/en-US";
 import EngineChartZhCN from "@univerjs-pro/engine-chart/locale/zh-CN";
+import { UniverSheetsFilterViewUIPlugin } from "@univerjs-pro/sheets-filter-view-ui";
+import SheetsFilterViewUIEnUS from "@univerjs-pro/sheets-filter-view-ui/locale/en-US";
+import SheetsFilterViewUIZhCN from "@univerjs-pro/sheets-filter-view-ui/locale/zh-CN";
 import { UniverSheetsAdvancedPreset } from "@univerjs/preset-sheets-advanced";
 import UniverPresetSheetsAdvancedEnUS from "@univerjs/preset-sheets-advanced/locales/en-US";
 import UniverPresetSheetsAdvancedZhCN from "@univerjs/preset-sheets-advanced/locales/zh-CN";
@@ -58,6 +61,7 @@ export const sheetEditorLocales: Readonly<
     UniverPresetSheetsConditionalFormattingZhCN,
     UniverPresetSheetsDataValidationZhCN,
     UniverPresetSheetsFilterZhCN,
+    SheetsFilterViewUIZhCN,
     UniverPresetSheetsFindReplaceZhCN,
     UniverPresetSheetsHyperLinkZhCN,
     UniverPresetSheetsNoteZhCN,
@@ -75,6 +79,7 @@ export const sheetEditorLocales: Readonly<
     UniverPresetSheetsConditionalFormattingEnUS,
     UniverPresetSheetsDataValidationEnUS,
     UniverPresetSheetsFilterEnUS,
+    SheetsFilterViewUIEnUS,
     UniverPresetSheetsFindReplaceEnUS,
     UniverPresetSheetsHyperLinkEnUS,
     UniverPresetSheetsNoteEnUS,
@@ -133,6 +138,9 @@ export function createSheetEditorPresets({
     UniverSheetsFilterPreset({
       enableSyncSwitch: true,
     }),
+    ...(hideWorkbenchChrome
+      ? []
+      : [{ plugins: [UniverSheetsFilterViewUIPlugin] }]),
     UniverSheetsHyperLinkPreset(),
     UniverSheetsDataValidationPreset(),
     UniverSheetsFindReplacePreset(),

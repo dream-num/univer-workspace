@@ -35,6 +35,7 @@ import {
   type ICollaborationEditorDefinition,
 } from "../../collaboration-editor";
 import { createWorkspaceImportExportFeature } from "../../features/import-export";
+import thumbnailWorkerURL from "./pdf-worker?worker&url";
 
 export type PdfEditorProps = CollaborationEditorProps;
 
@@ -59,10 +60,10 @@ export const pdfEditorLocales: Readonly<
 
 /**
  * PDF editor composition, modeled on univer-pro examples/src/pdfs/collaboration.
- * Docs UI provides the text editing surface the PDF editor embeds; the SDK's
- * page-thumbnail worker entry is not part of the published 1.3.1 package, so
- * thumbnails render on the main thread. PDF file import/export goes through
- * the Workspace exchange feature and the server's PDF conversion adapter.
+ * Docs UI provides the text editing surface the PDF editor embeds, and page
+ * thumbnails render in a dedicated Web Worker. PDF file import, append, and
+ * export go through the Workspace exchange feature and the server's PDF
+ * conversion adapter.
  */
 export function createPdfPresets(
   container: HTMLElement,
@@ -86,7 +87,7 @@ export function createPdfPresets(
         UniverDocsPlugin,
         [UniverDocsUIPlugin, { footer: false }],
         UniverPdfsPlugin,
-        UniverPdfsUIPlugin,
+        [UniverPdfsUIPlugin, { thumbnailWorkerURL }],
       ],
     },
   ];

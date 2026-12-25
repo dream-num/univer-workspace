@@ -1,4 +1,8 @@
 import { BASE_TOOLBAR_EXTRA_ACTIONS } from "@univerjs-pro/bases-ui";
+import {
+  BoardSettingsMenuContributionSubmenu,
+  IBoardSettingsMenuContributionService,
+} from "@univerjs-pro/boards-ui";
 import { ExchangeFormat, IExchangeService } from "@univerjs-pro/exchange-client";
 import {
   CommandType,
@@ -12,7 +16,7 @@ import {
   type ICommand,
   type IDisposable,
 } from "@univerjs/core";
-import { DirectExportIcon, ExportIcon, FolderIcon } from "@univerjs/icons";
+import { AddNoteIcon, DirectExportIcon, ExportIcon, FolderIcon } from "@univerjs/icons";
 import {
   BuiltInUIPart,
   ComponentManager,
@@ -108,7 +112,7 @@ export function createWorkspaceImportExportPlugin(definition: WorkspaceExchangeD
       }
       // Workspace's @univerjs/icons release is typed against another React
       // types copy than @univerjs/ui; the components are the same at runtime.
-      const icons = { DirectExportIcon, ExportIcon, FolderIcon } as unknown as Parameters<
+      const icons = { AddNoteIcon, DirectExportIcon, ExportIcon, FolderIcon } as unknown as Parameters<
         IconManager["register"]
       >[0];
       this.disposeWithMe(injector.get(IconManager).register(icons));
@@ -122,6 +126,24 @@ export function createWorkspaceImportExportPlugin(definition: WorkspaceExchangeD
       );
       if (definition.placement.kind === "ribbon") {
         injector.get(IMenuManagerService).mergeMenu(this.menuSchema(definition.placement.order));
+      } else if (definition.placement.kind === "board-settings") {
+        if (injector.has(IBoardSettingsMenuContributionService)) {
+          this.disposeWithMe(
+            injector.get(IBoardSettingsMenuContributionService).register({
+              id: `${definition.namespace}.settings.export-pptx`,
+              icon: ExportIcon as unknown as Parameters<
+                IBoardSettingsMenuContributionService["register"]
+              >[0]["icon"],
+              label: () => localeService.t(importExportKey("saveAsPptx")),
+              order: 400,
+              group: "output",
+              submenu: BoardSettingsMenuContributionSubmenu.SaveAs,
+              onClick: async (commands) => {
+                await commands.executeCommand(ids.exportUnit);
+              },
+            })
+          );
+        }
       } else {
         const commandService = injector.get(ICommandService);
         const ToolbarActions = () => (
@@ -192,7 +214,15 @@ export function createWorkspaceImportExportPlugin(definition: WorkspaceExchangeD
           return true;
         },
       };
-      return multipleFormats ? [importUnit, exportUnit, exportByFormat] : [importUnit, exportUnit];
+      const appendUnit: ICommand = {
+        id: ids.appendUnit,
+        type: CommandType.OPERATION,
+        handler: async () => service.appendFile(),
+      };
+      const commands: ICommand[] = [importUnit, exportUnit];
+      if (definition.supportsAppend) commands.push(appendUnit);
+      if (multipleFormats) commands.push(exportByFormat);
+      return commands;
     }
 
     private menuSchema(order: number): MenuSchemaType {
@@ -218,8 +248,21 @@ export function createWorkspaceImportExportPlugin(definition: WorkspaceExchangeD
                 icon: "FolderIcon",
               }),
             },
+            ...(definition.supportsAppend
+              ? {
+                  [ids.appendUnit]: {
+                    order: 1,
+                    menuItemFactory: () => ({
+                      id: ids.appendUnit,
+                      type: MenuItemType.BUTTON,
+                      title: importExportKey("appendPdf"),
+                      icon: "AddNoteIcon",
+                    }),
+                  },
+                }
+              : {}),
             [ids.exportUnit]: {
-              order: 1,
+              order: definition.supportsAppend ? 2 : 1,
               menuItemFactory: () => ({
                 id: ids.exportUnit,
                 type: MenuItemType.BUTTON,

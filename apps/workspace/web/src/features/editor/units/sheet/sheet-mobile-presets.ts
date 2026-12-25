@@ -38,6 +38,7 @@ import { UniverChartMobileUIPlugin } from "@univerjs-pro/chart-ui";
 import { UniverProFormulaEnginePlugin } from "@univerjs-pro/engine-formula";
 import { UniverSheetsChartPlugin } from "@univerjs-pro/sheets-chart";
 import { UniverSheetsChartMobileUIPlugin } from "@univerjs-pro/sheets-chart-ui";
+import { UniverSheetsFilterViewMobileUIPlugin } from "@univerjs-pro/sheets-filter-view-ui";
 import { UniverSheetsOutlinePlugin } from "@univerjs-pro/sheets-outline";
 import { UniverSheetsOutlineMobileUIPlugin } from "@univerjs-pro/sheets-outline-ui";
 import { UniverSheetsPivotTablePlugin } from "@univerjs-pro/sheets-pivot";
@@ -92,6 +93,7 @@ export function createSheetMobilePresets({
           { enableSyncSwitch: true },
         ],
         UniverSheetsFilterMobileUIPlugin,
+        UniverSheetsFilterViewMobileUIPlugin,
         UniverSheetsHyperLinkPlugin,
         UniverSheetsHyperLinkMobileUIPlugin,
         UniverDataValidationPlugin,

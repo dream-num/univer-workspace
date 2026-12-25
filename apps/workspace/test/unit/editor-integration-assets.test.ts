@@ -259,6 +259,7 @@ describe("editor integration assets", () => {
       ["doc", "UniverDocsExchangeClientPlugin"],
       ["slide", "UniverSlidesExchangeClientPlugin"],
       ["base", "UniverBasesExchangeClientPlugin"],
+      ["board", "UniverBoardsExchangeClientPlugin"],
     ] as const) {
       expect(editorSources[product]).toContain(
         `exchangeFeaturePlugins: () => [\n    ${plugin},\n    createWorkspaceImportExportFeature("${product}", { mobile: false }),\n  ]`
@@ -270,7 +271,6 @@ describe("editor integration assets", () => {
     expect(editorSources.slide).toContain(
       "printFeaturePlugins: () => [UniverSlidesPrintPlugin]"
     );
-    expect(editorSources.board).toContain("exchangeEnabled: false");
     expect(editorSources.board).toContain(
       "printFeaturePlugins: () => [UniverBoardsPrintPlugin]"
     );

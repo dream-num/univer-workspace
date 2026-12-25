@@ -19,6 +19,7 @@ describe("Workspace Sheet presets", () => {
       { UniverSheetsDataValidationPreset },
       { UniverSheetsDrawingPreset },
       { UniverSheetsFilterPreset },
+      { UniverSheetsFilterViewUIPlugin },
       { UniverSheetsFindReplacePreset },
       { UniverSheetsHyperLinkPreset },
       { UniverSheetsNotePreset },
@@ -38,6 +39,7 @@ describe("Workspace Sheet presets", () => {
       import("@univerjs/preset-sheets-data-validation"),
       import("@univerjs/preset-sheets-drawing"),
       import("@univerjs/preset-sheets-filter"),
+      import("@univerjs-pro/sheets-filter-view-ui"),
       import("@univerjs/preset-sheets-find-replace"),
       import("@univerjs/preset-sheets-hyper-link"),
       import("@univerjs/preset-sheets-note"),
@@ -69,6 +71,7 @@ describe("Workspace Sheet presets", () => {
       UniverSheetsFilterPreset({
         enableSyncSwitch: true,
       }),
+      { plugins: [UniverSheetsFilterViewUIPlugin] },
       UniverSheetsHyperLinkPreset(),
       UniverSheetsDataValidationPreset(),
       UniverSheetsFindReplacePreset(),

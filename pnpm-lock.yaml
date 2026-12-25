@@ -734,12 +734,18 @@ importers:
       '@univerjs-pro/boards-chart-ui':
         specifier: 1.7.0
         version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/boards-exchange-client':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/boards-history':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/boards-history-ui':
         specifier: 1.7.0
         version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/boards-latex-ui':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/boards-mind':
         specifier: 1.7.0
         version: 1.7.0(react@19.2.8)(rxjs@7.8.2)
@@ -968,6 +974,9 @@ importers:
       '@univerjs-pro/sheets-exchange-client':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/sheets-filter-view-ui':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/sheets-history':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2)
@@ -2268,9 +2277,15 @@ importers:
       '@univerjs-pro/boards-chart-ui':
         specifier: 1.7.0
         version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/boards-exchange-client':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/boards-history-ui':
         specifier: 1.7.0
         version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/boards-latex-ui':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/boards-mind':
         specifier: 1.7.0
         version: 1.7.0(react@19.2.8)(rxjs@7.8.2)
@@ -2385,6 +2400,9 @@ importers:
       '@univerjs-pro/sheets-chart':
         specifier: 1.7.0
         version: 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/sheets-filter-view-ui':
+        specifier: 1.7.0
+        version: 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
       '@univerjs-pro/sheets-outline':
         specifier: 1.7.0
         version: 1.7.0(react@19.2.8)(rxjs@7.8.2)
@@ -5814,6 +5832,12 @@ packages:
     peerDependencies:
       rxjs: '>=7.0.0'
 
+  '@univerjs-pro/boards-exchange-client@1.7.0':
+    resolution: {integrity: sha512-aUkFzOD8XJQ3N5Cv4vMMBcm6Jkt6X6w4zZEsekrqt1gjv7Ir5V/BrdC1dRrbQWYrnjUTbsMm6pdL1OSH9Pbe+w==}
+    peerDependencies:
+      react: ^16.9.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
+      rxjs: '>=7.0.0'
+
   '@univerjs-pro/boards-history-ui@1.7.0':
     resolution: {integrity: sha512-4DquOVsfR4Odv4K0UI6crFGRDsEL5TiQga90qhaEYpN77XN32FNTZrjSpmYywJncRIMtKFu2xpyy9s/fk/nHRA==}
     peerDependencies:
@@ -6420,6 +6444,12 @@ packages:
 
   '@univerjs-pro/sheets-exchange-client@1.7.0':
     resolution: {integrity: sha512-2U2i/48YFCOqPji7hmlBuvyvMf8idXVdpUY+kNuKXWxm7W6UnToMLQ/ieAstfEgNbWLuw6p7KUMTX0UApAQU6w==}
+
+  '@univerjs-pro/sheets-filter-view-ui@1.7.0':
+    resolution: {integrity: sha512-tgMLIv5a6BtJNOGHhjOlCnkBAdpewxqekGrLDL/N6mkeUk6W59+YaBI6ll+a7mPsBsHccI9MMVki9y91pBWwZQ==}
+    peerDependencies:
+      react: ^16.9.0 || ^17.0.0 || ^18.0.0 || ^19.0.0 || ^19.0.0-rc
+      rxjs: '>=7.0.0'
 
   '@univerjs-pro/sheets-filter-view@1.7.0':
     resolution: {integrity: sha512-YKJlRHhOa6j0ZoOFMXbXs6Hxb6IAzS11ZrerC0GjzgWEdh/KmGUyyVQ65/wwrk132hSTpmVHVCzyICtFKWTLrw==}
@@ -15025,6 +15055,26 @@ snapshots:
     transitivePeerDependencies:
       - react
 
+  '@univerjs-pro/boards-exchange-client@1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)':
+    dependencies:
+      '@univerjs-pro/boards': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/boards-ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/collaboration': 1.7.0(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/exchange-client': 1.7.0(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/license': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/core': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/design': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@univerjs/engine-render': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/icons': 1.53.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@univerjs/ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      react: 19.2.8
+      rxjs: 7.8.2
+    transitivePeerDependencies:
+      - '@types/react'
+      - '@types/react-dom'
+      - '@univerjs-pro/resources'
+      - react-dom
+
   '@univerjs-pro/boards-history-ui@1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(@univerjs-pro/resources@1.7.0(react@19.2.8)(rxjs@7.8.2))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)':
     dependencies:
       '@univerjs-pro/boards': 1.7.0(react@19.2.8)(rxjs@7.8.2)
@@ -18841,6 +18891,31 @@ snapshots:
       - react
       - react-dom
       - rxjs
+
+  '@univerjs-pro/sheets-filter-view-ui@1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)':
+    dependencies:
+      '@univerjs-pro/collaboration-client': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/license': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs-pro/sheets-filter-view': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/core': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/design': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@univerjs/engine-formula': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/engine-render': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/icons': 1.53.0(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@univerjs/sheets': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-filter': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-filter-ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-sort': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-table': 1.7.0(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-table-ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/sheets-ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      '@univerjs/ui': 1.7.0(@types/react-dom@19.2.4(@types/react@19.2.18))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(rxjs@7.8.2)
+      react: 19.2.8
+      rxjs: 7.8.2
+    transitivePeerDependencies:
+      - '@types/react'
+      - '@types/react-dom'
+      - react-dom
 
   '@univerjs-pro/sheets-filter-view@1.7.0(react@18.3.1)(rxjs@7.8.2)':
     dependencies:
