@@ -12,5 +12,6 @@ coverage/
 skills-lock.json
 .gstack/
 .verification/
+.review-metrics/
 AGENTS.override.md
 .env
