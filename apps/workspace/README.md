@@ -375,7 +375,9 @@ manifest from the release pipeline, the server enrolls this installation with th
 Derivatives service and refreshes the shared development license automatically; the bundled
 development license remains a fallback. Set `UNIVER_DERIVATIVE_LICENSE_ENABLED=false` to disable
 this behavior. For your own domain, get a license that covers the hostname people will use to open
-Workspace. For plans and purchasing, see [Univer pricing](https://univer.ai/pricing/).
+Workspace. For plans and purchasing, see [Univer pricing](https://univer.ai/pricing/). For the free
+license terms for designated products, including OfficeLab, see [Univer Office SDK Free License for
+Designated Products](https://univer.ai/legal/free-license-designated-products/).
 
 If you have your own license, set the `VITE_UNIVER_LICENSE` environment variable in your shell to the contents of `license.txt`. Run the following command from the repository root to pass the license to the frontend build with `--build-arg`.
 

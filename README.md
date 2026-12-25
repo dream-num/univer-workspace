@@ -196,4 +196,4 @@ Join [Discord](https://discord.gg/z3NKNT6D2f), and follow [X](https://twitter.co
 
 ## License
 
-OfficeLab source code is licensed under [Apache-2.0](LICENSE).
+OfficeLab source code is licensed under [Apache-2.0](LICENSE). The proprietary Univer Office SDK components it embeds are covered by the [Univer Office SDK Free License for Designated Products](https://univer.ai/legal/free-license-designated-products/).

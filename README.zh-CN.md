@@ -200,4 +200,4 @@ pnpm workspace:dev:web
 
 ## 许可证
 
-OfficeLab 源码基于 [Apache-2.0](LICENSE) 协议开源。
+OfficeLab 源码基于 [Apache-2.0](LICENSE) 协议开源。OfficeLab 内嵌的 Univer Office SDK 专有组件适用 [Univer Office SDK 指定产品免费许可证](https://univer.ai/legal/free-license-designated-products/)。

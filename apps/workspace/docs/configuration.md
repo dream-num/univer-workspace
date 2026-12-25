@@ -196,7 +196,8 @@ installation with the License Derivatives service, persists the installation cre
 License to Collaboration and Exchange when it changes, and the browser loads the current License
 from `GET /api/univer-license` before creating editors. The bundled License remains available as a
 fallback when the manifest is empty or the service is unreachable. Derivative Licenses cover
-`*.localhost` and `127.0.0.1`; a deployment on another hostname still needs its own license.
+`*.localhost` and `127.0.0.1`; a deployment on another hostname still needs its own license. The
+terms are in the [Univer Office SDK Free License for Designated Products](https://univer.ai/legal/free-license-designated-products/).
 
 ```bash
 PORT=4020 pnpm workspace:dev:server
