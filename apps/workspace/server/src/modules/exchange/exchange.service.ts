@@ -57,7 +57,7 @@ import {
 export const MAX_EXCHANGE_FILE_BYTES = 50 * 1024 * 1024;
 const ARTIFACT_TTL_MS = 2 * 60 * 60 * 1000;
 const OK = { code: ErrorCode.OK, message: "" } as const;
-type ExchangeUnitType = Exclude<UnitType, "board">;
+type ExchangeUnitType = UnitType;
 
 interface ExchangeArtifact {
   readonly id: string;
@@ -1085,6 +1085,8 @@ function instanceTypeOf(unitType: ExchangeUnitType): UniverInstanceType {
       return UniverInstanceType.UNIVER_SLIDE;
     case "base":
       return UniverInstanceType.UNIVER_BASE;
+    case "board":
+      return UniverInstanceType.UNIVER_BOARD;
     case "pdf":
       return UniverInstanceType.UNIVER_PDF;
   }
@@ -1100,6 +1102,9 @@ function exchangeImportOptions(
   const base = optionalRecord(options?.base);
   const baseXlsx = optionalRecord(base?.xlsx);
   const doc = optionalRecord(options?.doc);
+  if (unitType === "board") {
+    throw invalidInput("Board Units do not support file import.", "type");
+  }
   if (unitType === "base") {
     return {
       type: UniverInstanceType.UNIVER_BASE,
@@ -1210,6 +1215,12 @@ function exchangeExportOptions(
     return {
       type: UniverInstanceType.UNIVER_PDF,
       format: ExchangeFormat.PDF,
+    };
+  }
+  if (unitType === "board") {
+    return {
+      type: UniverInstanceType.UNIVER_BOARD,
+      format: ExchangeFormat.PPTX,
     };
   }
   return {
@@ -1334,6 +1345,8 @@ function unitTypeFromProtocol(value: unknown): ExchangeUnitType {
       return "slide";
     case UniverType.UNIVER_BASE:
       return "base";
+    case UniverType.UNIVER_BOARD:
+      return "board";
     case UniverType.UNIVER_PDF:
       return "pdf";
     default:
@@ -1375,7 +1388,7 @@ function validExportFormat(
         format as ExchangeFormat
       )) ||
     (unitType === "doc" && format === ExchangeFormat.DOCX) ||
-    (unitType === "slide" && format === ExchangeFormat.PPTX) ||
+    ((unitType === "slide" || unitType === "board") && format === ExchangeFormat.PPTX) ||
     (unitType === "pdf" && format === ExchangeFormat.PDF);
   if (!compatible) {
     throw invalidInput(
@@ -1388,7 +1401,7 @@ function validExportFormat(
 
 function defaultFormat(unitType: ExchangeUnitType): ExchangeFormat {
   if (unitType === "doc") return ExchangeFormat.DOCX;
-  if (unitType === "slide") return ExchangeFormat.PPTX;
+  if (unitType === "slide" || unitType === "board") return ExchangeFormat.PPTX;
   if (unitType === "pdf") return ExchangeFormat.PDF;
   return ExchangeFormat.XLSX;
 }

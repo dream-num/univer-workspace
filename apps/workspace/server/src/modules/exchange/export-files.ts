@@ -4,6 +4,7 @@ import {
   transformSnapshotToWorkbookData,
 } from "@univerjs-pro/collaboration";
 import {
+  exportSnapshotToBuffer,
   exportToBuffer,
   type ExportOptions,
   type IExportFileRef,
@@ -131,8 +132,9 @@ export async function exportWorkspaceSnapshot(
       );
     case UniverInstanceType.UNIVER_PDF:
       return exportToBuffer(transformSnapshotToPdfData(aggregate.snapshot), withFiles);
+    case UniverInstanceType.UNIVER_BOARD:
+      return exportSnapshotToBuffer(aggregate, withFiles);
     default:
-      // exchange-node 1.4.0 also types Board → PPTX export; Workspace has not adopted it.
       throw new ApplicationError("INVALID_INPUT", 400, "Workspace does not export this Unit type.", "type");
   }
 }

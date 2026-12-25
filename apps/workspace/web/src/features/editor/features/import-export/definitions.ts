@@ -4,6 +4,10 @@ import {
 } from "@univerjs-pro/bases-exchange-client";
 import { IBaseUIStateService } from "@univerjs-pro/bases-ui";
 import {
+  IBoardExchangeService,
+  UniverBoardsExchangeClientPlugin,
+} from "@univerjs-pro/boards-exchange-client";
+import {
   IDocExchangeService,
   UniverDocsExchangeClientPlugin,
 } from "@univerjs-pro/docs-exchange-client";
@@ -33,11 +37,14 @@ import {
   type UnitModel,
   type Workbook,
 } from "@univerjs/core";
+import { FUniver } from "@univerjs/core/facade";
+import "@univerjs-pro/pdfs/facade";
+import "@univerjs-pro/pdfs-exchange-client/facade";
 import { WorkbookExportPermission } from "@univerjs/sheets";
 import { getCurrentRangeDisable$ } from "@univerjs/sheets-ui";
 import type { Observable } from "rxjs";
 
-export type WorkspaceExchangeUnitType = "sheet" | "doc" | "slide" | "base" | "pdf";
+export type WorkspaceExchangeUnitType = "sheet" | "doc" | "slide" | "base" | "board" | "pdf";
 
 export interface ExportTargets {
   readonly items: readonly { readonly label: string; readonly value: string }[];
@@ -53,6 +60,7 @@ export interface ExportTargets {
 export interface WorkspaceUnitExchange {
   currentUnit(): { readonly unitId: string; readonly name: string } | undefined;
   importToUnit(file: File): Promise<string | undefined>;
+  appendFile?(file: File): Promise<boolean>;
   exportByUnitId(
     unitId: string,
     format: ExchangeFormat,
@@ -73,10 +81,12 @@ export interface WorkspaceExchangeDefinition {
   readonly namespace: string;
   readonly importExtensions: readonly string[];
   readonly exportFormats: readonly ExchangeFormat[];
+  readonly supportsAppend?: boolean;
   readonly headlessPlugin: PluginCtor<Plugin>;
   readonly placement:
     | { readonly kind: "ribbon"; readonly order: number }
-    | { readonly kind: "base-toolbar" };
+    | { readonly kind: "base-toolbar" }
+    | { readonly kind: "board-settings" };
   readonly menuDisabled$?: (accessor: IAccessor) => Observable<boolean>;
   bind(injector: Injector): WorkspaceUnitExchange;
 }
@@ -86,6 +96,7 @@ export function exchangeIds(definition: WorkspaceExchangeDefinition) {
   return {
     menu: `${namespace}.operation.exchange`,
     importUnit: `${namespace}.operation.import-${unitType}`,
+    appendUnit: `${namespace}.operation.append-${unitType}`,
     exportUnit: `${namespace}.operation.export-${unitType}`,
     exportByFormat: `${namespace}.operation.export-${unitType}-by-format`,
     exportDialog: `${namespace}.dialog.export-format`,
@@ -219,6 +230,7 @@ export const PDF_EXCHANGE: WorkspaceExchangeDefinition = {
   namespace: "pdfs-exchange-client",
   importExtensions: ["pdf"],
   exportFormats: [ExchangeFormat.PDF],
+  supportsAppend: true,
   headlessPlugin: UniverPdfsExchangeClientPlugin,
   placement: { kind: "ribbon", order: 0.3 },
   bind(injector) {
@@ -231,7 +243,31 @@ export const PDF_EXCHANGE: WorkspaceExchangeDefinition = {
           (unit) => unit.getSnapshot().name
         ),
       importToUnit: (file) => service().importPdfToUnitId(file),
+      appendFile: (file) => FUniver.newAPI(injector).appendPdfAsync(file),
       exportByUnitId: (unitId) => service().exportPdfByUnitId(unitId),
+    };
+  },
+};
+
+export const BOARD_EXCHANGE: WorkspaceExchangeDefinition = {
+  unitType: "board",
+  instanceType: UniverInstanceType.UNIVER_BOARD,
+  namespace: "boards-exchange-client",
+  importExtensions: [],
+  exportFormats: [ExchangeFormat.PPTX],
+  headlessPlugin: UniverBoardsExchangeClientPlugin,
+  placement: { kind: "board-settings" },
+  bind(injector) {
+    const service = () => injector.get(IBoardExchangeService);
+    return {
+      currentUnit: () =>
+        currentUnit<UnitModel<{ readonly name?: string }>>(
+          injector,
+          UniverInstanceType.UNIVER_BOARD,
+          (unit) => unit.getSnapshot().name
+        ),
+      importToUnit: async () => undefined,
+      exportByUnitId: (unitId) => service().exportBoardByUnitId(unitId),
     };
   },
 };
@@ -287,5 +323,6 @@ export const WORKSPACE_EXCHANGE_DEFINITIONS: Readonly<
   doc: DOC_EXCHANGE,
   slide: SLIDE_EXCHANGE,
   base: BASE_EXCHANGE,
+  board: BOARD_EXCHANGE,
   pdf: PDF_EXCHANGE,
 };

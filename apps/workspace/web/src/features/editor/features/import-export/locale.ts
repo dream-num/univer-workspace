@@ -36,7 +36,10 @@ const enUS = {
 
     file: "File",
     upload: "Open(File)",
+    appendPdf: "Append PDF to End",
+    appendPdfFailed: "Failed to append PDF",
     download: "Save As",
+    saveAsPptx: "Save as PPTX",
   },
 };
 
@@ -69,7 +72,10 @@ const zhCN: typeof enUS = {
 
     file: "文件",
     upload: "打开（文件）",
+    appendPdf: "追加 PDF 到末尾",
+    appendPdfFailed: "追加 PDF 失败",
     download: "另存为",
+    saveAsPptx: "另存为 PPTX",
   },
 };
 

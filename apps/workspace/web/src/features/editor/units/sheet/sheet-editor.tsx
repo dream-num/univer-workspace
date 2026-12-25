@@ -2,6 +2,7 @@ import { UniverSheetsHistoryUIPlugin } from "@univerjs-pro/sheets-history-ui";
 import SheetsHistoryUIEnUS from "@univerjs-pro/sheets-history-ui/locale/en-US";
 import SheetsHistoryUIZhCN from "@univerjs-pro/sheets-history-ui/locale/zh-CN";
 
+import "@univerjs-pro/sheets-filter-view-ui/lib/index.css";
 import "@univerjs-pro/sheets-history-ui/lib/index.css";
 import "@univerjs/preset-sheets-core/lib/index.css";
 import "@univerjs/preset-sheets-drawing/lib/index.css";

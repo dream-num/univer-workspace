@@ -8,6 +8,7 @@ import { UniverBoardsChartPlugin } from "@univerjs-pro/boards-chart";
 import { UniverBoardsChartUIPlugin } from "@univerjs-pro/boards-chart-ui";
 import UniverBoardsChartUIEnUS from "@univerjs-pro/boards-chart-ui/locale/en-US";
 import UniverBoardsChartUIZhCN from "@univerjs-pro/boards-chart-ui/locale/zh-CN";
+import { UniverBoardsExchangeClientPlugin } from "@univerjs-pro/boards-exchange-client";
 import { UniverBoardsHistoryUIPlugin } from "@univerjs-pro/boards-history-ui";
 import BoardsHistoryUIEnUS from "@univerjs-pro/boards-history-ui/locale/en-US";
 import BoardsHistoryUIZhCN from "@univerjs-pro/boards-history-ui/locale/zh-CN";
@@ -58,6 +59,7 @@ import ThreadCommentUIZhCN from "@univerjs/thread-comment-ui/locale/zh-CN";
 import { redTheme } from "@univerjs/themes";
 
 import "@univerjs-pro/boards/facade";
+import "@univerjs-pro/boards-exchange-client/facade";
 import "@univerjs-pro/boards-chart/facade";
 import "@univerjs-pro/boards-mind/facade";
 import "@univerjs-pro/boards-table/facade";
@@ -75,6 +77,7 @@ import "@univerjs-pro/ink-ui/lib/index.css";
 import "@univerjs-pro/docs-latex-ui/lib/index.css";
 import "@univerjs-pro/boards-ui/lib/index.css";
 import "@univerjs-pro/boards-chart-ui/lib/index.css";
+import "@univerjs-pro/boards-exchange-client/lib/index.css";
 import "@univerjs-pro/boards-history-ui/lib/index.css";
 import "@univerjs-pro/boards-mind-ui/lib/index.css";
 import "@univerjs-pro/boards-print/lib/index.css";
@@ -87,6 +90,7 @@ import {
   type CollaborationEditorProps,
   type ICollaborationEditorDefinition,
 } from "../../collaboration-editor";
+import { createWorkspaceImportExportFeature } from "../../features/import-export";
 import { getThreadCommentCollaborationPlugins } from "../../features/thread-comment-features";
 import { MAX_UNIVER_IMAGE_BYTES } from "../../features/univer-assets";
 
@@ -112,11 +116,14 @@ export const boardEditorDefinition: ICollaborationEditorDefinition = {
     },
   },
   theme: redTheme,
-  exchangeEnabled: false,
   hideCollaborationStatus: true,
   locales: boardEditorLocales,
   collaborationFeaturePlugins: () =>
     getThreadCommentCollaborationPlugins(UniverBoardsThreadCommentUIPlugin),
+  exchangeFeaturePlugins: () => [
+    UniverBoardsExchangeClientPlugin,
+    createWorkspaceImportExportFeature("board", { mobile: false }),
+  ],
   printFeaturePlugins: () => [UniverBoardsPrintPlugin],
   createPresets: (container) => createBoardEditorPresets(container),
   load: (univerAPI, unitId) =>
