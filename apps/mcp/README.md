@@ -819,7 +819,7 @@ they stay on the host the client reached. A foreign upload is reported as not fo
 for idempotent retries until its one-hour expiry. Workspace remains the permission authority.
 
 `blob` accepts any syntactically valid media type. `office-import` accepts the OpenXML
-Word, Excel and PowerPoint types and the legacy Office types. CSV is not supported by this import workflow. `html-view` accepts `text/html` up to 512 KiB by default. The three ZIP
+Word, Excel and PowerPoint types and the legacy Office types. CSV is not supported by this import workflow. `html-view` accepts `text/html` up to 512 KiB by default. The two ZIP
 purposes accept `application/zip` and `application/x-zip-compressed`. The office upload cap
 does not lift Workspace's 1 MiB UnitData commit limit. Office import refuses converted UnitData above 900 KiB inside the child before IPC and again before creating a Unit, with `workspace-import-too-large` and byte counts. Markdown and SVG ZIPs are consumed by `compile_markdown` and `compile_svg` respectively.
 
