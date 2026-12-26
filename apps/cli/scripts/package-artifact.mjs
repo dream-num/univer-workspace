@@ -6,7 +6,6 @@ import { dirname, join, resolve } from "node:path";
 export const EXTERNAL_RUNTIME_DEPENDENCIES = [
   "@puppeteer/browsers",
   "@univerjs-pro/cli-assets",
-  "@univerjs-pro/doc-typst-native-binding",
   "@univerjs-pro/engine-formula-rust-binding",
   "puppeteer-core",
 ];
@@ -109,7 +108,6 @@ export function resolveExternalRuntimeDependencies(appRoot, source) {
     clientCoreRequire,
     "@univer-cli/univer-render-runtime",
   );
-  const typst = readPackageManifest(clientCoreRequire, "@univer-cli/doc-typst-facade");
   const headless = readPackageManifest(appRequire, "@univer-cli/headless-univer");
   const headlessRequire = createRequire(headless.path);
   const formula = readPackageManifest(headlessRequire, "@univerjs-pro/engine-formula-rust");
@@ -117,10 +115,6 @@ export function resolveExternalRuntimeDependencies(appRoot, source) {
   return {
     ...resolveRenderRuntimeDependencies(clientCore.manifest, renderRuntime.manifest),
     "@univerjs-pro/cli-assets": readOwnedDependency(source, "@univerjs-pro/cli-assets"),
-    "@univerjs-pro/doc-typst-native-binding": resolveTypstNativeBindingVersion(
-      clientCore.manifest,
-      typst.manifest,
-    ),
     "@univerjs-pro/engine-formula-rust-binding": resolveFormulaBindingVersion(
       headless.manifest,
       formula.manifest,
@@ -147,15 +141,6 @@ export function resolveFormulaBindingVersion(headless, formula) {
     formula,
     "@univerjs-pro/engine-formula-rust",
     "@univerjs-pro/engine-formula-rust-binding",
-  );
-}
-
-export function resolveTypstNativeBindingVersion(clientCore, typst) {
-  return resolveOwnedBindingVersion(
-    clientCore,
-    typst,
-    "@univer-cli/doc-typst-facade",
-    "@univerjs-pro/doc-typst-native-binding",
   );
 }
 

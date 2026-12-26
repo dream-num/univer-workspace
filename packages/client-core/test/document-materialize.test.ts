@@ -11,10 +11,7 @@ vi.mock("@univer-cli/headless-univer", () => ({
 vi.mock("@univer-cli/doc-markdown-facade/node", () => ({
   materializeDocProgram: sdk.materialize,
 }));
-import {
-  HeadlessWorkspaceDocumentMaterializer,
-  HeadlessWorkspaceTypstMaterializer,
-} from "../src/typst-materialize.js";
+import { HeadlessWorkspaceDocumentMaterializer } from "../src/document-materialize-headless.js";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -46,7 +43,7 @@ describe("Workspace document materialization adapter", () => {
     ["no name", { id: "doc", name: "", title: 1 }, undefined],
   ] as const)("uses %s without rewriting it", async (_, data, name) => {
     sdk.materialize.mockResolvedValueOnce({ data });
-    const result = await new HeadlessWorkspaceTypstMaterializer().materialize(input);
+    const result = await new HeadlessWorkspaceDocumentMaterializer().materialize(input);
     expect(result.name).toBe(name);
     expect(result.initialData).toEqual({ ...data, rev: 1 });
     expect(result).not.toHaveProperty("value");
@@ -68,7 +65,7 @@ describe("Workspace document materialization adapter", () => {
         },
       };
     });
-    const materializer = new HeadlessWorkspaceTypstMaterializer();
+    const materializer = new HeadlessWorkspaceDocumentMaterializer();
     const first = await materializer.materialize(input);
     expect(await materializer.materialize(input)).toEqual(first);
     expect(first.initialData["sameView"]).toBe(true);
@@ -94,7 +91,7 @@ describe("Workspace document materialization adapter", () => {
       await new Promise<void>((resolve) => gates.set(javascript, resolve));
       return { data: { id: "doc", before, after: Math.random() } };
     });
-    const materializer = new HeadlessWorkspaceTypstMaterializer();
+    const materializer = new HeadlessWorkspaceDocumentMaterializer();
     const soloEntered = reached("a");
     const solo = materializer.materialize({ ...input, javascript: "a" });
     await soloEntered;
@@ -130,7 +127,9 @@ describe("Workspace document materialization adapter", () => {
       code: "DOC_PROGRAM_RUNTIME_CONTRACT",
     });
     sdk.materialize.mockRejectedValueOnce(failure);
-    await expect(new HeadlessWorkspaceTypstMaterializer().materialize(input)).rejects.toBe(failure);
+    await expect(new HeadlessWorkspaceDocumentMaterializer().materialize(input)).rejects.toBe(
+      failure,
+    );
     expect(Object.getOwnPropertyDescriptor(Math, "random")).toEqual(mathBefore);
     expect(Object.getOwnPropertyDescriptor(globalThis.crypto, "getRandomValues")).toEqual(
       cryptoBefore,

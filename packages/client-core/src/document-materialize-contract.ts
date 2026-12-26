@@ -4,13 +4,16 @@ export interface WorkspaceDocumentProgramInput {
   readonly targetUnitId: string;
 }
 export interface WorkspaceDocumentProgramOptions {
-  readonly format: "Markdown" | "Typst";
+  readonly format: "Markdown";
   readonly license: string;
 }
 export interface WorkspaceMaterializedDocument {
   readonly initialData: Readonly<Record<string, unknown>>;
   readonly name?: string;
   readonly value?: unknown;
+}
+export interface WorkspaceDocumentMaterializer {
+  materialize(input: WorkspaceDocumentProgramInput): Promise<WorkspaceMaterializedDocument>;
 }
 export declare function materializeWorkspaceDocument(
   input: WorkspaceDocumentProgramInput,

@@ -6,7 +6,6 @@ import {
   PACKAGE_FILES,
   resolveFormulaBindingVersion,
   resolveRenderRuntimeDependencies,
-  resolveTypstNativeBindingVersion,
 } from "./package-artifact.mjs";
 import { injectNodeCommonjsGlobals } from "./node-commonjs-globals.mjs";
 
@@ -98,61 +97,6 @@ test("requires the source manifest to keep the sentinel version", () => {
       ),
     /Source package version must remain 0\.0\.0/u,
   );
-});
-
-test("resolves the Typst native binding from the Client Core-owned facade", () => {
-  assert.equal(
-    resolveTypstNativeBindingVersion(
-      { dependencies: { "@univer-cli/doc-typst-facade": "1.0.0-beta.2" } },
-      {
-        version: "1.0.0-beta.2",
-        dependencies: { "@univerjs-pro/doc-typst-native-binding": "0.1.0" },
-      },
-    ),
-    "0.1.0",
-  );
-});
-
-test("rejects a Typst facade not owned by Client Core", () => {
-  assert.throws(
-    () => resolveTypstNativeBindingVersion({ dependencies: {} }, {}),
-    /@univer-cli\/doc-typst-facade must be declared by its owning runtime package/u,
-  );
-  assert.throws(
-    () =>
-      resolveTypstNativeBindingVersion(
-        { dependencies: { "@univer-cli/doc-typst-facade": "workspace:*" } },
-        {},
-      ),
-    /@univer-cli\/doc-typst-facade must be declared by its owning runtime package/u,
-  );
-});
-
-test("rejects a resolved Typst facade that differs from the Client Core declaration", () => {
-  assert.throws(
-    () =>
-      resolveTypstNativeBindingVersion(
-        { dependencies: { "@univer-cli/doc-typst-facade": "1.0.0-beta.2" } },
-        { version: "1.0.0-beta.3" },
-      ),
-    /does not match declared 1\.0\.0-beta\.2/u,
-  );
-});
-
-test("requires the Typst facade to own an npm-versioned native binding", () => {
-  for (const dependencies of [
-    {},
-    { "@univerjs-pro/doc-typst-native-binding": "workspace:*" },
-  ]) {
-    assert.throws(
-      () =>
-        resolveTypstNativeBindingVersion(
-          { dependencies: { "@univer-cli/doc-typst-facade": "1.0.0-beta.2" } },
-          { version: "1.0.0-beta.2", dependencies },
-        ),
-      /@univerjs-pro\/doc-typst-native-binding must be declared by its owning runtime package/u,
-    );
-  }
 });
 
 test("resolves the formula native binding from the headless-owned Rust engine", () => {

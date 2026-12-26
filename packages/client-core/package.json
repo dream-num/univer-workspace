@@ -44,7 +44,6 @@
   "dependencies": {
     "@univer-cli/content-execution": "1.7.0",
     "@univer-cli/doc-markdown-facade": "1.7.0",
-    "@univer-cli/doc-typst-facade": "1.7.0",
     "@univer-cli/headless-univer": "1.7.0",
     "@univer-cli/svg-facade": "1.7.0",
     "@univer-cli/unit-layout-lint": "1.7.0",

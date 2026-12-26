@@ -43,7 +43,6 @@ test("aligns SDK dependencies and preserves independent and workspace versions",
       "@univerjs/core": "1.0.0-insiders.old",
       "@univerjs-pro/cli-assets": "0.1.0",
       "@univerjs-pro/collaboration-service": "1.0.0-insiders.old",
-      "@univerjs-pro/doc-typst-native-binding": "1.0.0-insiders.20260723-c21613b",
       "@univerjs/icons": "1.38.0",
       "@univerjs/local": "workspace:*",
       react: "^19.0.0",
@@ -84,10 +83,6 @@ test("aligns SDK dependencies and preserves independent and workspace versions",
   );
   assert.equal(manifest.dependencies["@univerjs/icons"], "1.38.0");
   assert.equal(manifest.dependencies["@univerjs-pro/cli-assets"], "0.1.0");
-  assert.equal(
-    manifest.dependencies["@univerjs-pro/doc-typst-native-binding"],
-    "1.0.0-insiders.20260723-c21613b"
-  );
   assert.equal(manifest.dependencies["@univerjs/local"], "workspace:*");
   assert.equal(manifest.dependencies.react, "^19.0.0");
 });
@@ -167,9 +162,7 @@ test("requires independently versioned SDK declarations to stay exact", () => {
   ]) {
     assert.throws(() => validate(name, specifier), /must use an exact SemVer/);
   }
-  assert.doesNotThrow(() =>
-    validate("@univerjs-pro/doc-typst-native-binding", "1.0.0-insiders.20260723-c21613b")
-  );
+  assert.doesNotThrow(() => validate("@univerjs-pro/cli-assets", "0.1.0"));
 });
 
 test("rejects file dependencies to workspace packages", () => {

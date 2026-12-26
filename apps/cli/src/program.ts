@@ -14,10 +14,8 @@ import type {
 } from "@univer-cli/univer-render-runtime";
 import {
   HeadlessWorkspaceDocumentMaterializer,
-  HeadlessWorkspaceTypstMaterializer,
   WorkspaceAssetFeature,
   WorkspaceBlobFeature,
-  WorkspaceCompileTypstFeature,
   WorkspaceCompileMarkdownFeature,
   WorkspaceExportMarkdownFeature,
   WorkspaceCompileSvgFeature,
@@ -55,7 +53,6 @@ import { createSpaceCommand } from "./features/space/command.js";
 import { createWorkspaceCompileSvgCommand } from "./features/svg/command.js";
 import { createWorkspaceCompileMarkdownCommand } from "./features/markdown/command.js";
 import { createWorkspaceExportMarkdownCommand } from "./features/markdown/export-command.js";
-import { createWorkspaceCompileTypstCommand } from "./features/typst/command.js";
 import { createUnitCommand } from "./features/unit/command.js";
 import {
   configureOutput,
@@ -164,10 +161,6 @@ export function createProgram(options: WorkspaceCliProgramOptions): Command {
     },
     units,
     contentExecution,
-  });
-  const compileTypst = new WorkspaceCompileTypstFeature({
-    materializer: new HeadlessWorkspaceTypstMaterializer(),
-    units,
   });
   const exportMarkdown = new WorkspaceExportMarkdownFeature({
     assetRequest: async (path) =>
@@ -317,7 +310,6 @@ export function createProgram(options: WorkspaceCliProgramOptions): Command {
         })) as unknown as SheetLensResult;
       },
     }),
-    createWorkspaceCompileTypstCommand(compileTypst),
     createWorkspaceCompileMarkdownCommand(compileMarkdown),
     createWorkspaceExportMarkdownCommand(exportMarkdown),
     createWorkspaceCompileSvgCommand(compileSvg),

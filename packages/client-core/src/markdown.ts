@@ -3,7 +3,7 @@ import type {
   WorkspaceContentExecuteResult,
 } from "./content-execution.js";
 import { workspaceError } from "./errors.js";
-import type { WorkspaceTypstMaterializer } from "./typst.js";
+import type { WorkspaceDocumentMaterializer } from "./document-materialize-contract.js";
 import type { WorkspaceUnitFeature } from "./unit.js";
 import type { WorkspaceUnit } from "./worktree-model.js";
 import type { WorkspaceSourceFiles } from "./files.js";
@@ -56,7 +56,7 @@ export interface WorkspaceCompileMarkdownResult extends WorkspaceMarkdownCompila
 export interface WorkspaceCompileMarkdownDependencies {
   readonly compile?: typeof compileWorkspaceMarkdownFile;
   readonly compileSource?: typeof compileWorkspaceMarkdownSource;
-  readonly materializer: WorkspaceTypstMaterializer;
+  readonly materializer: WorkspaceDocumentMaterializer;
   readonly units: Pick<WorkspaceUnitFeature, "create">;
   readonly contentExecution: Pick<WorkspaceContentExecutionFeature, "execute">;
 }

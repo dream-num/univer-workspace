@@ -1404,9 +1404,6 @@ importers:
       '@univer-cli/doc-markdown-facade':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@19.3.0)(rxjs@7.8.2))(react@19.3.0)(rxjs@7.8.2)(supports-color@10.2.2)
-      '@univer-cli/doc-typst-facade':
-        specifier: 1.7.0
-        version: 1.7.0
       '@univer-cli/headless-univer':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@19.3.0)(rxjs@7.8.2))(react@19.3.0)(rxjs@7.8.2)
@@ -1637,9 +1634,6 @@ importers:
       '@univer-cli/daemon-command':
         specifier: 1.7.0
         version: 1.7.0(commander@15.0.0)
-      '@univer-cli/doc-typst-facade':
-        specifier: 1.7.0
-        version: 1.7.0
       '@univer-cli/headless-univer':
         specifier: 1.7.0
         version: 1.7.0(@univerjs-pro/resources@1.7.0(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2)
@@ -5725,9 +5719,6 @@ packages:
   '@univer-cli/doc-markdown-facade@1.7.0':
     resolution: {integrity: sha512-UTjRP6rBg3jYrEWwP4gnIuDH8AnGJItTqorMz19Khc6kk7xm+SaPgmXWhDY2HRgO1ORZglSvnYNj9UFug/2srg==}
 
-  '@univer-cli/doc-typst-facade@1.7.0':
-    resolution: {integrity: sha512-1IHZlAexDjJDyUEnF8Kj3v0a83SGqKx3+KgFs8Ja051MUbblO6auOeTol2F5DVMWdcsqmT5F6QrUvRVvQNfh2A==}
-
   '@univer-cli/generic-keyed-instance-pool@1.7.0':
     resolution: {integrity: sha512-wZMKEYtqhwO12x5cf54BhYXbR5eM0xYcRvbbLdXKcdO2Zt/KnNTFDGWsZlcVJXFcbFc3D36bLGh1R/DDuy16/g==}
 
@@ -6010,42 +6001,6 @@ packages:
     resolution: {integrity: sha512-XbJPklQ1rpU+4eC3nFxxtIKkA59hMLeHc1TAY5xN8u4vz1kMe5F0qsBzJbkVTCFaOkfpFEuAYEIt7djmxi0Aeg==}
     peerDependencies:
       rxjs: '>=7.0.0'
-
-  '@univerjs-pro/doc-typst-native-binding-darwin-arm64@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-minb6rFjJNHvFF8DpuWFAAYcH2prelrfkpqYeYYWzjajBbdB911eSUNHcToPPiiUNYRAA4S+A2axcnJPtnHN7A==}
-    cpu: [arm64]
-    os: [darwin]
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
-
-  '@univerjs-pro/doc-typst-native-binding-darwin-x64@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-kkjuhKHd6BenslxpDfRJl+93V1JpYhFPZQuWnCMvbJQ05X3OEZzJrM9DakpM1c0o07EvqG5RPI2x7VgCFU/gpA==}
-    cpu: [x64]
-    os: [darwin]
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
-
-  '@univerjs-pro/doc-typst-native-binding-linux-arm64-gnu@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-74261peO1VLe54tA8h27v5ySfr2Oad7OYwhkUcjhrfyPQA3CyTxXF6Dd3sBO72iZr7SUhWNLUD4sXIRvTxyneg==}
-    cpu: [arm64]
-    os: [linux]
-    libc: [glibc]
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
-
-  '@univerjs-pro/doc-typst-native-binding-linux-x64-gnu@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-4ot4wDNCkI1r6pXK6WW0hRPTgmqPoZ1P2I4Y3SbZQQA/4ycvCOR82uGsj7Xe5zSIxH52WT8NBb0IN1Y5Px1vFA==}
-    cpu: [x64]
-    os: [linux]
-    libc: [glibc]
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
-
-  '@univerjs-pro/doc-typst-native-binding-win32-x64-msvc@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-zOM5XI9Zu5tpv0EavpkqPcaAZ/b86HAamcLh0+SiGmlxbobWftNaWIhFDiRb8XEeK942/1gamsrb+4MboTHXcQ==}
-    cpu: [x64]
-    os: [win32]
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
-
-  '@univerjs-pro/doc-typst-native-binding@1.0.0-insiders.20260723-c21613b':
-    resolution: {integrity: sha512-Zo4aCepdEnCzM1h/utV5HS8qcGWz/QlwAq7V0HavyufEXNdxsueda9K72YiUAn+KvGwJNcI7ntGcTOuNubQcqA==}
-    deprecated: Insiders releases are no longer supported. Please use a stable release.
 
   '@univerjs-pro/docs-callout-ui@1.7.0':
     resolution: {integrity: sha512-N1qyJXU5VQqh/qtxYqileFxZVI3vuV9ju1Dk7H4axzwDzpoHzRBystruB2dPjLe0r/du+y2x48sivzbWKtWsxA==}
@@ -13985,11 +13940,6 @@ snapshots:
       - utf-8-validate
       - yauzl
 
-  '@univer-cli/doc-typst-facade@1.7.0':
-    dependencies:
-      '@univerjs-pro/doc-typst-native-binding': 1.0.0-insiders.20260723-c21613b
-      typescript: 5.9.3
-
   '@univer-cli/generic-keyed-instance-pool@1.7.0': {}
 
   '@univer-cli/headless-univer@1.7.0(@univerjs-pro/resources@1.7.0(react@18.3.1)(rxjs@7.8.2))(react@18.3.1)(rxjs@7.8.2)':
@@ -16362,29 +16312,6 @@ snapshots:
     transitivePeerDependencies:
       - '@univerjs-pro/resources'
       - react
-
-  '@univerjs-pro/doc-typst-native-binding-darwin-arm64@1.0.0-insiders.20260723-c21613b':
-    optional: true
-
-  '@univerjs-pro/doc-typst-native-binding-darwin-x64@1.0.0-insiders.20260723-c21613b':
-    optional: true
-
-  '@univerjs-pro/doc-typst-native-binding-linux-arm64-gnu@1.0.0-insiders.20260723-c21613b':
-    optional: true
-
-  '@univerjs-pro/doc-typst-native-binding-linux-x64-gnu@1.0.0-insiders.20260723-c21613b':
-    optional: true
-
-  '@univerjs-pro/doc-typst-native-binding-win32-x64-msvc@1.0.0-insiders.20260723-c21613b':
-    optional: true
-
-  '@univerjs-pro/doc-typst-native-binding@1.0.0-insiders.20260723-c21613b':
-    optionalDependencies:
-      '@univerjs-pro/doc-typst-native-binding-darwin-arm64': 1.0.0-insiders.20260723-c21613b
-      '@univerjs-pro/doc-typst-native-binding-darwin-x64': 1.0.0-insiders.20260723-c21613b
-      '@univerjs-pro/doc-typst-native-binding-linux-arm64-gnu': 1.0.0-insiders.20260723-c21613b
-      '@univerjs-pro/doc-typst-native-binding-linux-x64-gnu': 1.0.0-insiders.20260723-c21613b
-      '@univerjs-pro/doc-typst-native-binding-win32-x64-msvc': 1.0.0-insiders.20260723-c21613b
 
   '@univerjs-pro/docs-callout-ui@1.7.0(@types/react-dom@18.3.7(@types/react@18.3.18))(@types/react@18.3.18)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(rxjs@7.8.2)':
     dependencies:

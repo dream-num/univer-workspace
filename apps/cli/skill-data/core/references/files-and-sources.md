@@ -112,21 +112,6 @@ Keep exported assets as files and reference them with `<image href="./resources/
 
 Preview external sprite sheets over HTTP. `file://` blocks cross-file references under browser same-origin policy and shows blank icons. That is browser security, not a broken page. Only `colorEditable: true` resources may follow authored colors; fixed logos, emoji, and illustrations remain whole-image assets with intrinsic colors. Image recoloring can preview differently in a browser; verify the compiled result.
 
-## Typst bundles
-
-For `compile-typst` (deprecated), pass the bundle directory or `typst.json`. See the `doc` Skill for the manifest and image layout.
-
-```bash
-officelab compile-typst paper/typst.json --out review/doc.js \
-  --diagnostics-out review/diagnostics.json --preview-dir review/png --json
-officelab compile-typst paper/typst.json --apply --worktree <id> --space <space-id> \
-  --out review/doc.js --diagnostics-out review/diagnostics.json --json
-```
-
-Build-only mode opens no mutation session and requires `--out`; unrequested outputs are not generated. `--diagnostics-out` writes diagnostics and `--preview-dir` writes direct Typst PNGs. Apply requires `--apply`, `--worktree`, and `--space`, with optional `--parent <node-id>` and `--idempotency-key <key>`.
-
-The manifest target is a compiler validation ID. JSON returns it as `compiledTargetUnitId` separately from server-allocated `unitId`, `resourceId`, and `nodeId`. Use only the returned Unit ID afterward. Apply always creates a new Doc and rejects `targetUnitId` if it matches an existing Unit in the destination Worktree with `workspace-argument-invalid`; choose a new local compiler ID such as `report`. Errors block apply; warnings require comparison of the Typst PNG and final Workspace screenshot. Only the bundled `@univerjs-pro/doc-typst-native-binding` is supported, with no system `typst` fallback.
-
 ## Markdown and its assets
 
 Author `report.md` with assets under its source directory. Local resource paths resolve relative to the Markdown file. Paths must be safe relative paths, with no absolute paths, network image URLs, `..`, or symlinks escaping the asset root. Keep exported fragments, resource sidecars, and refreshed maps together.

@@ -21,7 +21,7 @@ export const expectedTools = {
   ],
   'files': [
     'blob_get', 'blob_upload', 'blob_download', 'blob_replace', 'asset_download', 'compile_markdown',
-    'export_markdown', 'compile_typst', 'compile_svg'
+    'export_markdown', 'compile_svg'
   ],
   'admin': [
     'repo_create', 'repo_edit', 'repo_member_list', 'repo_member_write', 'label_list', 'label_write', 'space_node', 'pr_discard', 'pr_revert',
@@ -36,7 +36,7 @@ export const expectedTools = {
     'api_find', 'api_show', 'skills_read', 'skill_source_read', 'skill_draft_create', 'skill_draft_get',
     'html_view_styles', 'html_view_save', 'html_view_read',
     'html_view_draft_get', 'blob_get', 'blob_upload', 'blob_download', 'blob_replace', 'asset_download',
-    'compile_markdown', 'export_markdown', 'compile_typst', 'compile_svg'
+    'compile_markdown', 'export_markdown', 'compile_svg'
   ],
   'core,admin': [
     'whoami', 'repo_list', 'repo_view', 'fork_create', 'fork_list', 'fork_view', 'fork_delete',
@@ -51,7 +51,7 @@ export const expectedTools = {
   ],
   'files,admin': [
     'blob_get', 'blob_upload', 'blob_download', 'blob_replace', 'asset_download', 'compile_markdown',
-    'export_markdown', 'compile_typst', 'compile_svg', 'repo_create', 'repo_edit', 'repo_member_list', 'repo_member_write', 'label_list',
+    'export_markdown', 'compile_svg', 'repo_create', 'repo_edit', 'repo_member_list', 'repo_member_write', 'label_list',
     'label_write', 'space_node', 'pr_discard', 'pr_revert', 'resources_registries', 'resources_find',
     'resources_export'
   ],
@@ -64,7 +64,7 @@ export const expectedTools = {
     'api_find', 'api_show', 'skills_read', 'skill_source_read', 'skill_draft_create', 'skill_draft_get',
     'html_view_styles', 'html_view_save', 'html_view_read',
     'html_view_draft_get', 'blob_get', 'blob_upload', 'blob_download', 'blob_replace', 'asset_download',
-    'compile_markdown', 'export_markdown', 'compile_typst', 'compile_svg', 'repo_create', 'repo_edit', 'repo_member_list', 'repo_member_write',
+    'compile_markdown', 'export_markdown', 'compile_svg', 'repo_create', 'repo_edit', 'repo_member_list', 'repo_member_write',
     'label_list', 'label_write', 'space_node', 'pr_discard', 'pr_revert', 'resources_registries',
     'resources_find', 'resources_export'
   ],

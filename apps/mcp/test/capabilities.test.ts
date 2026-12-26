@@ -30,7 +30,6 @@ const executorTools = [
   "html_view_save",
   "compile_markdown",
   "export_markdown",
-  "compile_typst",
   "compile_svg",
   "print_pdf",
   "lint",
@@ -307,10 +306,10 @@ describe("capabilities through MCP tools/list and initialize", () => {
           if (combination === "core,admin") {
             expect(instructions).toContain("?toolsets=files");
             if (deployment === "full")
-              expect(instructions).toContain("PDF, Markdown, Typst, SVG, Blob");
+              expect(instructions).toContain("PDF, Markdown, SVG, Blob");
             if (deployment === "no-renderer") {
               expect(instructions).not.toContain("PDF");
-              expect(instructions).toContain("Markdown, Typst, SVG, Blob");
+              expect(instructions).toContain("Markdown, SVG, Blob");
             }
           }
         }
@@ -357,7 +356,7 @@ describe("capabilities through MCP tools/list and initialize", () => {
   });
 
   it("shows job polling when any conversion operation is available", async () => {
-    for (const operation of ["exchange.import", "exchange.export", "typst.compile"]) {
+    for (const operation of ["exchange.import", "exchange.export"]) {
       const connect = await start([replica([operation])]);
       const client = await connect("all");
       expect((await client.listTools()).tools.map((tool) => tool.name)).toContain("job_get");

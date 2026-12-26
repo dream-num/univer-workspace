@@ -17,7 +17,6 @@ const DEPENDENCY_FIELDS = [
 const INDEPENDENTLY_VERSIONED_PACKAGES = new Set([
   "@univerjs/icons",
   "@univerjs-pro/cli-assets",
-  "@univerjs-pro/doc-typst-native-binding",
   // Optional peer of @univerjs-pro/exchange-node: the wrapper does not pull it
   // in, so the application declares it to enable PDF conversion. Each
   // exchange-node release pins its own peer range (1.3.1 → ~1.0.1, 1.4.0 →

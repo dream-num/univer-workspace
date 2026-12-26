@@ -1,8 +1,8 @@
 # Scripts and compilers over MCP
 
-An agent runs a Facade script against a Unit with `execute`, reads it with `inspect`, and compiles Typst and SVG
-into Docs and Slides. A write commits once with its revision facts, errors read like the CLI's, stale sessions
-and concurrent writes resolve without lost updates, and a long compilation becomes a job.
+An agent runs a Facade script against a Unit with `execute`, reads it with `inspect`, and compiles SVG
+into Slides. A write commits once with its revision facts, errors read like the CLI's, stale sessions
+and concurrent writes resolve without lost updates.
 
 ## Sub-features
 
@@ -14,15 +14,13 @@ and concurrent writes resolve without lost updates, and a long compilation becom
 - MX6 verifies a large committed result keeps commit facts and writes once.
 - MX16 returns `inspect` input errors in MCP words, without CLI flags, and requires exactly one scope.
 - MX11 through MX15 cover stale worker sessions, concurrent revision conflicts, two executor replicas (opt-in), stale sessions on HTML View validation, and parallel writes with reads.
-- MT1 compares Typst compilation with the CLI and reads back one native Doc after a same-key retry.
 - MV1 compares estimated SVG compilation with the CLI and reads back its committed Slide.
-- Typst job verification runs Typst as a job on a stack with `MCP_SYNC_BUDGET_MS=1`.
 
 ## How to get to it (user POV)
 
 An MCP client connected to `$MCP_URL` calls `execute` and `inspect` from the default `core` toolset, and
-`compile_typst` and `compile_svg` from `files`, on a Unit in a pull request. The same operations are
-`uvw execute`, `uvw inspect`, `uvw compile-typst` and `uvw compile-svg`.
+`compile_svg` from `files`, on a Unit in a pull request. The same operations are
+`uvw execute`, `uvw inspect`, and `uvw compile-svg`.
 
 ## Driving it with agent-browser and uvw
 
@@ -248,19 +246,6 @@ Pass when every write commits, every committed value is read back at its written
 `resilience-harsh.json` records request outcomes, read latency p50 and p95 in milliseconds, and reruns.
 Latency includes MCP connection, queue wait, the tool call, and client close on the local Docker stack.
 
-### MT1. Typst bundle compilation and retry-safe Doc creation
-
-Run: helper.
-
-```bash
-node .agents/skills/verify-uvw/bin/compiler-journeys.mjs typst
-```
-
-Pass when a ZIP containing a heading, paragraph, table and image is uploaded by PUT,
-compile-only JavaScript and diagnostics match the CLI, native Doc inspection reads back
-its content, and a same-key retry returns the same single Unit. All MCP calls go through
-`mcp-call.mjs`. Evidence uses the `mcp-typst-*` prefix and `compiler-fixture/`.
-
 ### MV1. SVG compilation and Slide content commit
 
 Run: helper.
@@ -272,22 +257,6 @@ node .agents/skills/verify-uvw/bin/compiler-journeys.mjs svg
 Pass when estimated SVG compilation matches the CLI, retains its estimation lint, commits page 1
 of a new Slide, and inspection reads the diagram text. Evidence uses the `mcp-svg-*` prefix. There
 is no SVG retry key; an unknown write outcome requires inspection before another apply.
-
-### MT2. Typst job verification
-
-After the default-budget journeys, run `down` and start a fresh stack with
-`MCP_SYNC_BUDGET_MS=1 $V up --reuse --for mcp-executor MT2`, then `user` and `doctor`.
-Keep those commands and the journey in the same long-lived shell.
-
-```bash
-eval "$($V env)"
-node .agents/skills/verify-uvw/bin/compiler-journeys.mjs typst-jobs
-```
-
-Pass when apply returns a running job, `job_get` returns the committed Doc,
-the same-key retry returns that job or its original result, and `unit_list`
-has exactly one new Unit. Inspect the native Doc to read back its text.
-Evidence uses `mcp-typst-job-*`.
 
 ## Gotchas
 

@@ -195,7 +195,7 @@ it("hides foreign, unknown and expired jobs, sweeps sidecars and allows a new ke
   expect(execute).toHaveBeenCalledTimes(2);
 });
 
-it.each(["import", "export", "compile_typst"] as const)(
+it.each(["import", "export"] as const)(
   "recovers a stale %s record after memory loss with its timeout code",
   async (tool) => {
     const now = Date.now();
@@ -234,7 +234,6 @@ it("allows a long RPC deadline only for conversion operations", () => {
     grant: { kind: "session", userId: "alice", session: "secret", expiresAt: Date.now() + 600_000 },
   };
   expect(requestHeaderSchema.safeParse(header).success).toBe(true);
-  expect(requestHeaderSchema.safeParse({ ...header, op: "typst.compile" }).success).toBe(true);
   for (const op of ["content.execute", "markdown.compile", "svg.compile"])
     expect(requestHeaderSchema.safeParse({ ...header, op }).success).toBe(false);
   expect(requestHeaderSchema.safeParse({ ...header, deadlineMs: 600_001 }).success).toBe(false);
@@ -360,7 +359,7 @@ it("lets a replica reuse an expired key after observing another gateway's runnin
 
 const other = { fingerprint: "b".repeat(64) };
 
-it.each(["import", "export", "compile_typst"] as const)(
+it.each(["import", "export"] as const)(
   "rejects a reused %s key with different arguments while running, after success and across replicas",
   async (tool) => {
     const first = setup();
@@ -428,7 +427,7 @@ it("reports running past deadlineAt while this replica holds the unsettled compl
   });
 });
 
-it.each(["import", "export", "compile_typst"] as const)(
+it.each(["import", "export"] as const)(
   "settles a hung %s completion at its deadline with the timeout error and releases the key",
   async (tool) => {
     vi.useFakeTimers();

@@ -893,7 +893,7 @@ it("declares the rerun policy for every executor operation", () => {
   expect(Object.fromEntries(Object.entries(opSpecs).map(([name, spec]) => [name, spec.rerun]))).toEqual({
     "htmlView.validate": ["auth"], "htmlView.draft": ["auth"],
     "markdown.compile": [], "markdown.export": ["auth"],
-    "typst.compile": [], "svg.compile": ["auth"],
+    "svg.compile": ["auth"],
     "exchange.import": [], "exchange.export": ["auth"],
     "content.execute": ["revision", "auth"], "content.inspect": ["auth", "revision"],
     "content.sheet-lens": ["auth", "revision"],

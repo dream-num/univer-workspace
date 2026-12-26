@@ -1,4 +1,3 @@
-import { compileTypstTool } from "../src/gateway/tools/files/compile-typst.js";
 import { compileSvgTool } from "../src/gateway/tools/files/compile-svg.js";
 import { expect, it, vi } from "vitest";
 import { WorkspaceHttp } from "@univerjs/univer-workspace-client-core/product";
@@ -219,7 +218,6 @@ it("reports compile-only connection loss as a retryable read and apply loss as u
 });
 
 it.each([
-  { name: "typst", purpose: "typst-bundle" as const, tool: compileTypstTool, args: { idempotency_key: "compile-only-key-123" } },
   {
     name: "svg",
     purpose: "svg-assets" as const,
@@ -231,8 +229,7 @@ it.each([
   async ({ name, purpose, tool, args }) => {
     const store = new LocalStagingStore(testStagingDirectory(), "http://mcp.test/mcp");
     const bytes = new Uint8Array([1, 2, 3]);
-    const withUpload = (id: string) =>
-      name === "typst" ? { ...args, bundle_upload_id: id } : { ...args, assets_upload_id: id };
+    const withUpload = (id: string) => ({ ...args, assets_upload_id: id });
     const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, options) => {
       const frame = decodeFrame(Buffer.from(await new Response(options?.body).arrayBuffer()));
       expect(frame.header).toMatchObject({ op: `${name}.compile`, input: { apply: false } });
@@ -241,23 +238,14 @@ it.each([
         new Uint8Array(
           encodeFrame({
             ok: true,
-            output:
-              name === "typst"
-                ? {
-                    committed: false,
-                    compiledTargetUnitId: "doc",
-                    javascript: "program",
-                    diagnostics: [],
-                    previews: [],
-                  }
-                : {
-                    code: "program",
-                    lints: [],
-                    warnings: [],
-                    mode: "replace",
-                    textMeasure: "builtin-estimate",
-                    viewport: { width: 100, height: 100 },
-                  },
+            output: {
+              code: "program",
+              lints: [],
+              warnings: [],
+              mode: "replace",
+              textMeasure: "builtin-estimate",
+              viewport: { width: 100, height: 100 },
+            },
             meta: { executor: "none", cost: { ...zeroCost } },
           }),
         ),
@@ -304,7 +292,6 @@ it("advertises no idempotency key on compile_svg and the real-font default", () 
   expect(compileSvgTool.description).not.toContain("Pass estimate_text_size: true");
 });
 it.each([
-  { label: "Typst", tool: compileTypstTool, args: { bundle_upload_id: "missing", worktree: "wt" } },
   {
     label: "SVG",
     tool: compileSvgTool,
@@ -349,9 +336,6 @@ it.each([
   { tool: compileMarkdownTool, args: { markdown: "Hello", worktree: "wt", unit: "doc", source_map: [], blocks: ["intro"] },
     input: { markdown: "Hello", worktreeId: "wt", unitId: "doc", sourceMap: [], blockIds: ["intro"], apply: true },
     output: { committed: true, targetUnitId: "doc", diagnostics: [], sourceMap: [] } },
-  { tool: compileTypstTool, args: { worktree: "wt", space: "00000000-0000-4000-8000-000000000001" },
-    input: { worktreeId: "wt", spaceId: "00000000-0000-4000-8000-000000000001", apply: true },
-    output: { committed: true, compiledTargetUnitId: "doc", diagnostics: [], previews: [] } },
   { tool: compileSvgTool, args: { svg: "<svg/>", page: 1, worktree: "wt", unit: "slide" },
     input: { svg: "<svg/>", page: 1, worktreeId: "wt", unitId: "slide", apply: true },
     output: { code: "program", lints: [], warnings: [], mode: "replace", page: 1,
@@ -366,12 +350,8 @@ it.each([
     })));
   });
   try {
-    const { upload } = await store.createUpload("owner", {
-      purpose: "typst-bundle", file_name: "bundle.zip", media_type: "application/zip",
-    });
-    await store.handle(new Request(upload.upload_url, { method: "PUT", body: new Uint8Array([1]) }));
     const ctx = context(store);
-    const result = await tool.run(ctx, tool === compileTypstTool ? { ...args, bundle_upload_id: upload.upload_id } : args);
+    const result = await tool.run(ctx, args);
     expect(result.output).toEqual(output);
     expect(ctx.usage?.snapshot().cost.committed_revisions).toBe(1);
     expect(fetcher).toHaveBeenCalledOnce();

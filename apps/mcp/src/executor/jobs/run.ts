@@ -1,4 +1,3 @@
-import type { WorkspaceCompileTypstResult } from "@univerjs/univer-workspace-client-core";
 import type { WorkspaceMaterializedDocument } from "@univerjs/univer-workspace-client-core/document-materialize";
 import { fork } from "node:child_process";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
@@ -38,27 +37,13 @@ export function jobEnvironment(directory: string): NodeJS.ProcessEnv {
   };
 }
 
-export function runConversionJob(
-  job: Extract<ConversionJob, { kind: "typst.compile" }>,
-  credentials: JobCredentials,
-  signal: AbortSignal,
-  entry?: URL,
-  heapMb?: number,
-): Promise<WorkspaceCompileTypstResult>;
-export function runConversionJob(
-  job: Extract<ConversionJob, { kind: "markdown.materialize" }>,
-  credentials: JobCredentials,
-  signal: AbortSignal,
-  entry?: URL,
-  heapMb?: number,
-): Promise<WorkspaceMaterializedDocument>;
 export async function runConversionJob(
   job: ConversionJob,
   credentials: JobCredentials,
   signal: AbortSignal,
   entry = new URL("./entry.js", import.meta.url),
   heapMb = 256,
-): Promise<WorkspaceMaterializedDocument | WorkspaceCompileTypstResult> {
+): Promise<WorkspaceMaterializedDocument> {
   signal.throwIfAborted();
   const directory = await mkdtemp(join(tmpdir(), `univer-mcp-job-${process.pid}-`));
   const diagnostics: Error & {
@@ -135,28 +120,7 @@ export async function runConversionJob(
           }
         } else if (reply.value instanceof Uint8Array)
           reject(crashed("The conversion job returned an invalid result."));
-        else if (job.kind === "typst.compile") {
-          const compiled = z
-            .object({
-              committed: z.literal(false),
-              javascript: z.string(),
-              title: z.string(),
-              targetUnitId: z.string(),
-              diagnostics: z.array(
-                z.object({ sourcePath: z.string(), reason: z.string() }).loose(),
-              ),
-              previews: z.array(
-                z.object({ pageId: z.string(), path: z.string(), sourcePath: z.string() }),
-              ),
-            })
-            .safeParse({
-              ...reply.value,
-              diagnostics: rewriteJobPaths(reply.value["diagnostics"], directories),
-              previews: rewriteJobPaths(reply.value["previews"], directories),
-            });
-          if (compiled.success) resolve(compiled.data as WorkspaceCompileTypstResult);
-          else reject(crashed("Invalid Typst compilation result."));
-        } else {
+        else {
           const materialized = z
             .object({
               initialData: z.record(z.string(), z.unknown()),

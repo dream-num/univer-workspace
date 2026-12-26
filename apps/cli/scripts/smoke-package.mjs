@@ -215,51 +215,6 @@ try {
   await run(executable, ["screenshot", "--help"], renderSurfaceCwd, smokeEnv);
   await run(executable, ["screenshot", "setup", "--help"], renderSurfaceCwd, smokeEnv);
   await run(executable, ["lint", "--help"], renderSurfaceCwd, smokeEnv);
-  const typstCwd = join(temporaryRoot, "typst-cwd");
-  const typstBundle = join(typstCwd, "paper");
-  const typstOutput = join(typstCwd, "generated", "paper.js");
-  const typstDiagnostics = join(typstCwd, "generated", "diagnostics.json");
-  await mkdir(join(typstBundle, "pages"), { recursive: true });
-  await Promise.all([
-    writeFile(join(typstBundle, "pages", "one.typ"), "= Hello\n\nWorld", "utf8"),
-    writeFile(
-      join(typstBundle, "typst.json"),
-      JSON.stringify({
-        pages: ["pages/one.typ"],
-        schemaVersion: 1,
-        targetUnitId: "installed-typst-doc",
-        title: "Installed Typst paper",
-      }),
-      "utf8",
-    ),
-  ]);
-  const typstCompilation = await run(
-    executable,
-    [
-      "compile-typst",
-      "paper",
-      "--out",
-      typstOutput,
-      "--diagnostics-out",
-      typstDiagnostics,
-      "--json",
-    ],
-    typstCwd,
-    smokeEnv,
-  );
-  const typstValue = JSON.parse(typstCompilation.stdout);
-  const typstDiagnosticValue = JSON.parse(await readFile(typstDiagnostics, "utf8"));
-  if (
-    typstValue.committed !== false ||
-    typstValue.compiledTargetUnitId !== "installed-typst-doc" ||
-    !Array.isArray(typstValue.diagnostics) ||
-    !Array.isArray(typstValue.previews) ||
-    typstDiagnosticValue.schemaVersion !== 1 ||
-    !Array.isArray(typstDiagnosticValue.diagnostics) ||
-    !(await readFile(typstOutput, "utf8")).includes("return docMigration.apply")
-  ) {
-    throw new Error("Installed CLI returned an invalid Typst compilation result");
-  }
   const svgCwd = join(temporaryRoot, "svg-cwd");
   const svgSourceRoot = join(svgCwd, "nested");
   await mkdir(join(svgSourceRoot, "assets"), { recursive: true });
@@ -574,7 +529,7 @@ try {
     throw new Error("Installed file-transfer fixture returned invalid bytes or modes");
   }
   if (
-    [...outcomes, replacedBlob, inspected, typstCompilation, svgCompilation].some((result) =>
+    [...outcomes, replacedBlob, inspected, svgCompilation].some((result) =>
       `${result.stdout}${result.stderr}`.includes(workspaceFixture.deviceCode) ||
       `${result.stdout}${result.stderr}`.includes(workspaceFixture.cookie)
     )

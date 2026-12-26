@@ -120,7 +120,7 @@ Check `doc.getDocumentFlavor()` or the positive `doc.isTraditional()` guard befo
 work. A new empty Doc created by `createDocument` is Modern by default. Modern Docs are pageless:
 traditional section and page-setup APIs reject them, so do not simulate physical pages with large
 spacers. When the output requires Word-compatible pages, start from a Traditional Doc such as a DOCX
-import or the Traditional output of `compile-typst`.
+import.
 
 In a Traditional Doc, create a hard page boundary before a top-level paragraph with one atomic
 section command:
@@ -139,48 +139,9 @@ Use `section.getEffectivePageSetup()` for resolved page geometry and screenshot 
 page count and placement. `keepNext`, `keepLines`, and `widowControl` improve natural pagination but
 are not hard page breaks.
 
-## Typst, tables, pagination, and reference fidelity
-
-Typst compilation is a deprecated experiment and remains available without ongoing maintenance.
-
-In the root `typst.json`, set `schemaVersion` to `1`, choose a local `targetUnitId`, and list `pages` in order (e.g. `["01.typ", "02.typ"]`). Optional fields include `title` and a `prelude` array (e.g. `["shared.typ"]`).
-
-Run `compile-typst` on the Typst bundle in build-only mode for a generated program, diagnostics, and preview PNGs. Then apply the same bundle to the destination Space in the Worktree. Follow the `core` Skill for bundle and output handling.
-
-`targetUnitId` in the manifest is the compiler target used to validate the generated action batch; it
-is not the Workspace content address. On apply, the server allocates and returns the actual
-`unitId`, `resourceId`, and `nodeId`, while the result reports the manifest value separately as
-`compiledTargetUnitId`. Use only the returned server `unitId` in later `execute`, `inspect`,
-`screenshot`, `export`, and `browse` operations. Workspace apply requires apply enabled, a Worktree, and a destination Space together, with optional parent Node and idempotency key. Build-only mode opens no mutation session. Follow the `core` Skill for required outputs; unrequested outputs are not generated. Errors block apply; warnings allow it but require review of both the Typst PNG and the
-final Workspace screenshot. The compiler loads only the official bundled
-`@univerjs-pro/doc-typst-native-binding`; do not install or fall back to a system `typst`.
-
-Put shared definitions in the manifest prelude rather than using `#import` or `#include`. Use PNG, JPEG, GIF, WebP, or SVG assets with explicit dimensions.
-Keep pages that use images beside the root `typst.json` and load images from `assets/` with `#image("assets/mark.png", width: 24pt, height: 12pt)`.
-The compiler embeds the asset and inserts a
-native Doc image with deterministic dimensions; it does not emit a table placeholder. Review any
-warning about mismatched `cover` / `contain` geometry or unavailable alternative-text authoring
-against the direct Typst PNG. A fixed left/right layout must pass every cell as an argument of one
-grid:
-
-```typst
-#grid(
-  columns: (1fr, 1fr),
-  gutter: 12pt,
-  [Left region],
-  [Right region],
-)
-```
-
-Use diagnostics source paths and spans to correct syntax. An evaluator error is not evidence that the whole grid, table, image, or spacing capability is unsupported. Make one minimal page pass first, then expand the manifest page by page.
-
-For reference reconstruction, keep three evidence layers: the reference, Typst-rendered PNG when Typst source exists, and the final Workspace screenshot. Resolve reference-to-Typst source differences before diagnosing Typst-to-Univer Facade differences. Prioritize editable text, tables, physical pagination, headers and footers, and fonts. Typst lowering does not create native chart objects; add requested data-driven charts afterward through the direct `FDocument` chart methods ("Native charts"). Brand marks and illustrations are not the default priority.
-
-Layout-sensitive pages should explicitly declare font family or named face, font size, `leading`, paragraph spacing, heading size and spacing, and `hyphenate`. Build measures Typst's resolved line advance and maps it to exact Doc paragraph spacing; do not add document-specific leading compensation. Preserve fractional sizes such as `9.2pt` and `10.4pt`. Use only normal and bold for generic Word-compatible weights. Select a resolvable named face for Semibold or Black instead of assuming a continuous `100..900` Doc weight API. Literal underscores such as `read_file` require raw text or correct escaping and must be confirmed in the Typst PNG.
+## Tables, pagination, and reference fidelity
 
 For a fixed two-column region or one-row grid in a paginated Doc, prefer a **borderless layout table** instead of switching to a pageless Column Group. Real data tables should define column widths, header rows, merges, and border semantics explicitly. Do not divide uneven content into equal columns by default.
-
-Typst source must express border topology and fill regions explicitly. Use a static table `fill` for uniform backgrounds and `table.cell(fill: ...)[...]` for local row, column, or cell highlights. For booktabs or local rules, use `stroke: none` plus explicit `table.hline(...)` or `table.vline(...)`; use the default full grid only when the reference actually has one. Use `table.header(...)` and static colspan or rowspan for grouped headers, and `table.cell(stroke: ...)[...]` for cell-local borders. Do not rely on Typst defaults or opaque dynamic fill/stroke functions when static semantics can be mapped deterministically.
 
 Pass this code to `execute` for the Unit in its Worktree:
 

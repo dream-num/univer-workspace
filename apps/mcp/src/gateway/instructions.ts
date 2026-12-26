@@ -129,7 +129,6 @@ export function buildServerInstructions(
   const capabilities = [
     { tools: ["print_pdf"], label: "PDF" },
     { tools: ["compile_markdown", "export_markdown"], label: "Markdown" },
-    { tools: ["compile_typst"], label: "Typst" },
     { tools: ["compile_svg"], label: "SVG" },
     { tools: ["blob_upload", "blob_download", "blob_get", "blob_replace"], label: "Blob" },
   ].filter((capability) => capability.tools.some((name) => available.has(name) && !has(name)));

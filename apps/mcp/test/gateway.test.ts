@@ -723,10 +723,6 @@ describe("gateway over real HTTP and the MCP client", () => {
     for (const suffix of ["", "?toolsets=files", "?toolsets=admin", "?toolsets=all"]) {
       const client = await connect({ pin: "2026-07-28" }, suffix);
       const tools = (await client.listTools()).tools.map((tool) => {
-        if (tool.name === "compile_typst") {
-          expect(tool.description).toMatch(/^Deprecated\. /);
-          return { ...tool, description: tool.description!.slice("Deprecated. ".length) };
-        }
         if (tool.name !== "share") return tool;
         const { access, ...properties } = tool.outputSchema!.properties as Record<string, unknown>;
         expect(access).toEqual({ type: "string" });
@@ -735,7 +731,7 @@ describe("gateway over real HTTP and the MCP client", () => {
       surface.push({ suffix, instructions: client.getInstructions(), tools });
     }
     const digest = createHash("sha256").update(`${JSON.stringify(surface, null, 2)}\n`).digest("hex");
-    expect(digest).toMatchInlineSnapshot(`"6dc95ca45d78508b41292d8dce7dc0a0cf873e02df0fb8ebc3c4bca7d7fd7299"`);
+    expect(digest).toMatchInlineSnapshot(`"7f35c170f8bb7050a47daee9bf5e3af39fe9aefe4cfeb978a4844fd6fbfd0c55"`);
   });
 
   it("says in pr_view's own output schema what to do with each freshness label, for clients that drop server instructions", async () => {
@@ -813,9 +809,9 @@ describe("gateway over real HTTP and the MCP client", () => {
     expect(agent).toContain(declare);
     expect(claimed).toContain(declare);
     expect(human).not.toContain(declare);
-    expect(human).toContain("PDF, Markdown, Typst, SVG, Blob work needs ?toolsets=files");
+    expect(human).toContain("PDF, Markdown, SVG, Blob work needs ?toolsets=files");
     const agentFilesHint =
-      "PDF, Markdown, Typst, SVG work, and the tools blob_download, blob_get, blob_replace need ?toolsets=files";
+      "PDF, Markdown, SVG work, and the tools blob_download, blob_get, blob_replace need ?toolsets=files";
     expect(agent).toContain(agentFilesHint);
     expect(claimed).toContain(agentFilesHint);
     for (const sentence of [handoff, "nobody else reviews or merges", review, leave, "Only mark the pull request ready with pr_ready when"]) {

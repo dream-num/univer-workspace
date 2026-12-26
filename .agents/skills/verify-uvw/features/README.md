@@ -152,7 +152,7 @@ them, and lists what no journey covers yet.
 - [MCP sign-in with OAuth](./mcp-oauth.md): MO1-MO4 cover opencode browser sign-in, scripted OAuth, Claude Code
   and VS Code CIMD with SSRF refusals and the off switch, and Cursor's private-use callback.
 - [Scripts and compilers over MCP](./mcp-executor.md): MX1-MX6 and MX11-MX16 cover `execute` and `inspect`,
-  errors, stale sessions and concurrency; MT1, MV1 and Typst jobs cover the compilers.
+  errors, stale sessions and concurrency; MV1 covers SVG compilation.
 - [Screenshots, PDF and lint over MCP](./mcp-renderer.md): MR9-MR12 and MV2 cover the renderer role,
   `screenshot`, `print_pdf`, `lint`, opencode reading an image, and real-font SVG.
 - [HTML View drafts over MCP](./mcp-html-view.md): MHV1-MHV10 cover validation parity, missing sources, draft

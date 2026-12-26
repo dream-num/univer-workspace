@@ -1,4 +1,4 @@
-import { access, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { CompileSvgOptions, CompileSvgResult } from "@univer-cli/svg-facade";
@@ -9,7 +9,6 @@ import {
   compileWorkspaceMarkdownSource,
   WorkspaceCompileMarkdownFeature,
   WorkspaceCompileSvgFeature,
-  WorkspaceCompileTypstFeature,
   type WorkspaceSourceFiles,
 } from "../src/index.js";
 
@@ -168,82 +167,13 @@ describe("in-memory SVG", () => {
   });
 });
 
-describe("in-memory Typst bundle", () => {
-  const files: WorkspaceSourceFiles = new Map([
-    [
-      "typst.json",
-      new TextEncoder().encode(
-        JSON.stringify({
-          pages: ["pages/one.typ"],
-          schemaVersion: 1,
-          targetUnitId: "typst-source-test",
-          title: "Paper",
-        }),
-      ),
-    ],
-    ["pages/one.typ", new TextEncoder().encode("= Hello\n\nWorld")],
-  ]);
-  const dependencies = { materializer: { materialize: vi.fn() }, units: { list: vi.fn(), create: vi.fn() } };
-
-  it("compiles exactly what the directory variant compiles", async () => {
-    const root = await directory();
-    await writeTree(root, files);
-    const feature = new WorkspaceCompileTypstFeature(dependencies);
-    const fromPath = await feature.execute({ bundlePath: root });
-    const fromMemory = await feature.execute({ bundle: files });
-    expect(fromPath.diagnostics).toEqual([]);
-    expect(fromMemory.javascript).toBe(fromPath.javascript);
-    expect(fromMemory.diagnostics).toEqual(fromPath.diagnostics);
-  }, 30_000);
-
-  it("removes its private directory after success and after a compiler failure", async () => {
-    const seen: string[] = [];
-    const ok = new WorkspaceCompileTypstFeature({
-      ...dependencies,
-      compile: async (path) => {
-        seen.push(path);
-        await access(join(path, "pages/one.typ"));
-        return { diagnostics: [], javascript: "", previews: [], targetUnitId: "t", title: "T" };
-      },
-    });
-    await ok.execute({ bundle: files });
-    const failing = new WorkspaceCompileTypstFeature({
-      ...dependencies,
-      compile: async (path) => {
-        seen.push(path);
-        throw new Error("boom");
-      },
-    });
-    await expect(failing.execute({ bundle: files })).rejects.toThrow("boom");
-    expect(seen).toHaveLength(2);
-    for (const path of seen) await expect(access(path)).rejects.toMatchObject({ code: "ENOENT" });
-  });
-
-  it("rejects previewDir with a bundle, bad keys, and ambiguous sources", async () => {
-    const compile = vi.fn();
-    const feature = new WorkspaceCompileTypstFeature({ ...dependencies, compile });
-    await expect(feature.execute({ bundle: files, previewDir: "p" })).rejects.toMatchObject({
-      code: "workspace-argument-invalid",
-    });
-    await expect(
-      feature.execute({ bundle: new Map([["a/../b.typ", new Uint8Array()]]) }),
-    ).rejects.toMatchObject({ code: "workspace-argument-invalid" });
-    await expect(
-      feature.execute({ bundle: files, bundlePath: "x" } as never),
-    ).rejects.toMatchObject({
-      code: "workspace-argument-invalid",
-    });
-    expect(compile).not.toHaveBeenCalled();
-  });
-});
-
 describe("source file set collisions", () => {
   const keys = (...names: string[]): WorkspaceSourceFiles =>
     new Map(names.map((name) => [name, new Uint8Array()]));
 
   it.each([
-    [["main.typ", "Main.typ"]],
-    [["caf\u00e9.typ", "cafe\u0301.typ"]],
+    [["main.md", "Main.md"]],
+    [["caf\u00e9.md", "cafe\u0301.md"]],
     [["a", "a/b"]],
     [["a/b/c.png", "A/B"]],
   ])("rejects %j naming both keys", (names) => {

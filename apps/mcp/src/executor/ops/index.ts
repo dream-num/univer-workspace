@@ -9,7 +9,6 @@ import { exchangeImport } from "./exchange-import.js";
 import { exchangeExport } from "./exchange-export.js";
 
 import { htmlViewDraft, htmlViewValidate } from "./html-view.js";
-import { typstCompile } from "./typst-compile.js";
 import { svgCompile } from "./svg-compile.js";
 import { markdownCompile } from "./markdown-compile.js";
 import { markdownExport } from "./markdown-export.js";
@@ -22,7 +21,6 @@ export const handlers = {
   "htmlView.draft": htmlViewDraft,
   "markdown.compile": markdownCompile,
   "markdown.export": markdownExport,
-  "typst.compile": typstCompile,
   "svg.compile": svgCompile,
   "exchange.import": exchangeImport,
   "exchange.export": exchangeExport,
