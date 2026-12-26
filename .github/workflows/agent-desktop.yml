@@ -11,7 +11,7 @@ on:
       dry_run:
         description: Build and verify without publishing
         type: boolean
-        default: true
+        default: false
         required: true
       target:
         description: Native targets (Windows-only is build-only)
