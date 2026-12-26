@@ -7,7 +7,6 @@ export const purposeSchema = z.enum([
   "html-view",
   "markdown-assets",
   "svg-assets",
-  "typst-bundle",
 ]);
 export type UploadPurpose = z.infer<typeof purposeSchema>;
 export const uploadInputSchema = z.object({
@@ -61,7 +60,6 @@ export const defaultLimits: UploadLimits = {
   "html-view": 512 * 1024,
   "markdown-assets": 50 * 1024 * 1024,
   "svg-assets": 50 * 1024 * 1024,
-  "typst-bundle": 50 * 1024 * 1024,
 };
 export const uploadLinkSchema = z.object({
   upload: z.object({

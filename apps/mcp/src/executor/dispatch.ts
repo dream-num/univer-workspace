@@ -93,7 +93,6 @@ export function createDispatcher(
       "content.execute",
       "exchange.import",
       "markdown.compile",
-      "typst.compile",
       "svg.compile",
       "htmlView.draft",
     ].includes(name);
@@ -149,21 +148,6 @@ export function createDispatcher(
         },
         source: () => source,
         runtime: bindRuntime(runtime, grant, usage, controller.signal, verifyGrant.invalidate),
-        compileTypst: async (bundle) => {
-          usage.executor = "cold_start";
-          const release = await jobs.acquire(controller.signal);
-          try {
-            return await runConversionJob(
-              { kind: "typst.compile", bundle },
-              credentials,
-              controller.signal,
-              undefined,
-              config.EXECUTOR_JOB_HEAP_MB,
-            );
-          } finally {
-            release();
-          }
-        },
         materializer: {
           materialize: async (input) => {
             usage.executor = "cold_start";
@@ -174,7 +158,7 @@ export function createDispatcher(
                 {
                   kind: "markdown.materialize",
                   ...input,
-                  format: name === "typst.compile" ? "Typst" : "Markdown",
+                  format: "Markdown",
                 },
                 credentials,
                 controller.signal,
@@ -269,7 +253,6 @@ export function createDispatcher(
             "content.execute",
             "exchange.import",
             "markdown.compile",
-            "typst.compile",
             "svg.compile",
             "htmlView.draft",
           ].includes(name)) &&

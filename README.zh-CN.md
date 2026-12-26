@@ -51,7 +51,7 @@ flowchart LR
 ```
 
 1. **隔离草稿。** 每项任务都在仓库的 Worktree Pull Request 中进行。对 Sheet、Doc、Slide、Base 和 Board 的修改在合入前不会污染主线版本。
-2. **真实执行与自检。** Agent 直接调用 Univer Facade API 重算公式，使用 `outline`、`read`、`find` 读回表格区域，编译 Markdown、Typst 和 SVG，并输出 PNG 或 PDF 校验版式后再交接。
+2. **真实执行与自检。** Agent 直接调用 Univer Facade API 重算公式，使用 `outline`、`read`、`find` 读回表格区域，编译 Markdown 和 SVG，并输出 PNG 或 PDF 校验版式后再交接。
 3. **人在关键边界决策。** 审阅者并排查看结构化差异，按需继续编辑草稿，并决定合入或丢弃。公开分享、修改仓库可见性以及认领临时访客 Agent，均要求在浏览器交互会话中由人确认。
 4. **交付活页面而非死导出。** Agent 可基于表格发布 `.univer.html` 实时页面。底稿单元格一旦更新，所有打开的看板与页面会立即同步刷新。
 
@@ -63,7 +63,7 @@ flowchart LR
 | **结构化 Pull Request**  | 每个 Agent 任务都在独立 Worktree 中完成。审阅者在合入正式版本前，可以逐元素并排对比单元格、文本与幻灯片的真实差异。         |
 | **实时 HTML View**       | 将任意电子表格变成交互式看板、汇报页或公开小应用。页面直接绑定底稿单元格，不复制静态数据，编辑权限者的改动实时写回源表。    |
 | **免账号访客 Agent**     | AI Agent 无需先注册账号即可在临时空间创建文件，并返回一个 7 天有效的交接链接。你打开链接直接查看实时成果，一键认领归属。    |
-| **完整 Office 兼容能力** | 依托 Univer 公式引擎与服务端转换能力，支持 XLSX、DOCX、PPTX、CSV、PDF 导入导出，以及 Markdown、Typst 与可编辑 SVG 编译。    |
+| **完整 Office 兼容能力** | 依托 Univer 公式引擎与服务端转换能力，支持 XLSX、DOCX、PPTX、CSV、PDF 导入导出，以及 Markdown 与可编辑 SVG 编译。          |
 
 ---
 

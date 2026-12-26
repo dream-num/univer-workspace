@@ -29,7 +29,7 @@ These variables are read at `up` and saved in `run.env`:
 | `VERIFY_UVW_MCP_BUILD_CONTEXT=<checkout>` | Builds the image from another checkout, such as a clean `git worktree` at `origin/main` that reuses the cached install layer. Its `apps/mcp`, `packages/client-core` and `apps/cli/skill-data` must match this tree (`git diff origin/main -- apps/mcp packages/client-core apps/cli/skill-data` is empty). Doctor checks the image against that checkout's source digest. |
 | `VERIFY_UVW_AGENT_PORT=<port>` | Registers the Workspace Agent's OAuth client for `agent-up`. See [Workspace Agent](#workspace-agent). |
 | `EXECUTOR_MAX_WORKERS`, `EXECUTOR_IDLE_TTL_MS` | Size the executor pool (defaults 4 and 60000 ms), for both executors. They do not change product defaults. |
-| `MCP_SYNC_BUDGET_MS=1` | Turns long Office and Typst calls into jobs. See [Typst job verification](../features/mcp-executor.md#mt2-typst-job-verification). |
+| `MCP_SYNC_BUDGET_MS=1` | Turns long Office and renderer calls into jobs. |
 | `MCP_CIMD_ENABLED=0` | Passes through to the Workspace server. Unset means enabled. |
 
 With MCP enabled, `up` also sets `MCP_RESOURCE_URLS` and `PUBLIC_ORIGIN` on the server for MCP OAuth. When
@@ -137,7 +137,7 @@ recreation. A later `user` keeps an allowlist you set.
 With `MCP_SYNC_BUDGET_MS=1` (default 30000) a long call returns a job, which can have no usage event
 yet, and `mcp` records it without one. Poll `job_get`, then find the original request ID in the gateway
 log to check one settled conversion event and its costs. A succeeded same-key retry of import, export or
-`compile_typst` returns the original result with `_meta["univer.workspace.deduplicated"]: true` and emits
+`import`, `export`, `screenshot`, and `print_pdf` return the original result with `_meta["univer.workspace.deduplicated"]: true` and emit
 no second conversion event, and `mcp` checks that. A failed job releases its key, so a retry runs again.
 A reused key with different arguments returns `workspace-idempotency-conflict` and starts nothing (MX10).
 

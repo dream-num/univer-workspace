@@ -50,7 +50,7 @@ templates at once.
 | Work in isolation        | Personal and Team Spaces, task Worktrees, stable Resource and Unit identities                            |
 | Verify results           | Structured inspection, layout capture, PNG rendering, and PDF printing                                   |
 | Exchange business files  | Office import and export with original-file preservation                                                 |
-| Generate content         | Markdown/Typst-to-Doc and SVG-to-editable-Slide compilation                                              |
+| Generate content         | Markdown-to-Doc and SVG-to-editable-Slide compilation                                                    |
 | Compose across Units     | Embedded Units and cross-Unit formulas backed by Workspace identities                                    |
 | Take requests from teams | Team Space Issues (`officelab issue`): read the brief and its discussion, comment, label, and close            |
 | Deliver for review       | Pull requests (`officelab pr`, Worktrees): revisions, ready state, direct review links, and controlled merging |
@@ -219,7 +219,7 @@ uniquely matches `officelab repo list`. Unknown or ambiguous slugs return
 | Group   | Commands                                                                                                                                                                                                                                                |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core    | `auth login/guest/logout/status`, `repo list/view/create/edit/rename`, `repo member list/add/edit/remove`, `fork create/list/view/delete`, `issue list/view/create/edit/close/reopen/comment/submit/accept/send-back`, `label list/create/edit/delete`, `pr list/view/create/edit/ready/check/merge/discard` (alias: `worktree`), `search issues/prs`, `browse`, `share`, `claim` |
-| Content | `space browse/find/node`, `unit`, `execute`, `outline`, `read`, `find` (Sheet only), `inspect`, `screenshot`, `lint`, `print-pdf`, `import`, `export`, `compile-markdown`, `export-markdown`, `compile-typst`, `compile-svg`, `blob`, `asset`, `html-view`                                      |
+| Content | `space browse/find/node`, `unit`, `execute`, `outline`, `read`, `find` (Sheet only), `inspect`, `screenshot`, `lint`, `print-pdf`, `import`, `export`, `compile-markdown`, `export-markdown`, `compile-svg`, `blob`, `asset`, `html-view`                                      |
 | Setup   | `config`, `daemon`, `skills`, `resources`, `api`                                                                                                                                                                                                        |
 
 `--json [fields]` prints compact single-line JSON for the bare object or array, optionally narrowed to the listed fields. Exit code 4

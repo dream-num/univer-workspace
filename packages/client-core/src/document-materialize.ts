@@ -1,4 +1,4 @@
-import { HeadlessWorkspaceDocumentMaterializer } from "./typst-materialize.js";
+import { HeadlessWorkspaceDocumentMaterializer } from "./document-materialize-headless.js";
 import type {
   WorkspaceDocumentProgramInput,
   WorkspaceDocumentProgramOptions,

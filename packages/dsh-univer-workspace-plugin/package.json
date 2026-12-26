@@ -90,7 +90,6 @@
     "@univer-cli/content-inspection-command": "1.7.0",
     "@univer-cli/daemon": "1.7.0",
     "@univer-cli/daemon-command": "1.7.0",
-    "@univer-cli/doc-typst-facade": "1.7.0",
     "@univer-cli/headless-univer": "1.7.0",
     "@univer-cli/resource-library": "1.7.0",
     "@univer-cli/resource-library-command": "1.7.0",

@@ -38,7 +38,7 @@ It has the `core` toolset. Its main tools by job:
 
 Check your own tool list before naming a tool; schemas define the arguments. External MCP
 clients may also have the `files` toolset (`blob_download`, `compile_markdown`,
-`compile_typst`, `print_pdf` and others). If a skill needs one of those, say in its body
+`print_pdf` and others). If a skill needs one of those, say in its body
 that the step needs that toolset, so the browser agent tells the user instead of guessing.
 
 ## What the agent cannot get

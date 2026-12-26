@@ -222,35 +222,6 @@ export const markdownExportOutput = z.object({
   ),
 });
 
-export const typstCompileInput = z
-  .object({
-    apply: z.boolean().optional(),
-    worktreeId: z.string().min(1).optional(),
-    spaceId: z.string().min(1).optional(),
-    parentNodeId: z.string().min(1).optional(),
-    idempotencyKey: z
-      .string()
-      .regex(/^[A-Za-z0-9_-]{16,200}$/)
-      .optional(),
-  })
-  .superRefine((input, ctx) => {
-    if (input.apply === true) {
-      if (input.worktreeId === undefined || input.spaceId === undefined)
-        ctx.addIssue({ code: "custom", message: "apply requires worktree and space." });
-    } else if (
-      [input.worktreeId, input.spaceId, input.parentNodeId].some((value) => value !== undefined)
-    ) {
-      ctx.addIssue({ code: "custom", message: "Workspace target options require apply: true." });
-    }
-  });
-export const typstCompileOutput = z.object({
-  committed: z.boolean(),
-  compiledTargetUnitId: z.string().describe("The manifest's compiler validation ID, not a Workspace Unit ID. Use unit.unitId for the created Doc."),
-  diagnostics: z.array(z.json()),
-  previews: z.array(z.json()),
-  javascript: z.string().optional(),
-  unit: z.json().optional(),
-});
 export const svgCompileInput = z
   .object({
     svg: z.string().refine((text) => Buffer.byteLength(text) <= 512 * 1024, "SVG exceeds 512 KiB"),
@@ -418,20 +389,6 @@ export const opSpecs = {
     input: markdownExportInput,
     output: markdownExportOutput,
     route: (input) => ({ scope: `worktree:${input.worktreeId}`, unitId: input.unitId }),
-  }),
-  "typst.compile": defineOp({
-    name: "typst.compile",
-    effect: "write",
-    effectFor: (input) => (input.apply === true ? "write" : "read"),
-    payload: "request",
-    rerun: [],
-    limits: { requestBytes: 64 * MiB, responseBytes: 8 * MiB, budgetMs: JOB_DEADLINE_MS },
-    input: typstCompileInput,
-    output: typstCompileOutput,
-    route: (input) => ({
-      scope: input.worktreeId === undefined ? "typst.compile" : `worktree:${input.worktreeId}`,
-      unitId: input.idempotencyKey ?? null,
-    }),
   }),
   "svg.compile": defineOp({
     name: "svg.compile",

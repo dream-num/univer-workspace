@@ -169,7 +169,7 @@ if (record) {
       const jobReturned = output?.job_id && output?.status === 'running';
       const deduplicated = result._meta?.['univer.workspace.deduplicated'] === true;
       if (deduplicated) {
-        if (!['import', 'export', 'compile_typst', 'screenshot', 'print_pdf'].includes(tool) || !args.idempotency_key) issues.push('Invalid deduplication marker');
+        if (!['import', 'export', 'screenshot', 'print_pdf'].includes(tool) || !args.idempotency_key) issues.push('Invalid deduplication marker');
         if (events.length !== 0) issues.push(`Deduplicated call emitted ${events.length} conversion events`);
       } else if (jobReturned) {
         if (events.length > 1) issues.push(`Expected at most one settled job event, found ${events.length}`);
@@ -212,7 +212,7 @@ function eventIssues(event) {
   // POST /api/agents never returns the id of the PAT it issues, so a principal's event is matched by its user instead.
   if (event.auth_kind !== kind || (principalId === undefined ? event.client_id !== clientId : event.user_id !== principalId)) issues.push(`Event authentication differs from --auth ${auth}`);
   for (const key of ['worker_cpu_ms', 'worker_peak_rss_mb', 'render_pages', 'export_bytes', 'upload_bytes', 'committed_revisions']) {
-    const gatewayTransfer = (key === 'upload_bytes' && ['blob_upload', 'blob_replace', 'import', 'html_view_save', 'compile_markdown', 'compile_typst', 'compile_svg'].includes(tool)) ||
+    const gatewayTransfer = (key === 'upload_bytes' && ['blob_upload', 'blob_replace', 'import', 'html_view_save', 'compile_markdown', 'compile_svg'].includes(tool)) ||
       (key === 'export_bytes' && ['blob_download', 'asset_download', 'export', 'export_markdown', 'html_view_read'].includes(tool));
     if (typeof event.cost?.[key] !== 'number' || !Number.isFinite(event.cost[key]) || event.cost[key] < 0 || (event.executor === 'none' && !gatewayTransfer && event.cost[key] !== 0)) issues.push(`Invalid cost.${key}`);
   }
@@ -236,11 +236,9 @@ function eventIssues(event) {
   const resolvesRepo = dryRunHtmlView ? false : (tool === 'html_view_save' && (typeof args.page === 'string' || typeof args.draft === 'string')) || typeof args.repo === 'string' || typeof args.space === 'string' ||
     ['unit_list', 'unit_add', 'blob_get', 'blob_download', 'blob_replace', 'repo_create', 'space_node', 'html_view_read', 'html_view_draft_get', 'skill_draft_create', 'skill_draft_get'].includes(tool) || (['execute', 'inspect', 'outline', 'read', 'find', 'screenshot', 'print_pdf', 'lint', 'compile_svg', 'compile_markdown'].includes(tool) && typeof args.worktree === 'string' && toolOutput(result)?.scope?.kind !== 'trunk') ||
     (forkTool && (forkOutput?.fork ?? forkOutput)?.upstream !== null);
-  const compileOnlyTypst = tool === 'compile_typst' && args.apply !== true && !['worktree', 'space', 'parent'].some((key) => args[key] !== undefined);
-  const failedTypstWithoutUnit = tool === 'compile_typst' && result.isError && event.unit_type === null;
-  const invalidUnitType = event.executor === 'none' || compileOnlyTypst
+  const invalidUnitType = event.executor === 'none'
     ? event.unit_type !== null && !(['outline', 'read', 'find'].includes(tool) && typeof event.unit_type === 'string')
-    : typeof event.unit_type !== 'string' && !failedTypstWithoutUnit && !(dryRunHtmlView && event.unit_type === null);
+    : typeof event.unit_type !== 'string' && !(dryRunHtmlView && event.unit_type === null);
   if (invalidUnitType || (!resolvesRepo && event.repo !== null) || (resolvesRepo && !result.isError && typeof event.repo !== 'string')) issues.push('Unexpected repository or Unit identity');
   if (event.outcome === 'tool_error' || event.outcome === 'timeout') {
     const resultCode = toolOutput(result)?.code;

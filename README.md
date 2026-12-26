@@ -51,7 +51,7 @@ flowchart LR
 ```
 
 1. **Isolated drafts.** Every task runs in a Worktree pull request against your repository. Changes to Sheets, Docs, Slides, Bases, and Boards stay out of trunk until merged.
-2. **Real execution and verification.** Agents call Univer Facade APIs, recalculate formulas, inspect cell ranges with `outline`, `read`, and `find`, compile Markdown, Typst, and SVG, and render PNGs or PDFs before handing off.
+2. **Real execution and verification.** Agents call Univer Facade APIs, recalculate formulas, inspect cell ranges with `outline`, `read`, and `find`, compile Markdown and SVG, and render PNGs or PDFs before handing off.
 3. **Human approval at the boundary.** Reviewers inspect structural diffs side by side, edit the draft directly if needed, and decide what merges. Public sharing, visibility changes, and claiming temporary guest agents require an interactive browser session.
 4. **Live outputs instead of dead exports.** Agents publish `.univer.html` pages bound directly to Sheet cells. Updating a cell in the Sheet refreshes every open dashboard immediately.
 
@@ -63,7 +63,7 @@ flowchart LR
 | **Structural pull requests**      | Every agent task runs in an isolated Worktree. Reviewers inspect exact cell, text, and slide diffs side by side before merging to the official version.                              |
 | **Live HTML Views**               | Turn any spreadsheet into an interactive dashboard, presentation, or public app. Pages bind directly to Sheet cells with zero copied data, and edits sync in real time.              |
 | **Zero-account guest agents**     | An AI agent can start without a user account, build files in a temporary workspace, and return one 7-day handoff link. You inspect the live result and claim ownership in one click. |
-| **Real Office fidelity**          | Built on Univer's formula engine and server-side exchange. Import and export XLSX, DOCX, PPTX, CSV, PDF, Markdown, Typst, and editable SVGs.                                         |
+| **Real Office fidelity**          | Built on Univer's formula engine and server-side exchange. Import and export XLSX, DOCX, PPTX, CSV, PDF, Markdown, and editable SVGs.                                                |
 
 ---
 

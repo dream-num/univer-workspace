@@ -2,24 +2,24 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { createStandardHeadlessUniverFactory } from "@univer-cli/headless-univer";
 import { materializeDocProgram } from "@univer-cli/doc-markdown-facade/node";
 import type {
-  WorkspaceTypstMaterializeInput,
-  WorkspaceTypstMaterializeResult,
-  WorkspaceTypstMaterializer,
-} from "./typst.js";
+  WorkspaceDocumentMaterializer,
+  WorkspaceDocumentProgramInput,
+  WorkspaceMaterializedDocument,
+} from "./document-materialize-contract.js";
 
 const randomContext = new AsyncLocalStorage<() => number>();
 let activeRandomContexts = 0;
 let restoreRandom: (() => void) | undefined;
 
 /** Workspace adapter that turns a target-neutral Facade program into complete Doc UnitData. */
-export class HeadlessWorkspaceDocumentMaterializer implements WorkspaceTypstMaterializer {
+export class HeadlessWorkspaceDocumentMaterializer implements WorkspaceDocumentMaterializer {
   public constructor(
-    private readonly format: "Typst" | "Markdown" = "Typst",
+    private readonly format: "Markdown" = "Markdown",
     private readonly license: string = "",
   ) {}
   public async materialize(
-    input: WorkspaceTypstMaterializeInput,
-  ): Promise<WorkspaceTypstMaterializeResult> {
+    input: WorkspaceDocumentProgramInput,
+  ): Promise<WorkspaceMaterializedDocument> {
     const materialized = await withDeterministicRandom(
       input.javascript,
       async () =>
@@ -33,12 +33,12 @@ export class HeadlessWorkspaceDocumentMaterializer implements WorkspaceTypstMate
     return {
       initialData,
       ...(name === undefined ? {} : { name }),
-      ...(this.format === "Markdown" ? { value: materialized.value } : {}),
+      ...(this.format === "Markdown" && materialized.value !== undefined
+        ? { value: materialized.value }
+        : {}),
     };
   }
 }
-
-export class HeadlessWorkspaceTypstMaterializer extends HeadlessWorkspaceDocumentMaterializer {}
 
 /**
  * Native identities must repeat for idempotent creation, but Agent hosts are long-lived and run

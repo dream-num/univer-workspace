@@ -1,4 +1,3 @@
-import { compileTypstTool } from "./files/compile-typst.js";
 import { compileSvgTool } from "./files/compile-svg.js";
 import { printPdfTool } from "./files/print-pdf.js";
 import { lintTool } from "./files/lint.js";
@@ -135,7 +134,6 @@ export const tools: readonly ToolDefinition[] = [
   assetDownloadTool,
   compileMarkdownTool,
   exportMarkdownTool,
-  compileTypstTool,
   compileSvgTool,
   printPdfTool,
   lintTool,

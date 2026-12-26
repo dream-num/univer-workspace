@@ -7,8 +7,8 @@ process.once("message", (message) => {
         message: "failed at /private/secret/input.xlsx",
         detail: {
           diagnostics: [{
-            sourcePath: `${process.cwd()}/workspace-typst-test/nested/page.typ`,
-            reason: `file not found (searched at ${process.cwd()}/dac-typst-eval-test/dac/nested/missing.png)`,
+            sourcePath: `${process.cwd()}/nested/page.md`,
+            reason: `file not found (searched at ${process.cwd()}/nested/missing.png)`,
             suggestedRewrite: "check /private/secret/other.txt",
           }],
         },

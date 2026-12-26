@@ -87,43 +87,6 @@ describe("Workspace CLI", () => {
     expect(executionHelp).not.toContain("Node.js require");
   }, 30_000);
 
-  it("compiles a Typst bundle through the built entrypoint from an arbitrary cwd", async () => {
-    const directory = await mkdtemp(join(tmpdir(), "univer-workspace-typst-"));
-    temporaryDirectories.push(directory);
-    const bundle = join(directory, "paper");
-    await mkdir(join(bundle, "pages"), { recursive: true });
-    await writeFile(join(bundle, "pages", "one.typ"), "= Hello\n\nWorld", "utf8");
-    await writeFile(
-      join(bundle, "typst.json"),
-      JSON.stringify({
-        pages: ["pages/one.typ"],
-        schemaVersion: 1,
-        targetUnitId: "doc-typst-1",
-        title: "Typst paper",
-      }),
-      "utf8",
-    );
-    const outputPath = join(directory, "generated", "paper.js");
-    const env: NodeJS.ProcessEnv = {
-      ...process.env,
-      UNIVER_HOME: join(directory, "home"),
-    };
-
-    const result = JSON.parse(
-      (
-        await runCli(
-          ["compile-typst", bundle, "--out", outputPath, "--json"],
-          env,
-          undefined,
-          directory,
-        )
-      ).stdout,
-    ) as { readonly committed: boolean; readonly compiledTargetUnitId: string };
-
-    expect(result).toMatchObject({ committed: false, compiledTargetUnitId: "doc-typst-1" });
-    expect(await readFile(outputPath, "utf8")).toContain("return docMigration.apply");
-  }, 30_000);
-
   it("compiles SVG through the built entrypoint from an arbitrary cwd", async () => {
     const directory = await mkdtemp(join(tmpdir(), "univer-workspace-svg-"));
     temporaryDirectories.push(directory);
@@ -210,7 +173,6 @@ describe("Workspace CLI", () => {
         "screenshot",
         "print-pdf",
         "compile-svg",
-        "compile-typst",
       ]) {
         expect(help.stdout).toContain(command);
       }

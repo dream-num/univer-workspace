@@ -52,7 +52,7 @@ Exceptions:
 Toolsets:
 
 - admin: `repo_create`, `repo_edit`, `repo_member_list`, `repo_member_write`, `space_node`, `label_list`, `label_write`, `pr_discard`, `pr_revert`, `resources_registries`, `resources_find`, `resources_export`. For an agent identity, core also lists `repo_create`, `repo_edit`, both member tools, `space_node` and `blob_upload`.
-- files: `blob_get`, `blob_upload`, `blob_download`, `blob_replace`, `asset_download`, `compile_markdown`, `export_markdown`, `compile_svg`, `compile_typst`, `print_pdf`, `lint`.
+- files: `blob_get`, `blob_upload`, `blob_download`, `blob_replace`, `asset_download`, `compile_markdown`, `export_markdown`, `compile_svg`, `print_pdf`, `lint`.
 
 Unavailable operations:
 
@@ -173,7 +173,7 @@ For a page sharing or presenting Workspace data, use an HTML View and read the
 For a new Unit file, create the Worktree first. Use `unit_create` for an empty Unit, or
 give it `from`, a share link of a file you can open, to start from a copy that records
 that file as its source. Use `compile_markdown` to create a generated Modern Doc without
-a placeholder (read the `doc` Skill), `compile_typst` for a Typst Doc, or `import` for
+a placeholder (read the `doc` Skill), or `import` for
 Office content.
 Choose the destination Space and stable parent nodeId deliberately. Do not add
 an unrelated Unit to an existing task Worktree.
@@ -224,7 +224,7 @@ Workbook.
 
 Pass original image sources to the Facade: `execute` stores supported BASE64
 images as Workspace FileIds (reads return a UUID; fetch original bytes with
-`asset_download`), while `compile_markdown`, `compile_typst` and `import` keep
+`asset_download`), while `compile_markdown` and `import` keep
 Doc images inline as BASE64 data URIs.
 
 ### Facade API lookup
@@ -247,12 +247,6 @@ for one hour after reservation. Never pass a local file path to a tool.
   office-import for Office input or blob for original files.
 - `compile_svg` takes SVG text and optionally an assets_upload_id for a svg-assets
   ZIP. Use the page SVG as text and bundle its asset files in that ZIP.
-- `compile_typst` (deprecated) takes bundle_upload_id for a typst-bundle ZIP.
-  See the `doc` Skill for the manifest and image layout.
-  targetUnitId is a local compiler ID, not a Workspace Unit: compile_typst always
-  creates a new Doc. Never put an existing unitId there. The result returns it as
-  `compiledTargetUnitId`; use only the returned `unit.unitId` afterwards. Errors
-  block apply; after warnings, compare a `screenshot` with the intended layout.
 - `compile_markdown` takes Markdown text and optionally assets_upload_id for a
   markdown-assets ZIP. Its returned sourceMap is the only way to update or export
   those blocks later; keep it in your notes for the task. A hand-built map is

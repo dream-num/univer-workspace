@@ -138,19 +138,13 @@ export { WorkspaceUnitFeature } from "./unit.js";
 export { issueUrl, pullUrl, repoUrl } from "./urls.js";
 export { usernameKey } from "./username.js";
 export {
-  WorkspaceCompileTypstFeature,
-  type WorkspaceCompileTypstDependencies,
-  type WorkspaceCompileTypstInput,
-  type WorkspaceCompileTypstSource,
-  type WorkspaceCompileTypstResult,
-  type WorkspaceTypstMaterializeInput,
-  type WorkspaceTypstMaterializeResult,
-  type WorkspaceTypstMaterializer,
-} from "./typst.js";
-export {
-  HeadlessWorkspaceTypstMaterializer,
   HeadlessWorkspaceDocumentMaterializer,
-} from "./typst-materialize.js";
+} from "./document-materialize-headless.js";
+export type {
+  WorkspaceDocumentMaterializer,
+  WorkspaceDocumentProgramInput,
+  WorkspaceMaterializedDocument,
+} from "./document-materialize-contract.js";
 export {
   WorkspaceUnitLayoutLintFeature,
   type WorkspaceUnitLayoutLintFeatureOptions,

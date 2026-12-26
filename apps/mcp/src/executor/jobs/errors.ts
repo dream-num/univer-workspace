@@ -8,8 +8,6 @@ const exchangeCodes = new Set([
   "NATIVE_LOAD_FAILED",
   "CONVERSION_FAILED",
   "workspace-import-too-large",
-  "workspace-typst-invalid",
-  "workspace-typst-diagnostics",
 ]);
 
 export function conversionError(code: string, message: string) {
@@ -35,10 +33,7 @@ export function rewriteJobPaths(value: unknown, directories: readonly string[]):
     let text = value;
     for (const directory of directories) {
       const escaped = directory.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      text = text.replace(
-        new RegExp(`(?:file://)?${escaped}/(?:(?:workspace-typst-[^/\\s]+/)|(?:dac-typst-eval-[^/\\s]+/dac/))*`, "g"),
-        "",
-      );
+      text = text.replace(new RegExp(`(?:file://)?${escaped}/`, "g"), "");
     }
     return scrubAbsolutePaths(text);
   }

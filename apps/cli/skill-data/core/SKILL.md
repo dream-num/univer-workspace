@@ -39,7 +39,7 @@ Other Skills name operations without `officelab`. Each is the `officelab` comman
 
 For Sheet `read`, the shared content modes map to CLI options. Omit content flags for `both`, use `--values` for `display`, `--formulas` for `formula`, `--styles` for `style`, and `--formulas --styles` for `formula+style`. Request typed stored values with `--json`. For `find`, repeat `--sheet <name>` for multiple sheets.
 
-For local inputs, output paths, structured JSON, overwrite controls, browser setup, and file-backed sources, read [CLI files and sources](references/files-and-sources.md). It covers Office exchange, screenshots and PDFs, Slide SVG assets and resources, Typst bundles, Markdown maps and assets, Blob transfer, and HTML View sources.
+For local inputs, output paths, structured JSON, overwrite controls, browser setup, and file-backed sources, read [CLI files and sources](references/files-and-sources.md). It covers Office exchange, screenshots and PDFs, Slide SVG assets and resources, Markdown maps and assets, Blob transfer, and HTML View sources.
 
 ## Concepts
 
@@ -368,7 +368,7 @@ can open instead; `--type` must be its type, and the copy records that file as i
 Skill first. Use `import --file` when an office file supplies the initial content. Do not add an
 unrelated Unit to an existing task Worktree.
 
-`unit create`, `import`, `compile-markdown --apply`, and `compile-typst --apply` allocate all three
+`unit create`, `import`, and `compile-markdown --apply` allocate all three
 identities on the server.
 They accept `--idempotency-key <key>`. Normally omit it and let the CLI generate one. If a final
 `workspace-result-unknown` diagnostic returns a key, reuse that exact key only to retry the same
@@ -474,7 +474,7 @@ Use the public Facade with the original image source. The system automatically c
 BASE64 images to Workspace FileIds and stores their bytes separately, which keeps collaboration
 snapshots smaller and improves loading performance; browser clients load those images automatically.
 No manual image upload, format conversion, or mutation-storage handling is needed. This applies to
-`execute`; Docs created by `compile-markdown`, `compile-typst` or `import` keep their images inline, so
+`execute`; Docs created by `compile-markdown` or `import` keep their images inline, so
 readback returns BASE64 data URIs that already contain the bytes.
 
 When Facade readback returns a UUID and the original asset bytes are needed, download them through
@@ -610,7 +610,7 @@ repository; there is no stored default repository.
 | Map a Sheet Unit          | `officelab outline --unit <id> --worktree <id> [--at <ref>] [--from <ref>] [--depth <0\|1\|2>] [--budget <chars>]` (Sheet only) |
 | Read Sheet cells          | `officelab read <range> --unit <id> --worktree <id> [--json]` (Sheet only) |
 | Find Sheet cells          | `officelab find <terms...> --unit <id> --worktree <id> [--in values\|formulas] [--from <cell>] [--max <hits>]` (Sheet only) |
-| Write                     | `execute`, `compile-markdown`, `compile-svg`, `compile-typst`, import                                |
+| Write                     | `execute`, `compile-markdown`, `compile-svg`, import                                                 |
 | Verify                    | `inspect`, `screenshot`                                                                              |
 | Deliver output            | `export`, `print-pdf`                                                                                |
 | Hand off                  | `pr ready`, `pr check <n> <name> --passed\|--failed`, `browse <n> --unit <id>`                         |

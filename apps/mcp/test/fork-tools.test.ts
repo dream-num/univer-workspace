@@ -401,7 +401,6 @@ describe("tools not wired for forks", () => {
     ["lint", { unit: "u1" }],
     ["compile_markdown", { markdown: "# x", space: "hana/team" }],
     ["compile_svg", { svg: "<svg/>", unit: "u1", page: 1 }],
-    ["compile_typst", { bundle_upload_id: "b", space: "hana/team" }],
   ];
   it.each(plain)("%s refuses a fork address and points to fork_view", async (name, args) => {
     const error = toolError(await client.callTool({ name, arguments: { ...args, worktree: "agent/fix" } }));
