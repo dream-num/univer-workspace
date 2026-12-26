@@ -20,6 +20,8 @@ export const SIZE_BUCKETS = Object.freeze([
 
 export const CRITICAL_PATH_RULES = Object.freeze([
   { pattern: ".github/**", reason: "CI and repository automation" },
+  { pattern: ".agents/**", reason: "Shared review and verification skills" },
+  { pattern: ".claude/**", reason: "Agent skill symlinks" },
   { pattern: "CODEOWNERS", reason: "Code ownership rules" },
   { pattern: "**/CODEOWNERS", reason: "Code ownership rules" },
   { pattern: "CODE_REVIEW.md", reason: "Shared code review contract" },

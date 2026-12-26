@@ -2,17 +2,14 @@ name: AI Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
+    types: [opened, reopened, synchronize, ready_for_review]
   issue_comment:
     types: [created]
 
 permissions:
   contents: read
   pull-requests: write
-
-concurrency:
-  group: ai-review-pr-${{ github.event.pull_request.number || github.event.issue.number }}
-  cancel-in-progress: true
+  checks: write
 
 jobs:
   review:
@@ -27,9 +24,38 @@ jobs:
       ) || (
         github.event_name == 'issue_comment' &&
         github.event.issue.pull_request != null &&
-        startsWith(github.event.comment.body, '/review') &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+        (
+          github.event.comment.body == '/review' ||
+          startsWith(github.event.comment.body, '/review ') ||
+          startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\n"'))) ||
+          startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\r"'))) ||
+          startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\t"')))
+        )
       )
+    # Job-level concurrency with an explicit skip fallback ensures ordinary PR comments
+    # cannot preempt or cancel an in-progress review run.
+    concurrency:
+      group: >-
+        ${{ (
+          (
+            github.event_name == 'pull_request' &&
+            github.event.pull_request.draft == false &&
+            github.event.pull_request.head.repo.full_name == github.repository
+          ) || (
+            github.event_name == 'issue_comment' &&
+            github.event.issue.pull_request != null &&
+            contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+            (
+              github.event.comment.body == '/review' ||
+              startsWith(github.event.comment.body, '/review ') ||
+              startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\n"'))) ||
+              startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\r"'))) ||
+              startsWith(github.event.comment.body, format('/review{0}', fromJSON('"\t"')))
+            )
+          )
+        ) && format('ai-review-pr-{0}', github.event.pull_request.number || github.event.issue.number) || format('ai-review-skip-{0}', github.run_id) }}
+      cancel-in-progress: true
 
     steps:
       - name: Checkout trusted main
@@ -63,8 +89,9 @@ jobs:
 
           PR_STATE="$(jq -r '.state' "$PR_META_FILE")"
           if [[ "$PR_STATE" != "OPEN" ]]; then
-            echo "PR #$PR_NUMBER is not open (state=$PR_STATE); aborting review." >&2
-            exit 1
+            echo "::notice::PR #$PR_NUMBER is not open (state=$PR_STATE); skipping review."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           HEAD_SHA="$(jq -r '.headRefOid' "$PR_META_FILE")"
@@ -114,6 +141,7 @@ jobs:
             checkout --quiet --detach "$HEAD_SHA" --
 
           {
+            echo "skip=false"
             echo "number=$PR_NUMBER"
             echo "base_sha=$BASE_SHA"
             echo "head_sha=$HEAD_SHA"
@@ -122,9 +150,17 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Verify AI review configuration
+        if: steps.pr.outputs.skip != 'true'
         id: config
         shell: bash
         env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          REVIEW_CHECK_NAME: AI Code Review Gate
           REVIEW_LLM_API_KEY: ${{ secrets.REVIEW_LLM_API_KEY }}
           REVIEW_LLM_BASE_URL: ${{ vars.REVIEW_LLM_BASE_URL }}
           REVIEW_LLM_MODEL: ${{ vars.REVIEW_LLM_MODEL }}
@@ -138,15 +174,36 @@ jobs:
           [[ -n "$REVIEW_LLM_MODEL" ]] || missing+=("vars.REVIEW_LLM_MODEL")
 
           if (( ${#missing[@]} > 0 )); then
-            {
-              echo "## AI Code Review Skipped (Missing Configuration)"
-              echo ""
-              echo "Missing required settings: \`${missing[*]}\`."
-              echo "Mode: \`${REVIEW_ENFORCE_MODE}\`."
-            } >> "$GITHUB_STEP_SUMMARY"
+            SUMMARY="$(printf '## AI Code Review Skipped (Missing Configuration)\n\nMissing required settings: `%s`.\nMode: `%s`.\n' "${missing[*]}" "${REVIEW_ENFORCE_MODE}")"
+            printf '%s\n' "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
             echo "::warning::AI Code Review skipped; missing ${missing[*]}"
             echo "configured=false" >> "$GITHUB_OUTPUT"
+
+            CONCLUSION="success"
+            TITLE="[Observe] AI Code Review skipped (missing configuration)"
             if [[ "$REVIEW_ENFORCE_MODE" == "enforce" ]]; then
+              CONCLUSION="failure"
+              TITLE="[Enforce] AI Code Review failed (missing configuration)"
+            fi
+
+            jq -n \
+              --arg name "$REVIEW_CHECK_NAME" \
+              --arg head_sha "$HEAD_SHA" \
+              --arg conclusion "$CONCLUSION" \
+              --arg details_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+              --arg title "$TITLE" \
+              --arg summary "$SUMMARY" \
+              '{
+                name: $name,
+                head_sha: $head_sha,
+                status: "completed",
+                conclusion: $conclusion,
+                details_url: $details_url,
+                output: { title: $title, summary: $summary }
+              }' | gh api --method POST "repos/${GITHUB_REPOSITORY}/check-runs" --input - >/dev/null
+            echo "check_published=true" >> "$GITHUB_OUTPUT"
+
+            if [[ "$REVIEW_ENFORCE_MODE" == "enforce" && "$EVENT_NAME" != "issue_comment" ]]; then
               echo "Failing because REVIEW_ENFORCE_MODE=enforce requires AI review configuration." >&2
               exit 1
             fi
@@ -156,30 +213,38 @@ jobs:
           echo "configured=true" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node.js
-        if: steps.config.outputs.configured == 'true'
+        if: steps.pr.outputs.skip != 'true' && steps.config.outputs.configured == 'true'
         uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Install pinned Pi CLI (no lifecycle scripts)
-        if: steps.config.outputs.configured == 'true'
+        if: steps.pr.outputs.skip != 'true' && steps.config.outputs.configured == 'true'
+        id: install
+        continue-on-error: ${{ github.event_name == 'issue_comment' }}
         shell: bash
         run: |
           set -euo pipefail
           npm install --global --ignore-scripts @earendil-works/pi-coding-agent@1.8.0
 
       - name: Run single-pass read-only Pi review
-        if: steps.config.outputs.configured == 'true'
+        if: steps.pr.outputs.skip != 'true' && steps.config.outputs.configured == 'true' && steps.install.outcome == 'success'
+        id: review
+        continue-on-error: ${{ github.event_name == 'issue_comment' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           BASE_SHA: ${{ steps.pr.outputs.base_sha }}
           HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
           PR_WORKDIR: ${{ steps.pr.outputs.pr_workdir }}
           PR_META_FILE: ${{ steps.pr.outputs.pr_meta_file }}
           TRUSTED_BASE_DIR: ${{ github.workspace }}/trusted-base
+          REVIEW_CHECK_NAME: AI Code Review Gate
           REVIEW_LLM_API_KEY: ${{ secrets.REVIEW_LLM_API_KEY }}
           REVIEW_LLM_BASE_URL: ${{ vars.REVIEW_LLM_BASE_URL }}
           REVIEW_LLM_MODEL: ${{ vars.REVIEW_LLM_MODEL }}
@@ -190,9 +255,52 @@ jobs:
           set -euo pipefail
           node "$TRUSTED_BASE_DIR/scripts/ai-review/run-review.mjs"
 
+      - name: Publish fallback PR check run on unexpected failure
+        if: |
+          always() &&
+          steps.pr.outputs.skip != 'true' &&
+          steps.pr.outputs.head_sha != '' &&
+          steps.config.outputs.check_published != 'true' &&
+          steps.review.outputs.check_published != 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
+          REVIEW_CHECK_NAME: AI Code Review Gate
+          REVIEW_ENFORCE_MODE: ${{ vars.REVIEW_ENFORCE_MODE || 'observe' }}
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        run: |
+          set -euo pipefail
+          CONCLUSION="success"
+          TITLE="[Observe] AI Code Review failed before publishing verdict"
+          if [[ "$REVIEW_ENFORCE_MODE" == "enforce" ]]; then
+            CONCLUSION="failure"
+            TITLE="[Enforce] AI Code Review failed before publishing verdict"
+          fi
+          SUMMARY="$(printf '## AI Code Review Fallback Status (%s)\n\nThe review job exited before publishing a review verdict (install=%s, review=%s).\n' "$REVIEW_ENFORCE_MODE" "${INSTALL_OUTCOME:-skipped}" "${REVIEW_OUTCOME:-skipped}")"
+          jq -n \
+            --arg name "$REVIEW_CHECK_NAME" \
+            --arg head_sha "$HEAD_SHA" \
+            --arg conclusion "$CONCLUSION" \
+            --arg details_url "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            --arg title "$TITLE" \
+            --arg summary "$SUMMARY" \
+            '{
+              name: $name,
+              head_sha: $head_sha,
+              status: "completed",
+              conclusion: $conclusion,
+              details_url: $details_url,
+              output: { title: $title, summary: $summary }
+            }' | gh api --method POST "repos/${GITHUB_REPOSITORY}/check-runs" --input - >/dev/null
+
       - name: Upload review metrics artifact
         uses: actions/upload-artifact@v7
-        if: always()
+        if: always() && steps.pr.outputs.skip != 'true'
         with:
           name: ai-review-metrics-pr-${{ steps.pr.outputs.number || github.event.pull_request.number || github.event.issue.number }}-${{ github.run_id }}
           path: .review-metrics/

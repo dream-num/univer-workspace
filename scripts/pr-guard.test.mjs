@@ -146,6 +146,8 @@ test("escalates critical governance, CI, migration, and license paths to L2", ()
   for (const criticalFile of [
     ".github/workflows/ci.yml",
     ".github/CODEOWNERS",
+    ".agents/skills/review-pr/SKILL.md",
+    ".claude/skills/review-pr",
     "CODE_REVIEW.md",
     "AGENTS.md",
     "apps/workspace/AGENTS.md",

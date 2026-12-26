@@ -1,7 +1,8 @@
 /.github/                               @dream-num/engineering
+/.agents/                               @dream-num/engineering
+/.claude/                               @dream-num/engineering
 /CODE_REVIEW.md                         @dream-num/engineering
 /AGENTS.md                              @dream-num/engineering
-**/AGENTS.md                            @dream-num/engineering
 /scripts/verify.mjs                     @dream-num/engineering
 /scripts/pr-guard.mjs                   @dream-num/engineering
 /scripts/ci-docs-only.mjs               @dream-num/engineering
@@ -19,3 +20,8 @@
 /apps/space-plugin/                     @dream-num/engineering
 /packages/client-core/                  @dream-num/engineering
 /packages/dsh-univer-workspace-plugin/  @dream-num/engineering
+
+/apps/workspace/*.md
+/apps/workspace/docs/
+/apps/agent/desktop/docs/
+**/AGENTS.md                            @dream-num/engineering

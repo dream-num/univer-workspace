@@ -14,12 +14,16 @@ import { join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import {
+  buildCheckRunPayload,
   buildPiModelsConfig,
   buildPublishPlan,
   buildReviewPrompt,
+  DEFAULT_CHECK_RUN_NAME,
   DEFAULT_MAX_DIFF_CHARS,
+  evaluatePiRunFailure,
   extractPriorBotThreads,
   filterDiffForReview,
+  formatCheckRunTitle,
   formatFallbackReviewBody,
   parseDiffRightLines,
   parsePiJsonl,
@@ -143,6 +147,11 @@ function parseConfig(env, cliArgs) {
     timeoutMs,
     metricsDir: resolve(env.METRICS_DIR || ".review-metrics"),
     githubRepository: env.GITHUB_REPOSITORY || "",
+    githubServerUrl: env.GITHUB_SERVER_URL || "",
+    githubRunId: env.GITHUB_RUN_ID || "",
+    githubOutputPath: env.GITHUB_OUTPUT || "",
+    eventName: (env.EVENT_NAME || env.GITHUB_EVENT_NAME || "").trim(),
+    checkName: (env.REVIEW_CHECK_NAME || DEFAULT_CHECK_RUN_NAME).trim(),
     stepSummaryPath: env.GITHUB_STEP_SUMMARY || "",
     prMetaFile: env.PR_META_FILE || "",
     prTitle: env.PR_TITLE || "",
@@ -449,6 +458,33 @@ async function submitGitHubReview({ repository, prNumber, headSha, plan }) {
   }
 }
 
+async function publishCheckRun({ config, repository, conclusion, title, summary }) {
+  if (config.dryRun || !repository) {
+    return { published: false };
+  }
+  const detailsUrl =
+    config.githubServerUrl && config.githubRunId
+      ? `${config.githubServerUrl}/${repository}/actions/runs/${config.githubRunId}`
+      : "";
+  const payload = buildCheckRunPayload({
+    checkName: config.checkName,
+    headSha: config.headSha,
+    conclusion,
+    title,
+    summary,
+    detailsUrl,
+  });
+  await runCommandCapture(
+    "gh",
+    ["api", "--method", "POST", `repos/${repository}/check-runs`, "--input", "-"],
+    { stdinText: JSON.stringify(payload) },
+  );
+  if (config.githubOutputPath) {
+    await appendFile(config.githubOutputPath, "check_published=true\n", "utf8");
+  }
+  return { published: true, checkName: payload.name, conclusion: payload.conclusion };
+}
+
 async function writeMetricsAndSummary({ config, metrics, summaryMarkdown }) {
   await mkdir(config.metricsDir, { recursive: true });
   const shortSha = config.headSha.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 12) || "head";
@@ -464,6 +500,7 @@ async function writeMetricsAndSummary({ config, metrics, summaryMarkdown }) {
 
 async function handleReviewError({
   config,
+  repository,
   reason,
   durationMs,
   parsedStream,
@@ -504,13 +541,22 @@ async function handleReviewError({
     metrics: errorMetrics,
     summaryMarkdown: errorSummary,
   });
-  if (config.mode === "observe") {
-    console.error(`::warning::AI Code Review error in observe mode: ${reason}`);
+  const checkRunResult = await publishCheckRun({
+    config,
+    repository,
+    conclusion: checkConclusion,
+    title: formatCheckRunTitle({ mode: config.mode, errorReason: reason }),
+    summary: errorSummary,
+  });
+  const keepCommentJobGreen = config.eventName === "issue_comment" && checkRunResult.published;
+  if (config.mode === "observe" || keepCommentJobGreen) {
+    console.error(`::warning::AI Code Review error (${config.mode}): ${reason}`);
     process.exitCode = 0;
     return {
       dryRun: config.dryRun,
       metricsPath,
       checkConclusion,
+      checkRunResult,
       reviewEvent: null,
       counts: null,
       publishResult: { skipped: true, fellBackToBodyOnly: false },
@@ -599,14 +645,20 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
   const parsedStream = parsePiJsonl(piResult.rawOutput);
   const durationMs = Date.now() - startedAt;
 
-  if (piResult.timedOut || parsedStream.aborted || !parsedStream.finalText.trim()) {
-    const stderrTail = piResult.stderr.trim().slice(-400);
-    const reason = piResult.timedOut
-      ? `Pi review timed out after ${config.timeoutMs} ms`
-      : parsedStream.aborted
-        ? "Pi review session was aborted"
-        : `Pi produced no assistant response (exitCode=${piResult.exitCode}${stderrTail ? `, stderr=${stderrTail}` : ""})`;
-    return handleReviewError({ config, reason, durationMs, parsedStream, filteredDiff });
+  const failureReason = evaluatePiRunFailure({
+    piResult,
+    parsedStream,
+    timeoutMs: config.timeoutMs,
+  });
+  if (failureReason) {
+    return handleReviewError({
+      config,
+      repository,
+      reason: failureReason,
+      durationMs,
+      parsedStream,
+      filteredDiff,
+    });
   }
 
   let payload;
@@ -616,6 +668,7 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
     const reason = error instanceof Error ? error.message : String(error);
     return handleReviewError({
       config,
+      repository,
       reason,
       durationMs,
       parsedStream,
@@ -644,6 +697,7 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
   });
 
   let publishResult = { skipped: true, fellBackToBodyOnly: false };
+  let checkRunResult = { published: false };
   if (!config.dryRun) {
     const submitted = await submitGitHubReview({
       repository,
@@ -652,6 +706,13 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
       plan,
     });
     publishResult = { skipped: false, ...submitted };
+    checkRunResult = await publishCheckRun({
+      config,
+      repository,
+      conclusion: plan.checkConclusion,
+      title: formatCheckRunTitle({ mode: config.mode, counts: plan.counts }),
+      summary: plan.summaryMarkdown,
+    });
   }
 
   const metricsPath = await writeMetricsAndSummary({
@@ -664,13 +725,24 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
     dryRun: config.dryRun,
     metricsPath,
     checkConclusion: plan.checkConclusion,
+    checkRunResult,
     reviewEvent: plan.reviewEvent,
     counts: plan.counts,
     publishResult,
     summaryMarkdown: plan.summaryMarkdown,
   };
 
-  process.exitCode = plan.checkConclusion === "failure" ? 1 : 0;
+  // On issue_comment runs, GitHub binds the Actions job check to the default branch (main),
+  // not the PR head SHA. Keep the job exit code 0 once the PR check run is published on headSha.
+  const keepCommentJobGreen = config.eventName === "issue_comment" && checkRunResult.published;
+  if (plan.checkConclusion === "failure" && keepCommentJobGreen) {
+    console.error(
+      `::warning::AI Code Review Gate failed on PR #${config.prNumber} (${config.headSha.slice(0, 12)}) with ${plan.counts.blocking} blocking findings.`,
+    );
+    process.exitCode = 0;
+  } else {
+    process.exitCode = plan.checkConclusion === "failure" ? 1 : 0;
+  }
   return result;
 }
 
@@ -683,6 +755,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
             dryRun: result.dryRun,
             metricsPath: result.metricsPath,
             checkConclusion: result.checkConclusion,
+            checkRunResult: result.checkRunResult,
             reviewEvent: result.reviewEvent,
             counts: result.counts,
             publishResult: result.publishResult,

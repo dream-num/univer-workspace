@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  buildCheckRunPayload,
   buildPiModelsConfig,
   buildPublishPlan,
   buildReviewPrompt,
   computeFindingFingerprint,
+  DEFAULT_CHECK_RUN_NAME,
+  evaluatePiRunFailure,
   extractPriorBotThreads,
   filterDiffForReview,
   formatBotMarker,
+  formatCheckRunTitle,
   formatFallbackReviewBody,
   MAX_NITS,
   parseDiffRightLines,
@@ -53,6 +57,33 @@ test("parseDiffRightLines records added and context right-side lines and ignores
   assert.deepEqual([...index.get("apps/workspace/src/server.ts")], [10, 11, 12, 13, 41, 42]);
   assert.equal(index.has("deleted.ts"), false);
   assert.deepEqual([...index.get("docs/file with space.md")], [1, 2]);
+});
+
+test("parseDiffRightLines preserves hunk state and file path across deleted SQL '--' comments and added '++' lines", () => {
+  const diff = [
+    "diff --git a/apps/workspace/server/src/db/sqlite/schema.sql b/apps/workspace/server/src/db/sqlite/schema.sql",
+    "index 1111111..2222222 100644",
+    "--- a/apps/workspace/server/src/db/sqlite/schema.sql",
+    "+++ b/apps/workspace/server/src/db/sqlite/schema.sql",
+    "@@ -1,4 +1,5 @@",
+    " CREATE TABLE users (id TEXT PRIMARY KEY);",
+    "--- old sql comment to delete",
+    "+-- new sql comment",
+    "+++ added plus-plus line inside hunk",
+    " CREATE INDEX idx_users_id ON users(id);",
+    "@@ -20,1 +21,2 @@",
+    " SELECT 1;",
+    "+SELECT 2;",
+    "",
+  ].join("\n");
+
+  const index = parseDiffRightLines(diff);
+
+  assert.equal(index.has("added plus-plus line inside hunk"), false);
+  assert.deepEqual(
+    [...index.get("apps/workspace/server/src/db/sqlite/schema.sql")],
+    [1, 2, 3, 4, 21, 22],
+  );
 });
 
 test("filterDiffForReview strips lockfiles, binaries, snapshots, dist, generated, and caps cleanly at file boundaries", () => {
@@ -185,6 +216,8 @@ test("parsePiJsonl splits strictly on LF, preserves U+2028/U+2029 inside JSON st
   const parsed = parsePiJsonl(raw);
 
   assert.equal(parsed.finalText, payloadWithUnicodeSeps);
+  assert.equal(parsed.lastStopReason, "stop");
+  assert.equal(parsed.hasUnrecoveredError, false);
   assert.deepEqual(parsed.usage, {
     inputTokens: 2500,
     outputTokens: 370,
@@ -195,6 +228,107 @@ test("parsePiJsonl splits strictly on LF, preserves U+2028/U+2029 inside JSON st
   assert.equal(parsed.toolCalls, 2);
   assert.equal(parsed.aborted, false);
   assert.deepEqual(parsed.errors, []);
+});
+
+test("parsePiJsonl clears prior toolUse turn text on subsequent error turn and evaluatePiRunFailure flags non-stop exits", () => {
+  const raw = [
+    { type: "turn_start" },
+    {
+      type: "message_end",
+      message: {
+        role: "assistant",
+        content: [
+          { type: "text", text: 'Checking package.json {"type":"module"}...' },
+          { type: "toolCall", id: "tc1", name: "read", arguments: { path: "package.json" } },
+        ],
+        usage: { input: 500, output: 40, totalTokens: 540 },
+        stopReason: "toolUse",
+      },
+    },
+    { type: "turn_start" },
+    {
+      type: "message_end",
+      message: {
+        role: "assistant",
+        content: [],
+        usage: { input: 0, output: 0, totalTokens: 0 },
+        stopReason: "error",
+        errorMessage: "429 Too Many Requests",
+      },
+    },
+  ]
+    .map((event) => JSON.stringify(event))
+    .join("\n");
+
+  const parsed = parsePiJsonl(raw);
+  assert.equal(parsed.finalText, "");
+  assert.equal(parsed.lastStopReason, "error");
+  assert.equal(parsed.hasUnrecoveredError, true);
+  assert.match(
+    evaluatePiRunFailure({
+      piResult: { exitCode: 0, timedOut: false, stderr: "" },
+      parsedStream: parsed,
+    }),
+    /stopReason=error.*429/,
+  );
+
+  assert.match(
+    evaluatePiRunFailure({
+      piResult: { exitCode: 1, timedOut: false, stderr: "gateway down" },
+      parsedStream: {
+        finalText: '{"verdict":"approve","findings":[]}',
+        lastStopReason: "stop",
+        hasUnrecoveredError: false,
+        aborted: false,
+        errors: [],
+      },
+    }),
+    /exited with code 1.*gateway down/,
+  );
+
+  assert.match(
+    evaluatePiRunFailure({
+      piResult: { exitCode: 0, timedOut: false, stderr: "" },
+      parsedStream: {
+        finalText: '{"verdict":"approve","findings":[]}',
+        lastStopReason: "length",
+        hasUnrecoveredError: false,
+        aborted: false,
+        errors: [],
+      },
+    }),
+    /stopReason=length/,
+  );
+
+  const recoveredRaw = [
+    {
+      type: "message_update",
+      assistantMessageEvent: { type: "error", reason: "temporary 503" },
+    },
+    { type: "auto_retry_end", success: true },
+    { type: "turn_start" },
+    {
+      type: "message_end",
+      message: {
+        role: "assistant",
+        content: [{ type: "text", text: '{"verdict":"approve","findings":[],"summaryZh":"通过"}' }],
+        stopReason: "stop",
+      },
+    },
+  ]
+    .map((event) => JSON.stringify(event))
+    .join("\n");
+
+  const recovered = parsePiJsonl(recoveredRaw);
+  assert.equal(recovered.lastStopReason, "stop");
+  assert.equal(recovered.hasUnrecoveredError, false);
+  assert.equal(
+    evaluatePiRunFailure({
+      piResult: { exitCode: 0, timedOut: false, stderr: "" },
+      parsedStream: recovered,
+    }),
+    null,
+  );
 });
 
 test("parsePiJsonl captures aborted runs, turn_end-only fallback, and error events", () => {
@@ -321,13 +455,60 @@ test("parseReviewPayload parses direct JSON, falls back to balanced JSON in pros
   assert.equal(direct.summaryZh, "无问题。");
 
   const withProse = parseReviewPayload(
-    'Review complete: {"verdict":"comment","summaryZh":"已完成","findings":[],"priorThreads":[]} -- end',
+    'Review complete: {"verdict":"comment","summaryZh":"已完成","findings":[],"priorThreads":[]} -- also saw {"type":"module"} in package.json',
   );
   assert.equal(withProse.verdict, "comment");
   assert.equal(withProse.summaryZh, "已完成");
 
   assert.throws(() => parseReviewPayload("No json here"), /Unable to parse review JSON/);
   assert.throws(() => parseReviewPayload("   "), /empty/);
+  assert.throws(
+    () => parseReviewPayload('{"type":"module"}'),
+    /must include a valid "verdict".*"findings" array/,
+  );
+  assert.throws(
+    () => parseReviewPayload('Checking package.json {"type":"module"}...'),
+    /Unable to parse review JSON/,
+  );
+  assert.throws(
+    () => parseReviewPayload('{"verdict":"comment"}'),
+    /must include a valid "verdict".*"findings" array/,
+  );
+  assert.throws(
+    () => parseReviewPayload('{"verdict":"unknown","findings":[]}'),
+    /must include a valid "verdict".*"findings" array/,
+  );
+});
+
+test("buildCheckRunPayload validates head_sha and conclusion and formats check titles", () => {
+  const sha = "a".repeat(40);
+  const payload = buildCheckRunPayload({
+    headSha: sha,
+    conclusion: "failure",
+    title: formatCheckRunTitle({
+      mode: "enforce",
+      counts: { P0: 1, P1: 2, P2: 0, Nit: 1, blocking: 3 },
+    }),
+    summary: "x".repeat(70_000),
+    detailsUrl: "https://github.com/dream-num/officelab/actions/runs/123",
+  });
+
+  assert.equal(payload.name, DEFAULT_CHECK_RUN_NAME);
+  assert.equal(payload.head_sha, sha);
+  assert.equal(payload.status, "completed");
+  assert.equal(payload.conclusion, "failure");
+  assert.match(payload.output.title, /\[Enforce\] Blocked by 1 P0, 2 P1/);
+  assert.ok(payload.output.summary.length <= 60_000);
+  assert.ok(payload.output.summary.endsWith("...(truncated)"));
+
+  assert.throws(
+    () => buildCheckRunPayload({ headSha: "not-a-sha", conclusion: "success", title: "ok" }),
+    /Invalid check run head_sha/,
+  );
+  assert.throws(
+    () => buildCheckRunPayload({ headSha: sha, conclusion: "skipped", title: "ok" }),
+    /Invalid check run conclusion/,
+  );
 });
 
 test("extractPriorBotThreads parses bot marker tags and ignores human review threads", () => {

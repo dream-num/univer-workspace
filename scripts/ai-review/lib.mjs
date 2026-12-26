@@ -3,6 +3,11 @@ import { createHash } from "node:crypto";
 export const MAX_NITS = 5;
 export const DEFAULT_MAX_DIFF_CHARS = 120_000;
 export const BOT_MARKER_PREFIX = "officelab-ai-review";
+export const DEFAULT_CHECK_RUN_NAME = "AI Code Review Gate";
+
+const MAX_CHECK_TITLE_CHARS = 255;
+const MAX_CHECK_SUMMARY_CHARS = 60_000;
+const VALID_CHECK_CONCLUSIONS = new Set(["success", "failure", "neutral"]);
 
 const VALID_MODES = new Set(["observe", "enforce"]);
 const VALID_VERDICTS = new Set(["approve", "comment", "request_changes"]);
@@ -93,15 +98,60 @@ export function parseDiffRightLines(diffText) {
   let currentFile = null;
   let rightLine = 0;
   let inHunk = false;
+  let oldRemaining = 0;
+  let newRemaining = 0;
 
   for (const line of splitLinesLf(diffText)) {
+    if (inHunk) {
+      if (line.startsWith("+") && newRemaining > 0) {
+        let lines = lineIndex.get(currentFile);
+        if (!lines) {
+          lines = new Set();
+          lineIndex.set(currentFile, lines);
+        }
+        lines.add(rightLine);
+        rightLine++;
+        newRemaining--;
+        if (oldRemaining === 0 && newRemaining === 0) inHunk = false;
+        continue;
+      }
+      if (line.startsWith(" ") && (oldRemaining > 0 || newRemaining > 0)) {
+        let lines = lineIndex.get(currentFile);
+        if (!lines) {
+          lines = new Set();
+          lineIndex.set(currentFile, lines);
+        }
+        lines.add(rightLine);
+        rightLine++;
+        if (oldRemaining > 0) oldRemaining--;
+        if (newRemaining > 0) newRemaining--;
+        if (oldRemaining === 0 && newRemaining === 0) inHunk = false;
+        continue;
+      }
+      if (line.startsWith("-") && oldRemaining > 0) {
+        oldRemaining--;
+        if (oldRemaining === 0 && newRemaining === 0) inHunk = false;
+        continue;
+      }
+      if (line.startsWith("\\")) {
+        continue;
+      }
+      inHunk = false;
+      oldRemaining = 0;
+      newRemaining = 0;
+    }
+
     if (line.startsWith("diff --git ")) {
       currentFile = null;
       inHunk = false;
+      oldRemaining = 0;
+      newRemaining = 0;
       continue;
     }
     if (line.startsWith("--- ")) {
       inHunk = false;
+      oldRemaining = 0;
+      newRemaining = 0;
       continue;
     }
     if (line.startsWith("+++ ")) {
@@ -112,32 +162,23 @@ export function parseDiffRightLines(diffText) {
         currentFile = stripDiffSidePrefix(target, "b/");
       }
       inHunk = false;
+      oldRemaining = 0;
+      newRemaining = 0;
       continue;
     }
     if (line.startsWith("@@ ")) {
-      const match = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/.exec(line);
+      const match = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/.exec(line);
       if (match && currentFile) {
-        rightLine = Number.parseInt(match[1], 10);
-        inHunk = true;
+        oldRemaining = match[1] === undefined ? 1 : Number.parseInt(match[1], 10);
+        rightLine = Number.parseInt(match[2], 10);
+        newRemaining = match[3] === undefined ? 1 : Number.parseInt(match[3], 10);
+        inHunk = oldRemaining > 0 || newRemaining > 0;
       } else {
         inHunk = false;
+        oldRemaining = 0;
+        newRemaining = 0;
       }
       continue;
-    }
-    if (!currentFile || !inHunk) continue;
-
-    if (line.startsWith("+") || line.startsWith(" ")) {
-      let lines = lineIndex.get(currentFile);
-      if (!lines) {
-        lines = new Set();
-        lineIndex.set(currentFile, lines);
-      }
-      lines.add(rightLine);
-      rightLine++;
-    } else if (line.startsWith("-") || line.startsWith("\\")) {
-      continue;
-    } else {
-      inHunk = false;
     }
   }
 
@@ -283,13 +324,25 @@ export function parsePiJsonl(rawOutput) {
     totalTokens: 0,
   };
   let finalText = "";
+  let lastStopReason = null;
   let assistantTurns = 0;
   let toolCalls = 0;
   let aborted = false;
+  let hasUnrecoveredError = false;
+  let malformedLines = 0;
   const errors = [];
 
   if (typeof rawOutput !== "string" || rawOutput.length === 0) {
-    return { finalText, usage, assistantTurns, toolCalls, aborted, errors };
+    return {
+      finalText,
+      lastStopReason,
+      hasUnrecoveredError,
+      usage,
+      assistantTurns,
+      toolCalls,
+      aborted,
+      errors,
+    };
   }
 
   let turnRecordedFromMessageEnd = false;
@@ -299,14 +352,17 @@ export function parsePiJsonl(rawOutput) {
     toolCalls += countMessageToolCalls(message.content);
     accumulateUsage(usage, message.usage);
 
-    const text = extractMessageText(message.content);
-    if (text.trim().length > 0) {
-      finalText = text;
-    }
+    finalText = extractMessageText(message.content);
+    lastStopReason =
+      typeof message.stopReason === "string" && message.stopReason.trim().length > 0
+        ? message.stopReason.trim()
+        : null;
 
-    if (message.stopReason === "aborted") {
+    if (lastStopReason === "aborted") {
       aborted = true;
-    } else if (message.stopReason === "error") {
+      hasUnrecoveredError = true;
+    } else if (lastStopReason === "error") {
+      hasUnrecoveredError = true;
       errors.push(
         typeof message.errorMessage === "string" && message.errorMessage.trim().length > 0
           ? message.errorMessage.trim()
@@ -326,6 +382,8 @@ export function parsePiJsonl(rawOutput) {
     try {
       event = JSON.parse(line);
     } catch (error) {
+      malformedLines++;
+      hasUnrecoveredError = true;
       errors.push(`Malformed JSONL line ${index + 1}: ${error.message}`);
       continue;
     }
@@ -335,6 +393,7 @@ export function parsePiJsonl(rawOutput) {
     switch (event.type) {
       case "turn_start": {
         turnRecordedFromMessageEnd = false;
+        finalText = "";
         break;
       }
       case "message_end": {
@@ -356,27 +415,38 @@ export function parsePiJsonl(rawOutput) {
         break;
       }
       case "agent_settled": {
-        if (event.aborted === true) aborted = true;
+        if (event.aborted === true) {
+          aborted = true;
+          hasUnrecoveredError = true;
+        }
         break;
       }
       case "compaction_end": {
-        if (event.aborted === true) aborted = true;
+        if (event.aborted === true) {
+          aborted = true;
+          hasUnrecoveredError = true;
+        }
         if (typeof event.errorMessage === "string" && event.errorMessage.trim().length > 0) {
+          hasUnrecoveredError = true;
           errors.push(event.errorMessage.trim());
         }
         break;
       }
       case "auto_retry_end": {
         if (event.success === false) {
+          hasUnrecoveredError = true;
           errors.push(
             typeof event.finalError === "string" && event.finalError.trim().length > 0
               ? event.finalError.trim()
               : "Pi auto_retry_end failed",
           );
+        } else if (event.success === true && malformedLines === 0) {
+          hasUnrecoveredError = false;
         }
         break;
       }
       case "extension_error": {
+        hasUnrecoveredError = true;
         errors.push(
           typeof event.error === "string" && event.error.trim().length > 0
             ? event.error.trim()
@@ -385,6 +455,7 @@ export function parsePiJsonl(rawOutput) {
         break;
       }
       case "error": {
+        hasUnrecoveredError = true;
         const message =
           (isPlainObject(event.error) && typeof event.error.message === "string"
             ? event.error.message
@@ -401,6 +472,7 @@ export function parsePiJsonl(rawOutput) {
           isPlainObject(event.assistantMessageEvent) &&
           event.assistantMessageEvent.type === "error"
         ) {
+          hasUnrecoveredError = true;
           const detail = event.assistantMessageEvent;
           const message =
             (isPlainObject(detail.error) &&
@@ -420,12 +492,45 @@ export function parsePiJsonl(rawOutput) {
 
   return {
     finalText,
+    lastStopReason,
+    hasUnrecoveredError,
     usage,
     assistantTurns,
     toolCalls,
     aborted,
     errors,
   };
+}
+
+export function evaluatePiRunFailure({ piResult, parsedStream, timeoutMs = 0 }) {
+  const stderrTail = typeof piResult?.stderr === "string" ? piResult.stderr.trim().slice(-400) : "";
+  const stderrSuffix = stderrTail ? `, stderr=${stderrTail}` : "";
+
+  if (piResult?.timedOut) {
+    return `Pi review timed out after ${timeoutMs} ms`;
+  }
+  if (parsedStream?.aborted) {
+    return "Pi review session was aborted";
+  }
+  if (typeof piResult?.exitCode === "number" && piResult.exitCode !== 0) {
+    return `Pi exited with code ${piResult.exitCode}${stderrSuffix}`;
+  }
+  if (parsedStream?.lastStopReason !== null && parsedStream?.lastStopReason !== undefined) {
+    if (parsedStream.lastStopReason !== "stop") {
+      const errorDetail =
+        parsedStream.errors?.length > 0 ? `: ${parsedStream.errors.join("; ")}` : "";
+      return `Pi final turn ended with stopReason=${parsedStream.lastStopReason}${errorDetail}`;
+    }
+  }
+  if (parsedStream?.hasUnrecoveredError) {
+    const errorDetail =
+      parsedStream.errors?.length > 0 ? parsedStream.errors.join("; ") : "unknown Pi stream error";
+    return `Pi reported unrecovered errors: ${errorDetail}`;
+  }
+  if (!parsedStream?.finalText || !parsedStream.finalText.trim()) {
+    return `Pi produced no assistant response (exitCode=${piResult?.exitCode ?? "unknown"}${stderrSuffix})`;
+  }
+  return null;
 }
 
 function tryParseJsonObject(text) {
@@ -437,7 +542,21 @@ function tryParseJsonObject(text) {
   }
 }
 
-function extractLastBalancedJsonObject(text) {
+function normalizeVerdict(rawVerdict) {
+  if (typeof rawVerdict !== "string") return null;
+  const normalized = rawVerdict.trim().toLowerCase().replace(/-/g, "_");
+  return VALID_VERDICTS.has(normalized) ? normalized : null;
+}
+
+function isReviewPayloadCandidate(value) {
+  return (
+    isPlainObject(value) &&
+    normalizeVerdict(value.verdict) !== null &&
+    Array.isArray(value.findings)
+  );
+}
+
+function extractLastBalancedJsonObject(text, predicate = () => true) {
   for (let end = text.lastIndexOf("}"); end >= 0; end = text.lastIndexOf("}", end - 1)) {
     let depth = 0;
     let inString = false;
@@ -459,7 +578,7 @@ function extractLastBalancedJsonObject(text) {
         depth--;
         if (depth === 0) {
           const parsed = tryParseJsonObject(text.slice(start, end + 1));
-          if (parsed) return parsed;
+          if (parsed && predicate(parsed)) return parsed;
           break;
         }
       }
@@ -497,7 +616,7 @@ function extractPayloadJson(finalText) {
     if (parsed) return parsed;
   }
 
-  const balanced = extractLastBalancedJsonObject(trimmed);
+  const balanced = extractLastBalancedJsonObject(trimmed, isReviewPayloadCandidate);
   if (balanced) return balanced;
 
   throw new Error("Unable to parse review JSON object from Pi output");
@@ -528,53 +647,51 @@ export function computeFindingFingerprint(path, severity, title) {
 export function parseReviewPayload(finalText) {
   const raw = extractPayloadJson(finalText);
 
-  const normalizedVerdict = String(raw.verdict ?? "comment")
-    .trim()
-    .toLowerCase()
-    .replace(/-/g, "_");
-  const verdict = VALID_VERDICTS.has(normalizedVerdict) ? normalizedVerdict : "comment";
+  const verdict = normalizeVerdict(raw.verdict);
+  if (!verdict || !Array.isArray(raw.findings)) {
+    throw new Error(
+      'Review JSON payload must include a valid "verdict" ("approve" | "comment" | "request_changes") and a "findings" array',
+    );
+  }
 
   const findings = [];
-  if (Array.isArray(raw.findings)) {
-    for (const item of raw.findings) {
-      if (!isPlainObject(item)) continue;
-      const severity = SEVERITY_MAP.get(
-        String(item.severity ?? "")
-          .trim()
-          .toLowerCase(),
-      );
-      if (!severity) continue;
+  for (const item of raw.findings) {
+    if (!isPlainObject(item)) continue;
+    const severity = SEVERITY_MAP.get(
+      String(item.severity ?? "")
+        .trim()
+        .toLowerCase(),
+    );
+    if (!severity) continue;
 
-      const path = normalizeRepoPath(item.path);
-      if (!path) continue;
+    const path = normalizeRepoPath(item.path);
+    if (!path) continue;
 
-      const title = String(item.title ?? "").trim();
-      if (!title) continue;
+    const title = String(item.title ?? "").trim();
+    if (!title) continue;
 
-      const scenario = String(item.scenario ?? item.description ?? "").trim();
-      const suggestion = String(item.suggestion ?? item.fix ?? "").trim();
-      const line = toPositiveIntOrNull(item.line);
-      const rawEndLine = toPositiveIntOrNull(item.endLine ?? item.end_line);
-      const endLine =
-        line !== null && rawEndLine !== null && rawEndLine >= line ? rawEndLine : null;
+    const scenario = String(item.scenario ?? item.description ?? "").trim();
+    const suggestion = String(item.suggestion ?? item.fix ?? "").trim();
+    const line = toPositiveIntOrNull(item.line);
+    const rawEndLine = toPositiveIntOrNull(item.endLine ?? item.end_line);
+    const endLine = line !== null && rawEndLine !== null && rawEndLine >= line ? rawEndLine : null;
 
-      const explicitFp =
-        typeof item.fingerprint === "string"
-          ? item.fingerprint.trim().replace(/[^a-zA-Z0-9_-]/g, "")
-          : "";
-      const fingerprint = explicitFp || computeFindingFingerprint(path, severity, title);
+    const explicitFp =
+      typeof item.fingerprint === "string"
+        ? item.fingerprint.trim().replace(/[^a-zA-Z0-9_-]/g, "")
+        : "";
+    const fingerprint = explicitFp || computeFindingFingerprint(path, severity, title);
 
-      findings.push({
-        severity,
-        path,
-        line,
-        endLine,
-        title,
-        scenario,
-        suggestion,
-        fingerprint,
-      });
-    }
+    findings.push({
+      severity,
+      path,
+      line,
+      endLine,
+      title,
+      scenario,
+      suggestion,
+      fingerprint,
+    });
   }
 
   const priorThreads = [];
@@ -957,6 +1074,57 @@ export function formatFallbackReviewBody(plan) {
     }
   }
   return appended.join("\n");
+}
+
+export function buildCheckRunPayload({
+  checkName = DEFAULT_CHECK_RUN_NAME,
+  headSha,
+  conclusion,
+  title,
+  summary,
+  detailsUrl = "",
+}) {
+  if (typeof headSha !== "string" || !/^[0-9a-f]{40}$/i.test(headSha.trim())) {
+    throw new Error(`Invalid check run head_sha: "${String(headSha ?? "")}"`);
+  }
+  if (!VALID_CHECK_CONCLUSIONS.has(conclusion)) {
+    throw new Error(`Invalid check run conclusion: "${String(conclusion ?? "")}"`);
+  }
+  const normalizedName = String(checkName || DEFAULT_CHECK_RUN_NAME).trim();
+  const normalizedTitle = String(title || `${normalizedName}: ${conclusion}`)
+    .trim()
+    .slice(0, MAX_CHECK_TITLE_CHARS);
+  const rawSummary = String(summary ?? "").trim();
+  const normalizedSummary =
+    rawSummary.length > MAX_CHECK_SUMMARY_CHARS
+      ? `${rawSummary.slice(0, MAX_CHECK_SUMMARY_CHARS - 20)}\n\n...(truncated)`
+      : rawSummary;
+
+  return {
+    name: normalizedName,
+    head_sha: headSha.trim(),
+    status: "completed",
+    conclusion,
+    ...(detailsUrl ? { details_url: detailsUrl } : {}),
+    output: {
+      title: normalizedTitle,
+      summary: normalizedSummary,
+    },
+  };
+}
+
+export function formatCheckRunTitle({ mode, counts = null, errorReason = "" }) {
+  const modeLabel = mode === "enforce" ? "Enforce" : "Observe";
+  if (errorReason) {
+    return `[${modeLabel}] AI Code Review error: ${errorReason}`.slice(0, MAX_CHECK_TITLE_CHARS);
+  }
+  if (!counts) {
+    return `[${modeLabel}] AI Code Review completed`;
+  }
+  if (mode === "enforce" && counts.blocking > 0) {
+    return `[Enforce] Blocked by ${counts.P0} P0, ${counts.P1} P1 (P2: ${counts.P2}, Nit: ${counts.Nit})`;
+  }
+  return `[${modeLabel}] Found ${counts.P0} P0, ${counts.P1} P1, ${counts.P2} P2, ${counts.Nit} Nit`;
 }
 
 export function buildPiModelsConfig({ baseUrl, modelId, api = "openai-completions" }) {
