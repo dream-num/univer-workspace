@@ -206,7 +206,7 @@ login sessions.
 Every action taken for a person needs a person signed in to Workspace in a browser: creating a personal
 access token or a browser Agents token, approving a CLI login, the OAuth connect and consent pages, claiming and
 managing agents, linking a login method, changing a password, and publishing or rejecting HTML View and
-Skill drafts. An agent, a CLI login (the Workspace Agent's and the Space plugin's sessions included) and a
+Skill drafts. An agent, a CLI login (including Workspace Agent sessions) and a
 session issued for a token get `403 INTERACTIVE_SESSION_REQUIRED`.
 
 `POST /api/auth/agent-token` lets the browser Agents module use the `workspace_session` cookie of a person signed in to the browser to request `{ "scopes": ["read"] }`, `{ "scopes": ["read", "write"] }`, or `{ "scopes": ["read", "publish"] }`, in either order without duplicates. It returns `201` with `{ token, expiresAt, scopes, resource }` and `Cache-Control: no-store`. The `uvw_at_` token lasts one hour, belongs to the first-party `univer-workspace-agents` client and is bound to `/mcp` at the request host, which must be listed in `MCP_RESOURCE_URLS`. Missing MCP OAuth configuration or a missing same-origin resource returns `503`; no cookie returns `401`, any other session returns `403`, and invalid scopes return `400`. Normal Agent calls use `[read]` in Ask mode or `[read, write]` in Auto mode. Publish-scope calls in Auto mode pause for explicit user approval; each approved call uses its own `[read, publish]` token and MCP client, disposed after the call. The full-screen draft preview uses local trial calculations and cannot edit source Sheets or open a native editor. A new user message denies pending approvals so the agent can revise the draft. The endpoint never grants `worktree:merge`, returns no refresh token and does not add a personal access token to the account list. The gateway uses its existing token exchange.
@@ -276,7 +276,7 @@ the person. When the request names `write`, a **Let it change content** switch (
 default and grants `read write publish worktree:merge`. Off, or without `write`, the code carries `read`.
 
 A static OAuth client still needs a person signed in. A browser without one goes to the login page. A client
-with `requiresConsent`, such as the Workspace Agent or the Space plugin, then gets its consent page with Allow
+with `requiresConsent`, such as the Workspace Agent, then gets its consent page with Allow
 and Deny, and any other static client gets its code at once.
 
 While an agent is unclaimed, authenticating it or opening its handoff link moves its

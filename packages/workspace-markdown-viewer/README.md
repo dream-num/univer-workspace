@@ -1,7 +1,7 @@
 # Workspace Markdown Viewer
 
-Private, read-only Markdown presentation shared by Workspace Browser (React 19),
-Workspace Agent and Space Plugin (React 18). The host supplies its React runtime, decoded text
+Private, read-only Markdown presentation shared by Workspace Browser (React 19)
+and Workspace Agent (React 18). The host supplies its React runtime, decoded text
 and `zh-CN`/`en-US` locale. Both applications bundle this package;
 it is not a public SDK or an independently deployed service.
 

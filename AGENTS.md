@@ -17,7 +17,6 @@ instructions only from the working directory upward and never see these files.
 | `apps/workspace/web/src/features/agents/AGENTS.md` | Browser Agents prompt assembly, message conversion, or session records |
 | `apps/cli/AGENTS.md`                               | CLI commands, startup imports, or packaging                            |
 | `apps/mcp/AGENTS.md`                               | The MCP gateway, executor, renderer, or their Docker inputs            |
-| `apps/space-plugin/AGENTS.md`                      | The Space plugin for DSH Desktop                                       |
 
 ## Language Settings
 
@@ -85,8 +84,7 @@ instructions only from the working directory upward and never see these files.
 - Every version-coupled `@univer-cli/*`, `@univerjs/*`, and `@univerjs-pro/*` dependency in the
   pnpm workspace uses one exact SDK release. Change it only with
   `pnpm update:univer-sdk --sdk_version <exact-version>`, and commit every changed manifest with
-  `pnpm-lock.yaml`. `apps/space-plugin` has its own npm graph outside the pnpm workspace, and the
-  command does not touch it.
+  `pnpm-lock.yaml`.
 - `scripts/update-sdk-dependencies.mjs` lists the packages that keep their own exact versions and
   the native bindings that only their wrapper packages declare. It also rejects any SDK entry in
   `pnpm-workspace.yaml` `overrides` that is not a dev or insiders version.
@@ -137,8 +135,7 @@ cause.
 
 - `pnpm verify` runs the stages of the CI `verify` job. `pnpm verify --stage <name>` runs one of `static`,
   `test-workspace`, `test-cli`, `test-mcp`, `test-rest`, or `package`. `pnpm check` is the short
-  typecheck and test loop. These cover the pnpm workspace only. `apps/space-plugin` has its own
-  npm scripts.
+  typecheck and test loop.
 - To prove a Workspace or CLI change in the real app, use the `verify-uvw` skill. For any change
   under `apps/workspace/server/src/db` or to the SDK baseline, use the `verify-db-migration` skill.
 - When you change CLI packaging, runtime assets, or bundled Skills, verify the built artifact from

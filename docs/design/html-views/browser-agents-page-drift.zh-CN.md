@@ -80,8 +80,6 @@ sequenceDiagram
 | 系统提示 | `runner.ts:155` | `[client.instructions, core Skill, 上下文]` |
 | 起步卡片 | `apps/workspace/web/src/features/agents/ui/messages.ts:18,43` | "Turn this data into a Page" / "把这份数据做成一个 Page" |
 
-`apps/space-plugin`（DSH 里的 Space 浮窗）有自己的 html-view 工具，不走这条链路，本文不涉及。
-
 ## 3. 为什么会漂移
 
 ### 3.1 能力缺失（主因）
