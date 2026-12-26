@@ -210,15 +210,31 @@ async function runCommandCapture(command, args, { cwd, env, stdinText = null } =
   });
 }
 
+const EMPTY_PARSED_STREAM = Object.freeze({
+  finalText: "",
+  lastStopReason: null,
+  hasUnrecoveredError: false,
+  usage: {
+    inputTokens: 0,
+    outputTokens: 0,
+    cacheReadTokens: 0,
+    totalTokens: 0,
+  },
+  assistantTurns: 0,
+  toolCalls: 0,
+  aborted: false,
+  errors: [],
+});
+
 async function listNestedAgentsInTrustedBase(trustedBaseDir) {
   try {
     const { stdout } = await execFileAsync(
       "git",
-      ["-C", trustedBaseDir, "ls-files", "--", "**/AGENTS.md"],
+      ["-C", trustedBaseDir, "ls-files", "-z", "--", "**/AGENTS.md"],
       { encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
     );
     return stdout
-      .split("\n")
+      .split("\0")
       .map((line) => line.trim())
       .filter(Boolean);
   } catch {
@@ -503,8 +519,8 @@ async function handleReviewError({
   repository,
   reason,
   durationMs,
-  parsedStream,
-  filteredDiff,
+  parsedStream = EMPTY_PARSED_STREAM,
+  filteredDiff = { truncated: false, skippedFiles: [] },
   originalError = null,
 }) {
   const checkConclusion = config.mode === "observe" ? "success" : "failure";
@@ -541,13 +557,20 @@ async function handleReviewError({
     metrics: errorMetrics,
     summaryMarkdown: errorSummary,
   });
-  const checkRunResult = await publishCheckRun({
-    config,
-    repository,
-    conclusion: checkConclusion,
-    title: formatCheckRunTitle({ mode: config.mode, errorReason: reason }),
-    summary: errorSummary,
-  });
+  let checkRunResult = { published: false };
+  try {
+    checkRunResult = await publishCheckRun({
+      config,
+      repository,
+      conclusion: checkConclusion,
+      title: formatCheckRunTitle({ mode: config.mode, errorReason: reason }),
+      summary: errorSummary,
+    });
+  } catch (checkError) {
+    const checkMessage = checkError instanceof Error ? checkError.message : String(checkError);
+    console.error(`::warning::Failed to publish AI Code Review check run: ${checkMessage}`);
+    checkRunResult = { published: false, error: checkMessage };
+  }
   const keepCommentJobGreen = config.eventName === "issue_comment" && checkRunResult.published;
   if (config.mode === "observe" || keepCommentJobGreen) {
     console.error(`::warning::AI Code Review error (${config.mode}): ${reason}`);
@@ -577,6 +600,8 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
     runCommandCapture("git", [
       "-C",
       config.prWorkdir,
+      "-c",
+      "core.quotepath=false",
       "diff",
       "--no-ext-diff",
       "--no-textconv",
@@ -588,18 +613,18 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
     runCommandCapture("git", [
       "-C",
       config.prWorkdir,
+      "-c",
+      "core.quotepath=false",
       "diff",
       "--name-only",
+      "-z",
       "--end-of-options",
       range,
       "--",
     ]),
   ]);
 
-  const changedFiles = changedFilesRaw
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+  const changedFiles = changedFilesRaw.split("\0").filter(Boolean);
 
   const diffLineIndex = parseDiffRightLines(rawDiff);
   const filteredDiff = filterDiffForReview(rawDiff, { maxChars: DEFAULT_MAX_DIFF_CHARS });
@@ -622,11 +647,29 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
   let repository = config.githubRepository;
   let priorThreads = [];
   if (!config.dryRun) {
-    if (!repository) {
-      const { stdout } = await runCommandCapture("gh", ["repo", "view", "--json", "nameWithOwner"]);
-      repository = JSON.parse(stdout).nameWithOwner;
+    try {
+      if (!repository) {
+        const { stdout } = await runCommandCapture("gh", [
+          "repo",
+          "view",
+          "--json",
+          "nameWithOwner",
+        ]);
+        repository = JSON.parse(stdout).nameWithOwner;
+      }
+      priorThreads = await fetchPriorBotThreads(repository, config.prNumber);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return handleReviewError({
+        config,
+        repository,
+        reason: `GitHub API error while loading prior review threads: ${message}`,
+        durationMs: Date.now() - startedAt,
+        parsedStream: EMPTY_PARSED_STREAM,
+        filteredDiff,
+        originalError: error,
+      });
     }
-    priorThreads = await fetchPriorBotThreads(repository, config.prNumber);
   }
 
   const openPriorThreads = priorThreads.filter((thread) => !thread.isResolved);
@@ -641,7 +684,21 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
     openPriorThreads,
   });
 
-  const piResult = await runPiReview({ config, prompt });
+  let piResult;
+  try {
+    piResult = await runPiReview({ config, prompt });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return handleReviewError({
+      config,
+      repository,
+      reason: `Failed to execute Pi review process: ${message}`,
+      durationMs: Date.now() - startedAt,
+      parsedStream: EMPTY_PARSED_STREAM,
+      filteredDiff,
+      originalError: error,
+    });
+  }
   const parsedStream = parsePiJsonl(piResult.rawOutput);
   const durationMs = Date.now() - startedAt;
 
@@ -699,20 +756,60 @@ export async function runReview({ env = process.env, argv = process.argv.slice(2
   let publishResult = { skipped: true, fellBackToBodyOnly: false };
   let checkRunResult = { published: false };
   if (!config.dryRun) {
-    const submitted = await submitGitHubReview({
-      repository,
-      prNumber: config.prNumber,
-      headSha: config.headSha,
-      plan,
-    });
-    publishResult = { skipped: false, ...submitted };
-    checkRunResult = await publishCheckRun({
-      config,
-      repository,
-      conclusion: plan.checkConclusion,
-      title: formatCheckRunTitle({ mode: config.mode, counts: plan.counts }),
-      summary: plan.summaryMarkdown,
-    });
+    try {
+      const submitted = await submitGitHubReview({
+        repository,
+        prNumber: config.prNumber,
+        headSha: config.headSha,
+        plan,
+      });
+      publishResult = { skipped: false, ...submitted };
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      return handleReviewError({
+        config,
+        repository,
+        reason: `GitHub API error while submitting PR review: ${message}`,
+        durationMs: Date.now() - startedAt,
+        parsedStream,
+        filteredDiff,
+        originalError: error,
+      });
+    }
+
+    try {
+      checkRunResult = await publishCheckRun({
+        config,
+        repository,
+        conclusion: plan.checkConclusion,
+        title: formatCheckRunTitle({ mode: config.mode, counts: plan.counts }),
+        summary: plan.summaryMarkdown,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const metricsPath = await writeMetricsAndSummary({
+        config,
+        metrics: { ...plan.metrics, checkRunError: message },
+        summaryMarkdown: `${plan.summaryMarkdown}\n\n- **Check run error:** ${message}`,
+      });
+      if (config.mode === "observe") {
+        console.error(
+          `::warning::GitHub API error while publishing AI Code Review check run: ${message}`,
+        );
+        process.exitCode = 0;
+        return {
+          dryRun: config.dryRun,
+          metricsPath,
+          checkConclusion: plan.checkConclusion,
+          checkRunResult: { published: false, error: message },
+          reviewEvent: plan.reviewEvent,
+          counts: plan.counts,
+          publishResult,
+          summaryMarkdown: plan.summaryMarkdown,
+        };
+      }
+      throw error;
+    }
   }
 
   const metricsPath = await writeMetricsAndSummary({

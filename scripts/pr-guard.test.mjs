@@ -383,3 +383,74 @@ test("CLI writes GITHUB_STEP_SUMMARY and exits 1 only on blocking violations", (
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("extractMarkdownSection ignores # comments and headings inside fenced code blocks", () => {
+  const prBody = [
+    "## Context",
+    "Example snippet:",
+    "```markdown",
+    "## Verification Evidence",
+    "- [ ] example only inside fence",
+    "```",
+    "",
+    "## Verification Evidence",
+    "```bash",
+    "# run static checks first",
+    "node scripts/verify.mjs --stage static",
+    "```",
+    "- [x] `node scripts/verify.mjs --stage static` passed",
+    "",
+    "## Reading Guide",
+    "~~~sh",
+    "# comment inside tilde fence",
+    "~~~",
+    "Start with `apps/cli/src/a.ts`.",
+  ].join("\n");
+
+  const lines600 = Array.from({ length: 600 }, (_, i) => `const x${i} = ${i};`);
+  const report = evaluatePrGuard({
+    files: ["apps/cli/src/a.ts"],
+    diffText: makeAddedDiff("apps/cli/src/a.ts", lines600),
+    prBody,
+  });
+
+  assert.deepEqual(report.warnings, []);
+});
+
+test("keeps pure L0 documentation files containing 'migration' in their name as L0", () => {
+  const files = ["docs/migration-notes.md", "apps/workspace/docs/storage-migration.md"];
+  const diffText = [
+    makeAddedDiff("docs/migration-notes.md", ["# Migration notes", "Updated docs."]),
+    makeAddedDiff("apps/workspace/docs/storage-migration.md", ["Clarified backup step."]),
+  ].join("\n");
+
+  const report = evaluatePrGuard({
+    files,
+    diffText,
+    prBody: "## Verification Evidence\n- [x] Docs checked\n",
+  });
+
+  assert.equal(report.riskTier, "L0");
+  assert.deepEqual(report.triggers, []);
+  assert.ok(!report.labelsToAdd.includes("risk:high"));
+});
+
+test("decodes octal-escaped non-ASCII git paths in unified diffs and CLI output", () => {
+  const octalPath = '"b/apps/workspace/web/\\346\\265\\213\\350\\257\\225.ts"';
+  const diffText = [
+    'diff --git "a/apps/workspace/web/\\346\\265\\213\\350\\257\\225.ts" ' + octalPath,
+    '--- "a/apps/workspace/web/\\346\\265\\213\\350\\257\\225.ts"',
+    `+++ ${octalPath}`,
+    "@@ -1,0 +1,1 @@",
+    `+import "${TOKENS.dshPkg}";`,
+    "",
+  ].join("\n");
+
+  const entries = parseUnifiedDiff(diffText);
+  assert.equal(entries.length, 1);
+  assert.equal(entries[0].path, "apps/workspace/web/测试.ts");
+
+  const report = evaluatePrGuard({ diffText });
+  assert.equal(report.blockingViolations.length, 1);
+  assert.equal(report.blockingViolations[0].path, "apps/workspace/web/测试.ts");
+});

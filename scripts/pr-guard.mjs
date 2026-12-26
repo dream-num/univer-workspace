@@ -97,14 +97,43 @@ function matchesAny(filePath, regexes) {
 
 function unquoteGitPath(rawPath) {
   const trimmed = rawPath.trim();
-  if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
-    try {
-      return normalizeRepoPath(JSON.parse(trimmed));
-    } catch {
-      return normalizeRepoPath(trimmed.slice(1, -1));
+  if (!trimmed.startsWith('"') || !trimmed.endsWith('"')) {
+    return normalizeRepoPath(trimmed);
+  }
+  const inner = trimmed.slice(1, -1);
+  const bytes = [];
+  for (let i = 0; i < inner.length; i++) {
+    const ch = inner[i];
+    if (ch !== "\\" || i + 1 >= inner.length) {
+      bytes.push(...Buffer.from(ch, "utf8"));
+      continue;
+    }
+    const next = inner[++i];
+    if (next >= "0" && next <= "7") {
+      let octal = next;
+      for (let j = 0; j < 2 && i + 1 < inner.length; j++) {
+        const digit = inner[i + 1];
+        if (digit >= "0" && digit <= "7") {
+          octal += digit;
+          i++;
+        } else {
+          break;
+        }
+      }
+      bytes.push(Number.parseInt(octal, 8));
+    } else if (next === "n") {
+      bytes.push(0x0a);
+    } else if (next === "r") {
+      bytes.push(0x0d);
+    } else if (next === "t") {
+      bytes.push(0x09);
+    } else if (next === '"' || next === "\\") {
+      bytes.push(next.charCodeAt(0));
+    } else {
+      bytes.push(...Buffer.from(next, "utf8"));
     }
   }
-  return normalizeRepoPath(trimmed);
+  return normalizeRepoPath(Buffer.from(bytes).toString("utf8"));
 }
 
 function stripDiffPrefix(rawPath, prefix) {
@@ -205,22 +234,50 @@ export function parseUnifiedDiff(diffText) {
   return entries;
 }
 
+function updateCodeFenceState(activeFence, trimmedLine) {
+  if (!activeFence) {
+    const openMatch = /^(`{3,}|~{3,})(.*)$/.exec(trimmedLine);
+    if (!openMatch) return null;
+    const marker = openMatch[1];
+    const info = openMatch[2];
+    if (marker[0] === "`" && info.includes("`")) return null;
+    return { char: marker[0], length: marker.length };
+  }
+  const closeRegex = new RegExp(`^${activeFence.char}{${activeFence.length},}\\s*$`);
+  return closeRegex.test(trimmedLine) ? null : activeFence;
+}
+
 function extractMarkdownSection(markdown, headingPrefix) {
   if (!markdown) return null;
   const lines = String(markdown).replaceAll("\r\n", "\n").split("\n");
   const escaped = headingPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const headingRegex = new RegExp(`^##\\s+${escaped}(?:\\s|\\(|$)`, "i");
   let startIndex = -1;
+  let activeFence = null;
   for (let i = 0; i < lines.length; i++) {
-    if (headingRegex.test(lines[i].trim())) {
+    const trimmed = lines[i].trim();
+    const nextFence = updateCodeFenceState(activeFence, trimmed);
+    if (nextFence !== activeFence) {
+      activeFence = nextFence;
+      continue;
+    }
+    if (!activeFence && headingRegex.test(trimmed)) {
       startIndex = i + 1;
       break;
     }
   }
   if (startIndex === -1) return null;
   const bodyLines = [];
+  activeFence = null;
   for (let i = startIndex; i < lines.length; i++) {
-    if (/^#{1,2}\s+/.test(lines[i].trim())) break;
+    const trimmed = lines[i].trim();
+    const nextFence = updateCodeFenceState(activeFence, trimmed);
+    if (nextFence !== activeFence) {
+      activeFence = nextFence;
+      bodyLines.push(lines[i]);
+      continue;
+    }
+    if (!activeFence && /^#{1,2}\s+/.test(trimmed)) break;
     bodyLines.push(lines[i]);
   }
   return bodyLines
@@ -266,6 +323,7 @@ export function evaluatePrGuard({ files = [], diffText = "", prBody = "" } = {})
   const warnings = [];
 
   for (const file of allFiles) {
+    if (isL0PureDocs([file])) continue;
     if (CRITICAL_PATH_COMPILED.some((rule) => rule.regex.test(file))) {
       triggers.add("critical_path");
     }
@@ -519,7 +577,7 @@ async function runCli() {
   const range = `${options.base}...${options.head}`;
   const files = execFileSync(
     "git",
-    ["diff", "--name-only", "-z", "--end-of-options", range, "--"],
+    ["-c", "core.quotepath=false", "diff", "--name-only", "-z", "--end-of-options", range, "--"],
     {
       cwd: options.cwd,
       encoding: "utf8",
@@ -530,7 +588,16 @@ async function runCli() {
     .filter(Boolean);
   const diffText = execFileSync(
     "git",
-    ["diff", "--unified=0", "--no-color", "--end-of-options", range, "--"],
+    [
+      "-c",
+      "core.quotepath=false",
+      "diff",
+      "--unified=0",
+      "--no-color",
+      "--end-of-options",
+      range,
+      "--",
+    ],
     {
       cwd: options.cwd,
       encoding: "utf8",
