@@ -1,2 +1,0 @@
-# Deliberately isolated from the repository's older DSH and React 19 applications.
-packages: ['.']
